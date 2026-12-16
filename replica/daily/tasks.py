@@ -103,7 +103,7 @@ async def _cuebox_visible(page):
         return {"laya": False}
 
 
-async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log=print):
+async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log=print, dry_run=False):
     """识别并处理 X5_CueBox 重登录提示（只导航/关提示，不点任何游戏消耗按钮）。
 
     - 可见控件通过只读 Laya 树识别：确定 / 取消 / 本次在线不再提示（含复选框）；
@@ -126,11 +126,14 @@ async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log
         remember_clicked = None
         if remember and remember_ctl:
             rx, ry = int(remember_ctl["x"]), int(remember_ctl["y"])
-            await page.mouse.click(rx, ry)
             remember_clicked = [rx, ry]
-            log(f"[cuebox] 点击「本次在线不再提示」@({rx},{ry})"
-                + ("" if remember_ctl.get("box") else "（未定位到独立复选框，点击标签中心）"))
-            await page.wait_for_timeout(400)
+            if dry_run:
+                log(f"[dry-run] 将点击 CueBox「本次在线不再提示」@({rx},{ry})")
+            else:
+                await page.mouse.click(rx, ry)
+                log(f"[cuebox] 点击「本次在线不再提示」@({rx},{ry})"
+                    + ("" if remember_ctl.get("box") else "（未定位到独立复选框，点击标签中心）"))
+                await page.wait_for_timeout(400)
         target = None
         if action == "cancel":
             if cancel:
@@ -147,14 +150,18 @@ async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log
         else:
             label, ctl = target
             cx, cy = int(ctl["x"]), int(ctl["y"])
-            await page.mouse.click(cx, cy)
-            log(f"[cuebox] 点击{label} @({cx},{cy})")
-            await page.wait_for_timeout(1800)
-            if label == "确定":
-                log("[cuebox] 点确定后页面通常重载到扫码登录页，需重新走 ENTRY")
+            if dry_run:
+                log(f"[dry-run] 将点击 CueBox「{label}」@({cx},{cy})")
+            else:
+                await page.mouse.click(cx, cy)
+                log(f"[cuebox] 点击{label} @({cx},{cy})")
+                await page.wait_for_timeout(1800)
+                if label == "确定":
+                    log("[cuebox] 点确定后页面通常重载到扫码登录页，需重新走 ENTRY")
             return {
                 "handled": True, "method": "runtime", "action_used": label,
-                "clicked": [cx, cy], "remember_clicked": remember_clicked,
+                "clicked": [] if dry_run else [cx, cy], "would_click": [cx, cy],
+                "remember_clicked": remember_clicked, "dry_run": dry_run,
                 "controls_visible": {"confirm": bool(confirm), "cancel": bool(cancel), "remember": bool(remember_ctl)},
             }
     elif isinstance(info, dict) and info.get("laya") and not info.get("box"):
@@ -165,18 +172,23 @@ async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log
     if not m:
         return None
     cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+    if dry_run:
+        log(f"[dry-run] 将点击 模板={RELOGIN_CUEBOX_TPL} @({cx},{cy}) score={m['score']:.2f}（CueBox 确定）")
+        return {"handled": True, "method": "template", "action_used": "确定",
+                "clicked": [], "would_click": [cx, cy], "dry_run": True}
     await page.mouse.click(cx, cy)
     log(f"[cuebox] 图像模板识别重登录提示并点确定 @({cx},{cy}) score={m['score']:.2f}")
     await page.wait_for_timeout(1800)
     return {"handled": True, "method": "template", "action_used": "确定", "clicked": [cx, cy]}
 
 
-async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=print):
+async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=print, dry_run=False):
     """循环关闭奖励弹窗直到稳定或达到上限，绝不点「使用」。
 
     - 每轮先命中 `使用2` 特征识别奖励弹窗，再点 `奖励弹窗X` 关闭；
     - 连续 REWARD_POPUP_SETTLE_CHECKS 次截图都无弹窗特征才判定「清空完毕」；
-    - 达到 max_rounds 仍有特征、或命中特征但找不到 X 时，如实记录「未清空完毕」并返回 False。
+    - 达到 max_rounds 仍有特征、或命中特征但找不到 X 时，如实记录「未清空完毕」并返回 False；
+    - dry_run 时只记录首轮将要点击的模板/坐标/分数，不实际点击、不循环。
     """
     max_rounds = max(0, int(max_rounds))
     closed = 0
@@ -184,6 +196,19 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
     while True:
         shot = await screen.capture(page)
         feat = ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH)
+        if dry_run:
+            if not feat:
+                log(f"[dry-run] 未检测到奖励弹窗（无需关闭；上限 {max_rounds}）")
+                return True
+            xm = ts.find(shot, REWARD_POPUP_CLOSE_TPL, REWARD_POPUP_CLOSE_THRESH)
+            if not xm:
+                log(f"[dry-run] 检测到奖励弹窗(使用2={feat['score']:.2f})，但未命中关闭模板 {REWARD_POPUP_CLOSE_TPL}")
+                return False
+            cx, cy = xm["x"] + xm["w"] // 2, xm["y"] + xm["h"] // 2
+            log(f"[dry-run] 将点击 模板={REWARD_POPUP_CLOSE_TPL} @({cx},{cy}) score={xm['score']:.2f}"
+                f"（关闭奖励弹窗；特征 使用2={feat['score']:.2f}）")
+            log("[dry-run] 未实际点击，弹窗队列不会推进（仅演练首轮）")
+            return True
         if not feat:
             stable += 1
             if stable >= REWARD_POPUP_SETTLE_CHECKS:
@@ -212,28 +237,37 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
 
 
 async def wait_main_screen(page, ts, timeout_ms=45000, log=print,
-                           max_popup_rounds=REWARD_POPUP_MAX_ROUNDS):
+                           max_popup_rounds=REWARD_POPUP_MAX_ROUNDS, dry_run=False):
     """进游戏后等待主界面就绪：看到 活动福利 即完成；
     期间若被 适龄提示/公告/奖励弹窗 遮挡，则依次点掉（点击返回/关闭弹窗/关闭3）。
     只在看不到 活动福利 时才点“返回类”，避免在主界面误退。
-    奖励弹窗：先用 使用2 识别弹窗特征，再点其右上角 X 循环关闭（不点使用）。"""
+    奖励弹窗：先用 使用2 识别弹窗特征，再点其右上角 X 循环关闭（不点使用）。
+    dry_run 时只记录将要点击的模板/坐标/分数，不实际点击；因不改变界面状态，记录后即停止等待。"""
     waited = 0
     tick = 1500
     while waited <= timeout_ms:
-        cue = await dismiss_relogin_cuebox(page, ts, log=log)
+        cue = await dismiss_relogin_cuebox(page, ts, log=log, dry_run=dry_run)
         if cue and cue.get("handled"):
-            log("[main] 检测到重登录提示并已处理（页面通常重载到扫码登录）；停止等待主界面，需重新登录")
+            if dry_run:
+                log("[dry-run] 检测到重登录提示（未实际点击）；停止等待主界面")
+            else:
+                log("[main] 检测到重登录提示并已处理（页面通常重载到扫码登录）；停止等待主界面，需重新登录")
             return False
         shot = await screen.capture(page)
         if ts.find(shot, "活动福利", 0.85):
             log("[main] 主界面就绪")
-            await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log)
+            await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log, dry_run=dry_run)
+            if dry_run:
+                return True
             # 等弹窗关闭/下一弹窗动画稳定，避免紧随其后的入口点击被过渡态吞掉
             await page.wait_for_timeout(800)
             return True
         if ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH):
             log("[main] 检测到奖励弹窗，先识别特征再关闭 X")
-            await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log)
+            await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log, dry_run=dry_run)
+            if dry_run:
+                log("[dry-run] 未实际点击，无法推进到主界面；停止等待主界面")
+                return False
             await page.wait_for_timeout(tick)
             waited += tick
             continue
@@ -242,21 +276,31 @@ async def wait_main_screen(page, ts, timeout_ms=45000, log=print,
             m = ts.find(shot, t, th)
             if m:
                 cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
-                await page.mouse.click(cx, cy)
-                log(f"[main] 关掉遮挡 {t} @({cx},{cy}) score={m['score']:.2f}")
+                if dry_run:
+                    log(f"[dry-run] 将点击 模板={t} @({cx},{cy}) score={m['score']:.2f}（关闭遮挡）")
+                else:
+                    await page.mouse.click(cx, cy)
+                    log(f"[main] 关掉遮挡 {t} @({cx},{cy}) score={m['score']:.2f}")
                 acted = True
                 break
+        if dry_run:
+            log("[dry-run] 未实际点击，无法推进界面状态；停止等待主界面")
+            return False
         await page.wait_for_timeout(tick)
         waited += tick
     log("[main] 等待主界面超时（继续）")
     return False
 
 
-async def run_steps(page, ts, steps, log=print, max_popup_rounds=REWARD_POPUP_MAX_ROUNDS):
+async def run_steps(page, ts, steps, log=print, max_popup_rounds=REWARD_POPUP_MAX_ROUNDS,
+                    dry_run=False):
     for st in steps:
-        cue = await dismiss_relogin_cuebox(page, ts, log=log)
+        cue = await dismiss_relogin_cuebox(page, ts, log=log, dry_run=dry_run)
         if cue and cue.get("handled"):
-            log("[cuebox] 重登录提示已处理（页面通常重载到扫码登录）；当前流程停止，需重新登录取新链接后重试")
+            if dry_run:
+                log("[dry-run] 检测到重登录提示（未实际点击）；演练流程停止")
+            else:
+                log("[cuebox] 重登录提示已处理（页面通常重载到扫码登录）；当前流程停止，需重新登录取新链接后重试")
             return False
         op = st.get("op", "click")
         tpl = st.get("template")
@@ -271,24 +315,30 @@ async def run_steps(page, ts, steps, log=print, max_popup_rounds=REWARD_POPUP_MA
             await wait_main_screen(
                 page, ts, timeout_ms=st.get("timeout", 45000), log=log,
                 max_popup_rounds=st.get("max_popup_rounds", max_popup_rounds),
+                dry_run=dry_run,
             )
             continue
         if op == "click_xy":
-            await page.mouse.click(int(st["x"]), int(st["y"]))
-            log(f"[click_xy] ({st['x']},{st['y']})")
-            await page.wait_for_timeout(st.get("after", 800))
+            if dry_run:
+                log(f"[dry-run] 将点击 坐标 @({st['x']},{st['y']})")
+            else:
+                await page.mouse.click(int(st["x"]), int(st["y"]))
+                log(f"[click_xy] ({st['x']},{st['y']})")
+                await page.wait_for_timeout(st.get("after", 800))
             continue
         if op == "click":
             ok = False
             for _ in range(int(st.get("retries", 1))):
-                if await click(page, ts, tpl, st.get("thresh"), st.get("scales", (1.0,)), log):
+                if await click(page, ts, tpl, st.get("thresh"), st.get("scales", (1.0,)), log, dry_run=dry_run):
                     ok = True
                     break
-                await page.wait_for_timeout(st.get("interval", 600))
+                if not dry_run:
+                    await page.wait_for_timeout(st.get("interval", 600))
             if not ok and st.get("required"):
                 log(f"[stop] 必需步骤失败: {tpl}")
                 return False
-            await page.wait_for_timeout(st.get("after", 800))
+            if not dry_run:
+                await page.wait_for_timeout(st.get("after", 800))
     return True
 
 

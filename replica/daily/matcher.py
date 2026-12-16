@@ -75,8 +75,8 @@ class TemplateSet:
         return best_name, best_m
 
 
-async def click(page, ts, name, thresh=None, scales=(1.0,), log=print):
-    """截图匹配 name 模板，命中则点击其中心。返回是否点到。"""
+async def click(page, ts, name, thresh=None, scales=(1.0,), log=print, dry_run=False):
+    """截图匹配 name 模板，命中则点击其中心。返回是否点到（dry_run 时只记录不点击）。"""
     if thresh is None:
         thresh = sim_threshold()
     shot = await screen.capture(page)
@@ -85,6 +85,9 @@ async def click(page, ts, name, thresh=None, scales=(1.0,), log=print):
         log(f"[miss] {name}（未达阈值 {thresh}）")
         return False
     cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+    if dry_run:
+        log(f"[dry-run] 将点击 模板={name} @({cx},{cy}) score={m['score']:.2f}")
+        return True
     await page.mouse.click(cx, cy)
     log(f"[click] {name} @({cx},{cy}) score={m['score']:.2f}")
     return True

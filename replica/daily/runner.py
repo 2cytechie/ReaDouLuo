@@ -53,7 +53,7 @@ async def entry_and_shot(link, out_path, headless=False, log=print):
 
 async def run(link, steps, pic_dir=None, headless=False, keep=False,
               ready_template=None, ready_timeout_ms=60000, thresh=None, end_shot=None,
-              max_popup_rounds=REWARD_POPUP_MAX_ROUNDS, log=print):
+              max_popup_rounds=REWARD_POPUP_MAX_ROUNDS, dry_run=False, log=print):
     if thresh is None:
         thresh = sim_threshold()
     ts = TemplateSet(pic_dir)
@@ -63,13 +63,16 @@ async def run(link, steps, pic_dir=None, headless=False, keep=False,
         ctx = await browser.new_context(viewport=_VIEW)
         page = await ctx.new_page()
         log(f"打开: {_safe(link)}")
+        if dry_run:
+            log("[dry-run] 演练模式：所有点击只记录将要点击的模板/坐标/分数，不实际点击")
         await page.goto(link, wait_until="domcontentloaded", timeout=40000)
         if ready_template:
             await wait_for(page, ts, ready_template, timeout_ms=ready_timeout_ms, thresh=thresh, log=log)
-        ok = await run_steps(page, ts, steps, log=log, max_popup_rounds=max_popup_rounds)
-        log("任务执行结束" + ("（成功）" if ok else "（中途停止）"))
+        ok = await run_steps(page, ts, steps, log=log, max_popup_rounds=max_popup_rounds, dry_run=dry_run)
+        log("任务执行结束" + ("（成功）" if ok else "（中途停止）") + (" [dry-run]" if dry_run else ""))
         if end_shot:
-            await page.wait_for_timeout(400)
+            if not dry_run:
+                await page.wait_for_timeout(400)
             img = await screen.capture(page)
             screen.save_image(end_shot, img)
             log(f"结束截图已保存: {end_shot}")
