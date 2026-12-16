@@ -62,7 +62,8 @@ def _cmd_daily(args):
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--ready", default="", help="等待该模板出现再开始（默认无）")
-    ap.add_argument("--thresh", type=float, default=0.75)
+    ap.add_argument("--thresh", type=float, default=None,
+                    help="默认模板匹配阈值（缺省读取 config.json 的 sim，未配置时为 0.85）")
     a = ap.parse_args(args)
 
     if a.list_tasks:

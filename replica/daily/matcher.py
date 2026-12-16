@@ -8,6 +8,7 @@ import os
 import cv2
 
 from . import screen
+from .config import sim_threshold
 
 PIC_DIR = os.path.normpath(
     os.path.join(os.path.dirname(__file__), "..", "..", "客户端", "pic")
@@ -45,7 +46,9 @@ class TemplateSet:
                 out.append(os.path.splitext(f)[0])
         return out
 
-    def find(self, screen_img, name, thresh=0.85, scales=(1.0,)):
+    def find(self, screen_img, name, thresh=None, scales=(1.0,)):
+        if thresh is None:
+            thresh = sim_threshold()
         tmpl = self.get(name)
         best = None
         for s in scales:
@@ -61,7 +64,9 @@ class TemplateSet:
             return best
         return None
 
-    def find_any(self, screen_img, names, thresh=0.85):
+    def find_any(self, screen_img, names, thresh=None):
+        if thresh is None:
+            thresh = sim_threshold()
         best_name, best_m = None, None
         for n in names:
             m = self.find(screen_img, n, thresh)
@@ -70,8 +75,10 @@ class TemplateSet:
         return best_name, best_m
 
 
-async def click(page, ts, name, thresh=0.85, scales=(1.0,), log=print):
+async def click(page, ts, name, thresh=None, scales=(1.0,), log=print):
     """截图匹配 name 模板，命中则点击其中心。返回是否点到。"""
+    if thresh is None:
+        thresh = sim_threshold()
     shot = await screen.capture(page)
     m = ts.find(shot, name, thresh, scales)
     if not m:
@@ -83,8 +90,10 @@ async def click(page, ts, name, thresh=0.85, scales=(1.0,), log=print):
     return True
 
 
-async def wait_for(page, ts, name, timeout_ms=30000, interval_ms=1000, thresh=0.85, log=print):
+async def wait_for(page, ts, name, timeout_ms=30000, interval_ms=1000, thresh=None, log=print):
     """轮询等待某模板出现。返回匹配结果或 None。"""
+    if thresh is None:
+        thresh = sim_threshold()
     waited = 0
     while waited <= timeout_ms:
         shot = await screen.capture(page)

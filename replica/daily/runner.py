@@ -5,6 +5,7 @@ import cv2
 from playwright.async_api import async_playwright
 
 from . import screen
+from .config import sim_threshold
 from .matcher import TemplateSet, wait_for
 from .tasks import ENTRY, run_steps
 
@@ -51,7 +52,9 @@ async def entry_and_shot(link, out_path, headless=False, log=print):
 
 
 async def run(link, steps, pic_dir=None, headless=False, keep=False,
-              ready_template=None, ready_timeout_ms=60000, thresh=0.85, end_shot=None, log=print):
+              ready_template=None, ready_timeout_ms=60000, thresh=None, end_shot=None, log=print):
+    if thresh is None:
+        thresh = sim_threshold()
     ts = TemplateSet(pic_dir)
     pw = await async_playwright().start()
     browser = await pw.chromium.launch(headless=headless)

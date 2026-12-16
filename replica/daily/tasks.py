@@ -11,6 +11,7 @@ step 结构：
 import re
 
 from . import screen
+from .config import sim_threshold
 from .matcher import click, wait_for
 
 
@@ -49,7 +50,7 @@ async def run_steps(page, ts, steps, log=print):
             continue
         if op == "wait_for":
             await wait_for(page, ts, tpl, timeout_ms=st.get("timeout", 15000),
-                           thresh=st.get("thresh", 0.85), log=log)
+                           thresh=st.get("thresh"), log=log)
             continue
         if op == "wait_main":
             await wait_main_screen(page, ts, timeout_ms=st.get("timeout", 45000), log=log)
@@ -62,7 +63,7 @@ async def run_steps(page, ts, steps, log=print):
         if op == "click":
             ok = False
             for _ in range(int(st.get("retries", 1))):
-                if await click(page, ts, tpl, st.get("thresh", 0.85), st.get("scales", (1.0,)), log):
+                if await click(page, ts, tpl, st.get("thresh"), st.get("scales", (1.0,)), log):
                     ok = True
                     break
                 await page.wait_for_timeout(st.get("interval", 600))
@@ -77,7 +78,7 @@ def steps_from_templates(names, after=800, retries=3):
     return [{"op": "click", "template": n, "retries": retries, "after": after} for n in names if n]
 
 
-def steps_from_clicks(tokens, after=1100, retries=3, thresh=0.80):
+def steps_from_clicks(tokens, after=1100, retries=3, thresh=None):
     """把 "模板名" 或 "@x,y" 混排解析成步骤。
 
     tokens 可以是 list，也可以是原始字符串；字符串用正则切分，
@@ -85,6 +86,8 @@ def steps_from_clicks(tokens, after=1100, retries=3, thresh=0.80):
     """
     if isinstance(tokens, str):
         tokens = re.findall(r"@-?\d+,-?\d+|[^,]+", tokens)
+    if thresh is None:
+        thresh = sim_threshold()
     out = []
     for t in tokens:
         t = (t or "").strip()
@@ -124,7 +127,7 @@ COORDS = {
     "拟态领取": (135, 377),     # score 0.80（主界面直接可领）
     "活跃礼盒关闭": (187, 430),  # 模板 关闭弹窗 0.74
     "武魂": (76, 503), "背包": (115, 499), "更多": (196, 500),
-    "猎魂森林": (14, 195), "斗魂场": (16, 262),
+    "猎魂森林": (14, 195), "斗魂场": (16, 295),
     # 活动福利面板：一级底部标签（返回/每日必做/限时活动/资源找回，3标签不滚动、坐标稳定）
     "活动_返回": (31, 460), "活动_每日必做": (85, 467),   # 每日必做 score 0.93
     "活动_限时活动": (139, 467), "活动_资源找回": (193, 467),
