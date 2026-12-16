@@ -1,0 +1,5 @@
+# 直连链接示例（脱敏，勿放真实 token）。
+# 每行一条；也支持多条“粘连”在同一行，replica/links_io.py 的 parse_links 会自动拆开并去重。
+# 用法： python -m replica.cli open --file links.example.txt --keep
+https://7tu7tu.com/dldl?gid=1002997&pid=7&token=<YOUR_TOKEN_1>
+https://7tu7tu.com/dldl?gid=1002997&pid=7&token=<YOUR_TOKEN_2>

@@ -1,0 +1,155 @@
+"""命令行：
+
+  python -m replica.cli catalog
+  python -m replica.cli open   <链接...> | --file links.txt  [--keep] [--headless]
+  python -m replica.cli daily  <链接> | --file 链接.txt  [--tasks 签到,邮件|all] [--click "a,@x,y"]
+                               [--list-tasks] [--calibrate main.png] [--shot s.png] [--keep] [--headless]
+  python -m replica.cli <platform> <account> <password> ...   # 账号登录抓 token（浏览器）
+"""
+import argparse
+import asyncio
+import json
+import pathlib
+import sys
+
+from .links import build_link, LINK_TYPES, DEFAULT_TYPE
+from .links_io import read_links
+
+
+def _cmd_catalog():
+    from .catalog import PLATFORM_CATALOG
+    from .platforms import PLATFORMS
+    print("== 可驱动平台 ==")
+    for k, v in PLATFORMS.items():
+        print(f"  {k:12} {v['name']:18} confidence={v['confidence']}")
+    print("\n== 全部目录 ==")
+    for k, v in PLATFORM_CATALOG.items():
+        print(f"  {k:12} {v.get('name',''):18} {v.get('login','')}")
+
+
+def _cmd_open(args):
+    from .open_links import open_links
+    ap = argparse.ArgumentParser(prog="open", description="按直连链接开窗（不需账号密码）")
+    ap.add_argument("links", nargs="*")
+    ap.add_argument("--file", help="从文件读取（支持粘连链接）")
+    ap.add_argument("--headless", action="store_true")
+    ap.add_argument("--keep", action="store_true")
+    a = ap.parse_args(args)
+    links = list(a.links)
+    if a.file:
+        links += read_links(a.file)
+    if not links:
+        print("没有提供链接")
+        return
+    asyncio.run(open_links(links, headless=a.headless, keep_open=a.keep))
+
+
+def _cmd_daily(args):
+    from .daily.runner import run, screenshot_only, entry_and_shot
+    from .daily.tasks import (DAILY_STEPS, ENTRY, build_daily_steps, build_free_daily,
+                              steps_from_clicks, TASK_CANDIDATES)
+    ap = argparse.ArgumentParser(prog="daily", description="开链接跑日常（图像匹配点击）")
+    ap.add_argument("link", nargs="?", default=None)
+    ap.add_argument("--file", help="从文件读取链接（取第一条）")
+    ap.add_argument("--tasks", help="任务名，逗号分隔；或 all")
+    ap.add_argument("--free-daily", action="store_true", help="跑免费日常(资源找回+拟态领取+每日必做免费项)")
+    ap.add_argument("--enter", action="store_true", help="先跑入口流程(进游戏)再执行 --click 步骤")
+    ap.add_argument("--list-tasks", action="store_true", help="列出候选任务步骤")
+    ap.add_argument("--click", help="逗号分隔点击步骤：模板名 或 @x,y")
+    ap.add_argument("--shot", help="仅截图（开链后）")
+    ap.add_argument("--calibrate", help="跑入口流程后截主界面图（校准用）")
+    ap.add_argument("--end-shot", help="步骤跑完后自动截图到该路径（验证用）")
+    ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--headless", action="store_true")
+    ap.add_argument("--ready", default="", help="等待该模板出现再开始（默认无）")
+    ap.add_argument("--thresh", type=float, default=0.75)
+    a = ap.parse_args(args)
+
+    if a.list_tasks:
+        for t in TASK_CANDIDATES:
+            print(f"  {t['name']:8} -> " + ", ".join(s if isinstance(s, str) else s.get("template", s.get("op")) for s in t["steps"]))
+        return
+
+    link = a.link
+    if not link and a.file:
+        ls = read_links(a.file)
+        link = ls[0] if ls else None
+    if not link:
+        print("需要 link 或 --file")
+        return
+
+    if a.calibrate:
+        asyncio.run(entry_and_shot(link, a.calibrate, headless=a.headless))
+        return
+    if a.shot:
+        asyncio.run(screenshot_only(link, a.shot, headless=a.headless))
+        return
+
+    if a.free_daily:
+        steps = build_free_daily()
+    elif a.click:
+        steps = steps_from_clicks(a.click)
+        if a.enter:
+            steps = list(ENTRY) + steps
+    elif a.tasks:
+        if a.tasks.strip().lower() == "all":
+            steps = build_daily_steps(None)
+        else:
+            steps = build_daily_steps([x.strip() for x in a.tasks.split(",") if x.strip()])
+        if a.enter:
+            steps = list(ENTRY) + steps
+    else:
+        steps = DAILY_STEPS
+
+    asyncio.run(run(link, steps, headless=a.headless, keep=a.keep,
+                    ready_template=a.ready or None, thresh=a.thresh,
+                    end_shot=a.end_shot))
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv:
+        print(__doc__)
+        return
+    cmd = argv[0]
+    if cmd in ("catalog", "list", "platforms"):
+        _cmd_catalog()
+        return
+    if cmd == "open":
+        _cmd_open(argv[1:])
+        return
+    if cmd == "daily":
+        _cmd_daily(argv[1:])
+        return
+
+    # 账号登录抓 token
+    from .browser_capture import capture
+    from .platforms import get
+    ap = argparse.ArgumentParser(description="账号登录抓 token（浏览器）")
+    ap.add_argument("platform")
+    ap.add_argument("account")
+    ap.add_argument("password")
+    ap.add_argument("--gid", default=None)
+    ap.add_argument("--small", default=None)
+    ap.add_argument("--type", default=None, choices=list(LINK_TYPES))
+    ap.add_argument("--headless", action="store_true")
+    ap.add_argument("--debug", action="store_true")
+    args = ap.parse_args(argv)
+    cfg = get(args.platform)
+    res = asyncio.run(capture(args.platform, args.account, args.password,
+                              gid=args.gid, small_account=args.small,
+                              headless=args.headless, debug=args.debug))
+    shown = {k: ("<略>" if k in ("raw", "_diag") else v) for k, v in res.items()}
+    print(json.dumps(shown, ensure_ascii=False, indent=2))
+    if args.debug and res.get("_diag"):
+        p = pathlib.Path(f"replica/_probe_{args.platform}.json")
+        p.write_text(json.dumps(res["_diag"], ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"诊断已写入 {p}")
+    lt = args.type or cfg.get("link_type") or DEFAULT_TYPE
+    if res.get("token"):
+        print(build_link(lt, token=res["token"], time=res.get("time"), sign=res.get("sign"),
+                         gid=res.get("gid") or "", pid=res.get("pid") or ""))
+
+
+if __name__ == "__main__":
+    main()

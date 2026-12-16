@@ -1,0 +1,98 @@
+"""模板匹配与点击。
+
+模板来自 客户端/pic（默认 273×519 窗口下截取的按钮小图）。
+find() 用 cv2.TM_CCOEFF_NORMED，返回最佳匹配位置与得分；click() 命中后按中心点点击。
+"""
+import os
+
+import cv2
+
+from . import screen
+
+PIC_DIR = os.path.normpath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "客户端", "pic")
+)
+
+
+class TemplateSet:
+    def __init__(self, pic_dir=None):
+        self.dir = pic_dir or PIC_DIR
+        self._cache = {}
+
+    def _path(self, name):
+        for ext in ("", ".bmp", ".png"):
+            p = os.path.join(self.dir, name + ext)
+            if os.path.exists(p):
+                return p
+        return None
+
+    def get(self, name):
+        if name in self._cache:
+            return self._cache[name]
+        p = self._path(name)
+        if not p:
+            raise FileNotFoundError(f"模板不存在: {name!r} 于 {self.dir}")
+        img = screen.load_image(p)
+        if img is None:
+            raise ValueError(f"模板解码失败: {p}")
+        self._cache[name] = img
+        return img
+
+    def names(self):
+        out = []
+        for f in sorted(os.listdir(self.dir)):
+            if f.lower().endswith((".bmp", ".png")):
+                out.append(os.path.splitext(f)[0])
+        return out
+
+    def find(self, screen_img, name, thresh=0.85, scales=(1.0,)):
+        tmpl = self.get(name)
+        best = None
+        for s in scales:
+            t = tmpl if s == 1.0 else cv2.resize(tmpl, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+            if t.shape[0] > screen_img.shape[0] or t.shape[1] > screen_img.shape[1]:
+                continue
+            res = cv2.matchTemplate(screen_img, t, cv2.TM_CCOEFF_NORMED)
+            _, maxv, _, maxl = cv2.minMaxLoc(res)
+            if best is None or maxv > best["score"]:
+                best = {"score": float(maxv), "x": int(maxl[0]), "y": int(maxl[1]),
+                        "w": int(t.shape[1]), "h": int(t.shape[0]), "scale": s}
+        if best and best["score"] >= thresh:
+            return best
+        return None
+
+    def find_any(self, screen_img, names, thresh=0.85):
+        best_name, best_m = None, None
+        for n in names:
+            m = self.find(screen_img, n, thresh)
+            if m and (best_m is None or m["score"] > best_m["score"]):
+                best_name, best_m = n, m
+        return best_name, best_m
+
+
+async def click(page, ts, name, thresh=0.85, scales=(1.0,), log=print):
+    """截图匹配 name 模板，命中则点击其中心。返回是否点到。"""
+    shot = await screen.capture(page)
+    m = ts.find(shot, name, thresh, scales)
+    if not m:
+        log(f"[miss] {name}（未达阈值 {thresh}）")
+        return False
+    cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+    await page.mouse.click(cx, cy)
+    log(f"[click] {name} @({cx},{cy}) score={m['score']:.2f}")
+    return True
+
+
+async def wait_for(page, ts, name, timeout_ms=30000, interval_ms=1000, thresh=0.85, log=print):
+    """轮询等待某模板出现。返回匹配结果或 None。"""
+    waited = 0
+    while waited <= timeout_ms:
+        shot = await screen.capture(page)
+        m = ts.find(shot, name, thresh)
+        if m:
+            log(f"[ready] {name} 出现 score={m['score']:.2f}")
+            return m
+        await page.wait_for_timeout(interval_ms)
+        waited += interval_ms
+    log(f"[timeout] 等待 {name} 超时")
+    return None
