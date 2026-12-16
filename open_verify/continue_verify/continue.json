@@ -1,0 +1,334 @@
+{
+ "entry_click_opened": true,
+ "daytask_back": {
+  "score": 0.91,
+  "cx": 31,
+  "cy": 460,
+  "hit": true
+ },
+ "panels_after_daytask_back": [
+  "X5_SmallChat",
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MainBottom",
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_CommonHintBox"
+ ],
+ "activity_entry": {
+  "score": 0.938,
+  "cx": 256,
+  "cy": 166,
+  "hit": true
+ },
+ "panels_activity": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_SignView"
+ ],
+ "activity_initial_matches": {
+  "返回": {
+   "score": 0.91,
+   "cx": 31,
+   "cy": 460,
+   "hit": true
+  },
+  "关闭3": {
+   "score": 0.897,
+   "cx": 254,
+   "cy": 35,
+   "hit": true
+  },
+  "每日必做": {
+   "score": 0.511,
+   "cx": 203,
+   "cy": 495,
+   "hit": false
+  },
+  "摇钱树": {
+   "score": 0.82,
+   "cx": 129,
+   "cy": 467,
+   "hit": true
+  },
+  "特训": {
+   "score": 0.779,
+   "cx": 179,
+   "cy": 468,
+   "hit": true
+  },
+  "签到": {
+   "score": 0.82,
+   "cx": 222,
+   "cy": 465,
+   "hit": true
+  }
+ },
+ "tab_摇钱树": {
+  "match": {
+   "score": 0.345,
+   "cx": 125,
+   "cy": 479,
+   "hit": false
+  },
+  "clicked": false
+ },
+ "tab_签到": {
+  "match": {
+   "score": 0.82,
+   "cx": 222,
+   "cy": 465,
+   "hit": true
+  },
+  "clicked": true,
+  "panels": [
+   "X5_KeepOnlineRewardEffectPanel",
+   "X5_GameMenu",
+   "X5_TransJobTopPanel",
+   "X5_FirstPayTopPanel",
+   "X5_SignView"
+  ],
+  "matches": {
+   "返回": {
+    "score": 0.91,
+    "cx": 31,
+    "cy": 460,
+    "hit": true
+   },
+   "关闭3": {
+    "score": 0.897,
+    "cx": 254,
+    "cy": 35,
+    "hit": true
+   },
+   "摇钱树": {
+    "score": 0.82,
+    "cx": 129,
+    "cy": 467,
+    "hit": true
+   },
+   "特训": {
+    "score": 0.779,
+    "cx": 179,
+    "cy": 468,
+    "hit": true
+   },
+   "签到": {
+    "score": 0.82,
+    "cx": 222,
+    "cy": 465,
+    "hit": true
+   },
+   "每日必做": {
+    "score": 0.511,
+    "cx": 203,
+    "cy": 495,
+    "hit": false
+   }
+  }
+ },
+ "tab_特训": {
+  "match": {
+   "score": 0.779,
+   "cx": 179,
+   "cy": 468,
+   "hit": true
+  },
+  "clicked": true,
+  "panels": [
+   "X5_KeepOnlineRewardEffectPanel",
+   "X5_GameMenu",
+   "X5_TransJobTopPanel",
+   "X5_FirstPayTopPanel",
+   "X5_QuickBattlePanel"
+  ],
+  "matches": {
+   "返回": {
+    "score": 0.91,
+    "cx": 31,
+    "cy": 460,
+    "hit": true
+   },
+   "关闭3": {
+    "score": 0.897,
+    "cx": 254,
+    "cy": 35,
+    "hit": true
+   },
+   "摇钱树": {
+    "score": 0.82,
+    "cx": 129,
+    "cy": 467,
+    "hit": true
+   },
+   "特训": {
+    "score": 0.792,
+    "cx": 179,
+    "cy": 468,
+    "hit": true
+   },
+   "签到": {
+    "score": 0.873,
+    "cx": 222,
+    "cy": 465,
+    "hit": true
+   },
+   "每日必做": {
+    "score": 0.511,
+    "cx": 157,
+    "cy": 495,
+    "hit": false
+   }
+  }
+ },
+ "panels_after_activity_close": [
+  "X5_SmallChat",
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MainBottom",
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_CommonHintBox"
+ ],
+ "entry2_opened": true,
+ "panels_recover": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_Recover"
+ ],
+ "recover_matches": {
+  "返回": {
+   "score": 0.91,
+   "cx": 31,
+   "cy": 460,
+   "hit": true
+  },
+  "关闭3": {
+   "score": 0.897,
+   "cx": 254,
+   "cy": 35,
+   "hit": true
+  },
+  "每日必做": {
+   "score": 0.934,
+   "cx": 85,
+   "cy": 467,
+   "hit": true
+  },
+  "限时活动": {
+   "score": 1.0,
+   "cx": 132,
+   "cy": 467,
+   "hit": true
+  },
+  "资源找回": {
+   "score": 0.991,
+   "cx": 176,
+   "cy": 467,
+   "hit": true
+  }
+ },
+ "panels_after_recover_back": [
+  "X5_SmallChat",
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MainBottom",
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_CommonHintBox"
+ ],
+ "cuebox_triggered": false,
+ "clicks": [
+  {
+   "label": "ENTRY:点击返回:0.759",
+   "x": 136,
+   "y": 478,
+   "t": 13.0
+  },
+  {
+   "label": "ENTRY:同意协议:0.48",
+   "x": 44,
+   "y": 403,
+   "t": 15.11
+  },
+  {
+   "label": "ENTRY:进入游戏:0.617",
+   "x": 137,
+   "y": 374,
+   "t": 16.1
+  },
+  {
+   "label": "DAYTASK_ENTRY_EDGE",
+   "x": 16,
+   "y": 150,
+   "t": 31.06
+  },
+  {
+   "label": "DAYTASK:返回:0.91",
+   "x": 31,
+   "y": 460,
+   "t": 33.3
+  },
+  {
+   "label": "活动福利:0.938",
+   "x": 256,
+   "y": 166,
+   "t": 42.36
+  },
+  {
+   "label": "ACT_TAB:签到:0.82",
+   "x": 222,
+   "y": 465,
+   "t": 45.08
+  },
+  {
+   "label": "ACT_TAB:特训:0.779",
+   "x": 179,
+   "y": 468,
+   "t": 47.17
+  },
+  {
+   "label": "活动面板关闭:0.897",
+   "x": 254,
+   "y": 35,
+   "t": 49.23
+  },
+  {
+   "label": "DAYTASK_ENTRY_EDGE_recover",
+   "x": 16,
+   "y": 150,
+   "t": 58.08
+  },
+  {
+   "label": "资源找回:1.0",
+   "x": 176,
+   "y": 467,
+   "t": 58.77
+  },
+  {
+   "label": "RECOVER:返回:0.91",
+   "x": 31,
+   "y": 460,
+   "t": 61.29
+  },
+  {
+   "label": "DAYTASK_ENTRY_EDGE_cuebox",
+   "x": 16,
+   "y": 150,
+   "t": 70.38
+  },
+  {
+   "label": "资源找回复进:1.0",
+   "x": 176,
+   "y": 467,
+   "t": 71.08
+  }
+ ]
+}

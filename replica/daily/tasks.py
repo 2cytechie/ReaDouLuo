@@ -19,6 +19,26 @@ REWARD_POPUP_FEATURE = "使用2"      # 奖励弹窗的黄色「使用」按钮�
 REWARD_POPUP_FEATURE_THRESH = 0.55
 REWARD_POPUP_CLOSE_TPL = "奖励弹窗X"   # 奖励弹窗右上角 X（从实跑截图裁出）
 REWARD_POPUP_CLOSE_THRESH = 0.80
+RELOGIN_CUEBOX_TPL = "重登录确定"      # X5_CueBox「帐号已在其它地方登录」的确定按钮（66×24）
+RELOGIN_CUEBOX_THRESH = 0.80
+# 7tu7tu 左侧悬浮按钮 #vspBox 实测 rect=(0, 155.7, 30, 28)，覆盖主界面任务入口中心
+# (16,163)；改点其上方 (16,150)（元素顶层为 canvas）可正常打开 X5_DayTaskPanel。
+DAYTASK_ENTRY_POINT = (16, 150)
+
+
+async def dismiss_relogin_cuebox(page, ts, log=print):
+    """检测并关闭 X5_CueBox「帐号已在其它地方登录」提示（不点取消）。
+    实测：重登录确定 在两张 CueBox 截图均 1.000 @(136,292)，非 CueBox 截图 ≤0.656；
+    点击确定后提示消失且页面重载到扫码登录页（window.Laya 消失），需重新走 ENTRY。"""
+    shot = await screen.capture(page)
+    m = ts.find(shot, RELOGIN_CUEBOX_TPL, RELOGIN_CUEBOX_THRESH)
+    if not m:
+        return False
+    cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+    await page.mouse.click(cx, cy)
+    log(f"[cuebox] 关闭重登录提示 @({cx},{cy}) score={m['score']:.2f}（页面将重载到扫码登录）")
+    await page.wait_for_timeout(1800)
+    return True
 
 
 async def close_reward_popups(page, ts, max_rounds=5, log=print):
@@ -152,9 +172,9 @@ ENTRY = [
     {"op": "wait_main", "timeout": 45000},
 ]
 
-# 主界面 → 活动福利面板（实测：活动福利打开的是可横向滚动的活动子面板，
-# 通常为「签到/特训」页，并不含「每日必做」标签——实测 活动福利 面板上
-# 每日必做 仅 0.586 不命中；「每日必做/限时活动/资源找回」在独立的 DayTaskPanel）
+# 主界面 → 活动福利面板（实测：活动福利打开 X5_SignView 签到页，底部为可横向滚动的
+# 活动子标签「摇钱树/特训/签到」等，并不含「每日必做」——实测 活动福利 面板上
+# 每日必做 仅 ~0.52~0.59 不命中；「每日必做/限时活动/资源找回」在独立的 DayTaskPanel）
 OPEN_DAILY = [
     {"op": "click", "template": "关闭弹窗", "thresh": 0.65, "retries": 2, "after": 600, "required": False},
     {"op": "click", "template": "活动福利", "thresh": 0.8, "retries": 3, "after": 1500, "required": True},
@@ -175,25 +195,32 @@ COORDS = {
     # 奖励弹窗（先识别 使用2 0.616 @(135,336)，再点右上角 X 关闭）
     "奖励弹窗X": (170, 263),   # 模板 奖励弹窗X，多截图 0.92~1.00
     "奖励弹窗_使用": (135, 336),  # 模板 使用2 0.616（只识别，不点击）
-    # 活动福利面板（底部为可横向滚动的活动子标签；实测打开多为签到/特训页）
+    # 活动福利面板（初始打开 X5_SignView 签到页；底部为可横向滚动的活动子标签）
     "活动_返回": (31, 460),    # 返回 0.910
-    "活动_摇钱树": (129, 467),  # 0.820（仅命中，点击未验证）
-    "活动_特训": (179, 468),   # 0.779（仅命中，点击未验证）
-    "活动_签到": (222, 465),   # 0.820（仅命中，点击未验证）
+    "活动_摇钱树": (129, 467),  # 0.820；点击→X5_MoneyTree 已验证（页面内招财进宝未点）
+    "活动_特训": (179, 468),   # 0.779~0.792；点击→X5_QuickBattlePanel 已验证（未点特训按钮）
+    "活动_签到": (222, 465),   # 0.820~0.873；点击→X5_SignView 已验证（未点领取）
+    "活动_关闭": (254, 35),    # 关闭3 0.897；点击关闭活动面板回主界面 已验证
     # DayTaskPanel（独立面板，内部 tagLayer: taskDay/taskAct/recover）
-    # ⚠️ 主界面入口按钮 id=1018/type=64 @(16,163) 在 headless 被 7tu7tu 悬浮条遮挡，
-    #    鼠标点击入口未验证；以下坐标均在该面板打开后实测（仅导航，不点领取/找回）
-    "任务_返回": (31, 460),    # 返回 0.910
-    "任务_每日必做": (85, 467),  # 每日必做 0.934~0.941
-    "任务_限时活动": (132, 467),  # 模板 限时活动 1.000（鼠标点击未验证）
-    "任务_资源找回": (176, 467),  # 模板 资源找回 0.991~1.000；点击打开 X5_Recover 已验证
+    # 主界面任务入口 id=1018/type=64：7tu7tu #vspBox rect=(0,155.7,30,28) 盖住中心
+    # (16,163)；改点 (16,150) 顶层为 canvas，三会话共 6/6 次点击均打开 X5_DayTaskPanel。
+    "任务入口": DAYTASK_ENTRY_POINT,
+    "任务_返回": (31, 460),    # 0.910；点后关闭 DayTaskPanel 回主界面 已验证
+    "任务_每日必做": (85, 467),  # 每日必做 0.934~0.941（面板默认页；切回点击未干净复验）
+    "任务_限时活动": (132, 467),  # 限时活动 1.000；点击后停留在 X5_DayTaskPanel 切到限时活动页 已验证
+    "任务_资源找回": (176, 467),  # 资源找回 0.991~1.000；点击打开 X5_Recover 已验证
+    "找回_返回": (31, 460),    # 返回 0.910；X5_Recover 内点击关闭面板回主界面 已验证
+    # X5_CueBox「帐号已在其它地方登录」提示的确定按钮（模板 重登录确定，点后重载回扫码登录）
+    "重登录_确定": (136, 292),
     # 面板右上角关闭（各弹窗通用）
     "面板关闭": (254, 35),      # 模板 关闭3 0.897~0.90
 }
 
 # 活动福利面板底部子标签（横向滚动；实测可见时中心坐标）
 ACTIVITY_TABS = {"摇钱树": (129, 467), "特训": (179, 468), "签到": (222, 465)}
-# DayTaskPanel 底部一级标签（3 标签固定不滚动）
+# 活动子标签点击后实际打开的运行时面板（只读探查 panel 名）
+ACTIVITY_TAB_VIEWS = {"签到": "X5_SignView", "摇钱树": "X5_MoneyTree", "特训": "X5_QuickBattlePanel"}
+# DayTaskPanel 底部一级标签（3 标签固定不滚动；资源找回打开 X5_Recover）
 DAYTASK_TABS = {"每日必做": (85, 467), "限时活动": (132, 467), "资源找回": (176, 467)}
 # 活动福利内部 tagLayer 子节点运行时名（只读探查所得）
 ACTIVITY_TAGLAYER_NAMES = ["POSEIDON_PAVILION", "moneyTree", "QUICK_FIGHT", "signIn", "SOULMASTER_NOTE1", "activateCode"]
@@ -258,21 +285,23 @@ MAIN_FREE = [
 
 
 def resource_reclaim_steps():
-    """资源找回导航（仅导航，绝不点「找回」）。
+    """资源找回完整导航（仅导航，绝不点「找回」）。
 
-    已验证：
-      - DayTaskPanel 底部「资源找回」模板 0.991~1.000 @(176,467)，
-        点击后打开 X5_Recover 面板（截图见 open_verify/recover/recover_panel.png）。
-      - 资源找回不是活动福利面板的子标签；活动福利 面板上「资源找回」不命中。
-    未验证（故不写入步骤）：
-      - 主界面进入 DayTaskPanel 的鼠标入口 (16,163)：headless 下被左侧 7tu7tu
-        悬浮工具条遮挡，仅通过控制器 openTaskBox(0) 验证过面板内部。
-      - X5_Recover 内「找回」按钮坐标/确认流程（会消耗活跃值，只读原则禁止点击）。
-      - 从 X5_Recover 返回 DayTaskPanel 的「返回」点击（复验时会话出现重新登录提示）。
-    调用前提：DayTaskPanel 已打开。
+    实测已验证（open_verify/continue_verify/）：
+
+    1. 主界面点 (16,150)（避让 7tu7tu #vspBox (0,155.7,30,28)，原中心 (16,163) 被遮挡）
+       → 打开 X5_DayTaskPanel（6/6 次成功）；
+    2. 点底部「资源找回」模板 0.991~1.000 @(176,467) → 打开 X5_Recover；
+    3. 点「返回」0.910 @(31,460) → 关闭 X5_Recover/DayTaskPanel 回主界面。
+
+    未验证（故不写入步骤）：X5_Recover 内「找回」按钮坐标/确认流程（消耗活跃值，
+    只读原则禁止点击）。若被踢号出现 X5_CueBox 重登录提示，调用
+    dismiss_relogin_cuebox() 点确定后页面会重载回扫码登录页，需重新走 ENTRY。
     """
     return [
+        {"op": "click_xy", "x": DAYTASK_ENTRY_POINT[0], "y": DAYTASK_ENTRY_POINT[1], "after": 2200},
         {"op": "click", "template": "资源找回", "thresh": 0.85, "retries": 2, "after": 2400, "required": True},
+        {"op": "click", "template": "返回", "thresh": 0.70, "retries": 2, "after": 1200, "required": False},
     ]
 
 
@@ -282,7 +311,9 @@ def daily_free_steps():
     注：实测「活动福利」打开的是活动子面板（内部 tagLayer: POSEIDON_PAVILION/moneyTree/
     QUICK_FIGHT/signIn/SOULMASTER_NOTE1/activateCode，可见 摇钱树/特训/签到 等，
     横向滚动后可见 特训/签到/成就任务/邀请码）；「每日必做」不在此面板。
-    ⚠️ 活动面板内 摇钱树→免费招财 全链路点击尚未验证（摇钱树模板仅实测 0.820 未点）。"""
+    注：活动面板子标签点击已验证（摇钱树→X5_MoneyTree、特训→X5_QuickBattlePanel、
+    签到→X5_SignView）；但 摇钱树页内实际显示「招财进宝」按钮，
+    ⚠️ 「免费招财」按钮是否存在/命中以及领取点击本次只读验证未点、未验证。"""
     return [
         {"op": "click", "template": "活动福利", "thresh": 0.85, "retries": 3, "after": 1400, "required": True},
         {"op": "click", "template": "摇钱树",   "thresh": 0.80, "retries": 2, "after": 1000, "required": False},

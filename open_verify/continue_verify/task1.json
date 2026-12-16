@@ -1,0 +1,63 @@
+{
+ "chosen_entry_point": [
+  16,
+  150
+ ],
+ "panels_before": [
+  "X5_SmallChat",
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MainBottom",
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_CommonHintBox"
+ ],
+ "entry_click_opened": true,
+ "panels_after_entry": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_DayTaskPanel"
+ ],
+ "panels_after_limit": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_DayTaskPanel"
+ ],
+ "clicks": [
+  {
+   "label": "ENTRY:点击返回:0.759",
+   "x": 136,
+   "y": 478,
+   "t": 13.0
+  },
+  {
+   "label": "ENTRY:同意协议:0.48",
+   "x": 44,
+   "y": 403,
+   "t": 15.1
+  },
+  {
+   "label": "ENTRY:进入游戏:0.617",
+   "x": 137,
+   "y": 374,
+   "t": 16.09
+  },
+  {
+   "label": "DAYTASK_ENTRY_EDGE",
+   "x": 16,
+   "y": 150,
+   "t": 31.41
+  },
+  {
+   "label": "限时活动:1.0",
+   "x": 132,
+   "y": 467,
+   "t": 33.76
+  }
+ ]
+}
