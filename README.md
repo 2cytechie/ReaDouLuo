@@ -16,10 +16,18 @@ python -m playwright install chromium
 python -m replica.cli catalog                     # 看平台目录/可驱动平台
 python -m replica.cli open --file 链接.txt --keep  # 打开直连链接
 python -m replica.cli daily --file 链接.txt --calibrate out.png   # 日常：验证自动进游戏
+python -m replica.cli daily --file 链接.txt --headless --enter \
+  --max-popup-rounds 10 --click "@16,150" --end-shot out.png       # 只读：进游戏→关弹窗→打开DayTaskPanel截图
+python -m replica.daily.selfcheck -v              # 离线回归：py_compile/模板可加载/坐标范围
 ```
 
-> ⚠️ 日常的模板图片（`客户端/pic` 的 95 张 bmp）**不在此仓库**（游戏素材+体积）。请自备，
+> ⚠️ 日常的模板图片（`客户端/pic`）**不在此仓库**（游戏素材+体积）。请自备，
 > 或改 `replica/daily/matcher.py` 的 `PIC_DIR`。详见 [HANDOFF.md](HANDOFF.md) §2 / §11。
+>
+> `replica.daily.selfcheck` 是离线回归检查（不启动浏览器/不联网）：检查 py_compile、模板可加载、
+> 步骤引用模板存在、坐标在 273×519 范围内。改动 `replica/daily/` 后请先跑一遍。
+> 实跑只读验证记录见 [docs/11-实跑验证记录.md](docs/11-实跑验证记录.md)，
+> 明早交接与一键命令见 [docs/12-早间交接清单.md](docs/12-早间交接清单.md)。
 
 ## 文档
 

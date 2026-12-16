@@ -19,71 +19,221 @@ REWARD_POPUP_FEATURE = "使用2"      # 奖励弹窗的黄色「使用」按钮�
 REWARD_POPUP_FEATURE_THRESH = 0.55
 REWARD_POPUP_CLOSE_TPL = "奖励弹窗X"   # 奖励弹窗右上角 X（从实跑截图裁出）
 REWARD_POPUP_CLOSE_THRESH = 0.80
+REWARD_POPUP_MAX_ROUNDS = 10          # 默认最大关闭轮次（CLI: --max-popup-rounds）
+REWARD_POPUP_SETTLE_CHECKS = 2        # 连续 N 次无弹窗特征才视为清空稳定
+REWARD_POPUP_SETTLE_MS = 500
+REWARD_POPUP_CLICK_WAIT_MS = 900
 RELOGIN_CUEBOX_TPL = "重登录确定"      # X5_CueBox「帐号已在其它地方登录」的确定按钮（66×24）
 RELOGIN_CUEBOX_THRESH = 0.80
+RELOGIN_CUEBOX_ACTIONS = ("confirm", "cancel")
 # 7tu7tu 左侧悬浮按钮 #vspBox 实测 rect=(0, 155.7, 30, 28)，覆盖主界面任务入口中心
 # (16,163)；改点其上方 (16,150)（元素顶层为 canvas）可正常打开 X5_DayTaskPanel。
 DAYTASK_ENTRY_POINT = (16, 150)
 
+# 只读 Laya 树：识别 X5_CueBox 当前真正可见的控件（用于「确定/取消/本次在线不再提示」）。
+# 实测当前「帐号已在其它地方登录」变体只渲染可见「确定」；「取消」「本次在线不再提示」
+# 节点在树里存在但 visible=false，不可点击。若其他变体渲染出它们，本函数可定位其屏幕坐标。
+JS_CUEBOX_VISIBLE = r"""() => {
+  try {
+    const L = window.Laya;
+    if (!L || !L.stage) return {laya: false};
+    const seen = new Set(); let box = null;
+    const find = (n, d, vis) => {
+      if (!n || seen.has(n) || d > 14 || box) return; seen.add(n);
+      let v = vis; try { if (n.visible === false) v = false; } catch(e) {}
+      let uf = ''; try { uf = n._uiFileName || ''; } catch(e) {}
+      if (v && uf === 'X5_CueBox') { box = n; return; }
+      let ch = null; try { ch = n._childs || null; } catch(e) {}
+      if (ch) for (const c of ch) find(c, d+1, v);
+    };
+    find(L.stage, 0, true);
+    if (!box) return {laya: true, box: false};
+    let root = box; while (root.parent && root.parent !== L.stage) root = root.parent;
+    const scale = (window.innerWidth || 273) / (root.width || 576);
+    const nodes = [];
+    const walk = (n, d, vis, px, py) => {
+      if (!n || d > 14) return;
+      let v = vis; try { if (n.visible === false) v = false; } catch(e) {}
+      const nx = px + (n.x || 0), ny = py + (n.y || 0);
+      const w = (n.width || 0) * scale, h = (n.height || 0) * scale;
+      const cx = (nx + (n.width || 0) / 2) * scale, cy = (ny + (n.height || 0) / 2) * scale;
+      let t = ''; try { if (typeof n.text === 'string') t = n.text; } catch(e) {}
+      let nm = ''; try { nm = n.name || ''; } catch(e) {}
+      if (v) nodes.push({name: nm, text: t, s: t.replace(/\s+/g, ''), w: Math.round(w), h: Math.round(h),
+        x: Math.round(cx), y: Math.round(cy), lx: Math.round(nx*scale), ty: Math.round(ny*scale), d: d});
+      let ch = null; try { ch = n._childs || null; } catch(e) {}
+      if (ch) for (const c of ch) walk(c, d+1, v, nx, ny);
+    };
+    walk(box, 0, true, 0, 0);
+    const norm = (s) => (s || '').replace(/\s+/g, '');
+    let confirm = null, cancel = null, rememberText = null, rememberBox = null;
+    for (const nd of nodes) {
+      const s = norm(nd.text);
+      if (s === '确定' || s === '确认' || nd.name === 'confirmBtn') {
+        if (!confirm || nd.name === 'confirmBtn') confirm = {x: nd.x, y: nd.y, w: nd.w, h: nd.h, text: nd.text, name: nd.name};
+      }
+      if (s === '取消') cancel = {x: nd.x, y: nd.y, w: nd.w, h: nd.h, text: nd.text, name: nd.name};
+      if (s.indexOf('本次在线不再提示') >= 0) rememberText = nd;
+    }
+    if (rememberText) {
+      let best = null, bestD = 1e9;
+      for (const nd of nodes) {
+        if (nd === rememberText) continue;
+        if (Math.abs(nd.y - rememberText.y) > 8) continue;
+        if (nd.x >= rememberText.x) continue;
+        if (nd.w > 30 || nd.h > 30 || nd.w <= 0 || nd.h <= 0) continue;
+        const d = Math.abs(rememberText.x - nd.x);
+        if (d < 80 && d < bestD) { bestD = d; best = nd; }
+      }
+      rememberBox = best ? {x: best.x, y: best.y, w: best.w, h: best.h, box: true}
+                         : {x: rememberText.x, y: rememberText.y, w: rememberText.w, h: rememberText.h, box: false};
+    }
+    return {laya: true, box: true, controls: {
+      confirm: confirm, cancel: cancel, remember: rememberBox,
+      rememberText: rememberText ? {x: rememberText.x, y: rememberText.y, w: rememberText.w, h: rememberText.h} : null
+    }};
+  } catch(e) { return {laya: false, err: String(e)}; }
+}"""
 
-async def dismiss_relogin_cuebox(page, ts, log=print):
-    """检测并关闭 X5_CueBox「帐号已在其它地方登录」提示（不点取消）。
-    实测：重登录确定 在两张 CueBox 截图均 1.000 @(136,292)，非 CueBox 截图 ≤0.656；
-    点击确定后提示消失且页面重载到扫码登录页（window.Laya 消失），需重新走 ENTRY。"""
+
+async def _cuebox_visible(page):
+    try:
+        return await page.evaluate(JS_CUEBOX_VISIBLE)
+    except Exception:
+        return {"laya": False}
+
+
+async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log=print):
+    """识别并处理 X5_CueBox 重登录提示（只导航/关提示，不点任何游戏消耗按钮）。
+
+    - 可见控件通过只读 Laya 树识别：确定 / 取消 / 本次在线不再提示（含复选框）；
+    - 实测当前「帐号已在其它地方登录」变体只渲染「确定」，「取消」「本次在线不再提示」
+      节点 visible=false（不可见、未验证点击行为）；此时 action="cancel" 会记录原因并回退「确定」；
+    - remember=True 且「本次在线不再提示」可见时先点该复选框（其他变体行为未验证）；
+    - 运行时不可用时回退到图像模板 `重登录确定`（阈值 0.80）。
+    实测点「确定」后提示消失且页面重载到扫码登录页，需重新走 ENTRY。
+    返回 {handled, method, action_used, clicked, controls_visible, ...} 或 None（无提示）。
+    """
+    if action not in RELOGIN_CUEBOX_ACTIONS:
+        action = "confirm"
+    info = await _cuebox_visible(page)
+    if isinstance(info, dict) and info.get("box"):
+        controls = info.get("controls") or {}
+        confirm = controls.get("confirm")
+        cancel = controls.get("cancel")
+        remember_ctl = controls.get("remember")
+        log(f"[cuebox] 可见控件: confirm={bool(confirm)} cancel={bool(cancel)} remember={bool(remember_ctl)}")
+        remember_clicked = None
+        if remember and remember_ctl:
+            rx, ry = int(remember_ctl["x"]), int(remember_ctl["y"])
+            await page.mouse.click(rx, ry)
+            remember_clicked = [rx, ry]
+            log(f"[cuebox] 点击「本次在线不再提示」@({rx},{ry})"
+                + ("" if remember_ctl.get("box") else "（未定位到独立复选框，点击标签中心）"))
+            await page.wait_for_timeout(400)
+        target = None
+        if action == "cancel":
+            if cancel:
+                target = ("取消", cancel)
+            else:
+                log("[cuebox] 请求取消但「取消」不可见（当前变体未渲染），回退「确定」")
+        if target is None:
+            if confirm:
+                target = ("确定", confirm)
+            elif cancel:
+                target = ("取消", cancel)
+        if target is None:
+            log("[cuebox] 未找到可见的确定/取消控件，尝试图像模板回退")
+        else:
+            label, ctl = target
+            cx, cy = int(ctl["x"]), int(ctl["y"])
+            await page.mouse.click(cx, cy)
+            log(f"[cuebox] 点击{label} @({cx},{cy})")
+            await page.wait_for_timeout(1800)
+            if label == "确定":
+                log("[cuebox] 点确定后页面通常重载到扫码登录页，需重新走 ENTRY")
+            return {
+                "handled": True, "method": "runtime", "action_used": label,
+                "clicked": [cx, cy], "remember_clicked": remember_clicked,
+                "controls_visible": {"confirm": bool(confirm), "cancel": bool(cancel), "remember": bool(remember_ctl)},
+            }
+    elif isinstance(info, dict) and info.get("laya") and not info.get("box"):
+        return None
+    # 图像模板回退（运行时不可用 / 控件均不可见）
     shot = await screen.capture(page)
     m = ts.find(shot, RELOGIN_CUEBOX_TPL, RELOGIN_CUEBOX_THRESH)
     if not m:
-        return False
+        return None
     cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
     await page.mouse.click(cx, cy)
-    log(f"[cuebox] 关闭重登录提示 @({cx},{cy}) score={m['score']:.2f}（页面将重载到扫码登录）")
+    log(f"[cuebox] 图像模板识别重登录提示并点确定 @({cx},{cy}) score={m['score']:.2f}")
     await page.wait_for_timeout(1800)
-    return True
+    return {"handled": True, "method": "template", "action_used": "确定", "clicked": [cx, cy]}
 
 
-async def close_reward_popups(page, ts, max_rounds=5, log=print):
-    """识别奖励弹窗（先命中 使用2 特征）后点其右上角 X 关闭，绝不点「使用」。"""
+async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=print):
+    """循环关闭奖励弹窗直到稳定或达到上限，绝不点「使用」。
+
+    - 每轮先命中 `使用2` 特征识别奖励弹窗，再点 `奖励弹窗X` 关闭；
+    - 连续 REWARD_POPUP_SETTLE_CHECKS 次截图都无弹窗特征才判定「清空完毕」；
+    - 达到 max_rounds 仍有特征、或命中特征但找不到 X 时，如实记录「未清空完毕」并返回 False。
+    """
+    max_rounds = max(0, int(max_rounds))
     closed = 0
-    for _ in range(max_rounds):
+    stable = 0
+    while True:
         shot = await screen.capture(page)
         feat = ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH)
         if not feat:
-            if closed:
-                log(f"[popup] 奖励弹窗已清空（关闭 {closed} 个）")
-            return True
+            stable += 1
+            if stable >= REWARD_POPUP_SETTLE_CHECKS:
+                if closed:
+                    log(f"[popup] 奖励弹窗清空完毕（关闭 {closed} 个，连续 {stable} 次确认稳定；上限 {max_rounds}）")
+                else:
+                    log(f"[popup] 未检测到奖励弹窗（无需关闭；上限 {max_rounds}）")
+                return True
+            await page.wait_for_timeout(REWARD_POPUP_SETTLE_MS)
+            continue
+        stable = 0
+        if closed >= max_rounds:
+            log(f"[popup] 奖励弹窗未清空完毕：已关闭 {closed} 个，达到上限 max_rounds={max_rounds}，"
+                f"仍检测到弹窗特征(使用2={feat['score']:.2f})")
+            return False
         xm = ts.find(shot, REWARD_POPUP_CLOSE_TPL, REWARD_POPUP_CLOSE_THRESH)
         if not xm:
-            log(f"[popup] 检测到奖励弹窗(使用2={feat['score']:.2f})，但未命中 {REWARD_POPUP_CLOSE_TPL}")
+            log(f"[popup] 奖励弹窗未清空完毕：检测到弹窗特征(使用2={feat['score']:.2f})，"
+                f"但未命中关闭模板 {REWARD_POPUP_CLOSE_TPL}")
             return False
         cx, cy = xm["x"] + xm["w"] // 2, xm["y"] + xm["h"] // 2
         await page.mouse.click(cx, cy)
         closed += 1
-        log(f"[popup] 关闭奖励弹窗#{closed} @({cx},{cy}) use={feat['score']:.2f} x={xm['score']:.2f}")
-        await page.wait_for_timeout(900)
-    shot = await screen.capture(page)
-    if ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH):
-        log(f"[popup] 达到最大关闭轮次 {max_rounds}，仍有弹窗特征")
-        return False
-    log(f"[popup] 奖励弹窗已清空（关闭 {closed} 个）")
-    return True
+        log(f"[popup] 关闭奖励弹窗#{closed} @({cx},{cy}) use={feat['score']:.2f} x={xm['score']:.2f} (上限 {max_rounds})")
+        await page.wait_for_timeout(REWARD_POPUP_CLICK_WAIT_MS)
 
 
-async def wait_main_screen(page, ts, timeout_ms=45000, log=print):
+async def wait_main_screen(page, ts, timeout_ms=45000, log=print,
+                           max_popup_rounds=REWARD_POPUP_MAX_ROUNDS):
     """进游戏后等待主界面就绪：看到 活动福利 即完成；
     期间若被 适龄提示/公告/奖励弹窗 遮挡，则依次点掉（点击返回/关闭弹窗/关闭3）。
     只在看不到 活动福利 时才点“返回类”，避免在主界面误退。
-    奖励弹窗：先用 使用2 识别弹窗特征，再点其右上角 X 关闭（不点使用）。"""
+    奖励弹窗：先用 使用2 识别弹窗特征，再点其右上角 X 循环关闭（不点使用）。"""
     waited = 0
     tick = 1500
     while waited <= timeout_ms:
+        cue = await dismiss_relogin_cuebox(page, ts, log=log)
+        if cue and cue.get("handled"):
+            log("[main] 检测到重登录提示并已处理（页面通常重载到扫码登录）；停止等待主界面，需重新登录")
+            return False
         shot = await screen.capture(page)
         if ts.find(shot, "活动福利", 0.85):
             log("[main] 主界面就绪")
-            await close_reward_popups(page, ts, log=log)
+            await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log)
+            # 等弹窗关闭/下一弹窗动画稳定，避免紧随其后的入口点击被过渡态吞掉
+            await page.wait_for_timeout(800)
             return True
         if ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH):
             log("[main] 检测到奖励弹窗，先识别特征再关闭 X")
-            await close_reward_popups(page, ts, log=log)
+            await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log)
             await page.wait_for_timeout(tick)
             waited += tick
             continue
@@ -102,8 +252,12 @@ async def wait_main_screen(page, ts, timeout_ms=45000, log=print):
     return False
 
 
-async def run_steps(page, ts, steps, log=print):
+async def run_steps(page, ts, steps, log=print, max_popup_rounds=REWARD_POPUP_MAX_ROUNDS):
     for st in steps:
+        cue = await dismiss_relogin_cuebox(page, ts, log=log)
+        if cue and cue.get("handled"):
+            log("[cuebox] 重登录提示已处理（页面通常重载到扫码登录）；当前流程停止，需重新登录取新链接后重试")
+            return False
         op = st.get("op", "click")
         tpl = st.get("template")
         if op == "wait":
@@ -114,7 +268,10 @@ async def run_steps(page, ts, steps, log=print):
                            thresh=st.get("thresh"), log=log)
             continue
         if op == "wait_main":
-            await wait_main_screen(page, ts, timeout_ms=st.get("timeout", 45000), log=log)
+            await wait_main_screen(
+                page, ts, timeout_ms=st.get("timeout", 45000), log=log,
+                max_popup_rounds=st.get("max_popup_rounds", max_popup_rounds),
+            )
             continue
         if op == "click_xy":
             await page.mouse.click(int(st["x"]), int(st["y"]))
@@ -156,7 +313,9 @@ def steps_from_clicks(tokens, after=1100, retries=3, thresh=None):
             continue
         m = re.fullmatch(r"@(-?\d+),(-?\d+)", t)
         if m:
-            out.append({"op": "click_xy", "x": int(m.group(1)), "y": int(m.group(2)), "after": after})
+            # 坐标点击后常伴随面板异步加载（实测 DayTaskPanel 约需 1.2s 才渲染出来）
+            out.append({"op": "click_xy", "x": int(m.group(1)), "y": int(m.group(2)),
+                        "after": max(after, 1800)})
         else:
             out.append({"op": "click", "template": t, "retries": retries, "after": after, "thresh": thresh})
     return out
@@ -222,6 +381,35 @@ ACTIVITY_TABS = {"摇钱树": (129, 467), "特训": (179, 468), "签到": (222, 
 ACTIVITY_TAB_VIEWS = {"签到": "X5_SignView", "摇钱树": "X5_MoneyTree", "特训": "X5_QuickBattlePanel"}
 # DayTaskPanel 底部一级标签（3 标签固定不滚动；资源找回打开 X5_Recover）
 DAYTASK_TABS = {"每日必做": (85, 467), "限时活动": (132, 467), "资源找回": (176, 467)}
+# DayTaskPanel「每日必做」页任务入口实测坐标表（273×519；只读运行时树 + 截图校准，未点击任何入口按钮）
+# 列表可上下滚动，行距约 51.5px；action_xy 是该行位于截图槽位时的按钮中心，
+# scroll_offset 为对应列表滚动偏移；content_y 为列表内容坐标（不随滚动变化）。
+# 序号 22/23 为红字需求行（无领取/前往按钮）。
+DAYTASK_TASK_ENTRIES = [
+    {"no": 1,  "name": "魂兽森林",         "action": "领取", "action_xy": (207, 146), "scroll_offset": 0,   "content_y": 146,  "crop": "open_verify/daytask_entries/01_魂兽森林.png"},
+    {"no": 2,  "name": "特训",             "action": "领取", "action_xy": (207, 197), "scroll_offset": 0,   "content_y": 197,  "crop": "open_verify/daytask_entries/02_特训.png"},
+    {"no": 3,  "name": "每日登录",         "action": "领取", "action_xy": (207, 249), "scroll_offset": 0,   "content_y": 249,  "crop": "open_verify/daytask_entries/03_每日登录.png"},
+    {"no": 4,  "name": "学院试炼",         "action": "前往", "action_xy": (207, 146), "scroll_offset": 154, "content_y": 300,  "crop": "open_verify/daytask_entries/04_学院试炼.png"},
+    {"no": 5,  "name": "杀戮之都",         "action": "前往", "action_xy": (207, 197), "scroll_offset": 154, "content_y": 352,  "crop": "open_verify/daytask_entries/05_杀戮之都.png"},
+    {"no": 6,  "name": "神魂试炼",         "action": "前往", "action_xy": (207, 249), "scroll_offset": 154, "content_y": 404,  "crop": "open_verify/daytask_entries/06_神魂试炼.png"},
+    {"no": 7,  "name": "斗魂场",           "action": "前往", "action_xy": (207, 146), "scroll_offset": 309, "content_y": 455,  "crop": "open_verify/daytask_entries/07_斗魂场.png"},
+    {"no": 8,  "name": "景阳山脉",         "action": "前往", "action_xy": (207, 197), "scroll_offset": 309, "content_y": 507,  "crop": "open_verify/daytask_entries/08_景阳山脉.png"},
+    {"no": 9,  "name": "神界大陆",         "action": "前往", "action_xy": (207, 249), "scroll_offset": 309, "content_y": 559,  "crop": "open_verify/daytask_entries/09_神界大陆.png"},
+    {"no": 10, "name": "绝世唐门",         "action": "前往", "action_xy": (207, 146), "scroll_offset": 463, "content_y": 610,  "crop": "open_verify/daytask_entries/10_绝世唐门.png"},
+    {"no": 11, "name": "祈愿",             "action": "前往", "action_xy": (207, 197), "scroll_offset": 463, "content_y": 662,  "crop": "open_verify/daytask_entries/11_祈愿.png"},
+    {"no": 12, "name": "购买魂卡招募礼包", "action": "前往", "action_xy": (207, 249), "scroll_offset": 463, "content_y": 714,  "crop": "open_verify/daytask_entries/12_购买魂卡招募礼包.png"},
+    {"no": 13, "name": "购买每日礼包",     "action": "前往", "action_xy": (207, 146), "scroll_offset": 618, "content_y": 765,  "crop": "open_verify/daytask_entries/13_购买每日礼包.png"},
+    {"no": 14, "name": "每日强化",         "action": "前往", "action_xy": (207, 197), "scroll_offset": 618, "content_y": 817,  "crop": "open_verify/daytask_entries/14_每日强化.png"},
+    {"no": 15, "name": "海神九考",         "action": "前往", "action_xy": (207, 249), "scroll_offset": 618, "content_y": 869,  "crop": "open_verify/daytask_entries/15_海神九考.png"},
+    {"no": 16, "name": "魂环分解",         "action": "前往", "action_xy": (207, 146), "scroll_offset": 774, "content_y": 920,  "crop": "open_verify/daytask_entries/16_魂环分解.png"},
+    {"no": 17, "name": "世界首领",         "action": "前往", "action_xy": (207, 197), "scroll_offset": 774, "content_y": 972,  "crop": "open_verify/daytask_entries/17_世界首领.png"},
+    {"no": 18, "name": "魂环强化",         "action": "前往", "action_xy": (207, 249), "scroll_offset": 774, "content_y": 1024, "crop": "open_verify/daytask_entries/18_魂环强化.png"},
+    {"no": 19, "name": "猎魂塔",           "action": "前往", "action_xy": (207, 300), "scroll_offset": 774, "content_y": 1075, "crop": "open_verify/daytask_entries/19_猎魂塔.png"},
+    {"no": 20, "name": "挑战斗罗之路",     "action": "前往", "action_xy": (207, 352), "scroll_offset": 774, "content_y": 1127, "crop": "open_verify/daytask_entries/20_挑战斗罗之路.png"},
+    {"no": 21, "name": "每日消耗200钻",    "action": "前往", "action_xy": (207, 276), "scroll_offset": 903, "content_y": 1179, "crop": "open_verify/daytask_entries/21_每日消耗200钻.png"},
+    {"no": 22, "name": "宇宙星域",         "action": None,   "action_xy": None,       "scroll_offset": 903, "content_y": 1229, "crop": "open_verify/daytask_entries/22_宇宙星域.png"},
+    {"no": 23, "name": "神界中枢(图标文字待核对)", "action": None, "action_xy": None,  "scroll_offset": 903, "content_y": 1281, "crop": "open_verify/daytask_entries/23_神界中枢.png"},
+]
 # 活动福利内部 tagLayer 子节点运行时名（只读探查所得）
 ACTIVITY_TAGLAYER_NAMES = ["POSEIDON_PAVILION", "moneyTree", "QUICK_FIGHT", "signIn", "SOULMASTER_NOTE1", "activateCode"]
 # DayTaskPanel 内部 tagLayer 子节点名：「每日必做」二级标签（会横向滚动居中，优先模板）

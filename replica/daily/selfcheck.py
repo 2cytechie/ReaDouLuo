@@ -1,0 +1,205 @@
+"""离线回归自检（不启动浏览器、不访问网络、不登录游戏）。
+
+检查项：
+1. py_compile：replica/ 下全部 .py 可编译；
+2. 模板可加载：客户端/pic 下全部 .bmp/.png 可被 OpenCV 解码；
+3. 步骤引用模板：tasks.py 各步骤/常量引用的模板都存在且可加载；
+4. 坐标范围：COORDS、标签、任务入口表、click_xy 步骤均在窗口范围内（默认 273×519，
+   优先读取 客户端/config.json 的 win_w/win_h）。
+
+用法：
+  python -m replica.daily.selfcheck
+  python -m replica.daily.selfcheck -v
+  python -m replica.daily.selfcheck --pic-dir 客户端/pic --window 273 519
+"""
+import argparse
+import os
+import py_compile
+import sys
+from pathlib import Path
+
+
+def _root():
+    return Path(__file__).resolve().parents[2]
+
+
+def _iter_steps(obj, out):
+    if isinstance(obj, dict):
+        if isinstance(obj.get("template"), str) and obj["template"].strip():
+            out.append(obj["template"].strip())
+        for v in obj.values():
+            _iter_steps(v, out)
+    elif isinstance(obj, (list, tuple)):
+        for v in obj:
+            _iter_steps(v, out)
+
+
+def _collect_step_sources(tasks):
+    sources = [
+        ("ENTRY", tasks.ENTRY),
+        ("OPEN_DAILY", tasks.OPEN_DAILY),
+        ("CLOSE_DAILY", tasks.CLOSE_DAILY),
+        ("MAIN_FREE", tasks.MAIN_FREE),
+        ("DAILY_STEPS", tasks.DAILY_STEPS),
+        ("build_free_daily()", tasks.build_free_daily()),
+        ("daily_free_steps()", tasks.daily_free_steps()),
+        ("resource_reclaim_steps()", tasks.resource_reclaim_steps()),
+        ("build_daily_steps(None)", tasks.build_daily_steps(None)),
+    ]
+    return sources
+
+
+def run_selfcheck(pic_dir=None, window=None, verbose=False):
+    errors = []
+    summary = []
+
+    # 1) py_compile
+    root = _root()
+    py_files = sorted(p for p in (root / "replica").rglob("*.py") if "__pycache__" not in p.parts)
+    for p in py_files:
+        try:
+            py_compile.compile(str(p), doraise=True)
+        except py_compile.PyCompileError as e:
+            errors.append(f"py_compile 失败: {p}: {e}")
+        except Exception as e:
+            errors.append(f"py_compile 异常: {p}: {e}")
+    if not errors:
+        summary.append(f"py_compile 通过（{len(py_files)} 个 .py）")
+
+    from . import matcher, screen, tasks
+    from .config import load_config
+
+    if pic_dir is None:
+        pic_dir = matcher.PIC_DIR
+    pic_path = Path(pic_dir)
+    cfg = load_config()
+    if window is None:
+        win_w = int(cfg.get("win_w", 273))
+        win_h = int(cfg.get("win_h", 519))
+    else:
+        win_w, win_h = int(window[0]), int(window[1])
+    if win_w <= 0 or win_h <= 0:
+        errors.append(f"窗口尺寸非法: {win_w}x{win_h}")
+    if verbose:
+        summary.append(f"窗口尺寸: {win_w}x{win_h}; 模板目录: {pic_path}")
+
+    # 2) 模板文件可加载
+    if not pic_path.is_dir():
+        errors.append(f"模板目录不存在: {pic_path}")
+        template_files = []
+    else:
+        template_files = sorted(
+            p for p in pic_path.iterdir()
+            if p.is_file() and p.suffix.lower() in (".bmp", ".png")
+        )
+        if not template_files:
+            errors.append(f"模板目录为空: {pic_path}")
+        for p in template_files:
+            img = screen.load_image(str(p))
+            if img is None or getattr(img, "size", 0) == 0:
+                errors.append(f"模板解码失败: {p.name}")
+                continue
+            h, w = img.shape[:2]
+            if w > win_w or h > win_h:
+                errors.append(f"模板尺寸超出窗口: {p.name} {w}x{h} > {win_w}x{win_h}")
+    if template_files:
+        summary.append(f"模板可加载（{len(template_files)} 个文件）")
+
+    # 3) 步骤/常量引用的模板存在且可加载
+    ts = matcher.TemplateSet(str(pic_path))
+    refs = []
+    source_info = []
+    try:
+        for label, steps in _collect_step_sources(tasks):
+            names = []
+            _iter_steps(steps, names)
+            if names:
+                source_info.append(f"{label}: {len(names)}")
+                refs.extend(names)
+    except Exception as e:
+        errors.append(f"收集步骤模板引用异常: {e}")
+    for name in (tasks.REWARD_POPUP_FEATURE, tasks.REWARD_POPUP_CLOSE_TPL,
+                 tasks.RELOGIN_CUEBOX_TPL):
+        refs.append(name)
+    unique_refs = sorted(set(refs))
+    for name in unique_refs:
+        try:
+            img = ts.get(name)
+        except Exception as e:
+            errors.append(f"步骤引用模板不存在/不可加载: {name!r} ({e})")
+            continue
+        h, w = img.shape[:2]
+        if w > win_w or h > win_h:
+            errors.append(f"步骤引用模板超出窗口: {name} {w}x{h}")
+    if not any("步骤引用模板" in e for e in errors):
+        summary.append(f"步骤引用模板均存在且可加载（{len(unique_refs)} 个）")
+    if verbose and source_info:
+        summary.append("模板引用来源: " + ", ".join(source_info))
+
+    # 4) 坐标范围
+    checked_coords = 0
+
+    def check_xy(label, x, y):
+        nonlocal checked_coords
+        checked_coords += 1
+        try:
+            xi, yi = int(x), int(y)
+        except (TypeError, ValueError):
+            errors.append(f"坐标非法: {label} = ({x!r},{y!r})")
+            return
+        if not (0 <= xi < win_w and 0 <= yi < win_h):
+            errors.append(f"坐标越界: {label} = ({xi},{yi}) 不在 {win_w}x{win_h} 内")
+
+    for name, xy in getattr(tasks, "COORDS", {}).items():
+        if isinstance(xy, (tuple, list)) and len(xy) == 2:
+            check_xy(f"COORDS[{name!r}]", xy[0], xy[1])
+        else:
+            errors.append(f"COORDS[{name!r}] 不是 (x,y): {xy!r}")
+    entry_pt = getattr(tasks, "DAYTASK_ENTRY_POINT", None)
+    if entry_pt is not None:
+        check_xy("DAYTASK_ENTRY_POINT", entry_pt[0], entry_pt[1])
+    for const_name in ("DAYTASK_TABS", "ACTIVITY_TABS"):
+        tabs = getattr(tasks, const_name, {})
+        for name, xy in tabs.items():
+            if isinstance(xy, (tuple, list)) and len(xy) == 2:
+                check_xy(f"{const_name}[{name!r}]", xy[0], xy[1])
+            else:
+                errors.append(f"{const_name}[{name!r}] 不是 (x,y): {xy!r}")
+    for ent in getattr(tasks, "DAYTASK_TASK_ENTRIES", []):
+        xy = ent.get("action_xy") if isinstance(ent, dict) else None
+        if xy is not None:
+            check_xy(f"DAYTASK_TASK_ENTRIES[{ent.get('no')}:{ent.get('name')}]", xy[0], xy[1])
+    for label, steps in _collect_step_sources(tasks):
+        if not isinstance(steps, (list, tuple)):
+            continue
+        for i, st in enumerate(steps):
+            if isinstance(st, dict) and st.get("op") == "click_xy":
+                check_xy(f"{label}[{i}].click_xy", st.get("x"), st.get("y"))
+    if not any("坐标" in e for e in errors):
+        summary.append(f"坐标全部在 {win_w}x{win_h} 范围内（检查 {checked_coords} 项）")
+
+    return errors, summary
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="selfcheck", description="离线回归自检（模板/坐标/py_compile）")
+    ap.add_argument("--pic-dir", default=None, help="模板目录（默认 客户端/pic）")
+    ap.add_argument("--window", nargs=2, type=int, default=None, metavar=("W", "H"),
+                    help="校验窗口尺寸（默认读取 config.json 的 win_w/win_h）")
+    ap.add_argument("-v", "--verbose", action="store_true", help="输出更多信息")
+    a = ap.parse_args(argv)
+    errors, summary = run_selfcheck(a.pic_dir, a.window, a.verbose)
+    print("== 离线自检 ==")
+    for line in summary:
+        print("  [OK] " + line)
+    if errors:
+        print(f"  [FAIL] 共 {len(errors)} 项:")
+        for e in errors:
+            print("    - " + e)
+        return 1
+    print("  [OK] 全部检查通过")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

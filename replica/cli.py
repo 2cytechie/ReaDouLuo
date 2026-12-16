@@ -3,6 +3,7 @@
   python -m replica.cli catalog
   python -m replica.cli open   <链接...> | --file links.txt  [--keep] [--headless]
   python -m replica.cli daily  <链接> | --file 链接.txt  [--tasks 签到,邮件|all] [--click "a,@x,y"]
+                               [--max-popup-rounds 10]
                                [--list-tasks] [--calibrate main.png] [--shot s.png] [--keep] [--headless]
   python -m replica.cli <platform> <account> <password> ...   # 账号登录抓 token（浏览器）
 """
@@ -46,7 +47,8 @@ def _cmd_open(args):
 
 def _cmd_daily(args):
     from .daily.runner import run, screenshot_only, entry_and_shot
-    from .daily.tasks import (DAILY_STEPS, ENTRY, build_daily_steps, build_free_daily,
+    from .daily.tasks import (DAILY_STEPS, ENTRY, REWARD_POPUP_MAX_ROUNDS,
+                              build_daily_steps, build_free_daily,
                               steps_from_clicks, TASK_CANDIDATES)
     ap = argparse.ArgumentParser(prog="daily", description="开链接跑日常（图像匹配点击）")
     ap.add_argument("link", nargs="?", default=None)
@@ -64,6 +66,8 @@ def _cmd_daily(args):
     ap.add_argument("--ready", default="", help="等待该模板出现再开始（默认无）")
     ap.add_argument("--thresh", type=float, default=None,
                     help="默认模板匹配阈值（缺省读取 config.json 的 sim，未配置时为 0.85）")
+    ap.add_argument("--max-popup-rounds", type=int, default=REWARD_POPUP_MAX_ROUNDS,
+                    help=f"奖励弹窗最大关闭轮次（默认 {REWARD_POPUP_MAX_ROUNDS}；循环清空直到稳定或达到上限）")
     a = ap.parse_args(args)
 
     if a.list_tasks:
@@ -104,7 +108,7 @@ def _cmd_daily(args):
 
     asyncio.run(run(link, steps, headless=a.headless, keep=a.keep,
                     ready_template=a.ready or None, thresh=a.thresh,
-                    end_shot=a.end_shot))
+                    end_shot=a.end_shot, max_popup_rounds=a.max_popup_rounds))
 
 
 def main(argv=None):

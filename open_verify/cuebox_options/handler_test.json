@@ -1,0 +1,19 @@
+{
+ "cuebox_triggered": true,
+ "handler_result": {
+  "handled": true,
+  "method": "runtime",
+  "action_used": "确定",
+  "clicked": [
+   135,
+   293
+  ],
+  "remember_clicked": null,
+  "controls_visible": {
+   "confirm": true,
+   "cancel": false,
+   "remember": false
+  }
+ },
+ "panels_after_handler": []
+}
