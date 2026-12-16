@@ -1,0 +1,131 @@
+{
+  "panels": [
+    [
+      "X5_KeepOnlineRewardEffectPanel",
+      [
+        0,
+        0
+      ],
+      576,
+      1024
+    ],
+    [
+      "X5_GameMenu",
+      [
+        0,
+        117
+      ],
+      576,
+      465
+    ],
+    [
+      "X5_TransJobTopPanel",
+      [
+        156,
+        100
+      ],
+      247,
+      72
+    ],
+    [
+      "X5_FirstPayTopPanel",
+      [
+        40,
+        78
+      ],
+      92,
+      104
+    ],
+    [
+      "X5_KFBossEnterPanel",
+      [
+        0,
+        17
+      ],
+      576,
+      1024
+    ]
+  ],
+  "tag": [
+    {
+      "name": "tagLayerBg",
+      "pos": [
+        7,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true
+    },
+    {
+      "name": "kfBoss1",
+      "pos": [
+        62,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    },
+    {
+      "name": "MINE_BOSS",
+      "pos": [
+        108,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    },
+    {
+      "name": "DIVINE_CENTER_14",
+      "pos": [
+        153,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    },
+    {
+      "name": "CROSS_TIME_TOWER",
+      "pos": [
+        199,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    },
+    {
+      "name": "GOD_STAR",
+      "pos": [
+        244,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    },
+    {
+      "name": "GOD_CIRCLE_BOSS",
+      "pos": [
+        290,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    },
+    {
+      "name": "KING_FIGHT",
+      "pos": [
+        335,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true
+    }
+  ]
+}

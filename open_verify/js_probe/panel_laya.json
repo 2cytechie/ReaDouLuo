@@ -1,0 +1,8391 @@
+{
+  "count": 1937,
+  "labels": [
+    {
+      "d": 2,
+      "parent": "",
+      "name": "shadowLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "bottomLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "projectiveLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "gameLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        0,
+        -12
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        0,
+        -12
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        -34,
+        64
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        -34,
+        64
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        120,
+        90
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        120,
+        90
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        13,
+        150
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        13,
+        150
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        106,
+        189
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        106,
+        189
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        133,
+        163
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_wuhunView",
+      "text": "",
+      "pos": [
+        133,
+        163
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "p"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        133,
+        163
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        201,
+        182
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_wuhunView",
+      "text": "",
+      "pos": [
+        201,
+        182
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "p"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        201,
+        182
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        146,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_wuhunView",
+      "text": "",
+      "pos": [
+        146,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "p"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        146,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        150,
+        301
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_wuhunView",
+      "text": "",
+      "pos": [
+        150,
+        301
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "p"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        150,
+        301
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_backBody",
+      "text": "",
+      "pos": [
+        137,
+        329
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_wuhunView",
+      "text": "",
+      "pos": [
+        137,
+        329
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "p"
+    },
+    {
+      "d": 4,
+      "parent": "gameLayer",
+      "name": "_frontBody",
+      "text": "",
+      "pos": [
+        137,
+        329
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "topLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "nameBottomImgLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "nameLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "影53",
+      "pos": [
+        150,
+        257
+      ],
+      "w": 38,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "影53·魂师2",
+      "pos": [
+        144,
+        229
+      ],
+      "w": 102,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "影53·魂师3",
+      "pos": [
+        127,
+        91
+      ],
+      "w": 102,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "影53·魂师4",
+      "pos": [
+        195,
+        110
+      ],
+      "w": 102,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "影53·魂师5",
+      "pos": [
+        140,
+        200
+      ],
+      "w": 102,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "熊猫宝宝",
+      "pos": [
+        99,
+        7
+      ],
+      "w": 72,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "史莱克短靴",
+      "pos": [
+        56,
+        -347
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "史莱克护额",
+      "pos": [
+        -4,
+        -406
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "史莱克护胸",
+      "pos": [
+        56,
+        -287
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "史莱克护额",
+      "pos": [
+        116,
+        -347
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "VIP6·武魂城卫[8.2万年]",
+      "pos": [
+        46,
+        116
+      ],
+      "w": 200,
+      "h": 18,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "VIP6·武魂城卫[8.2万年]",
+      "pos": [
+        -60,
+        -85
+      ],
+      "w": 200,
+      "h": 18,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "VIP6·武魂城卫[8.2万年]",
+      "pos": [
+        -94,
+        -9
+      ],
+      "w": 200,
+      "h": 18,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "VIP6·武魂城卫[8.2万年]",
+      "pos": [
+        -47,
+        77
+      ],
+      "w": 200,
+      "h": 18,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "龙芝叶",
+      "pos": [
+        64,
+        -48
+      ],
+      "w": 42,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "史莱克短靴",
+      "pos": [
+        175,
+        -107
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "专属百年魂环",
+      "pos": [
+        52,
+        -107
+      ],
+      "w": 84,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 3,
+      "parent": "nameLayer",
+      "name": "",
+      "text": "魔晶",
+      "pos": [
+        188,
+        12
+      ],
+      "w": 28,
+      "h": 14,
+      "vis": false,
+      "typ": "_u"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "_nameTopImgLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "_nameFxLayer1",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "_nameFxLayer2",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "roletopLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "titleLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "numberLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "nearbyMsgLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "tempLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "_birdLayer",
+      "text": "",
+      "pos": [
+        -775,
+        -684
+      ],
+      "w": 274,
+      "h": 520,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "baseLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": false,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "uiLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "popMaskLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "popLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "smallChatBox",
+      "text": "",
+      "pos": [
+        0,
+        432
+      ],
+      "w": 576,
+      "h": 91,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "smallChatBox",
+      "name": "bgImg",
+      "text": "",
+      "pos": [
+        0,
+        432
+      ],
+      "w": 578,
+      "h": 100,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "smallChatBox",
+      "name": "panel",
+      "text": "",
+      "pos": [
+        0,
+        434
+      ],
+      "w": 576,
+      "h": 94,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "     ",
+      "pos": [
+        28,
+        424
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 12,
+      "parent": "panel",
+      "name": "",
+      "text": "欧阳天涯",
+      "pos": [
+        28,
+        424
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": ":",
+      "pos": [
+        28,
+        424
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "     ",
+      "pos": [
+        28,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 12,
+      "parent": "panel",
+      "name": "",
+      "text": "光明神",
+      "pos": [
+        28,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": ":",
+      "pos": [
+        28,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "       ",
+      "pos": [
+        28,
+        447
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 12,
+      "parent": "panel",
+      "name": "",
+      "text": "北栀丶寒晗",
+      "pos": [
+        28,
+        447
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": ":",
+      "pos": [
+        28,
+        447
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "独孤博",
+      "pos": [
+        28,
+        458
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "成功击杀生命之神，获得",
+      "pos": [
+        28,
+        458
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "神界归属大奖",
+      "pos": [
+        28,
+        458
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "！",
+      "pos": [
+        28,
+        458
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 11,
+      "parent": "panel",
+      "name": "",
+      "text": "我也要挑战",
+      "pos": [
+        28,
+        458
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "taskGoalBox",
+      "text": "",
+      "pos": [
+        96,
+        398
+      ],
+      "w": 170,
+      "h": 60,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 7,
+      "parent": "taskGoalBox",
+      "name": "taskDescTxt",
+      "text": "",
+      "pos": [
+        125,
+        403
+      ],
+      "w": 160,
+      "h": 24,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 8,
+      "parent": "taskDescTxt",
+      "name": "",
+      "text": "击杀Boss-冰后",
+      "pos": [
+        125,
+        403
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 7,
+      "parent": "taskGoalBox",
+      "name": "taskAwardTxt",
+      "text": "",
+      "pos": [
+        125,
+        413
+      ],
+      "w": 160,
+      "h": 24,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 8,
+      "parent": "taskAwardTxt",
+      "name": "",
+      "text": "奖励：限购礼包加一",
+      "pos": [
+        125,
+        413
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "",
+      "text": "04:05:02",
+      "pos": [
+        119,
+        386
+      ],
+      "w": 62,
+      "h": 16,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "04:05:02",
+      "pos": [
+        119,
+        386
+      ],
+      "w": 62,
+      "h": 16,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 4,
+      "parent": "popLayer",
+      "name": "mainBox",
+      "text": "",
+      "pos": [
+        0,
+        444
+      ],
+      "w": 576,
+      "h": 159,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "mainBox",
+      "name": "boxMid",
+      "text": "",
+      "pos": [
+        0,
+        477
+      ],
+      "w": 576,
+      "h": 90,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxMid",
+      "name": "bgImg",
+      "text": "",
+      "pos": [
+        0,
+        444
+      ],
+      "w": 578,
+      "h": 158,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "boxMid",
+      "name": "box_friend",
+      "text": "",
+      "pos": [
+        228,
+        447
+      ],
+      "w": 38,
+      "h": 44,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 9,
+      "parent": "box_friend",
+      "name": "",
+      "text": "0",
+      "pos": [
+        234,
+        447
+      ],
+      "w": 40,
+      "h": 14,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "box_friend",
+      "name": "",
+      "text": "0",
+      "pos": [
+        234,
+        447
+      ],
+      "w": 40,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "boxMid",
+      "name": "setBtn",
+      "text": "",
+      "pos": [
+        251,
+        447
+      ],
+      "w": 38,
+      "h": 44,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxMid",
+      "name": "chatline",
+      "text": "",
+      "pos": [
+        224,
+        444
+      ],
+      "w": 1,
+      "h": 52,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "boxMid",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        0,
+        477
+      ],
+      "w": 288,
+      "h": 90,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 7,
+      "parent": "boxMid",
+      "name": "enhance",
+      "text": "",
+      "pos": [
+        176,
+        480
+      ],
+      "w": 90,
+      "h": 83,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 7,
+      "parent": "boxMid",
+      "name": "equipment",
+      "text": "",
+      "pos": [
+        135,
+        480
+      ],
+      "w": 90,
+      "h": 80,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 7,
+      "parent": "boxMid",
+      "name": "bag",
+      "text": "",
+      "pos": [
+        94,
+        480
+      ],
+      "w": 90,
+      "h": 80,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 7,
+      "parent": "boxMid",
+      "name": "skill",
+      "text": "",
+      "pos": [
+        54,
+        480
+      ],
+      "w": 90,
+      "h": 80,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 6,
+      "parent": "boxMid",
+      "name": "ball_glass",
+      "text": "",
+      "pos": [
+        227,
+        476
+      ],
+      "w": 48,
+      "h": 96,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 8,
+      "parent": "boxMid",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        121,
+        326
+      ],
+      "w": 64,
+      "h": 64,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 9,
+      "parent": "boxMid",
+      "name": "tipText",
+      "text": "3",
+      "pos": [
+        136,
+        329
+      ],
+      "w": 34,
+      "h": 22,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "tipText",
+      "name": "",
+      "text": "3",
+      "pos": [
+        136,
+        329
+      ],
+      "w": 34,
+      "h": 22,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 8,
+      "parent": "boxMid",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        243,
+        402
+      ],
+      "w": 64,
+      "h": 64,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 9,
+      "parent": "boxMid",
+      "name": "tipText",
+      "text": "16",
+      "pos": [
+        257,
+        405
+      ],
+      "w": 34,
+      "h": 22,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "tipText",
+      "name": "",
+      "text": "16",
+      "pos": [
+        257,
+        405
+      ],
+      "w": 34,
+      "h": 22,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "mainBox",
+      "name": "bgBaseBar",
+      "text": "",
+      "pos": [
+        56,
+        518
+      ],
+      "w": 340,
+      "h": 3,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "mainBox",
+      "name": "tweenBar",
+      "text": "",
+      "pos": [
+        56,
+        518
+      ],
+      "w": 2,
+      "h": 3,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "mainBox",
+      "name": "progressExp",
+      "text": "",
+      "pos": [
+        56,
+        518
+      ],
+      "w": 0,
+      "h": 3,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "mainBox",
+      "name": "_expMask",
+      "text": "",
+      "pos": [
+        56,
+        518
+      ],
+      "w": 0,
+      "h": 3,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "mainBox",
+      "name": "boxAchi",
+      "text": "",
+      "pos": [
+        97,
+        396
+      ],
+      "w": 168,
+      "h": 82,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "mainBox",
+      "name": "boxEffect",
+      "text": "",
+      "pos": [
+        0,
+        457
+      ],
+      "w": 576,
+      "h": 89,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "boxEff",
+      "text": "",
+      "pos": [
+        26,
+        499
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "boxExpEff",
+      "text": "",
+      "pos": [
+        250,
+        499
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "ball_Water",
+      "text": "",
+      "pos": [
+        218,
+        457
+      ],
+      "w": 20,
+      "h": 40,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "glass_box",
+      "text": "",
+      "pos": [
+        227,
+        476
+      ],
+      "w": 46,
+      "h": 45,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "lightbox",
+      "text": "",
+      "pos": [
+        273,
+        457
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "achiIconBox",
+      "text": "",
+      "pos": [
+        97,
+        414
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "achiLightBox",
+      "text": "",
+      "pos": [
+        97,
+        414
+      ],
+      "w": 115,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "boxEffect",
+      "name": "weixianBox",
+      "text": "",
+      "pos": [
+        0,
+        457
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "mainBox",
+      "name": "txtExpPer",
+      "text": "15.30%",
+      "pos": [
+        114,
+        514
+      ],
+      "w": 94,
+      "h": 18,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 7,
+      "parent": "txtExpPer",
+      "name": "",
+      "text": "15.30%",
+      "pos": [
+        114,
+        514
+      ],
+      "w": 94,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "mainBox",
+      "name": "",
+      "text": "14.5%",
+      "pos": [
+        224,
+        492
+      ],
+      "w": 104,
+      "h": 16,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 7,
+      "parent": "mainBox",
+      "name": "",
+      "text": "14.5%",
+      "pos": [
+        224,
+        492
+      ],
+      "w": 104,
+      "h": 16,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 4,
+      "parent": "popLayer",
+      "name": "bottomeffLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "",
+      "text": "泰坦之锤锤9.9万年",
+      "pos": [
+        53,
+        447
+      ],
+      "w": 185,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "泰坦之锤锤9.9万年",
+      "pos": [
+        53,
+        447
+      ],
+      "w": 185,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "popLayer",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        77,
+        403
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "解锁新的宗门科技啦！",
+      "pos": [
+        193,
+        465
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        133,
+        465
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        116,
+        431
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        56,
+        431
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "魂环年份继承功能已开启",
+      "pos": [
+        71,
+        465
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        11,
+        465
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        255,
+        425
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "popLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        194,
+        425
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 3,
+      "parent": "popLayer",
+      "name": "btnQuickFight",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1024,
+      "vis": false,
+      "typ": "i"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "m_gamemenubox",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 712,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        209,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        224,
+        218
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        209,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        224,
+        185
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        209,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        224,
+        152
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        241,
+        280
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        257,
+        284
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        241,
+        246
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        257,
+        251
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        241,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        257,
+        218
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        241,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        257,
+        185
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        241,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        257,
+        152
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        7,
+        78
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        23,
+        82
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        64,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        80,
+        185
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        64,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        80,
+        152
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        32,
+        280
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        48,
+        284
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        32,
+        246
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        48,
+        251
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        32,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        48,
+        218
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        32,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        48,
+        185
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        32,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "3",
+      "pos": [
+        48,
+        152
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 12,
+      "parent": "tipText",
+      "name": "",
+      "text": "3",
+      "pos": [
+        48,
+        152
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        0,
+        280
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        16,
+        284
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        0,
+        246
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        16,
+        251
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        0,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        16,
+        218
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        0,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "4",
+      "pos": [
+        16,
+        185
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 12,
+      "parent": "tipText",
+      "name": "",
+      "text": "4",
+      "pos": [
+        16,
+        185
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 10,
+      "parent": "m_gamemenubox",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        0,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 11,
+      "parent": "m_gamemenubox",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        16,
+        152
+      ],
+      "w": 34,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "m_previewbox",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "m_soulroadbox",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "m_transjobbox",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 282,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "m_soulMasterNoteBox",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "m_freevipbox",
+      "text": "",
+      "pos": [
+        5,
+        5
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "btnQuickFight",
+      "name": "mapBg",
+      "text": "",
+      "pos": [
+        164,
+        11
+      ],
+      "w": 229,
+      "h": 60,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 5,
+      "parent": "btnQuickFight",
+      "name": "boxCity",
+      "text": "",
+      "pos": [
+        241,
+        8
+      ],
+      "w": 80,
+      "h": 80,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "btnQuickFight",
+      "name": "icon_diamond",
+      "text": "",
+      "pos": [
+        219,
+        1
+      ],
+      "w": 28,
+      "h": 28,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "btnQuickFight",
+      "name": "icon_coin",
+      "text": "",
+      "pos": [
+        170,
+        1
+      ],
+      "w": 28,
+      "h": 28,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "btnQuickFight",
+      "name": "icon_score",
+      "text": "",
+      "pos": [
+        119,
+        1
+      ],
+      "w": 28,
+      "h": 28,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "龙虾斗罗",
+      "pos": [
+        36,
+        29
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 9,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "龙虾斗罗",
+      "pos": [
+        36,
+        29
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpbg",
+      "text": "",
+      "pos": [
+        3,
+        33
+      ],
+      "w": 60,
+      "h": 7,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpList",
+      "text": "",
+      "pos": [
+        4,
+        32
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "小白龙斗罗",
+      "pos": [
+        3,
+        68
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 9,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "小白龙斗罗",
+      "pos": [
+        3,
+        68
+      ],
+      "w": 70,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpbg",
+      "text": "",
+      "pos": [
+        2,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpList",
+      "text": "",
+      "pos": [
+        2,
+        63
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "女大斗罗",
+      "pos": [
+        31,
+        68
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 9,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "女大斗罗",
+      "pos": [
+        31,
+        68
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpbg",
+      "text": "",
+      "pos": [
+        28,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpList",
+      "text": "",
+      "pos": [
+        27,
+        63
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "二费斗罗",
+      "pos": [
+        56,
+        68
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 9,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "二费斗罗",
+      "pos": [
+        56,
+        68
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpbg",
+      "text": "",
+      "pos": [
+        54,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpList",
+      "text": "",
+      "pos": [
+        53,
+        63
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "及爱斗罗",
+      "pos": [
+        81,
+        68
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 9,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "及爱斗罗",
+      "pos": [
+        81,
+        68
+      ],
+      "w": 56,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpbg",
+      "text": "",
+      "pos": [
+        78,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "hpList",
+      "text": "",
+      "pos": [
+        78,
+        63
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "增益",
+      "pos": [
+        73,
+        14
+      ],
+      "w": 94,
+      "h": 30,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "993ms",
+      "pos": [
+        77,
+        30
+      ],
+      "w": 31,
+      "h": 10,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "",
+      "text": "993ms",
+      "pos": [
+        77,
+        30
+      ],
+      "w": 31,
+      "h": 10,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "btnQuickFight",
+      "name": "box_Fight",
+      "text": "",
+      "pos": [
+        62,
+        1
+      ],
+      "w": 111,
+      "h": 18,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 8,
+      "parent": "btnQuickFight",
+      "name": "bg",
+      "text": "",
+      "pos": [
+        242,
+        40
+      ],
+      "w": 64,
+      "h": 64,
+      "vis": true,
+      "typ": "Pc"
+    },
+    {
+      "d": 9,
+      "parent": "btnQuickFight",
+      "name": "tipText",
+      "text": "",
+      "pos": [
+        256,
+        43
+      ],
+      "w": 34,
+      "h": 22,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 4,
+      "parent": "btnQuickFight",
+      "name": "imgLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 209,
+      "h": 138,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "imgLayer",
+      "name": "hpbar",
+      "text": "",
+      "pos": [
+        3,
+        33
+      ],
+      "w": 62,
+      "h": 7,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "imgLayer",
+      "name": "hpbar",
+      "text": "",
+      "pos": [
+        2,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "imgLayer",
+      "name": "hpbar",
+      "text": "",
+      "pos": [
+        28,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "imgLayer",
+      "name": "hpbar",
+      "text": "",
+      "pos": [
+        54,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "imgLayer",
+      "name": "hpbar",
+      "text": "",
+      "pos": [
+        78,
+        63
+      ],
+      "w": 44,
+      "h": 6,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 4,
+      "parent": "btnQuickFight",
+      "name": "txttLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 588,
+      "h": 658,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "大魂师1级任务开启",
+      "pos": [
+        184,
+        27
+      ],
+      "w": 133,
+      "h": 24,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "大魂师1级任务开启",
+      "pos": [
+        184,
+        27
+      ],
+      "w": 133,
+      "h": 24,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "diamondNum",
+      "text": "25024",
+      "pos": [
+        233,
+        3
+      ],
+      "w": 66,
+      "h": 22,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "diamondNum",
+      "name": "",
+      "text": "25024",
+      "pos": [
+        233,
+        3
+      ],
+      "w": 66,
+      "h": 22,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "goldNum",
+      "text": "30.2亿",
+      "pos": [
+        183,
+        3
+      ],
+      "w": 106,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "goldNum",
+      "name": "",
+      "text": "30.2亿",
+      "pos": [
+        183,
+        3
+      ],
+      "w": 106,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "scoreNum",
+      "text": "25.1万",
+      "pos": [
+        133,
+        3
+      ],
+      "w": 66,
+      "h": 17,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "scoreNum",
+      "name": "",
+      "text": "25.1万",
+      "pos": [
+        133,
+        3
+      ],
+      "w": 66,
+      "h": 17,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "挂机收益将满",
+      "pos": [
+        164,
+        42
+      ],
+      "w": 84,
+      "h": 14,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "挂机收益将满",
+      "pos": [
+        164,
+        42
+      ],
+      "w": 84,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "05:13:43",
+      "pos": [
+        69,
+        29
+      ],
+      "w": 60,
+      "h": 14,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "05:13:43",
+      "pos": [
+        69,
+        29
+      ],
+      "w": 60,
+      "h": 14,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "影53",
+      "pos": [
+        35,
+        17
+      ],
+      "w": 84,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "影53",
+      "pos": [
+        35,
+        17
+      ],
+      "w": 84,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "30",
+      "pos": [
+        22,
+        22
+      ],
+      "w": 27,
+      "h": 21,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "30",
+      "pos": [
+        14,
+        55
+      ],
+      "w": 26,
+      "h": 15,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "30",
+      "pos": [
+        39,
+        55
+      ],
+      "w": 26,
+      "h": 15,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "30",
+      "pos": [
+        65,
+        55
+      ],
+      "w": 26,
+      "h": 15,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "25",
+      "pos": [
+        90,
+        55
+      ],
+      "w": 26,
+      "h": 15,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "19天18小时",
+      "pos": [
+        236,
+        68
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "19天18小时",
+      "pos": [
+        236,
+        68
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "18:46:16",
+      "pos": [
+        236,
+        207
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "18:46:16",
+      "pos": [
+        236,
+        207
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "31天18小时",
+      "pos": [
+        236,
+        306
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "31天18小时",
+      "pos": [
+        236,
+        306
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "18:46:15",
+      "pos": [
+        204,
+        207
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "18:46:15",
+      "pos": [
+        204,
+        207
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "18:46:15",
+      "pos": [
+        204,
+        240
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txttLayer",
+      "name": "",
+      "text": "18:46:15",
+      "pos": [
+        204,
+        240
+      ],
+      "w": 90,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 4,
+      "parent": "btnQuickFight",
+      "name": "effLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 540,
+      "h": 623,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_1018",
+      "text": "",
+      "pos": [
+        15,
+        163
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_10111",
+      "text": "",
+      "pos": [
+        47,
+        196
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_10583",
+      "text": "",
+      "pos": [
+        47,
+        229
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_10700",
+      "text": "",
+      "pos": [
+        47,
+        263
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_10991",
+      "text": "",
+      "pos": [
+        47,
+        295
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_11296",
+      "text": "",
+      "pos": [
+        80,
+        196
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_10135",
+      "text": "",
+      "pos": [
+        256,
+        196
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_10507",
+      "text": "",
+      "pos": [
+        256,
+        229
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_11080",
+      "text": "",
+      "pos": [
+        256,
+        263
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_15905",
+      "text": "",
+      "pos": [
+        256,
+        295
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_17401",
+      "text": "",
+      "pos": [
+        224,
+        196
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 5,
+      "parent": "effLayer",
+      "name": "gamebtnlight_18576",
+      "text": "",
+      "pos": [
+        224,
+        229
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "p"
+    },
+    {
+      "d": 4,
+      "parent": "btnQuickFight",
+      "name": "itemLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 308,
+      "h": 465,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 9,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "商城中有新的道具出售",
+      "pos": [
+        14,
+        205
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 9,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        -46,
+        205
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 9,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "今日21:05争夺开始",
+      "pos": [
+        79,
+        172
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 9,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "有新的道具出售",
+      "pos": [
+        18,
+        172
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 8,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "已结束",
+      "pos": [
+        55,
+        96
+      ],
+      "w": 36,
+      "h": 12,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 9,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "已结束",
+      "pos": [
+        55,
+        96
+      ],
+      "w": 36,
+      "h": 12,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 11,
+      "parent": "itemLayer",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        77,
+        110
+      ],
+      "w": 68,
+      "h": 68,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 9,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "绝·魅兔腰弓",
+      "pos": [
+        53,
+        148
+      ],
+      "w": 173,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 10,
+      "parent": "itemLayer",
+      "name": "",
+      "text": "绝·魅兔腰弓",
+      "pos": [
+        53,
+        148
+      ],
+      "w": 173,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 4,
+      "parent": "btnQuickFight",
+      "name": "effUpLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 4,
+      "parent": "popLayer",
+      "name": "quick_box",
+      "text": "",
+      "pos": [
+        107,
+        367
+      ],
+      "w": 128,
+      "h": 39,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "quick_box",
+      "name": "txt_quickAdd",
+      "text": "伤害+100%",
+      "pos": [
+        125,
+        369
+      ],
+      "w": 80,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 7,
+      "parent": "txt_quickAdd",
+      "name": "",
+      "text": "伤害+100%",
+      "pos": [
+        125,
+        369
+      ],
+      "w": 80,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "quick_box",
+      "name": "txt_quickTime",
+      "text": "00:50",
+      "pos": [
+        125,
+        377
+      ],
+      "w": 80,
+      "h": 17,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 7,
+      "parent": "txt_quickTime",
+      "name": "",
+      "text": "00:50",
+      "pos": [
+        125,
+        377
+      ],
+      "w": 80,
+      "h": 17,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "使 用",
+      "pos": [
+        108,
+        326
+      ],
+      "w": 124,
+      "h": 48,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "",
+      "text": "星辰币香肠宝箱",
+      "pos": [
+        93,
+        310
+      ],
+      "w": 182,
+      "h": 28,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "星辰币香肠宝箱",
+      "pos": [
+        93,
+        310
+      ],
+      "w": 182,
+      "h": 28,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "itemIconBg",
+      "text": "",
+      "pos": [
+        119,
+        269
+      ],
+      "w": 72,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "itemIcon",
+      "text": "",
+      "pos": [
+        121,
+        271
+      ],
+      "w": 66,
+      "h": 66,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "itemIcon",
+      "name": "step",
+      "text": "",
+      "pos": [
+        124,
+        271
+      ],
+      "w": 64,
+      "h": 44,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "jobStep",
+      "text": "",
+      "pos": [
+        121,
+        292
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "start1",
+      "text": "",
+      "pos": [
+        123,
+        272
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "start2",
+      "text": "",
+      "pos": [
+        131,
+        272
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "start3",
+      "text": "",
+      "pos": [
+        138,
+        272
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "start4",
+      "text": "",
+      "pos": [
+        146,
+        272
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "start5",
+      "text": "",
+      "pos": [
+        154,
+        272
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "plusBox",
+      "text": "",
+      "pos": [
+        141,
+        271
+      ],
+      "w": 28,
+      "h": 22,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 9,
+      "parent": "plusBox",
+      "name": "plus",
+      "text": "",
+      "pos": [
+        141,
+        273
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 9,
+      "parent": "plusBox",
+      "name": "shiwei",
+      "text": "",
+      "pos": [
+        147,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 9,
+      "parent": "plusBox",
+      "name": "gewei",
+      "text": "",
+      "pos": [
+        152,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 8,
+      "parent": "step",
+      "name": "LvBox",
+      "text": "",
+      "pos": [
+        121,
+        270
+      ],
+      "w": 37,
+      "h": 2,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 9,
+      "parent": "LvBox",
+      "name": "lv",
+      "text": "",
+      "pos": [
+        121,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 9,
+      "parent": "LvBox",
+      "name": "lvNum",
+      "text": "",
+      "pos": [
+        134,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 9,
+      "parent": "LvBox",
+      "name": "lvNumGe",
+      "text": "",
+      "pos": [
+        138,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "itemDesc",
+      "text": "",
+      "pos": [
+        122,
+        295
+      ],
+      "w": 64,
+      "h": 17,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "lockImg",
+      "text": "",
+      "pos": [
+        121,
+        289
+      ],
+      "w": 21,
+      "h": 28,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "PWLockImg",
+      "text": "",
+      "pos": [
+        143,
+        269
+      ],
+      "w": 21,
+      "h": 28,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "itemNum",
+      "text": "",
+      "pos": [
+        131,
+        271
+      ],
+      "w": 40,
+      "h": 16,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 7,
+      "parent": "itemNum",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        131,
+        273
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "itemNum",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        136,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "itemNum",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        140,
+        271
+      ],
+      "w": 12,
+      "h": 16,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "itemNum",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        145,
+        271
+      ],
+      "w": 12,
+      "h": 16,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "itemLevel",
+      "text": "70",
+      "pos": [
+        127,
+        294
+      ],
+      "w": 51,
+      "h": 17,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 7,
+      "parent": "itemLevel",
+      "name": "",
+      "text": "70",
+      "pos": [
+        127,
+        294
+      ],
+      "w": 51,
+      "h": 17,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "magicHerbTypeImg",
+      "text": "",
+      "pos": [
+        141,
+        271
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 3,
+      "parent": "popLayer",
+      "name": "BlurMask",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "item_0",
+      "text": "",
+      "pos": [
+        27,
+        64
+      ],
+      "w": 60,
+      "h": 60,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "item_1",
+      "text": "",
+      "pos": [
+        74,
+        64
+      ],
+      "w": 60,
+      "h": 60,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "item_2",
+      "text": "",
+      "pos": [
+        122,
+        64
+      ],
+      "w": 60,
+      "h": 60,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "item_3",
+      "text": "",
+      "pos": [
+        170,
+        64
+      ],
+      "w": 60,
+      "h": 60,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "item_4",
+      "text": "",
+      "pos": [
+        218,
+        64
+      ],
+      "w": 60,
+      "h": 60,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "itemNum_0",
+      "text": "x2",
+      "pos": [
+        28,
+        84
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "itemNum_0",
+      "name": "",
+      "text": "x2",
+      "pos": [
+        28,
+        84
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "itemNum_1",
+      "text": "x1",
+      "pos": [
+        76,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "itemNum_1",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        76,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "itemNum_2",
+      "text": "x1",
+      "pos": [
+        124,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "itemNum_2",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        124,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "itemNum_3",
+      "text": "x1",
+      "pos": [
+        172,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "itemNum_3",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        172,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "itemNum_4",
+      "text": "x1",
+      "pos": [
+        218,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "itemNum_4",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        218,
+        85
+      ],
+      "w": 60,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "txt_day0",
+      "text": "第3天",
+      "pos": [
+        24,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txt_day0",
+      "name": "",
+      "text": "第3天",
+      "pos": [
+        24,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "txt_day1",
+      "text": "第7天",
+      "pos": [
+        72,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txt_day1",
+      "name": "",
+      "text": "第7天",
+      "pos": [
+        72,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "txt_day2",
+      "text": "第14天",
+      "pos": [
+        119,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txt_day2",
+      "name": "",
+      "text": "第14天",
+      "pos": [
+        119,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "txt_day3",
+      "text": "第21天",
+      "pos": [
+        168,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txt_day3",
+      "name": "",
+      "text": "第21天",
+      "pos": [
+        168,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "txt_day4",
+      "text": "第28天",
+      "pos": [
+        215,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "txt_day4",
+      "name": "",
+      "text": "第28天",
+      "pos": [
+        215,
+        96
+      ],
+      "w": 72,
+      "h": 24,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "ylq_0",
+      "text": "",
+      "pos": [
+        33,
+        73
+      ],
+      "w": 68,
+      "h": 54,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "ylq_1",
+      "text": "",
+      "pos": [
+        81,
+        73
+      ],
+      "w": 68,
+      "h": 54,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "ylq_2",
+      "text": "",
+      "pos": [
+        128,
+        73
+      ],
+      "w": 68,
+      "h": 54,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "ylq_3",
+      "text": "",
+      "pos": [
+        174,
+        73
+      ],
+      "w": 68,
+      "h": 54,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "ylq_4",
+      "text": "",
+      "pos": [
+        221,
+        73
+      ],
+      "w": 68,
+      "h": 54,
+      "vis": false,
+      "typ": "qc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "boxEff_0",
+      "text": "",
+      "pos": [
+        40,
+        87
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "boxEff_1",
+      "text": "",
+      "pos": [
+        89,
+        87
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "boxEff_2",
+      "text": "",
+      "pos": [
+        136,
+        87
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "boxEff_3",
+      "text": "",
+      "pos": [
+        184,
+        87
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "boxEff_4",
+      "text": "",
+      "pos": [
+        232,
+        87
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": false,
+      "typ": "kc"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item0",
+      "text": "",
+      "pos": [
+        19,
+        265
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item0",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        30,
+        275
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item0",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        42,
+        279
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item0",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        46,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item0",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        51,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item0",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        55,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item0",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        59,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item0",
+      "name": "",
+      "text": "x500万",
+      "pos": [
+        32,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item0",
+      "name": "",
+      "text": "x500万",
+      "pos": [
+        32,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item0",
+      "name": "",
+      "text": "第21天",
+      "pos": [
+        24,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item0",
+      "name": "",
+      "text": "第21天",
+      "pos": [
+        24,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item1",
+      "text": "",
+      "pos": [
+        78,
+        265
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item1",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        89,
+        275
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item1",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        101,
+        279
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item1",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        105,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item1",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        109,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item1",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        114,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item1",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        118,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item1",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item1",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item1",
+      "name": "",
+      "text": "第22天",
+      "pos": [
+        82,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item1",
+      "name": "",
+      "text": "第22天",
+      "pos": [
+        82,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item2",
+      "text": "",
+      "pos": [
+        137,
+        265
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item2",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        148,
+        275
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item2",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        160,
+        279
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item2",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        164,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item2",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        168,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item2",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        173,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item2",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        177,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item2",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item2",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item2",
+      "name": "",
+      "text": "第23天",
+      "pos": [
+        141,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item2",
+      "name": "",
+      "text": "第23天",
+      "pos": [
+        141,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item3",
+      "text": "",
+      "pos": [
+        196,
+        265
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item3",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        207,
+        275
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item3",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        218,
+        279
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item3",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        223,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item3",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        227,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item3",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        231,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item3",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        236,
+        278
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item3",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item3",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        299
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item3",
+      "name": "",
+      "text": "第24天",
+      "pos": [
+        200,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item3",
+      "name": "",
+      "text": "第24天",
+      "pos": [
+        200,
+        317
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item4",
+      "text": "",
+      "pos": [
+        19,
+        332
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item4",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        30,
+        342
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item4",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        42,
+        346
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item4",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        46,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item4",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        51,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item4",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        55,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item4",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        59,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item4",
+      "name": "",
+      "text": "x500万",
+      "pos": [
+        32,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item4",
+      "name": "",
+      "text": "x500万",
+      "pos": [
+        32,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item4",
+      "name": "",
+      "text": "第25天",
+      "pos": [
+        24,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item4",
+      "name": "",
+      "text": "第25天",
+      "pos": [
+        24,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item5",
+      "text": "",
+      "pos": [
+        78,
+        332
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item5",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        89,
+        342
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item5",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        101,
+        346
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item5",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        105,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item5",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        109,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item5",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        114,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item5",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        118,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item5",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item5",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item5",
+      "name": "",
+      "text": "第26天",
+      "pos": [
+        82,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item5",
+      "name": "",
+      "text": "第26天",
+      "pos": [
+        82,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item6",
+      "text": "",
+      "pos": [
+        137,
+        332
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item6",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        148,
+        342
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item6",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        160,
+        346
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item6",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        164,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item6",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        168,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item6",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        173,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item6",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        177,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item6",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item6",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item6",
+      "name": "",
+      "text": "第27天",
+      "pos": [
+        141,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item6",
+      "name": "",
+      "text": "第27天",
+      "pos": [
+        141,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item7",
+      "text": "",
+      "pos": [
+        196,
+        332
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item7",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        207,
+        342
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item7",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        218,
+        346
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item7",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        223,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item7",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        227,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item7",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        231,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item7",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        236,
+        345
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item7",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item7",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        366
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item7",
+      "name": "",
+      "text": "第28天",
+      "pos": [
+        200,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item7",
+      "name": "",
+      "text": "第28天",
+      "pos": [
+        200,
+        383
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item8",
+      "text": "",
+      "pos": [
+        19,
+        399
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item8",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        30,
+        409
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item8",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        42,
+        413
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item8",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        46,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item8",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        51,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item8",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        55,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item8",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        59,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item8",
+      "name": "",
+      "text": "x500万",
+      "pos": [
+        32,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item8",
+      "name": "",
+      "text": "x500万",
+      "pos": [
+        32,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item8",
+      "name": "",
+      "text": "第29天",
+      "pos": [
+        24,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item8",
+      "name": "",
+      "text": "第29天",
+      "pos": [
+        24,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item9",
+      "text": "",
+      "pos": [
+        78,
+        399
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item9",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        89,
+        409
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item9",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        101,
+        413
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item9",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        105,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item9",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        109,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item9",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        114,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item9",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        118,
+        411
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item9",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item9",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item9",
+      "name": "",
+      "text": "第30天",
+      "pos": [
+        82,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item9",
+      "name": "",
+      "text": "第30天",
+      "pos": [
+        82,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item10",
+      "text": "",
+      "pos": [
+        137,
+        399
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": false,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item10",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        148,
+        409
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item10",
+      "name": "",
+      "text": "1",
+      "pos": [
+        150,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item10",
+      "name": "",
+      "text": "1",
+      "pos": [
+        150,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item10",
+      "name": "",
+      "text": "第x天",
+      "pos": [
+        141,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item10",
+      "name": "",
+      "text": "第x天",
+      "pos": [
+        141,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item11",
+      "text": "",
+      "pos": [
+        196,
+        399
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": false,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item11",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        207,
+        409
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item11",
+      "name": "",
+      "text": "1",
+      "pos": [
+        209,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item11",
+      "name": "",
+      "text": "1",
+      "pos": [
+        209,
+        433
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item11",
+      "name": "",
+      "text": "第x天",
+      "pos": [
+        200,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item11",
+      "name": "",
+      "text": "第x天",
+      "pos": [
+        200,
+        450
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item12",
+      "text": "",
+      "pos": [
+        19,
+        131
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item12",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        30,
+        141
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item12",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        42,
+        146
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item12",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        46,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item12",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        51,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item12",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        55,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item12",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        59,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item12",
+      "name": "",
+      "text": "x300万",
+      "pos": [
+        32,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item12",
+      "name": "",
+      "text": "x300万",
+      "pos": [
+        32,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item12",
+      "name": "",
+      "text": "第13天",
+      "pos": [
+        24,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item12",
+      "name": "",
+      "text": "第13天",
+      "pos": [
+        24,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item13",
+      "text": "",
+      "pos": [
+        78,
+        131
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item13",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        89,
+        141
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item13",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        101,
+        146
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item13",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        105,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item13",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        109,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item13",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        114,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item13",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        118,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item13",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item13",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item13",
+      "name": "",
+      "text": "第14天",
+      "pos": [
+        82,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item13",
+      "name": "",
+      "text": "第14天",
+      "pos": [
+        82,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item14",
+      "text": "",
+      "pos": [
+        137,
+        131
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item14",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        148,
+        141
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item14",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        160,
+        146
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item14",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        164,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item14",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        168,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item14",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        173,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item14",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        177,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item14",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item14",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item14",
+      "name": "",
+      "text": "第15天",
+      "pos": [
+        141,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item14",
+      "name": "",
+      "text": "第15天",
+      "pos": [
+        141,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item15",
+      "text": "",
+      "pos": [
+        196,
+        131
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item15",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        207,
+        141
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item15",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        218,
+        146
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item15",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        223,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item15",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        227,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item15",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        231,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item15",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        236,
+        144
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item15",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item15",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        165
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item15",
+      "name": "",
+      "text": "第16天",
+      "pos": [
+        200,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item15",
+      "name": "",
+      "text": "第16天",
+      "pos": [
+        200,
+        183
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item16",
+      "text": "",
+      "pos": [
+        19,
+        198
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item16",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        30,
+        208
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item16",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        42,
+        212
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item16",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        46,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item16",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        51,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item16",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        55,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item16",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        59,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item16",
+      "name": "",
+      "text": "x300万",
+      "pos": [
+        32,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item16",
+      "name": "",
+      "text": "x300万",
+      "pos": [
+        32,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item16",
+      "name": "",
+      "text": "第17天",
+      "pos": [
+        24,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item16",
+      "name": "",
+      "text": "第17天",
+      "pos": [
+        24,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item17",
+      "text": "",
+      "pos": [
+        78,
+        198
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item17",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        89,
+        208
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item17",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        101,
+        212
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item17",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        105,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item17",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        109,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item17",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        114,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item17",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        118,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item17",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item17",
+      "name": "",
+      "text": "x800",
+      "pos": [
+        91,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item17",
+      "name": "",
+      "text": "第18天",
+      "pos": [
+        82,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item17",
+      "name": "",
+      "text": "第18天",
+      "pos": [
+        82,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item18",
+      "text": "",
+      "pos": [
+        137,
+        198
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item18",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        148,
+        208
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item18",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        160,
+        212
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item18",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        164,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item18",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        168,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item18",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        173,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item18",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        177,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item18",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item18",
+      "name": "",
+      "text": "x50",
+      "pos": [
+        150,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item18",
+      "name": "",
+      "text": "第19天",
+      "pos": [
+        141,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item18",
+      "name": "",
+      "text": "第19天",
+      "pos": [
+        141,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "item19",
+      "text": "",
+      "pos": [
+        196,
+        198
+      ],
+      "w": 122,
+      "h": 150,
+      "vis": true,
+      "typ": "RLn"
+    },
+    {
+      "d": 9,
+      "parent": "item19",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        207,
+        208
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item19",
+      "name": "itemNum1",
+      "text": "",
+      "pos": [
+        218,
+        212
+      ],
+      "w": 12,
+      "h": 12,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item19",
+      "name": "itemNum2",
+      "text": "",
+      "pos": [
+        223,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item19",
+      "name": "itemNum3",
+      "text": "",
+      "pos": [
+        227,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item19",
+      "name": "itemNum4",
+      "text": "",
+      "pos": [
+        231,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 10,
+      "parent": "item19",
+      "name": "itemNum5",
+      "text": "",
+      "pos": [
+        236,
+        211
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 7,
+      "parent": "item19",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item19",
+      "name": "",
+      "text": "x1",
+      "pos": [
+        209,
+        232
+      ],
+      "w": 66,
+      "h": 20,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "item19",
+      "name": "",
+      "text": "第20天",
+      "pos": [
+        200,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "item19",
+      "name": "",
+      "text": "第20天",
+      "pos": [
+        200,
+        250
+      ],
+      "w": 105,
+      "h": 18,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "scrollBar",
+      "text": "",
+      "pos": [
+        255,
+        131
+      ],
+      "w": 0,
+      "h": 497,
+      "vis": true,
+      "typ": "rf"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "",
+      "text": "每日5点刷新签到次数",
+      "pos": [
+        96,
+        415
+      ],
+      "w": 175,
+      "h": 21,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "每日5点刷新签到次数",
+      "pos": [
+        96,
+        415
+      ],
+      "w": 175,
+      "h": 21,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "当前签到次数：",
+      "pos": [
+        41,
+        383
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "14 ",
+      "pos": [
+        41,
+        383
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "次",
+      "pos": [
+        41,
+        383
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "剩余补签次数：",
+      "pos": [
+        148,
+        383
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "0 ",
+      "pos": [
+        148,
+        383
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "次",
+      "pos": [
+        148,
+        383
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "",
+      "text": "20活跃度奖励",
+      "pos": [
+        239,
+        130
+      ],
+      "w": 228,
+      "h": 22,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "20活跃度奖励",
+      "pos": [
+        239,
+        130
+      ],
+      "w": 228,
+      "h": 22,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 5,
+      "parent": "popLayer",
+      "name": "",
+      "text": "道具名称",
+      "pos": [
+        239,
+        212
+      ],
+      "w": 228,
+      "h": 26,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 6,
+      "parent": "popLayer",
+      "name": "",
+      "text": "道具名称",
+      "pos": [
+        239,
+        212
+      ],
+      "w": 228,
+      "h": 26,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 7,
+      "parent": "popLayer",
+      "name": "imgBg",
+      "text": "",
+      "pos": [
+        274,
+        156
+      ],
+      "w": 74,
+      "h": 74,
+      "vis": true,
+      "typ": "qc"
+    },
+    {
+      "d": 4,
+      "parent": "popLayer",
+      "name": "topBox",
+      "text": "",
+      "pos": [
+        0,
+        17
+      ],
+      "w": 576,
+      "h": 159,
+      "vis": true,
+      "typ": "kc"
+    },
+    {
+      "d": 5,
+      "parent": "topBox",
+      "name": "titleLabel",
+      "text": "",
+      "pos": [
+        42,
+        27
+      ],
+      "w": 400,
+      "h": 40,
+      "vis": true,
+      "typ": "id"
+    },
+    {
+      "d": 4,
+      "parent": "popLayer",
+      "name": "btnLayer",
+      "text": "",
+      "pos": [
+        7,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 5,
+      "parent": "btnLayer",
+      "name": "tagLayer",
+      "text": "",
+      "pos": [
+        7,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "tagLayerBg",
+      "text": "",
+      "pos": [
+        7,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "POSEIDON_PAVILION",
+      "text": "",
+      "pos": [
+        62,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "moneyTree",
+      "text": "",
+      "pos": [
+        108,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "QUICK_FIGHT",
+      "text": "",
+      "pos": [
+        153,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "signIn",
+      "text": "",
+      "pos": [
+        199,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "SOULMASTER_NOTE1",
+      "text": "",
+      "pos": [
+        244,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 6,
+      "parent": "tagLayer",
+      "name": "activateCode",
+      "text": "",
+      "pos": [
+        290,
+        440
+      ],
+      "w": 100,
+      "h": 100,
+      "vis": true,
+      "typ": "e"
+    },
+    {
+      "d": 5,
+      "parent": "btnLayer",
+      "name": "tipLayer",
+      "text": "",
+      "pos": [
+        7,
+        436
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "Yh"
+    },
+    {
+      "d": 7,
+      "parent": "tipLayer",
+      "name": "tipNum",
+      "text": "0",
+      "pos": [
+        234,
+        446
+      ],
+      "w": 26,
+      "h": 22,
+      "vis": false,
+      "typ": "id"
+    },
+    {
+      "d": 8,
+      "parent": "tipNum",
+      "name": "",
+      "text": "0",
+      "pos": [
+        234,
+        446
+      ],
+      "w": 26,
+      "h": 22,
+      "vis": true,
+      "typ": "_u"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "effectLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "cueMaskLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "cueLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "tipsLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 6,
+      "parent": "tipsLayer",
+      "name": "",
+      "text": "独孤博",
+      "pos": [
+        143,
+        15
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "tipsLayer",
+      "name": "",
+      "text": "成功击杀生命之神，获得",
+      "pos": [
+        143,
+        15
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "tipsLayer",
+      "name": "",
+      "text": "神界归属大奖",
+      "pos": [
+        143,
+        15
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 6,
+      "parent": "tipsLayer",
+      "name": "",
+      "text": "！",
+      "pos": [
+        143,
+        15
+      ],
+      "w": 0,
+      "h": 0,
+      "vis": true,
+      "typ": "pu"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "forceLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    },
+    {
+      "d": 2,
+      "parent": "",
+      "name": "loadingLayer",
+      "text": "",
+      "pos": [
+        0,
+        0
+      ],
+      "w": 576,
+      "h": 1095,
+      "vis": true,
+      "typ": "t"
+    }
+  ]
+}

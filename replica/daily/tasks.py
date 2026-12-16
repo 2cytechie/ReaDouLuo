@@ -15,17 +15,58 @@ from .config import sim_threshold
 from .matcher import click, wait_for
 
 
+REWARD_POPUP_FEATURE = "使用2"      # 奖励弹窗的黄色「使用」按钮特征（不点击）
+REWARD_POPUP_FEATURE_THRESH = 0.55
+REWARD_POPUP_CLOSE_TPL = "奖励弹窗X"   # 奖励弹窗右上角 X（从实跑截图裁出）
+REWARD_POPUP_CLOSE_THRESH = 0.80
+
+
+async def close_reward_popups(page, ts, max_rounds=5, log=print):
+    """识别奖励弹窗（先命中 使用2 特征）后点其右上角 X 关闭，绝不点「使用」。"""
+    closed = 0
+    for _ in range(max_rounds):
+        shot = await screen.capture(page)
+        feat = ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH)
+        if not feat:
+            if closed:
+                log(f"[popup] 奖励弹窗已清空（关闭 {closed} 个）")
+            return True
+        xm = ts.find(shot, REWARD_POPUP_CLOSE_TPL, REWARD_POPUP_CLOSE_THRESH)
+        if not xm:
+            log(f"[popup] 检测到奖励弹窗(使用2={feat['score']:.2f})，但未命中 {REWARD_POPUP_CLOSE_TPL}")
+            return False
+        cx, cy = xm["x"] + xm["w"] // 2, xm["y"] + xm["h"] // 2
+        await page.mouse.click(cx, cy)
+        closed += 1
+        log(f"[popup] 关闭奖励弹窗#{closed} @({cx},{cy}) use={feat['score']:.2f} x={xm['score']:.2f}")
+        await page.wait_for_timeout(900)
+    shot = await screen.capture(page)
+    if ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH):
+        log(f"[popup] 达到最大关闭轮次 {max_rounds}，仍有弹窗特征")
+        return False
+    log(f"[popup] 奖励弹窗已清空（关闭 {closed} 个）")
+    return True
+
+
 async def wait_main_screen(page, ts, timeout_ms=45000, log=print):
     """进游戏后等待主界面就绪：看到 活动福利 即完成；
     期间若被 适龄提示/公告/奖励弹窗 遮挡，则依次点掉（点击返回/关闭弹窗/关闭3）。
-    只在看不到 活动福利 时才点“返回类”，避免在主界面误退。"""
+    只在看不到 活动福利 时才点“返回类”，避免在主界面误退。
+    奖励弹窗：先用 使用2 识别弹窗特征，再点其右上角 X 关闭（不点使用）。"""
     waited = 0
     tick = 1500
     while waited <= timeout_ms:
         shot = await screen.capture(page)
         if ts.find(shot, "活动福利", 0.85):
             log("[main] 主界面就绪")
+            await close_reward_popups(page, ts, log=log)
             return True
+        if ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH):
+            log("[main] 检测到奖励弹窗，先识别特征再关闭 X")
+            await close_reward_popups(page, ts, log=log)
+            await page.wait_for_timeout(tick)
+            waited += tick
+            continue
         acted = False
         for t, th in (("点击返回", 0.70), ("关闭弹窗", 0.70), ("关闭3", 0.85)):
             m = ts.find(shot, t, th)
@@ -111,11 +152,14 @@ ENTRY = [
     {"op": "wait_main", "timeout": 45000},
 ]
 
-# 主界面 → 日常面板（实测：关活跃礼盒 → 活动福利 → 每日必做；结束关面板）
+# 主界面 → 活动福利面板（实测：活动福利打开的是可横向滚动的活动子面板，
+# 通常为「签到/特训」页，并不含「每日必做」标签——实测 活动福利 面板上
+# 每日必做 仅 0.586 不命中；「每日必做/限时活动/资源找回」在独立的 DayTaskPanel）
 OPEN_DAILY = [
     {"op": "click", "template": "关闭弹窗", "thresh": 0.65, "retries": 2, "after": 600, "required": False},
     {"op": "click", "template": "活动福利", "thresh": 0.8, "retries": 3, "after": 1500, "required": True},
-    {"op": "click", "template": "每日必做", "thresh": 0.8, "retries": 3, "after": 1200, "required": True},
+    # 兼容旧版本二级面板：可选步骤，当前活动福利面板不会命中（不影响主流程）
+    {"op": "click", "template": "每日必做", "thresh": 0.8, "retries": 1, "after": 1200, "required": False},
 ]
 CLOSE_DAILY = [
     {"op": "click", "template": "关闭3", "thresh": 0.8, "retries": 2, "after": 600, "required": False},
@@ -128,21 +172,34 @@ COORDS = {
     "活跃礼盒关闭": (187, 430),  # 模板 关闭弹窗 0.74
     "武魂": (76, 503), "背包": (115, 499), "更多": (196, 500),
     "猎魂森林": (14, 195), "斗魂场": (16, 295),
-    # 活动福利面板：一级底部标签（返回/每日必做/限时活动/资源找回，3标签不滚动、坐标稳定）
-    "活动_返回": (31, 460), "活动_每日必做": (85, 467),   # 每日必做 score 0.93
-    "活动_限时活动": (139, 467), "活动_资源找回": (193, 467),
+    # 奖励弹窗（先识别 使用2 0.616 @(135,336)，再点右上角 X 关闭）
+    "奖励弹窗X": (170, 263),   # 模板 奖励弹窗X，多截图 0.92~1.00
+    "奖励弹窗_使用": (135, 336),  # 模板 使用2 0.616（只识别，不点击）
+    # 活动福利面板（底部为可横向滚动的活动子标签；实测打开多为签到/特训页）
+    "活动_返回": (31, 460),    # 返回 0.910
+    "活动_摇钱树": (129, 467),  # 0.820（仅命中，点击未验证）
+    "活动_特训": (179, 468),   # 0.779（仅命中，点击未验证）
+    "活动_签到": (222, 465),   # 0.820（仅命中，点击未验证）
+    # DayTaskPanel（独立面板，内部 tagLayer: taskDay/taskAct/recover）
+    # ⚠️ 主界面入口按钮 id=1018/type=64 @(16,163) 在 headless 被 7tu7tu 悬浮条遮挡，
+    #    鼠标点击入口未验证；以下坐标均在该面板打开后实测（仅导航，不点领取/找回）
+    "任务_返回": (31, 460),    # 返回 0.910
+    "任务_每日必做": (85, 467),  # 每日必做 0.934~0.941
+    "任务_限时活动": (132, 467),  # 模板 限时活动 1.000（鼠标点击未验证）
+    "任务_资源找回": (176, 467),  # 模板 资源找回 0.991~1.000；点击打开 X5_Recover 已验证
     # 面板右上角关闭（各弹窗通用）
-    "面板关闭": (254, 35),      # 模板 关闭3 0.90
-    # 资源找回：两处「找回」按钮（消耗活跃值，非钻石）
-    "找回_杀戮之都": (215, 122), "找回_神遗试炼": (215, 223),
+    "面板关闭": (254, 35),      # 模板 关闭3 0.897~0.90
 }
 
-# 活动福利面板一级标签
-ACTIVITY_TABS = {"每日必做": (85, 467), "限时活动": (139, 467), "资源找回": (193, 467)}
-# 「每日必做」二级标签（会横向滚动居中，坐标漂移；能用模板就优先模板）
+# 活动福利面板底部子标签（横向滚动；实测可见时中心坐标）
+ACTIVITY_TABS = {"摇钱树": (129, 467), "特训": (179, 468), "签到": (222, 465)}
+# DayTaskPanel 底部一级标签（3 标签固定不滚动）
+DAYTASK_TABS = {"每日必做": (85, 467), "限时活动": (132, 467), "资源找回": (176, 467)}
+# 活动福利内部 tagLayer 子节点运行时名（只读探查所得）
+ACTIVITY_TAGLAYER_NAMES = ["POSEIDON_PAVILION", "moneyTree", "QUICK_FIGHT", "signIn", "SOULMASTER_NOTE1", "activateCode"]
+# DayTaskPanel 内部 tagLayer 子节点名：「每日必做」二级标签（会横向滚动居中，优先模板）
 DAILY_SUBTABS = ["魂师补贴", "摇钱树", "特训", "签到", "成就任务", "邀请码"]
-# 资源找回「找回」按钮（活跃值消耗）
-RECLAIM_POINTS = [(215, 122), (215, 223)]
+# 资源找回面板（X5_Recover）内「找回」按钮会消耗活跃值，坐标/确认流程未验证，不写入坐标常量
 
 # ── 候选任务（按 pic 模板名排序；顺序/层级待真实界面微调）──
 TASK_CANDIDATES = [
@@ -201,28 +258,33 @@ MAIN_FREE = [
 
 
 def resource_reclaim_steps():
-    """⚠️ 未定位：实测「活动福利」打开的是每日必做子面板，(193,467)=特训子标签，
-    不是资源找回。资源找回入口待重新定位后再启用。保留占位，默认不调用。"""
-    x, y = ACTIVITY_TABS["资源找回"]
-    steps = [
-        {"op": "click", "template": "活动福利", "thresh": 0.85, "retries": 3, "after": 1200, "required": True},
-        {"op": "click_xy", "x": x, "y": y, "after": 1000},
+    """资源找回导航（仅导航，绝不点「找回」）。
+
+    已验证：
+      - DayTaskPanel 底部「资源找回」模板 0.991~1.000 @(176,467)，
+        点击后打开 X5_Recover 面板（截图见 open_verify/recover/recover_panel.png）。
+      - 资源找回不是活动福利面板的子标签；活动福利 面板上「资源找回」不命中。
+    未验证（故不写入步骤）：
+      - 主界面进入 DayTaskPanel 的鼠标入口 (16,163)：headless 下被左侧 7tu7tu
+        悬浮工具条遮挡，仅通过控制器 openTaskBox(0) 验证过面板内部。
+      - X5_Recover 内「找回」按钮坐标/确认流程（会消耗活跃值，只读原则禁止点击）。
+      - 从 X5_Recover 返回 DayTaskPanel 的「返回」点击（复验时会话出现重新登录提示）。
+    调用前提：DayTaskPanel 已打开。
+    """
+    return [
+        {"op": "click", "template": "资源找回", "thresh": 0.85, "retries": 2, "after": 2400, "required": True},
     ]
-    for (px, py) in RECLAIM_POINTS:
-        steps.append({"op": "click_xy", "x": px, "y": py, "after": 700})
-        steps.append({"op": "click", "template": "确定", "thresh": 0.80, "retries": 1, "after": 500, "required": False})
-        steps.append({"op": "click", "template": "确认", "thresh": 0.80, "retries": 1, "after": 500, "required": False})
-    steps.append({"op": "click", "template": "返回", "thresh": 0.70, "retries": 2, "after": 800, "required": False})
-    return steps
 
 
 def daily_free_steps():
-    """活动福利 →(直接进每日必做子面板) 摇钱树(仅免费招财) → 关闭。跳过 特训/招财进宝(20钻)。
-    注：实测「活动福利」直接打开每日必做子面板（魂师补贴/摇钱树/特训/签到…），
-    故「每日必做」这一步改为可选（若某版本仍是二级面板才需要）。"""
+    """主界面活动福利 →(可横向滚动的活动子标签) 摇钱树(仅免费招财) → 关闭。
+    跳过 特训/招财进宝(20钻)。
+    注：实测「活动福利」打开的是活动子面板（内部 tagLayer: POSEIDON_PAVILION/moneyTree/
+    QUICK_FIGHT/signIn/SOULMASTER_NOTE1/activateCode，可见 摇钱树/特训/签到 等，
+    横向滚动后可见 特训/签到/成就任务/邀请码）；「每日必做」不在此面板。
+    ⚠️ 活动面板内 摇钱树→免费招财 全链路点击尚未验证（摇钱树模板仅实测 0.820 未点）。"""
     return [
         {"op": "click", "template": "活动福利", "thresh": 0.85, "retries": 3, "after": 1400, "required": True},
-        {"op": "click", "template": "每日必做", "thresh": 0.80, "retries": 1, "after": 1000, "required": False},
         {"op": "click", "template": "摇钱树",   "thresh": 0.80, "retries": 2, "after": 1000, "required": False},
         {"op": "click", "template": "免费招财", "thresh": 0.80, "retries": 2, "after": 900, "required": False},
         {"op": "click", "template": "关闭3",    "thresh": 0.80, "retries": 2, "after": 700, "required": False},
@@ -230,6 +292,7 @@ def daily_free_steps():
 
 
 def build_free_daily():
-    """免费日常：入口 + 主界面拟态领取 + 每日必做免费项（摇钱树免费招财）。
-    资源找回入口尚未定位，暂不纳入（见 resource_reclaim_steps 注释）。"""
+    """免费日常：入口 + 主界面拟态领取 + 活动面板免费项（摇钱树免费招财）。
+    资源找回入口已定位到 DayTaskPanel，但「找回」会消耗活跃值；只保留导航占位
+    resource_reclaim_steps()，默认不纳入。"""
     return list(ENTRY) + list(MAIN_FREE) + daily_free_steps()

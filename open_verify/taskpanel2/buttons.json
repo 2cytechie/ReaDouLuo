@@ -1,0 +1,277 @@
+{
+  "buttons": [
+    {
+      "id": 1007,
+      "type": 25,
+      "pos": [
+        0,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/1007.png",
+      "text": "4",
+      "vis": true
+    },
+    {
+      "id": 1016,
+      "type": 42,
+      "pos": [
+        0,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/1016.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 1017,
+      "type": 53,
+      "pos": [
+        241,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/1017_NEW.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 1018,
+      "type": 64,
+      "pos": [
+        0,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/1018.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 4004,
+      "type": 9,
+      "pos": [
+        0,
+        280
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/4004.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 4006,
+      "type": 92,
+      "pos": [
+        0,
+        246
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/4006_NEW.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10111,
+      "type": 618,
+      "pos": [
+        32,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10111.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10132,
+      "type": 785,
+      "pos": [
+        7,
+        78
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10132.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10135,
+      "type": 643,
+      "pos": [
+        241,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10135.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10507,
+      "type": 815,
+      "pos": [
+        241,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10507.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10583,
+      "type": 893,
+      "pos": [
+        32,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10583_14.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10644,
+      "type": 1015,
+      "pos": [
+        32,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10644.png",
+      "text": "3",
+      "vis": true
+    },
+    {
+      "id": 10700,
+      "type": 1067,
+      "pos": [
+        32,
+        246
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10700.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 10991,
+      "type": 1386,
+      "pos": [
+        32,
+        280
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/10991.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 11080,
+      "type": 1458,
+      "pos": [
+        241,
+        246
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/1108002.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 11280,
+      "type": 1600,
+      "pos": [
+        64,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/11280.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 11296,
+      "type": 1740,
+      "pos": [
+        64,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/11296.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 15607,
+      "type": 5607,
+      "pos": [
+        209,
+        147
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/15607.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 15905,
+      "type": 5905,
+      "pos": [
+        241,
+        280
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/15905.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 17401,
+      "type": 7311,
+      "pos": [
+        209,
+        180
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/17401.png",
+      "text": "",
+      "vis": true
+    },
+    {
+      "id": 18576,
+      "type": 8576,
+      "pos": [
+        209,
+        213
+      ],
+      "w": 68,
+      "h": 68,
+      "skin": "art/res/buttons2/18576.png",
+      "text": "",
+      "vis": true
+    }
+  ]
+}

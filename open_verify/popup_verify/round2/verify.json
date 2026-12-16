@@ -1,0 +1,104 @@
+{
+  "round": 2,
+  "clicks": [
+    {
+      "step": 2,
+      "template": "点击返回",
+      "x": 136,
+      "y": 478,
+      "score": 0.759,
+      "t": 12.93
+    },
+    {
+      "step": 3,
+      "template": "同意协议",
+      "x": 44,
+      "y": 403,
+      "score": 0.48,
+      "t": 15.12
+    },
+    {
+      "step": 4,
+      "template": "进入游戏",
+      "x": 137,
+      "y": 374,
+      "score": 0.617,
+      "t": 16.17
+    },
+    {
+      "step": 5,
+      "template": "奖励弹窗X",
+      "x": 170,
+      "y": 263,
+      "score": null,
+      "t": 31.02
+    },
+    {
+      "step": 5,
+      "template": "奖励弹窗X",
+      "x": 170,
+      "y": 263,
+      "score": null,
+      "t": 31.02
+    },
+    {
+      "step": 5,
+      "template": "奖励弹窗X",
+      "x": 170,
+      "y": 263,
+      "score": null,
+      "t": 31.02
+    },
+    {
+      "step": 5,
+      "template": "奖励弹窗X",
+      "x": 170,
+      "y": 263,
+      "score": null,
+      "t": 31.02
+    },
+    {
+      "step": 5,
+      "template": "奖励弹窗X",
+      "x": 170,
+      "y": 263,
+      "score": null,
+      "t": 31.02
+    },
+    {
+      "step": "activity",
+      "template": "活动福利",
+      "x": 256,
+      "y": 166,
+      "score": 0.94,
+      "t": 31.35
+    }
+  ],
+  "entry_ok": true,
+  "popup_after": {
+    "use2": {
+      "score": 0.6158294677734375,
+      "x": 115,
+      "y": 328,
+      "w": 41,
+      "h": 17,
+      "scale": 1.0,
+      "hit": true,
+      "cx": 135,
+      "cy": 336
+    },
+    "x": {
+      "score": 0.9177920818328857,
+      "x": 163,
+      "y": 256,
+      "w": 14,
+      "h": 14,
+      "scale": 1.0,
+      "hit": true,
+      "cx": 170,
+      "cy": 263
+    }
+  },
+  "bad_clicks_near_use_button": [],
+  "total_clicks": 9
+}

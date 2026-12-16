@@ -1,0 +1,4696 @@
+{
+  "tagLayer": {
+    "name": "tagLayer",
+    "pos": [
+      7,
+      436
+    ],
+    "w": 0,
+    "h": 0,
+    "vis": true,
+    "keys": [
+      [
+        "name",
+        "tagLayer"
+      ]
+    ],
+    "nchild": 7,
+    "children": [
+      {
+        "name": "tagLayerBg",
+        "pos": [
+          7,
+          436
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "tagLayerBg"
+          ]
+        ],
+        "nchild": 6,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              62,
+              442
+            ],
+            "w": 50,
+            "h": 96,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              7,
+              437
+            ],
+            "w": 50,
+            "h": 96,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              7,
+              437
+            ],
+            "w": 50,
+            "h": 96,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              7,
+              437
+            ],
+            "w": 50,
+            "h": 96,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              7,
+              437
+            ],
+            "w": 50,
+            "h": 96,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              7,
+              437
+            ],
+            "w": 50,
+            "h": 96,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      },
+      {
+        "name": "POSEIDON_PAVILION",
+        "pos": [
+          62,
+          440
+        ],
+        "w": 100,
+        "h": 100,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "POSEIDON_PAVILION"
+          ]
+        ],
+        "nchild": 0
+      },
+      {
+        "name": "moneyTree",
+        "pos": [
+          108,
+          440
+        ],
+        "w": 100,
+        "h": 100,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "moneyTree"
+          ]
+        ],
+        "nchild": 0
+      },
+      {
+        "name": "QUICK_FIGHT",
+        "pos": [
+          153,
+          440
+        ],
+        "w": 100,
+        "h": 100,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "QUICK_FIGHT"
+          ]
+        ],
+        "nchild": 0
+      },
+      {
+        "name": "signIn",
+        "pos": [
+          199,
+          440
+        ],
+        "w": 100,
+        "h": 100,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "signIn"
+          ]
+        ],
+        "nchild": 0
+      },
+      {
+        "name": "SOULMASTER_NOTE1",
+        "pos": [
+          244,
+          440
+        ],
+        "w": 100,
+        "h": 100,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "SOULMASTER_NOTE1"
+          ]
+        ],
+        "nchild": 0
+      },
+      {
+        "name": "activateCode",
+        "pos": [
+          290,
+          440
+        ],
+        "w": 100,
+        "h": 100,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "activateCode"
+          ]
+        ],
+        "nchild": 0
+      }
+    ]
+  },
+  "btnLayer": {
+    "name": "btnLayer",
+    "pos": [
+      7,
+      436
+    ],
+    "w": 0,
+    "h": 0,
+    "vis": true,
+    "keys": [
+      [
+        "name",
+        "btnLayer"
+      ]
+    ],
+    "nchild": 2,
+    "children": [
+      {
+        "name": "tagLayer",
+        "pos": [
+          7,
+          436
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "tagLayer"
+          ]
+        ],
+        "nchild": 7,
+        "children": [
+          {
+            "name": "tagLayerBg",
+            "pos": [
+              7,
+              436
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "tagLayerBg"
+              ]
+            ],
+            "nchild": 6
+          },
+          {
+            "name": "POSEIDON_PAVILION",
+            "pos": [
+              62,
+              440
+            ],
+            "w": 100,
+            "h": 100,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "POSEIDON_PAVILION"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "moneyTree",
+            "pos": [
+              108,
+              440
+            ],
+            "w": 100,
+            "h": 100,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "moneyTree"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "QUICK_FIGHT",
+            "pos": [
+              153,
+              440
+            ],
+            "w": 100,
+            "h": 100,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "QUICK_FIGHT"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "signIn",
+            "pos": [
+              199,
+              440
+            ],
+            "w": 100,
+            "h": 100,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "signIn"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "SOULMASTER_NOTE1",
+            "pos": [
+              244,
+              440
+            ],
+            "w": 100,
+            "h": 100,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "SOULMASTER_NOTE1"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "activateCode",
+            "pos": [
+              290,
+              440
+            ],
+            "w": 100,
+            "h": 100,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "activateCode"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "tipLayer",
+        "pos": [
+          7,
+          436
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "tipLayer"
+          ]
+        ],
+        "nchild": 1,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              234,
+              444
+            ],
+            "w": 27,
+            "h": 27,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      }
+    ]
+  },
+  "popLayer": {
+    "name": "popLayer",
+    "pos": [
+      0,
+      0
+    ],
+    "w": 576,
+    "h": 1095,
+    "vis": true,
+    "keys": [
+      [
+        "name",
+        "popLayer"
+      ]
+    ],
+    "nchild": 10,
+    "children": [
+      {
+        "name": "",
+        "pos": [
+          0,
+          0
+        ],
+        "w": 576,
+        "h": 1095,
+        "vis": false,
+        "keys": [
+          [
+            "name",
+            ""
+          ],
+          [
+            "sizeGrid",
+            "0,0,0,0"
+          ]
+        ],
+        "nchild": 1,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              0,
+              341
+            ],
+            "w": 576,
+            "h": 376,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 2
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          0,
+          0
+        ],
+        "w": 576,
+        "h": 1024,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 2,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              137,
+              394
+            ],
+            "w": 184,
+            "h": 3,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 5
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          0,
+          0
+        ],
+        "w": 576,
+        "h": 1095,
+        "vis": false,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 8,
+        "children": [
+          {
+            "name": "mainBox",
+            "pos": [
+              0,
+              444
+            ],
+            "w": 576,
+            "h": 159,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "mainBox"
+              ]
+            ],
+            "nchild": 6
+          },
+          {
+            "name": "",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 576,
+            "h": 1095,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "bottomeffLayer",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "bottomeffLayer"
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              51,
+              370
+            ],
+            "w": 194,
+            "h": 240,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 5
+          },
+          {
+            "name": "",
+            "pos": [
+              189,
+              462
+            ],
+            "w": 150,
+            "h": 41,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ],
+              [
+                "runtime",
+                "com.game.mainTop.view.MainButtonBubble"
+              ]
+            ],
+            "nchild": 2
+          },
+          {
+            "name": "",
+            "pos": [
+              112,
+              428
+            ],
+            "w": 150,
+            "h": 41,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ],
+              [
+                "runtime",
+                "com.game.mainTop.view.MainButtonBubble"
+              ]
+            ],
+            "nchild": 2
+          },
+          {
+            "name": "",
+            "pos": [
+              67,
+              462
+            ],
+            "w": 150,
+            "h": 41,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ],
+              [
+                "runtime",
+                "com.game.mainTop.view.MainButtonBubble"
+              ]
+            ],
+            "nchild": 2
+          },
+          {
+            "name": "",
+            "pos": [
+              251,
+              422
+            ],
+            "w": 150,
+            "h": 41,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ],
+              [
+                "runtime",
+                "com.game.mainTop.view.MainButtonBubble"
+              ]
+            ],
+            "nchild": 2
+          }
+        ]
+      },
+      {
+        "name": "btnQuickFight",
+        "pos": [
+          0,
+          0
+        ],
+        "w": 576,
+        "h": 1024,
+        "vis": false,
+        "keys": [
+          [
+            "prePortaitSkin",
+            "MainTop/MainTop"
+          ],
+          [
+            "name",
+            "btnQuickFight"
+          ]
+        ],
+        "nchild": 6,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 576,
+            "h": 226,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 23
+          },
+          {
+            "name": "imgLayer",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 209,
+            "h": 138,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "imgLayer"
+              ]
+            ],
+            "nchild": 5
+          },
+          {
+            "name": "txttLayer",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 588,
+            "h": 658,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "txttLayer"
+              ]
+            ],
+            "nchild": 23
+          },
+          {
+            "name": "effLayer",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 540,
+            "h": 623,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "effLayer"
+              ]
+            ],
+            "nchild": 14
+          },
+          {
+            "name": "itemLayer",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 308,
+            "h": 465,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "itemLayer"
+              ]
+            ],
+            "nchild": 3
+          },
+          {
+            "name": "effUpLayer",
+            "pos": [
+              0,
+              0
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "effUpLayer"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          107,
+          367
+        ],
+        "w": 126,
+        "h": 39,
+        "vis": false,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 1,
+        "children": [
+          {
+            "name": "quick_box",
+            "pos": [
+              107,
+              367
+            ],
+            "w": 128,
+            "h": 39,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                "quick_box"
+              ]
+            ],
+            "nchild": 2
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          88,
+          247
+        ],
+        "w": 206,
+        "h": 224,
+        "vis": false,
+        "keys": [
+          [
+            "imgUrl",
+            "art/res/x5_icon/i_xcbxcbx.png"
+          ],
+          [
+            "content",
+            "星辰币香肠宝箱"
+          ],
+          [
+            "conColor",
+            "#d508a7"
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 2,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              88,
+              247
+            ],
+            "w": 206,
+            "h": 224,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 5
+          },
+          {
+            "name": "",
+            "pos": [
+              119,
+              269
+            ],
+            "w": 75,
+            "h": 75,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      },
+      {
+        "name": "BlurMask",
+        "pos": [
+          0,
+          0
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            "BlurMask"
+          ]
+        ],
+        "nchild": 0
+      },
+      {
+        "name": "",
+        "pos": [
+          0,
+          0
+        ],
+        "w": 1650,
+        "h": 1324,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 1,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              -130,
+              -105
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          0,
+          17
+        ],
+        "w": 576,
+        "h": 1024,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 10,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              0,
+              17
+            ],
+            "w": 576,
+            "h": 1024,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ],
+              [
+                "runtime",
+                "sub.ui.X5_CommonWindow1BUI"
+              ]
+            ],
+            "nchild": 5
+          },
+          {
+            "name": "",
+            "pos": [
+              40,
+              75
+            ],
+            "w": 407,
+            "h": 14,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              40,
+              75
+            ],
+            "w": 170,
+            "h": 12,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              105,
+              48
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              19,
+              49
+            ],
+            "w": 497,
+            "h": 158,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 35
+          },
+          {
+            "name": "",
+            "pos": [
+              19,
+              131
+            ],
+            "w": 497,
+            "h": 497,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 2
+          },
+          {
+            "name": "",
+            "pos": [
+              -1,
+              16
+            ],
+            "w": 580,
+            "h": 1028,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              17,
+              370
+            ],
+            "w": 504,
+            "h": 119,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 5
+          },
+          {
+            "name": "",
+            "pos": [
+              236,
+              117
+            ],
+            "w": 241,
+            "h": 266,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 6
+          },
+          {
+            "name": "topBox",
+            "pos": [
+              0,
+              17
+            ],
+            "w": 576,
+            "h": 159,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "topBox"
+              ]
+            ],
+            "nchild": 5
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          0,
+          438
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 4,
+        "children": [
+          {
+            "name": "btnLayer",
+            "pos": [
+              7,
+              436
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "btnLayer"
+              ]
+            ],
+            "nchild": 2
+          },
+          {
+            "name": "",
+            "pos": [
+              263,
+              438
+            ],
+            "w": 200,
+            "h": 120,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              -118,
+              438
+            ],
+            "w": 300,
+            "h": 150,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              12,
+              431
+            ],
+            "w": 100,
+            "h": 120,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      }
+    ]
+  },
+  "gameLayer": {
+    "name": "gameLayer",
+    "pos": [
+      -775,
+      -455
+    ],
+    "w": 274,
+    "h": 520,
+    "vis": false,
+    "keys": [
+      [
+        "name",
+        "gameLayer"
+      ]
+    ],
+    "nchild": 15,
+    "children": [
+      {
+        "name": "",
+        "pos": [
+          29,
+          73
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "熊猫宝宝"
+          ],
+          [
+            "doingAct",
+            "act03"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              29,
+              73
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              29,
+              73
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/newpet030/act03/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              29,
+              73
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          114,
+          90
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "VIP6·中级学员[8.2万年]"
+          ],
+          [
+            "doingAct",
+            "act11"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              114,
+              90
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              114,
+              90
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/mon_1001_2/act11/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              114,
+              90
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          -4,
+          135
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "VIP6·中级学员[8.2万年]"
+          ],
+          [
+            "doingAct",
+            "act11"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              -4,
+              135
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              -4,
+              135
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/mon_1001_2/act11/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              -4,
+              135
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          120,
+          437
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "VIP6·中级学员[8.2万年]"
+          ],
+          [
+            "doingAct",
+            "act11"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              120,
+              437
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              120,
+              437
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/mon_1001_2/act11/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              120,
+              437
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          217,
+          188
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "VIP6·中级学员[8.2万年]"
+          ],
+          [
+            "doingAct",
+            "act07"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              217,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              217,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/mon_1001_2/act07/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              217,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          17,
+          188
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "影53·魂师4"
+          ],
+          [
+            "doingAct",
+            "act05"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 5,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              17,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_wuhunView",
+            "pos": [
+              17,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wuhunAni/qxzs_1/act05/135.json"
+              ],
+              [
+                "name",
+                "_wuhunView"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              16,
+              187
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wing/x5/wing022/act05/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              17,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/nv_01/act05/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              17,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          166,
+          202
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "VIP6·中级学员[8.2万年]"
+          ],
+          [
+            "doingAct",
+            "act07"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              166,
+              202
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              166,
+              202
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/mon_1001_2/act07/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              166,
+              202
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          137,
+          278
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "影53"
+          ],
+          [
+            "doingAct",
+            "act16"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 5,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              137,
+              278
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_wuhunView",
+            "pos": [
+              137,
+              278
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wuhunAni/slmt_2/act16/135.json"
+              ],
+              [
+                "name",
+                "_wuhunView"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              136,
+              277
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wing/x5/wing022/act16/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              137,
+              278
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/role_bbd/act16/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              137,
+              278
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          150,
+          305
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "影53·魂师5"
+          ],
+          [
+            "doingAct",
+            "act03"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 5,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              150,
+              305
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_wuhunView",
+            "pos": [
+              150,
+              305
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wuhunAni/shzh_1/act01/135.json"
+              ],
+              [
+                "name",
+                "_wuhunView"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              149,
+              304
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wing/x5/wing022/act03/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              150,
+              305
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/nv_01/act03/135.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              150,
+              305
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          84,
+          276
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "VIP6·中级学员[8.2万年]"
+          ],
+          [
+            "doingAct",
+            "act07"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 3,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              84,
+              276
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              84,
+              276
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/mon_1001_2/act07/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              84,
+              276
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          107,
+          337
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "影53·魂师2"
+          ],
+          [
+            "doingAct",
+            "act15"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 5,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              107,
+              337
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              107,
+              337
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/role_nqtyh/act15/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              106,
+              336
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wing/x5/wing022/act15/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_wuhunView",
+            "pos": [
+              107,
+              337
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wuhunAni/bjjx_1/act15/45.json"
+              ],
+              [
+                "name",
+                "_wuhunView"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              107,
+              337
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          47,
+          367
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "typeUrl",
+            "ac001"
+          ],
+          [
+            "viewName",
+            "影53·魂师3"
+          ],
+          [
+            "doingAct",
+            "act05"
+          ],
+          [
+            "oldWingUrl",
+            ""
+          ],
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 6,
+        "children": [
+          {
+            "name": "_backBody",
+            "pos": [
+              47,
+              367
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_backBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              47,
+              367
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/role/x5/role_yxg/act05/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "",
+            "pos": [
+              47,
+              367
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wing/x5/wing022/act05/45.json"
+              ],
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_wuhunView",
+            "pos": [
+              47,
+              367
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "url",
+                "art/res/wuhunAni/ayts_1/act05/45.json"
+              ],
+              [
+                "name",
+                "_wuhunView"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "_frontBody",
+            "pos": [
+              47,
+              367
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                "_frontBody"
+              ]
+            ],
+            "nchild": 0
+          },
+          {
+            "name": "wuhunQuanEffect",
+            "pos": [
+              47,
+              348
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "url",
+                "art/res/wuhun/effect/5.json"
+              ],
+              [
+                "name",
+                "wuhunQuanEffect"
+              ]
+            ],
+            "nchild": 0
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          166,
+          202
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 2,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              166,
+              202
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              166,
+              202
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          217,
+          188
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 2,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              217,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              217,
+              188
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      },
+      {
+        "name": "",
+        "pos": [
+          84,
+          276
+        ],
+        "w": 0,
+        "h": 0,
+        "vis": true,
+        "keys": [
+          [
+            "name",
+            ""
+          ]
+        ],
+        "nchild": 2,
+        "children": [
+          {
+            "name": "",
+            "pos": [
+              84,
+              276
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": false,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          },
+          {
+            "name": "",
+            "pos": [
+              84,
+              276
+            ],
+            "w": 0,
+            "h": 0,
+            "vis": true,
+            "keys": [
+              [
+                "name",
+                ""
+              ]
+            ],
+            "nchild": 1
+          }
+        ]
+      }
+    ]
+  },
+  "uiLayer": {
+    "name": "uiLayer",
+    "pos": [
+      0,
+      0
+    ],
+    "w": 576,
+    "h": 1095,
+    "vis": true,
+    "keys": [
+      [
+        "name",
+        "uiLayer"
+      ]
+    ],
+    "nchild": 0
+  },
+  "hits": [
+    [
+      "_backBody",
+      [
+        29,
+        73
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        114,
+        90
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        -4,
+        135
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        120,
+        437
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        217,
+        188
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        17,
+        188
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        166,
+        202
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        137,
+        278
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        150,
+        305
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        84,
+        276
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        107,
+        337
+      ],
+      0,
+      0
+    ],
+    [
+      "_backBody",
+      [
+        47,
+        367
+      ],
+      0,
+      0
+    ],
+    [
+      "signIn",
+      [
+        199,
+        440
+      ],
+      100,
+      100
+    ]
+  ],
+  "names": [
+    [
+      "shadowLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "bottomLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "projectiveLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "gameLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "wuhunQuanEffect",
+      [
+        47,
+        348
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "topLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "nameBottomImgLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "nameLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "_nameTopImgLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "_nameFxLayer1",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "_nameFxLayer2",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "roletopLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "titleLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "numberLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "nearbyMsgLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "tempLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      false
+    ],
+    [
+      "_birdLayer",
+      [
+        -775,
+        -455
+      ],
+      274,
+      520,
+      true
+    ],
+    [
+      "baseLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      false
+    ],
+    [
+      "uiLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "popMaskLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "popLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "smallChatBox",
+      [
+        0,
+        432
+      ],
+      576,
+      91,
+      true
+    ],
+    [
+      "bgImg",
+      [
+        0,
+        432
+      ],
+      578,
+      100,
+      true
+    ],
+    [
+      "panel",
+      [
+        0,
+        434
+      ],
+      576,
+      94,
+      true
+    ],
+    [
+      "taskGoalBox",
+      [
+        96,
+        398
+      ],
+      170,
+      60,
+      false
+    ],
+    [
+      "taskDescTxt",
+      [
+        125,
+        403
+      ],
+      160,
+      24,
+      true
+    ],
+    [
+      "taskAwardTxt",
+      [
+        125,
+        413
+      ],
+      160,
+      24,
+      true
+    ],
+    [
+      "mainBox",
+      [
+        0,
+        444
+      ],
+      576,
+      159,
+      true
+    ],
+    [
+      "boxMid",
+      [
+        0,
+        477
+      ],
+      576,
+      90,
+      true
+    ],
+    [
+      "bgImg",
+      [
+        0,
+        444
+      ],
+      578,
+      158,
+      false
+    ],
+    [
+      "box_friend",
+      [
+        228,
+        447
+      ],
+      38,
+      44,
+      true
+    ],
+    [
+      "setBtn",
+      [
+        251,
+        447
+      ],
+      38,
+      44,
+      true
+    ],
+    [
+      "chatline",
+      [
+        224,
+        444
+      ],
+      1,
+      52,
+      true
+    ],
+    [
+      "enhance",
+      [
+        176,
+        480
+      ],
+      90,
+      83,
+      true
+    ],
+    [
+      "equipment",
+      [
+        135,
+        480
+      ],
+      90,
+      80,
+      true
+    ],
+    [
+      "bag",
+      [
+        94,
+        480
+      ],
+      90,
+      80,
+      true
+    ],
+    [
+      "skill",
+      [
+        54,
+        480
+      ],
+      90,
+      80,
+      true
+    ],
+    [
+      "ball_glass",
+      [
+        227,
+        476
+      ],
+      48,
+      96,
+      true
+    ],
+    [
+      "bgBaseBar",
+      [
+        56,
+        518
+      ],
+      340,
+      3,
+      false
+    ],
+    [
+      "tweenBar",
+      [
+        56,
+        518
+      ],
+      2,
+      3,
+      false
+    ],
+    [
+      "progressExp",
+      [
+        56,
+        518
+      ],
+      0,
+      3,
+      false
+    ],
+    [
+      "_expMask",
+      [
+        56,
+        518
+      ],
+      0,
+      3,
+      false
+    ],
+    [
+      "boxAchi",
+      [
+        97,
+        396
+      ],
+      168,
+      82,
+      false
+    ],
+    [
+      "boxEffect",
+      [
+        0,
+        457
+      ],
+      576,
+      89,
+      true
+    ],
+    [
+      "boxEff",
+      [
+        26,
+        499
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "boxExpEff",
+      [
+        250,
+        499
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "ball_Water",
+      [
+        218,
+        457
+      ],
+      20,
+      40,
+      false
+    ],
+    [
+      "glass_box",
+      [
+        227,
+        476
+      ],
+      46,
+      45,
+      false
+    ],
+    [
+      "lightbox",
+      [
+        273,
+        457
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "achiIconBox",
+      [
+        97,
+        414
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "achiLightBox",
+      [
+        97,
+        414
+      ],
+      115,
+      0,
+      false
+    ],
+    [
+      "weixianBox",
+      [
+        0,
+        457
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "txtExpPer",
+      [
+        114,
+        514
+      ],
+      94,
+      18,
+      false
+    ],
+    [
+      "bottomeffLayer",
+      [
+        0,
+        0
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "btnQuickFight",
+      [
+        0,
+        0
+      ],
+      576,
+      1024,
+      false
+    ],
+    [
+      "m_gamemenubox",
+      [
+        0,
+        0
+      ],
+      576,
+      712,
+      true
+    ],
+    [
+      "m_previewbox",
+      [
+        0,
+        0
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "m_soulroadbox",
+      [
+        0,
+        0
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "m_transjobbox",
+      [
+        0,
+        0
+      ],
+      576,
+      282,
+      true
+    ],
+    [
+      "m_soulMasterNoteBox",
+      [
+        0,
+        0
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "m_freevipbox",
+      [
+        5,
+        5
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "mapBg",
+      [
+        164,
+        11
+      ],
+      229,
+      60,
+      true
+    ],
+    [
+      "boxCity",
+      [
+        241,
+        8
+      ],
+      80,
+      80,
+      true
+    ],
+    [
+      "icon_diamond",
+      [
+        219,
+        1
+      ],
+      28,
+      28,
+      true
+    ],
+    [
+      "icon_coin",
+      [
+        170,
+        1
+      ],
+      28,
+      28,
+      true
+    ],
+    [
+      "icon_score",
+      [
+        119,
+        1
+      ],
+      28,
+      28,
+      true
+    ],
+    [
+      "box_Fight",
+      [
+        62,
+        1
+      ],
+      111,
+      18,
+      true
+    ],
+    [
+      "imgLayer",
+      [
+        0,
+        0
+      ],
+      209,
+      138,
+      true
+    ],
+    [
+      "txttLayer",
+      [
+        0,
+        0
+      ],
+      588,
+      658,
+      true
+    ],
+    [
+      "diamondNum",
+      [
+        233,
+        3
+      ],
+      66,
+      22,
+      true
+    ],
+    [
+      "goldNum",
+      [
+        183,
+        3
+      ],
+      106,
+      20,
+      true
+    ],
+    [
+      "scoreNum",
+      [
+        133,
+        3
+      ],
+      66,
+      17,
+      true
+    ],
+    [
+      "effLayer",
+      [
+        0,
+        0
+      ],
+      540,
+      623,
+      true
+    ],
+    [
+      "gamebtnlight_1018",
+      [
+        15,
+        163
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_10111",
+      [
+        47,
+        196
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_10583",
+      [
+        47,
+        229
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_10700",
+      [
+        47,
+        263
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_10991",
+      [
+        47,
+        295
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_11296",
+      [
+        80,
+        196
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_10135",
+      [
+        256,
+        196
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_10507",
+      [
+        256,
+        229
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_11080",
+      [
+        256,
+        263
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_15905",
+      [
+        256,
+        295
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_17401",
+      [
+        224,
+        196
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gamebtnlight_18576",
+      [
+        224,
+        229
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "itemLayer",
+      [
+        0,
+        0
+      ],
+      308,
+      465,
+      true
+    ],
+    [
+      "effUpLayer",
+      [
+        0,
+        0
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "quick_box",
+      [
+        107,
+        367
+      ],
+      128,
+      39,
+      false
+    ],
+    [
+      "txt_quickAdd",
+      [
+        125,
+        369
+      ],
+      80,
+      20,
+      true
+    ],
+    [
+      "txt_quickTime",
+      [
+        125,
+        377
+      ],
+      80,
+      17,
+      true
+    ],
+    [
+      "itemIconBg",
+      [
+        119,
+        269
+      ],
+      72,
+      74,
+      true
+    ],
+    [
+      "itemIcon",
+      [
+        121,
+        271
+      ],
+      66,
+      66,
+      true
+    ],
+    [
+      "step",
+      [
+        124,
+        271
+      ],
+      64,
+      44,
+      false
+    ],
+    [
+      "jobStep",
+      [
+        121,
+        292
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "start1",
+      [
+        123,
+        272
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "start2",
+      [
+        131,
+        272
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "start3",
+      [
+        138,
+        272
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "start4",
+      [
+        146,
+        272
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "start5",
+      [
+        154,
+        272
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "plusBox",
+      [
+        141,
+        271
+      ],
+      28,
+      22,
+      true
+    ],
+    [
+      "plus",
+      [
+        141,
+        273
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "shiwei",
+      [
+        147,
+        271
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "gewei",
+      [
+        152,
+        271
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "LvBox",
+      [
+        121,
+        270
+      ],
+      37,
+      2,
+      true
+    ],
+    [
+      "lv",
+      [
+        121,
+        271
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "lvNum",
+      [
+        134,
+        271
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "lvNumGe",
+      [
+        138,
+        271
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "itemDesc",
+      [
+        122,
+        295
+      ],
+      64,
+      17,
+      false
+    ],
+    [
+      "lockImg",
+      [
+        121,
+        289
+      ],
+      21,
+      28,
+      false
+    ],
+    [
+      "PWLockImg",
+      [
+        143,
+        269
+      ],
+      21,
+      28,
+      false
+    ],
+    [
+      "itemNum",
+      [
+        131,
+        271
+      ],
+      40,
+      16,
+      false
+    ],
+    [
+      "itemLevel",
+      [
+        127,
+        294
+      ],
+      51,
+      17,
+      false
+    ],
+    [
+      "magicHerbTypeImg",
+      [
+        141,
+        271
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "BlurMask",
+      [
+        0,
+        0
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "item_0",
+      [
+        27,
+        64
+      ],
+      60,
+      60,
+      true
+    ],
+    [
+      "item_1",
+      [
+        74,
+        64
+      ],
+      60,
+      60,
+      true
+    ],
+    [
+      "item_2",
+      [
+        122,
+        64
+      ],
+      60,
+      60,
+      true
+    ],
+    [
+      "item_3",
+      [
+        170,
+        64
+      ],
+      60,
+      60,
+      true
+    ],
+    [
+      "item_4",
+      [
+        218,
+        64
+      ],
+      60,
+      60,
+      true
+    ],
+    [
+      "itemNum_0",
+      [
+        28,
+        84
+      ],
+      60,
+      18,
+      true
+    ],
+    [
+      "itemNum_1",
+      [
+        76,
+        85
+      ],
+      60,
+      18,
+      true
+    ],
+    [
+      "itemNum_2",
+      [
+        124,
+        85
+      ],
+      60,
+      18,
+      true
+    ],
+    [
+      "itemNum_3",
+      [
+        172,
+        85
+      ],
+      60,
+      18,
+      true
+    ],
+    [
+      "itemNum_4",
+      [
+        218,
+        85
+      ],
+      60,
+      18,
+      true
+    ],
+    [
+      "txt_day0",
+      [
+        24,
+        96
+      ],
+      72,
+      24,
+      true
+    ],
+    [
+      "txt_day1",
+      [
+        72,
+        96
+      ],
+      72,
+      24,
+      true
+    ],
+    [
+      "txt_day2",
+      [
+        119,
+        96
+      ],
+      72,
+      24,
+      true
+    ],
+    [
+      "txt_day3",
+      [
+        168,
+        96
+      ],
+      72,
+      24,
+      true
+    ],
+    [
+      "txt_day4",
+      [
+        215,
+        96
+      ],
+      72,
+      24,
+      true
+    ],
+    [
+      "ylq_0",
+      [
+        33,
+        73
+      ],
+      68,
+      54,
+      true
+    ],
+    [
+      "ylq_1",
+      [
+        81,
+        73
+      ],
+      68,
+      54,
+      true
+    ],
+    [
+      "ylq_2",
+      [
+        128,
+        73
+      ],
+      68,
+      54,
+      true
+    ],
+    [
+      "ylq_3",
+      [
+        174,
+        73
+      ],
+      68,
+      54,
+      false
+    ],
+    [
+      "ylq_4",
+      [
+        221,
+        73
+      ],
+      68,
+      54,
+      false
+    ],
+    [
+      "boxEff_0",
+      [
+        40,
+        87
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "boxEff_1",
+      [
+        89,
+        87
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "boxEff_2",
+      [
+        136,
+        87
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "boxEff_3",
+      [
+        184,
+        87
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "boxEff_4",
+      [
+        232,
+        87
+      ],
+      0,
+      0,
+      false
+    ],
+    [
+      "item0",
+      [
+        19,
+        265
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item1",
+      [
+        78,
+        265
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item2",
+      [
+        137,
+        265
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item3",
+      [
+        196,
+        265
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item4",
+      [
+        19,
+        332
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item5",
+      [
+        78,
+        332
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item6",
+      [
+        137,
+        332
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item7",
+      [
+        196,
+        332
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item8",
+      [
+        19,
+        399
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item9",
+      [
+        78,
+        399
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item10",
+      [
+        137,
+        399
+      ],
+      122,
+      150,
+      false
+    ],
+    [
+      "item11",
+      [
+        196,
+        399
+      ],
+      122,
+      150,
+      false
+    ],
+    [
+      "item12",
+      [
+        19,
+        131
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item13",
+      [
+        78,
+        131
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item14",
+      [
+        137,
+        131
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item15",
+      [
+        196,
+        131
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item16",
+      [
+        19,
+        198
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item17",
+      [
+        78,
+        198
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item18",
+      [
+        137,
+        198
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "item19",
+      [
+        196,
+        198
+      ],
+      122,
+      150,
+      true
+    ],
+    [
+      "scrollBar",
+      [
+        255,
+        131
+      ],
+      0,
+      497,
+      true
+    ],
+    [
+      "topBox",
+      [
+        0,
+        17
+      ],
+      576,
+      159,
+      true
+    ],
+    [
+      "titleLabel",
+      [
+        42,
+        27
+      ],
+      400,
+      40,
+      true
+    ],
+    [
+      "btnLayer",
+      [
+        7,
+        436
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "tagLayer",
+      [
+        7,
+        436
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "tagLayerBg",
+      [
+        7,
+        436
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "POSEIDON_PAVILION",
+      [
+        62,
+        440
+      ],
+      100,
+      100,
+      true
+    ],
+    [
+      "moneyTree",
+      [
+        108,
+        440
+      ],
+      100,
+      100,
+      true
+    ],
+    [
+      "QUICK_FIGHT",
+      [
+        153,
+        440
+      ],
+      100,
+      100,
+      true
+    ],
+    [
+      "signIn",
+      [
+        199,
+        440
+      ],
+      100,
+      100,
+      true
+    ],
+    [
+      "SOULMASTER_NOTE1",
+      [
+        244,
+        440
+      ],
+      100,
+      100,
+      true
+    ],
+    [
+      "activateCode",
+      [
+        290,
+        440
+      ],
+      100,
+      100,
+      true
+    ],
+    [
+      "tipLayer",
+      [
+        7,
+        436
+      ],
+      0,
+      0,
+      true
+    ],
+    [
+      "tipNum",
+      [
+        234,
+        446
+      ],
+      26,
+      22,
+      false
+    ],
+    [
+      "effectLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "cueMaskLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "cueLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "tipsLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "forceLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ],
+    [
+      "loadingLayer",
+      [
+        0,
+        0
+      ],
+      576,
+      1095,
+      true
+    ]
+  ]
+}
