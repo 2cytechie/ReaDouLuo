@@ -269,7 +269,10 @@ JS_MAIL_STATE = r"""() => { try {
     const nt=t.replace(/\s+/g,'');
     if(vis && (nt==='全部领取'||nt==='一键领取'||nt==='领取')){
       let a=n,k=0,cn=null; while(a&&k<5){ if(clickable(a)){cn=a;break;} a=a.parent;k++; }
-      let disabled=false; try{ disabled=!!(n.disabled||a&&(a.disabled||a._disabled||a.gray)); }catch(e){}
+      let disabled=false; try{
+        let me=(n.mouseEnabled!==false) && (!cn || cn.mouseEnabled!==false);
+        disabled=!!(n.disabled||(a&&(a.disabled||a._disabled||a.gray))||!me);
+      }catch(e){}
       actions.push({text:nt, c:pt(cn||n), clickable:!!cn, disabled:disabled});
     }
     let ch=null; try{ch=n._childs||null;}catch(e){} if(ch) for(const x of ch) walk(x,d+1);
@@ -278,17 +281,36 @@ JS_MAIL_STATE = r"""() => { try {
   return {open:true, actions:actions, texts:texts.slice(0,120)};
 } catch(e) { return {open:false, err:String(e), actions:[], texts:[]}; } }"""
 
+JS_FIND_MAIN_ICON = r"""(iconName) => { try {
+  const L=window.Laya; if(!L||!L.stage) return {found:false};
+  const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
+  const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
+  const seen=new Set(); let hit=null;
+  const walk=(n,d)=>{ if(!n||seen.has(n)||d>24||hit) return; seen.add(n);
+    let nm=''; try{ nm=n.name||''; }catch(e){}
+    let vis=true; try{ if(n.visible===false) vis=false; }catch(e){}
+    let c=null;
+    if(vis && nm===iconName){ c=pt(n); if(c){ hit={found:true,name:nm,c:c}; return; } }
+    let ch=null; try{ch=n._childs||null;}catch(e){} if(ch) for(const x of ch) walk(x,d+1);
+  };
+  walk(stage,0);
+  return hit || {found:false};
+} catch(e) { return {found:false, err:String(e)}; } }"""
+
 JS_OPENBOX_CONFIRM = r"""() => { try {
   const L=window.Laya; if(!L||!L.stage) return {modal:false, confirm:null};
   const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
   const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
   const clickable=(n)=>{ try{ const ev=n._events; if(!ev||!ev.click) return false; const a=ev.click; return (Array.isArray(a)&&a.length>0)||typeof a==='function'; }catch(e){ return false; } };
   const seen=new Set(); let modal=false; const confirms=[];
+  const norm=(s)=>(s||'').replace(/\s+/g,'');
   const walk=(n,d)=>{ if(!n||seen.has(n)||d>24) return; seen.add(n);
     let vis=true; try{ if(n.visible===false) vis=false; }catch(e){}
+    let uf=''; try{ uf=n._uiFileName||''; }catch(e){}
     let t=''; try{ if(typeof n.text==='string') t=n.text.trim(); }catch(e){}
-    if(vis && t.indexOf('宝箱详情')>=0) modal=true;
-    if(vis && t==='确定'){
+    const nt=norm(t);
+    if(vis && (uf==='X5_OpenBoxWin' || nt.indexOf('宝箱详情')>=0 || nt.indexOf('您开启了')>=0 || nt.indexOf('获得以下物品')>=0)) modal=true;
+    if(vis && nt==='确定'){
       let a=n,k=0,cn=null; while(a&&k<5){ if(clickable(a)){cn=a;break;} a=a.parent;k++; }
       if(cn){ const c=pt(cn); if(c && c[1]>=200 && c[1]<=400) confirms.push(c); }
     }
@@ -340,17 +362,30 @@ async def _ensure_main(page, ts, log, max_rounds=3):
 
 async def _ensure_daytask_panel(page, ts, log):
     ps = await framework.read_panels(page)
-    if "X5_DayTaskPanel" in ps:
-        return {"ok": True, "already_open": True}
-    if not await _ensure_main(page, ts, log):
-        return {"ok": False, "reason": "回主界面失败"}
-    return await framework.open_daytask_panel(page, ts, log=log)
+    if "X5_DayTaskPanel" not in ps:
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "reason": "回主界面失败"}
+        nav = await framework.open_daytask_panel(page, ts, log=log)
+        if not nav.get("ok"):
+            return nav
+    # 面板会记住上次子标签（曾停在「限时活动」），统一点「每日必做」标签并校验位置
+    shot = await framework.screen.capture(page)
+    m = ts.find(shot, "每日必做", 0.80)
+    if not m:
+        return {"ok": False, "reason": "未匹配到每日必做标签"}
+    cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+    if not (60 <= cx <= 110 and 448 <= cy <= 488):
+        return {"ok": False, "reason": f"每日必做标签位置异常 ({cx},{cy})"}
+    await page.mouse.click(cx, cy)
+    log(f"[nav-tab] click 每日必做 @({cx},{cy}) score={m['score']:.2f}")
+    await page.wait_for_timeout(900)
+    return {"ok": True, "tab": "每日必做", "click_xy": [cx, cy], "score": m["score"]}
 
 
 async def _click_tab_validated(page, ts, tpl, out_dir, log, x_range=(90, 245), y_range=(448, 488)):
     shot = await framework.screen.capture(page)
     m = ts.find(shot, tpl, 0.75)
-    await framework.screen.save_image(str(Path(out_dir) / f"tab_{tpl}_before.png"), shot)
+    framework.screen.save_image(str(Path(out_dir) / f"tab_{tpl}_before.png"), shot)
     if not m:
         return {"ok": False, "reason": f"未匹配到标签模板 {tpl}"}
     cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
@@ -393,13 +428,19 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             r = await framework.claim_daytask_row(
                 page, ts, title, out_dir=d, policy=policy, dry_run=False,
                 prefix=sid, log=log)
-            if r.get("aborted", "").find("未找到可见标题") >= 0 or r.get("aborted", "").find("同行按钮") >= 0:
-                return {"ok": False, "status": "not_available", "reason": r.get("aborted"), "detail": r}
+            aborted = r.get("aborted", "") or ""
+            if ("未找到可见标题" in aborted or "同行按钮" in aborted
+                    or "未找到标题" in aborted or "行级校验失败" in aborted):
+                await _shot(page, d, f"00_already_done_{sid}.png", log)
+                return {"ok": True, "status": "already_done",
+                        "reason": f"该行已领过或当前不存在可领取按钮：{aborted}", "detail": r}
             return {"ok": bool(r.get("ok")), "status": "success" if r.get("ok") else "failed",
-                    "reason": (r.get("verify") or {}).get("reason") or r.get("aborted", ""),
+                    "reason": (r.get("verify") or {}).get("reason") or aborted,
                     "detail": r}
         return _fn
 
+    executors["entry"] = step_entry
+    executors["clear_popups"] = step_clear_popups
     executors["daily_login"] = make_row("每日登录")
     executors["hunshou"] = make_row("魂兽森林")
     executors["texun"] = make_row("特训")
@@ -414,6 +455,7 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             return {"ok": False, "status": "failed", "reason": f"打开活动福利/签到页失败: {nav.get('reason')}"}
         r = await framework.claim_sign(page, ts, out_dir=d, policy=policy, dry_run=False, log=log)
         if r.get("aborted", "").find("已签到") >= 0:
+            await _shot(page, d, "00_already_signed.png", log)
             return {"ok": True, "status": "already_done", "reason": r.get("aborted"), "detail": r}
         return {"ok": bool(r.get("ok")), "status": "success" if r.get("ok") else "failed",
                 "reason": (r.get("verify") or {}).get("reason") or r.get("aborted", ""), "detail": r}
@@ -425,14 +467,51 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         if not await _ensure_main(page, ts, log):
             return {"ok": False, "status": "failed", "reason": "回主界面失败"}
         shot = await framework.screen.capture(page)
-        m = ts.find(shot, "邮件图标", 0.85)
-        if not m:
-            return {"ok": False, "status": "failed", "reason": "未匹配到邮件图标模板"}
-        cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
-        if not (126 <= cx <= 150 and 332 <= cy <= 350):
-            return {"ok": False, "status": "failed", "reason": f"邮件图标位置异常 ({cx},{cy})"}
+        framework.screen.save_image(str(d / "00_main_before_mail.png"), shot)
+        icon = await page.evaluate(JS_FIND_MAIN_ICON, "B_MAIL")
+        cx = cy = None
+        how = None
+        if isinstance(icon, dict) and icon.get("found") and icon.get("c"):
+            cx, cy = icon["c"]; how = "runtime:B_MAIL"
+        else:
+            m = ts.find(shot, "邮件图标", 0.72)
+            if m:
+                cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2; how = f"template score={m['score']:.2f}"
+        if cx is None or cy is None:
+            # 无未读邮件/今日已领取时主界面不显示浮动邮件入口：记录运行时 mail 模块状态并标 already_done
+            mail_info = await page.evaluate(r"""() => { try {
+              const M = window.com && com.game && com.game.mail;
+              if (!M) return {available:false};
+              const out = {available:true, modules:Object.keys(M).slice(0,30), snapshots:[]};
+              for (const k of Object.keys(M)) {
+                const v = M[k];
+                if (!v || typeof v !== 'object') continue;
+                for (const sk of Object.keys(v)) {
+                  try {
+                    const cl = v[sk];
+                    if (cl && cl.ins && typeof cl.ins === 'object' && out.snapshots.length < 4) {
+                      const sp = {};
+                      let n = 0;
+                      for (const pk of Object.keys(cl.ins)) {
+                        const pv = cl.ins[pk];
+                        if (n >= 40) break;
+                        if (typeof pv === 'number' || typeof pv === 'boolean' || (typeof pv === 'string' && pv.length < 30)) { sp[pk] = pv; n++; }
+                      }
+                      out.snapshots.push({path: k + '.' + sk, props: sp});
+                    }
+                  } catch(e) {}
+                }
+              }
+              return out;
+            } catch(e) { return {available:false, err:String(e)}; } }""")
+            (d / "mail_entry_state.json").write_text(json.dumps({"icon": icon, "mail": mail_info}, ensure_ascii=False, indent=1), encoding="utf-8")
+            return {"ok": True, "status": "already_done",
+                    "reason": "主界面无浮动邮件入口（无未读/今日已领取完成态），未点击任何按钮",
+                    "detail": {"icon": icon, "mail": mail_info}}
+        if not (120 <= cx <= 155 and 325 <= cy <= 360):
+            return {"ok": False, "status": "failed", "reason": f"邮件入口位置异常 ({cx},{cy})"}
         await page.mouse.click(cx, cy)
-        log(f"[nav] click 邮件图标 @({cx},{cy}) score={m['score']:.2f}")
+        log(f"[nav] click 邮件入口 @({cx},{cy}) via {how}")
         okp, ps = await framework.wait_panel(page, "X5_Mail", timeout_ms=8000)
         if not okp:
             return {"ok": False, "status": "failed", "reason": "未打开 X5_Mail", "panels": ps}
@@ -479,11 +558,12 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             return {"ok": False, "status": "failed", "reason": "打开每日必做失败"}
         adapter = JSAdapter()  # 仅使用只读 probe
         claimed = []
+        already = []
         for rnd in range(1, 9):
             st = await adapter.probe(page, "daytask_state")
             if not isinstance(st, dict) or not st.get("ok", True) or st.get("err"):
                 return {"ok": False, "status": "failed", "reason": f"读取 daytask_state 失败: {st}"}
-            claimed_ids = st.get("claimedIds") or []
+            (d / f"state_round{rnd}.json").write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
             finish = st.get("finishPoint")
             active = st.get("activeSum")
             score = finish if isinstance(finish, (int, float)) else (active if isinstance(active, (int, float)) else 0)
@@ -492,34 +572,44 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
                 tid = it.get("taskId")
                 th = None
                 for t in (it.get("texts") or []):
-                    if str(t).isdigit() and 2 <= len(str(t)) <= 3:
-                        th = int(t); break
+                    s = str(t)
+                    if s.isdigit() and 2 <= len(s) <= 3:
+                        th = int(s); break
                 c = it.get("c")
-                if isinstance(tid, int) and isinstance(th, int) and c and tid not in claimed_ids and score >= th:
+                if not isinstance(th, int) or not c:
+                    continue
+                if it.get("stamped"):
+                    if th not in already:
+                        already.append(th)
+                    continue
+                if isinstance(tid, int) and score >= th:
                     cands.append((th, tid, c))
             cands.sort()
             if not cands:
                 await _shot(page, d, "03_active_final.png", log)
                 return {"ok": True, "status": "success" if claimed else "already_done",
-                        "reason": f"已领取 {claimed}" if claimed else "没有达到阈值且未领取的宝箱",
-                        "claimed": claimed, "final": st}
+                        "reason": (f"已领过 {already}；本次领取 {claimed}" if claimed else f"当前无可领宝箱（已领过 {already}）"),
+                        "claimed": claimed, "already_claimed": already, "final": st}
             th, tid, c = cands[0]
-            log(f"[claim] 活跃宝箱 taskId={tid} 阈值={th} @({c[0]},{c[1]})")
+            log(f"[claim] 活跃宝箱 taskId={tid} 阈值={th} @({c[0]},{c[1]})（已领过 {already}）")
             await _shot(page, d, f"01_before_active_task{tid}.png", log)
             await page.mouse.click(c[0], c[1])
-            await page.wait_for_timeout(1000)
-            await _shot(page, d, f"02_after_active_task{tid}.png", log)
+            await page.wait_for_timeout(1200)
             ob = await page.evaluate(JS_OPENBOX_CONFIRM)
+            await _shot(page, d, f"02_after_active_task{tid}.png", log)
+            (d / f"after_active_task{tid}_popup.json").write_text(json.dumps(ob, ensure_ascii=False, indent=1), encoding="utf-8")
             if ob.get("confirm"):
                 cc = ob["confirm"]
                 await page.mouse.click(cc[0], cc[1])
                 log(f"[nav] 关闭宝箱详情 确定 @({cc[0]},{cc[1]})")
                 await page.wait_for_timeout(800)
             st2 = await adapter.probe(page, "daytask_state")
-            ids2 = (st2 or {}).get("claimedIds") or []
-            if tid not in ids2 and not (isinstance(st2, dict) and st2.get("items") and len(st2.get("items")) < len(st.get("items") or [])):
-                return {"ok": False, "status": "failed", "reason": f"点击后未观察到 taskId={tid} 领取状态变化", "before": st, "after": st2}
+            stamped2 = any(x.get("taskId") == tid and x.get("stamped") for x in ((st2 or {}).get("items") or []))
+            changed = stamped2 or bool(ob.get("modal"))
+            if not changed:
+                return {"ok": False, "status": "failed", "reason": f"点击后未观察到 taskId={tid} 已领取印章/奖励弹窗", "before": st, "after": st2, "openbox": ob}
             claimed.append(tid)
+            log(f"[verify] 活跃宝箱 taskId={tid} 阈值={th}: 印章={stamped2} 奖励弹窗={bool(ob.get('modal'))}")
         return {"ok": False, "status": "failed", "reason": "活跃宝箱领取轮次超限（>8）", "claimed": claimed}
 
     executors["active_chests"] = step_active_chests

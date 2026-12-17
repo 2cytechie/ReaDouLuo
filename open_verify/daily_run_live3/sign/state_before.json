@@ -1,0 +1,42 @@
+{
+ "panel": "X5_SignView",
+ "cur": {
+  "canSignDay": 0,
+  "isSigned": true,
+  "totalDays": 15,
+  "canAddSignDays": 0,
+  "circle": 31
+ },
+ "wantDay": 16,
+ "wantText": "第16天",
+ "targetText": {
+  "text": "第16天",
+  "vis": true,
+  "screen": [
+   225,
+   187
+  ],
+  "path": "?/?/?/item15/?"
+ },
+ "targetCell": {
+  "name": "item15",
+  "vis": true,
+  "me": true,
+  "screen": [
+   225,
+   167
+  ],
+  "w": 122,
+  "h": 150
+ },
+ "targetInner": {
+  "me": true,
+  "screen": [
+   225,
+   167
+  ],
+  "w": 122,
+  "h": 140
+ },
+ "clickSrc": "function(){var t;2!=this._saveData.isSignMark&&(this.curSignData=fT.ins.signData,this.curSignData.isSigned||this._saveData.day!=fT.ins.signData.totalDays+1?3==this._saveData.isSignMark&&(0==fT.ins.signData.canAddSignDays?os.ins.noticeConfig(1028004):((t=new Bi).titleLabel=ns.getLan(12245),t.str=ns.getLan(12246,[as.getGoldDes(Es.ins.curVipCfg.addSignCost)]),t.yesFun=oe.create(this,this.reqSign),t.btnMode=2,ut.popmanager.cue(t))):Zm.ins.reqSign(fT.ins.signData.totalDays+1))}"
+}

@@ -75,15 +75,19 @@ _JS_DAYTASK_STATE = r"""() => { try {
         try { const p = n.localToGlobal(new L.Point((n.width || 0) / 2, (n.height || 0) / 2)); c = [Math.round(p.x * sx), Math.round(p.y * sy)]; } catch(e) {}
         if (c && c[1] >= 55 && c[1] <= 125) {
           const texts = [];
+          let stamped = false;
           const scan = (m, dd) => {
             if (!m || dd > 8) return;
             let t = ''; try { if (typeof m.text === 'string') t = m.text.trim(); } catch(e) {}
             if (t) texts.push(t);
+            let sk = ''; try { sk = m.skin || m._skin || ''; } catch(e) {}
+            let mv = true; try { if (m.visible === false) mv = false; } catch(e) {}
+            if (mv && sk.indexOf('tipword_ylq') >= 0) stamped = true;
             let ch = null; try { ch = m._childs || null; } catch(e) {}
             if (ch) for (const x of ch) scan(x, dd + 1);
           };
           scan(n, 0);
-          out.items.push({name: nm, taskId: n.taskId || null, texts: texts.slice(0, 20), c: c});
+          out.items.push({name: nm, taskId: n.taskId || null, texts: texts.slice(0, 20), stamped: stamped, c: c});
         }
       }
       let ch = null; try { ch = n._childs || null; } catch(e) {}
