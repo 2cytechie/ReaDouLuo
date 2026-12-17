@@ -1,0 +1,28 @@
+{
+ "entry_ok": true,
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_DayTaskPanel"
+ ],
+ "claim": {
+  "threshold": 30,
+  "xy": [
+   85,
+   83
+  ],
+  "src": "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce."
+ },
+ "after": {
+  "use2": null,
+  "hint": {
+   "laya": true,
+   "present": false
+  },
+  "elapsed_s": 4.86,
+  "items": [],
+  "model": null
+ }
+}

@@ -1,0 +1,5426 @@
+{
+ "skins": [
+  {
+   "skin": "x5_few/level16.png",
+   "name": "",
+   "c": [
+    133,
+    144
+   ],
+   "tl": [
+    111,
+    135
+   ],
+   "br": [
+    154,
+    152
+   ],
+   "me": false,
+   "p": "stage/?/nameBottomImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_few/level16.png",
+   "name": "",
+   "c": [
+    73,
+    144
+   ],
+   "tl": [
+    52,
+    135
+   ],
+   "br": [
+    95,
+    152
+   ],
+   "me": false,
+   "p": "stage/?/nameBottomImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_few/level16.png",
+   "name": "",
+   "c": [
+    13,
+    293
+   ],
+   "tl": [
+    -8,
+    284
+   ],
+   "br": [
+    35,
+    302
+   ],
+   "me": false,
+   "p": "stage/?/nameBottomImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_few/level16.png",
+   "name": "",
+   "c": [
+    122,
+    203
+   ],
+   "tl": [
+    101,
+    195
+   ],
+   "br": [
+    144,
+    212
+   ],
+   "me": false,
+   "p": "stage/?/nameBottomImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_few/level16.png",
+   "name": "",
+   "c": [
+    73,
+    263
+   ],
+   "tl": [
+    52,
+    254
+   ],
+   "br": [
+    95,
+    272
+   ],
+   "me": false,
+   "p": "stage/?/nameBottomImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    137,
+    216
+   ],
+   "tl": [
+    119,
+    214
+   ],
+   "br": [
+    154,
+    218
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    137,
+    216
+   ],
+   "tl": [
+    119,
+    214
+   ],
+   "br": [
+    154,
+    218
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2$bar.png",
+   "name": "",
+   "c": [
+    137,
+    216
+   ],
+   "tl": [
+    119,
+    214
+   ],
+   "br": [
+    154,
+    217
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    137,
+    219
+   ],
+   "tl": [
+    119,
+    217
+   ],
+   "br": [
+    154,
+    220
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    137,
+    219
+   ],
+   "tl": [
+    119,
+    217
+   ],
+   "br": [
+    154,
+    220
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1$bar.png",
+   "name": "",
+   "c": [
+    132,
+    219
+   ],
+   "tl": [
+    119,
+    218
+   ],
+   "br": [
+    144,
+    220
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    166,
+    156
+   ],
+   "tl": [
+    148,
+    154
+   ],
+   "br": [
+    184,
+    158
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    166,
+    156
+   ],
+   "tl": [
+    148,
+    154
+   ],
+   "br": [
+    184,
+    158
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2$bar.png",
+   "name": "",
+   "c": [
+    166,
+    156
+   ],
+   "tl": [
+    149,
+    155
+   ],
+   "br": [
+    184,
+    158
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    166,
+    159
+   ],
+   "tl": [
+    148,
+    158
+   ],
+   "br": [
+    184,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    166,
+    159
+   ],
+   "tl": [
+    148,
+    158
+   ],
+   "br": [
+    184,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1$bar.png",
+   "name": "",
+   "c": [
+    166,
+    159
+   ],
+   "tl": [
+    149,
+    158
+   ],
+   "br": [
+    182,
+    160
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    107,
+    156
+   ],
+   "tl": [
+    89,
+    154
+   ],
+   "br": [
+    125,
+    158
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    107,
+    156
+   ],
+   "tl": [
+    89,
+    154
+   ],
+   "br": [
+    125,
+    158
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2$bar.png",
+   "name": "",
+   "c": [
+    107,
+    156
+   ],
+   "tl": [
+    89,
+    155
+   ],
+   "br": [
+    124,
+    158
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    107,
+    159
+   ],
+   "tl": [
+    89,
+    158
+   ],
+   "br": [
+    125,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    107,
+    159
+   ],
+   "tl": [
+    89,
+    158
+   ],
+   "br": [
+    125,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1$bar.png",
+   "name": "",
+   "c": [
+    105,
+    159
+   ],
+   "tl": [
+    89,
+    158
+   ],
+   "br": [
+    121,
+    160
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    47,
+    306
+   ],
+   "tl": [
+    29,
+    304
+   ],
+   "br": [
+    65,
+    308
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    47,
+    306
+   ],
+   "tl": [
+    29,
+    304
+   ],
+   "br": [
+    65,
+    308
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2$bar.png",
+   "name": "",
+   "c": [
+    47,
+    306
+   ],
+   "tl": [
+    30,
+    304
+   ],
+   "br": [
+    64,
+    307
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    47,
+    309
+   ],
+   "tl": [
+    29,
+    307
+   ],
+   "br": [
+    65,
+    310
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    47,
+    309
+   ],
+   "tl": [
+    29,
+    307
+   ],
+   "br": [
+    65,
+    310
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1$bar.png",
+   "name": "",
+   "c": [
+    42,
+    309
+   ],
+   "tl": [
+    30,
+    308
+   ],
+   "br": [
+    54,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    107,
+    276
+   ],
+   "tl": [
+    89,
+    274
+   ],
+   "br": [
+    125,
+    278
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2.png",
+   "name": "",
+   "c": [
+    107,
+    276
+   ],
+   "tl": [
+    89,
+    274
+   ],
+   "br": [
+    125,
+    278
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress2$bar.png",
+   "name": "",
+   "c": [
+    107,
+    276
+   ],
+   "tl": [
+    89,
+    274
+   ],
+   "br": [
+    124,
+    277
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    107,
+    279
+   ],
+   "tl": [
+    89,
+    277
+   ],
+   "br": [
+    125,
+    280
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_hpprogress1.png",
+   "name": "",
+   "c": [
+    107,
+    279
+   ],
+   "tl": [
+    89,
+    277
+   ],
+   "br": [
+    125,
+    280
+   ],
+   "me": false,
+   "p": "stage/?/_nameTopImgLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/title/title_tssx_0.png",
+   "name": "",
+   "c": [
+    137,
+    174
+   ],
+   "tl": [
+    65,
+    149
+   ],
+   "br": [
+    208,
+    198
+   ],
+   "me": false,
+   "p": "stage/?/titleLayer/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/wuhun/fly/zhmz.png",
+   "name": "",
+   "c": [
+    113,
+    269
+   ],
+   "tl": [
+    54,
+    250
+   ],
+   "br": [
+    172,
+    288
+   ],
+   "me": false,
+   "p": "stage/?/tempLayer/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/bg_chat.png",
+   "name": "bgImg",
+   "c": [
+    137,
+    455
+   ],
+   "tl": [
+    0,
+    432
+   ],
+   "br": [
+    274,
+    479
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/smallChatBox/bgImg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/vip/v2.png",
+   "name": "",
+   "c": [
+    39,
+    438
+   ],
+   "tl": [
+    28,
+    431
+   ],
+   "br": [
+    50,
+    445
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/word_chat_2.png",
+   "name": "",
+   "c": [
+    14,
+    438
+   ],
+   "tl": [
+    5,
+    434
+   ],
+   "br": [
+    23,
+    443
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/face/28.png",
+   "name": "",
+   "c": [
+    75,
+    450
+   ],
+   "tl": [
+    69,
+    444
+   ],
+   "br": [
+    81,
+    456
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/vip/v2.png",
+   "name": "",
+   "c": [
+    39,
+    449
+   ],
+   "tl": [
+    28,
+    442
+   ],
+   "br": [
+    50,
+    456
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/word_chat_2.png",
+   "name": "",
+   "c": [
+    14,
+    450
+   ],
+   "tl": [
+    5,
+    445
+   ],
+   "br": [
+    23,
+    454
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/face/08.png",
+   "name": "",
+   "c": [
+    68,
+    461
+   ],
+   "tl": [
+    62,
+    455
+   ],
+   "br": [
+    74,
+    467
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/vip/v2.png",
+   "name": "",
+   "c": [
+    39,
+    461
+   ],
+   "tl": [
+    28,
+    454
+   ],
+   "br": [
+    50,
+    468
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/word_chat_2.png",
+   "name": "",
+   "c": [
+    14,
+    461
+   ],
+   "tl": [
+    5,
+    456
+   ],
+   "br": [
+    23,
+    465
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/face/12.png",
+   "name": "",
+   "c": [
+    86,
+    473
+   ],
+   "tl": [
+    80,
+    467
+   ],
+   "br": [
+    92,
+    479
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/vip/v3.png",
+   "name": "",
+   "c": [
+    39,
+    473
+   ],
+   "tl": [
+    23,
+    462
+   ],
+   "br": [
+    55,
+    483
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/word_chat_2.png",
+   "name": "",
+   "c": [
+    14,
+    472
+   ],
+   "tl": [
+    5,
+    468
+   ],
+   "br": [
+    23,
+    477
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/unpack_llbg.png",
+   "name": "",
+   "c": [
+    152,
+    412
+   ],
+   "tl": [
+    106,
+    398
+   ],
+   "br": [
+    198,
+    427
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    100,
+    412
+   ],
+   "tl": [
+    93,
+    399
+   ],
+   "br": [
+    106,
+    425
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    113,
+    412
+   ],
+   "tl": [
+    119,
+    399
+   ],
+   "br": [
+    106,
+    425
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/mission_icon.png",
+   "name": "",
+   "c": [
+    106,
+    413
+   ],
+   "tl": [
+    89,
+    394
+   ],
+   "br": [
+    124,
+    432
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    116,
+    400
+   ],
+   "tl": [
+    110,
+    394
+   ],
+   "br": [
+    122,
+    406
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_hook/hookBg.png",
+   "name": "",
+   "c": [
+    136,
+    384
+   ],
+   "tl": [
+    47,
+    373
+   ],
+   "br": [
+    224,
+    395
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_hook/txt_bg.png",
+   "name": "",
+   "c": [
+    134,
+    390
+   ],
+   "tl": [
+    100,
+    386
+   ],
+   "br": [
+    169,
+    394
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_chat_friend.png",
+   "name": "",
+   "c": [
+    237,
+    457
+   ],
+   "tl": [
+    228,
+    447
+   ],
+   "br": [
+    245,
+    466
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    243,
+    450
+   ],
+   "tl": [
+    238,
+    445
+   ],
+   "br": [
+    248,
+    455
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_chat_set.png",
+   "name": "",
+   "c": [
+    259,
+    457
+   ],
+   "tl": [
+    251,
+    447
+   ],
+   "br": [
+    266,
+    467
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/setBtn/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_shu.png",
+   "name": "chatline",
+   "c": [
+    224,
+    456
+   ],
+   "tl": [
+    224,
+    444
+   ],
+   "br": [
+    225,
+    469
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/chatline",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/few_black.png",
+   "name": "",
+   "c": [
+    137,
+    524
+   ],
+   "tl": [
+    0,
+    519
+   ],
+   "br": [
+    273,
+    528
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/mainview_bottombg.png",
+   "name": "bg",
+   "c": [
+    68,
+    498
+   ],
+   "tl": [
+    0,
+    477
+   ],
+   "br": [
+    137,
+    519
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/bg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/mainview_bottombg.png",
+   "name": "",
+   "c": [
+    205,
+    498
+   ],
+   "tl": [
+    273,
+    477
+   ],
+   "br": [
+    137,
+    519
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    187,
+    497
+   ],
+   "tl": [
+    177,
+    482
+   ],
+   "br": [
+    198,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    208,
+    497
+   ],
+   "tl": [
+    218,
+    482
+   ],
+   "br": [
+    198,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    65,
+    497
+   ],
+   "tl": [
+    55,
+    482
+   ],
+   "br": [
+    76,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    86,
+    497
+   ],
+   "tl": [
+    97,
+    482
+   ],
+   "br": [
+    76,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    105,
+    497
+   ],
+   "tl": [
+    95,
+    482
+   ],
+   "br": [
+    116,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    126,
+    497
+   ],
+   "tl": [
+    137,
+    482
+   ],
+   "br": [
+    116,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    146,
+    497
+   ],
+   "tl": [
+    136,
+    482
+   ],
+   "br": [
+    157,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/main_iconbg.png",
+   "name": "",
+   "c": [
+    167,
+    497
+   ],
+   "tl": [
+    178,
+    482
+   ],
+   "br": [
+    157,
+    513
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_duanzao2.png",
+   "name": "",
+   "c": [
+    198,
+    498
+   ],
+   "tl": [
+    187,
+    487
+   ],
+   "br": [
+    209,
+    509
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_duanzao12.png",
+   "name": "",
+   "c": [
+    198,
+    509
+   ],
+   "tl": [
+    188,
+    503
+   ],
+   "br": [
+    208,
+    515
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    209,
+    487
+   ],
+   "tl": [
+    203,
+    482
+   ],
+   "br": [
+    214,
+    493
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_renwu1.png",
+   "name": "equipment",
+   "c": [
+    156,
+    499
+   ],
+   "tl": [
+    135,
+    480
+   ],
+   "br": [
+    178,
+    518
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/equipment",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_beibao1.png",
+   "name": "bag",
+   "c": [
+    116,
+    499
+   ],
+   "tl": [
+    94,
+    480
+   ],
+   "br": [
+    137,
+    518
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/bag",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/btn_jineng1.png",
+   "name": "skill",
+   "c": [
+    75,
+    499
+   ],
+   "tl": [
+    54,
+    480
+   ],
+   "br": [
+    97,
+    518
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/skill",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    87,
+    487
+   ],
+   "tl": [
+    81,
+    482
+   ],
+   "br": [
+    92,
+    493
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/skill/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_5.png",
+   "name": "ball_glass",
+   "c": [
+    238,
+    499
+   ],
+   "tl": [
+    227,
+    476
+   ],
+   "br": [
+    249,
+    521
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/ball_glass",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_5.png",
+   "name": "",
+   "c": [
+    261,
+    499
+   ],
+   "tl": [
+    272,
+    476
+   ],
+   "br": [
+    249,
+    521
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/ball_glass/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_88.png",
+   "name": "",
+   "c": [
+    247,
+    499
+   ],
+   "tl": [
+    225,
+    476
+   ],
+   "br": [
+    270,
+    521
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/soulRoad_gray.png",
+   "name": "",
+   "c": [
+    25,
+    492
+   ],
+   "tl": [
+    0,
+    467
+   ],
+   "br": [
+    49,
+    518
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/B_MAIL.png",
+   "name": "bg",
+   "c": [
+    137,
+    341
+   ],
+   "tl": [
+    121,
+    326
+   ],
+   "br": [
+    152,
+    356
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/bg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    144,
+    332
+   ],
+   "tl": [
+    138,
+    327
+   ],
+   "br": [
+    150,
+    338
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/B_ALLIANCE_HELP.png",
+   "name": "bg",
+   "c": [
+    258,
+    417
+   ],
+   "tl": [
+    243,
+    402
+   ],
+   "br": [
+    273,
+    432
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/bg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    265,
+    408
+   ],
+   "tl": [
+    260,
+    402
+   ],
+   "br": [
+    271,
+    414
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/unpack_llbg.png",
+   "name": "",
+   "c": [
+    152,
+    415
+   ],
+   "tl": [
+    106,
+    400
+   ],
+   "br": [
+    198,
+    429
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxAchi/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    100,
+    414
+   ],
+   "tl": [
+    94,
+    401
+   ],
+   "br": [
+    107,
+    428
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxAchi/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    114,
+    414
+   ],
+   "tl": [
+    120,
+    401
+   ],
+   "br": [
+    107,
+    428
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxAchi/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/lilian.png",
+   "name": "",
+   "c": [
+    107,
+    415
+   ],
+   "tl": [
+    90,
+    396
+   ],
+   "br": [
+    125,
+    434
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/boxAchi/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/lock_exppool.png",
+   "name": "",
+   "c": [
+    259,
+    495
+   ],
+   "tl": [
+    270,
+    475
+   ],
+   "br": [
+    249,
+    514
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    267,
+    479
+   ],
+   "tl": [
+    261,
+    473
+   ],
+   "br": [
+    273,
+    484
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    43,
+    481
+   ],
+   "tl": [
+    37,
+    475
+   ],
+   "br": [
+    49,
+    486
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/buildUpIcon.png",
+   "name": "",
+   "c": [
+    194,
+    349
+   ],
+   "tl": [
+    182,
+    336
+   ],
+   "br": [
+    206,
+    362
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/mainBox/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/hunhuan_new_bubble_bg.png",
+   "name": "",
+   "c": [
+    97,
+    427
+   ],
+   "tl": [
+    51,
+    370
+   ],
+   "br": [
+    143,
+    484
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/frame_item_bg3.png",
+   "name": "imgBg",
+   "c": [
+    95,
+    420
+   ],
+   "tl": [
+    77,
+    403
+   ],
+   "br": [
+    113,
+    438
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?/imgBg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    226,
+    470
+   ],
+   "tl": [
+    189,
+    479
+   ],
+   "br": [
+    263,
+    462
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    171,
+    470
+   ],
+   "tl": [
+    203,
+    479
+   ],
+   "br": [
+    138,
+    462
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    145,
+    436
+   ],
+   "tl": [
+    112,
+    445
+   ],
+   "br": [
+    177,
+    428
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/fuc_label.png",
+   "name": "",
+   "c": [
+    127,
+    434
+   ],
+   "tl": [
+    116,
+    430
+   ],
+   "br": [
+    138,
+    438
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    94,
+    436
+   ],
+   "tl": [
+    126,
+    445
+   ],
+   "br": [
+    62,
+    428
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/fuc_label.png",
+   "name": "",
+   "c": [
+    113,
+    437
+   ],
+   "tl": [
+    101,
+    432
+   ],
+   "br": [
+    124,
+    441
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    108,
+    470
+   ],
+   "tl": [
+    67,
+    479
+   ],
+   "br": [
+    148,
+    462
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    49,
+    470
+   ],
+   "tl": [
+    81,
+    479
+   ],
+   "br": [
+    17,
+    462
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    283,
+    430
+   ],
+   "tl": [
+    251,
+    439
+   ],
+   "br": [
+    315,
+    422
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/fuc_label.png",
+   "name": "",
+   "c": [
+    265,
+    428
+   ],
+   "tl": [
+    254,
+    424
+   ],
+   "br": [
+    276,
+    432
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    232,
+    430
+   ],
+   "tl": [
+    264,
+    439
+   ],
+   "br": [
+    200,
+    422
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/fuc_label.png",
+   "name": "",
+   "c": [
+    251,
+    431
+   ],
+   "tl": [
+    240,
+    426
+   ],
+   "br": [
+    262,
+    435
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/btn_comp_skill.png",
+   "name": "",
+   "c": [
+    137,
+    227
+   ],
+   "tl": [
+    0,
+    117
+   ],
+   "br": [
+    273,
+    337
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/btn_3.png",
+   "name": "",
+   "c": [
+    16,
+    129
+   ],
+   "tl": [
+    3,
+    117
+   ],
+   "br": [
+    28,
+    142
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    23,
+    120
+   ],
+   "tl": [
+    18,
+    115
+   ],
+   "br": [
+    29,
+    126
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/btn_3.png",
+   "name": "",
+   "c": [
+    256,
+    129
+   ],
+   "tl": [
+    269,
+    142
+   ],
+   "br": [
+    244,
+    117
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/main_btnbg.png",
+   "name": "",
+   "c": [
+    225,
+    243
+   ],
+   "tl": [
+    210,
+    238
+   ],
+   "br": [
+    239,
+    247
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    218,
+    229
+   ],
+   "tl": [
+    211,
+    216
+   ],
+   "br": [
+    225,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    231,
+    229
+   ],
+   "tl": [
+    238,
+    216
+   ],
+   "br": [
+    225,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/18576.png",
+   "name": "",
+   "c": [
+    225,
+    229
+   ],
+   "tl": [
+    209,
+    213
+   ],
+   "br": [
+    241,
+    246
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    233,
+    221
+   ],
+   "tl": [
+    227,
+    216
+   ],
+   "br": [
+    238,
+    227
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/main_btnbg.png",
+   "name": "",
+   "c": [
+    225,
+    209
+   ],
+   "tl": [
+    210,
+    205
+   ],
+   "br": [
+    239,
+    214
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    218,
+    196
+   ],
+   "tl": [
+    211,
+    183
+   ],
+   "br": [
+    225,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    231,
+    196
+   ],
+   "tl": [
+    238,
+    183
+   ],
+   "br": [
+    225,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/17401.png",
+   "name": "",
+   "c": [
+    225,
+    196
+   ],
+   "tl": [
+    209,
+    180
+   ],
+   "br": [
+    241,
+    212
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    233,
+    188
+   ],
+   "tl": [
+    227,
+    182
+   ],
+   "br": [
+    238,
+    194
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    218,
+    163
+   ],
+   "tl": [
+    211,
+    150
+   ],
+   "br": [
+    225,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    231,
+    163
+   ],
+   "tl": [
+    238,
+    150
+   ],
+   "br": [
+    225,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/15607.png",
+   "name": "",
+   "c": [
+    225,
+    163
+   ],
+   "tl": [
+    209,
+    147
+   ],
+   "br": [
+    241,
+    179
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    233,
+    155
+   ],
+   "tl": [
+    227,
+    149
+   ],
+   "br": [
+    238,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/main_btnbg.png",
+   "name": "",
+   "c": [
+    257,
+    309
+   ],
+   "tl": [
+    243,
+    305
+   ],
+   "br": [
+    271,
+    313
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    250,
+    296
+   ],
+   "tl": [
+    244,
+    282
+   ],
+   "br": [
+    257,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    264,
+    296
+   ],
+   "tl": [
+    270,
+    282
+   ],
+   "br": [
+    257,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/15905.png",
+   "name": "",
+   "c": [
+    257,
+    296
+   ],
+   "tl": [
+    241,
+    280
+   ],
+   "br": [
+    273,
+    312
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    265,
+    288
+   ],
+   "tl": [
+    259,
+    282
+   ],
+   "br": [
+    271,
+    293
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    250,
+    263
+   ],
+   "tl": [
+    244,
+    249
+   ],
+   "br": [
+    257,
+    276
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    264,
+    263
+   ],
+   "tl": [
+    270,
+    249
+   ],
+   "br": [
+    257,
+    276
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/1108002.png",
+   "name": "",
+   "c": [
+    257,
+    263
+   ],
+   "tl": [
+    241,
+    246
+   ],
+   "br": [
+    273,
+    279
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    265,
+    255
+   ],
+   "tl": [
+    259,
+    249
+   ],
+   "br": [
+    271,
+    260
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    250,
+    229
+   ],
+   "tl": [
+    244,
+    216
+   ],
+   "br": [
+    257,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    264,
+    229
+   ],
+   "tl": [
+    270,
+    216
+   ],
+   "br": [
+    257,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10507.png",
+   "name": "",
+   "c": [
+    257,
+    229
+   ],
+   "tl": [
+    241,
+    213
+   ],
+   "br": [
+    273,
+    246
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    265,
+    221
+   ],
+   "tl": [
+    259,
+    216
+   ],
+   "br": [
+    271,
+    227
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/main_btnbg.png",
+   "name": "",
+   "c": [
+    257,
+    209
+   ],
+   "tl": [
+    243,
+    205
+   ],
+   "br": [
+    271,
+    214
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    250,
+    196
+   ],
+   "tl": [
+    244,
+    183
+   ],
+   "br": [
+    257,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    264,
+    196
+   ],
+   "tl": [
+    270,
+    183
+   ],
+   "br": [
+    257,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10135.png",
+   "name": "",
+   "c": [
+    257,
+    196
+   ],
+   "tl": [
+    241,
+    180
+   ],
+   "br": [
+    273,
+    212
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    265,
+    188
+   ],
+   "tl": [
+    259,
+    182
+   ],
+   "br": [
+    271,
+    194
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    250,
+    163
+   ],
+   "tl": [
+    244,
+    150
+   ],
+   "br": [
+    257,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    264,
+    163
+   ],
+   "tl": [
+    270,
+    150
+   ],
+   "br": [
+    257,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/1017_NEW.png",
+   "name": "",
+   "c": [
+    257,
+    163
+   ],
+   "tl": [
+    241,
+    147
+   ],
+   "br": [
+    273,
+    179
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    265,
+    155
+   ],
+   "tl": [
+    259,
+    149
+   ],
+   "br": [
+    271,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    11,
+    89
+   ],
+   "tl": [
+    5,
+    75
+   ],
+   "br": [
+    18,
+    102
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    25,
+    89
+   ],
+   "tl": [
+    31,
+    75
+   ],
+   "br": [
+    18,
+    102
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10132.png",
+   "name": "",
+   "c": [
+    18,
+    89
+   ],
+   "tl": [
+    -3,
+    67
+   ],
+   "br": [
+    39,
+    110
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    31,
+    86
+   ],
+   "tl": [
+    26,
+    80
+   ],
+   "br": [
+    37,
+    91
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    74,
+    196
+   ],
+   "tl": [
+    67,
+    183
+   ],
+   "br": [
+    81,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    87,
+    196
+   ],
+   "tl": [
+    94,
+    183
+   ],
+   "br": [
+    81,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/11296.png",
+   "name": "",
+   "c": [
+    81,
+    196
+   ],
+   "tl": [
+    64,
+    180
+   ],
+   "br": [
+    97,
+    212
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    89,
+    188
+   ],
+   "tl": [
+    83,
+    182
+   ],
+   "br": [
+    94,
+    194
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    74,
+    163
+   ],
+   "tl": [
+    67,
+    150
+   ],
+   "br": [
+    81,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    87,
+    163
+   ],
+   "tl": [
+    94,
+    150
+   ],
+   "br": [
+    81,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/11280.png",
+   "name": "",
+   "c": [
+    81,
+    163
+   ],
+   "tl": [
+    64,
+    147
+   ],
+   "br": [
+    97,
+    179
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    89,
+    155
+   ],
+   "tl": [
+    83,
+    149
+   ],
+   "br": [
+    94,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    42,
+    296
+   ],
+   "tl": [
+    35,
+    282
+   ],
+   "br": [
+    48,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    55,
+    296
+   ],
+   "tl": [
+    62,
+    282
+   ],
+   "br": [
+    48,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10991.png",
+   "name": "",
+   "c": [
+    48,
+    296
+   ],
+   "tl": [
+    32,
+    280
+   ],
+   "br": [
+    64,
+    312
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    56,
+    288
+   ],
+   "tl": [
+    51,
+    282
+   ],
+   "br": [
+    62,
+    293
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    42,
+    263
+   ],
+   "tl": [
+    35,
+    249
+   ],
+   "br": [
+    48,
+    276
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    55,
+    263
+   ],
+   "tl": [
+    62,
+    249
+   ],
+   "br": [
+    48,
+    276
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10700.png",
+   "name": "",
+   "c": [
+    48,
+    263
+   ],
+   "tl": [
+    32,
+    246
+   ],
+   "br": [
+    64,
+    279
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    56,
+    255
+   ],
+   "tl": [
+    51,
+    249
+   ],
+   "br": [
+    62,
+    260
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    42,
+    229
+   ],
+   "tl": [
+    35,
+    216
+   ],
+   "br": [
+    48,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    55,
+    229
+   ],
+   "tl": [
+    62,
+    216
+   ],
+   "br": [
+    48,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10583_14.png",
+   "name": "",
+   "c": [
+    48,
+    229
+   ],
+   "tl": [
+    32,
+    213
+   ],
+   "br": [
+    64,
+    246
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    56,
+    221
+   ],
+   "tl": [
+    51,
+    216
+   ],
+   "br": [
+    62,
+    227
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    42,
+    196
+   ],
+   "tl": [
+    35,
+    183
+   ],
+   "br": [
+    48,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    55,
+    196
+   ],
+   "tl": [
+    62,
+    183
+   ],
+   "br": [
+    48,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10111.png",
+   "name": "",
+   "c": [
+    48,
+    196
+   ],
+   "tl": [
+    32,
+    180
+   ],
+   "br": [
+    64,
+    212
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    56,
+    188
+   ],
+   "tl": [
+    51,
+    182
+   ],
+   "br": [
+    62,
+    194
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    42,
+    163
+   ],
+   "tl": [
+    35,
+    150
+   ],
+   "br": [
+    48,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    55,
+    163
+   ],
+   "tl": [
+    62,
+    150
+   ],
+   "br": [
+    48,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/10644.png",
+   "name": "",
+   "c": [
+    48,
+    163
+   ],
+   "tl": [
+    32,
+    147
+   ],
+   "br": [
+    64,
+    179
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    56,
+    155
+   ],
+   "tl": [
+    51,
+    149
+   ],
+   "br": [
+    62,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    9,
+    296
+   ],
+   "tl": [
+    3,
+    282
+   ],
+   "br": [
+    16,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    23,
+    296
+   ],
+   "tl": [
+    29,
+    282
+   ],
+   "br": [
+    16,
+    309
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/4004.png",
+   "name": "",
+   "c": [
+    16,
+    296
+   ],
+   "tl": [
+    0,
+    280
+   ],
+   "br": [
+    32,
+    312
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    24,
+    288
+   ],
+   "tl": [
+    18,
+    282
+   ],
+   "br": [
+    30,
+    293
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    9,
+    263
+   ],
+   "tl": [
+    3,
+    249
+   ],
+   "br": [
+    16,
+    276
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    23,
+    263
+   ],
+   "tl": [
+    29,
+    249
+   ],
+   "br": [
+    16,
+    276
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/4006_NEW.png",
+   "name": "",
+   "c": [
+    16,
+    263
+   ],
+   "tl": [
+    0,
+    246
+   ],
+   "br": [
+    32,
+    279
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    24,
+    255
+   ],
+   "tl": [
+    18,
+    249
+   ],
+   "br": [
+    30,
+    260
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    9,
+    229
+   ],
+   "tl": [
+    3,
+    216
+   ],
+   "br": [
+    16,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    23,
+    229
+   ],
+   "tl": [
+    29,
+    216
+   ],
+   "br": [
+    16,
+    243
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/1016.png",
+   "name": "",
+   "c": [
+    16,
+    229
+   ],
+   "tl": [
+    0,
+    213
+   ],
+   "br": [
+    32,
+    246
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    24,
+    221
+   ],
+   "tl": [
+    18,
+    216
+   ],
+   "br": [
+    30,
+    227
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    9,
+    196
+   ],
+   "tl": [
+    3,
+    183
+   ],
+   "br": [
+    16,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    23,
+    196
+   ],
+   "tl": [
+    29,
+    183
+   ],
+   "br": [
+    16,
+    209
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/1007.png",
+   "name": "",
+   "c": [
+    16,
+    196
+   ],
+   "tl": [
+    0,
+    180
+   ],
+   "br": [
+    32,
+    212
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    24,
+    188
+   ],
+   "tl": [
+    18,
+    182
+   ],
+   "br": [
+    30,
+    194
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    9,
+    163
+   ],
+   "tl": [
+    3,
+    150
+   ],
+   "br": [
+    16,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_top_2.png",
+   "name": "",
+   "c": [
+    23,
+    163
+   ],
+   "tl": [
+    29,
+    150
+   ],
+   "br": [
+    16,
+    176
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/buttons2/1018.png",
+   "name": "",
+   "c": [
+    16,
+    163
+   ],
+   "tl": [
+    0,
+    147
+   ],
+   "br": [
+    32,
+    179
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/bg/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_tip.png",
+   "name": "",
+   "c": [
+    24,
+    155
+   ],
+   "tl": [
+    18,
+    149
+   ],
+   "br": [
+    30,
+    161
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/bg_trans_task.png",
+   "name": "",
+   "c": [
+    266,
+    119
+   ],
+   "tl": [
+    259,
+    100
+   ],
+   "br": [
+    273,
+    139
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/btnQuickFight/?/m_transjobbox/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/topmenu_btn.png",
+   "name": "",
+   "c": [
+    259,
+    84
+   ],
+   "tl": [
+    252,
+    76
+   ],
+   "br": [
+    266,
+    91
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    47,
+    209
+   ],
+   "tl": [
+    10,
+    218
+   ],
+   "br": [
+    84,
+    201
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    -8,
+    209
+   ],
+   "tl": [
+    24,
+    218
+   ],
+   "br": [
+    -40,
+    201
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    107,
+    176
+   ],
+   "tl": [
+    75,
+    185
+   ],
+   "br": [
+    139,
+    168
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    56,
+    176
+   ],
+   "tl": [
+    89,
+    185
+   ],
+   "br": [
+    24,
+    168
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_addbg.png",
+   "name": "",
+   "c": [
+    62,
+    89
+   ],
+   "tl": [
+    38,
+    75
+   ],
+   "br": [
+    85,
+    103
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/firstPay_11.png",
+   "name": "",
+   "c": [
+    64,
+    87
+   ],
+   "tl": [
+    44,
+    79
+   ],
+   "br": [
+    84,
+    95
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/firstpay_bubble.png",
+   "name": "",
+   "c": [
+    86,
+    128
+   ],
+   "tl": [
+    33,
+    68
+   ],
+   "br": [
+    139,
+    188
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/firstPay_9.png",
+   "name": "",
+   "c": [
+    94,
+    171
+   ],
+   "tl": [
+    53,
+    159
+   ],
+   "br": [
+    134,
+    183
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/firstPay_8.png",
+   "name": "",
+   "c": [
+    96,
+    90
+   ],
+   "tl": [
+    50,
+    73
+   ],
+   "br": [
+    142,
+    107
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/bg_itembg.png",
+   "name": "imgBg",
+   "c": [
+    93,
+    126
+   ],
+   "tl": [
+    77,
+    110
+   ],
+   "br": [
+    109,
+    142
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/imgBg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/skill/icon1/hj_sptz01.png",
+   "name": "",
+   "c": [
+    93,
+    126
+   ],
+   "tl": [
+    78,
+    110
+   ],
+   "br": [
+    109,
+    141
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/bg_quan.png",
+   "name": "",
+   "c": [
+    103,
+    126
+   ],
+   "tl": [
+    113,
+    106
+   ],
+   "br": [
+    93,
+    146
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/icon_hhstar_1.png",
+   "name": "",
+   "c": [
+    84,
+    112
+   ],
+   "tl": [
+    78,
+    106
+   ],
+   "br": [
+    90,
+    118
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/wuhun_outline_border.png",
+   "name": "",
+   "c": [
+    106,
+    137
+   ],
+   "tl": [
+    98,
+    129
+   ],
+   "br": [
+    114,
+    145
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_few/icon_wuhun_small_97.png",
+   "name": "",
+   "c": [
+    106,
+    137
+   ],
+   "tl": [
+    98,
+    129
+   ],
+   "br": [
+    114,
+    145
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/outofprint.png",
+   "name": "",
+   "c": [
+    84,
+    137
+   ],
+   "tl": [
+    78,
+    129
+   ],
+   "br": [
+    91,
+    145
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/maintop_mainbuff.png",
+   "name": "",
+   "c": [
+    137,
+    376
+   ],
+   "tl": [
+    107,
+    367
+   ],
+   "br": [
+    167,
+    385
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/quick_box/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_mainview/1005.png",
+   "name": "",
+   "c": [
+    116,
+    375
+   ],
+   "tl": [
+    106,
+    366
+   ],
+   "br": [
+    125,
+    385
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/quick_box/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "res/x5_unpack/bg_hint_bg.png",
+   "name": "",
+   "c": [
+    137,
+    300
+   ],
+   "tl": [
+    88,
+    247
+   ],
+   "br": [
+    185,
+    353
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/bg_49.png",
+   "name": "",
+   "c": [
+    119,
+    316
+   ],
+   "tl": [
+    102,
+    309
+   ],
+   "br": [
+    137,
+    322
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/bg_49.png",
+   "name": "",
+   "c": [
+    155,
+    316
+   ],
+   "tl": [
+    172,
+    309
+   ],
+   "br": [
+    137,
+    322
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/?",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/btn_close3.png",
+   "name": "",
+   "c": [
+    169,
+    265
+   ],
+   "tl": [
+    160,
+    256
+   ],
+   "br": [
+    179,
+    274
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/gamebutton_blue.png",
+   "name": "",
+   "c": [
+    137,
+    337
+   ],
+   "tl": [
+    108,
+    326
+   ],
+   "br": [
+    167,
+    349
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/?",
+   "click": true,
+   "t": ""
+  },
+  {
+   "skin": "x5_comp/frame_item_2.png",
+   "name": "itemIconBg",
+   "c": [
+    137,
+    286
+   ],
+   "tl": [
+    119,
+    269
+   ],
+   "br": [
+    154,
+    304
+   ],
+   "me": false,
+   "p": "stage/?/popLayer/?/?/?/itemIconBg",
+   "click": false,
+   "t": ""
+  },
+  {
+   "skin": "art/res/x5_icon/i_chest_ruyi.png",
+   "name": "itemIcon",
+   "c": [
+    137,
+    286
+   ],
+   "tl": [
+    121,
+    271
+   ],
+   "br": [
+    153,
+    302
+   ],
+   "me": true,
+   "p": "stage/?/popLayer/?/?/?/itemIcon",
+   "click": false,
+   "t": ""
+  }
+ ],
+ "boxMid": [
+  {
+   "name": "box_friend",
+   "t": "",
+   "skin": "",
+   "c": [
+    237,
+    458
+   ],
+   "tl": [
+    228,
+    447
+   ],
+   "br": [
+    246,
+    468
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/btn_chat_friend.png",
+   "c": [
+    237,
+    457
+   ],
+   "tl": [
+    228,
+    447
+   ],
+   "br": [
+    245,
+    466
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_comp/icon_tip.png",
+   "c": [
+    243,
+    450
+   ],
+   "tl": [
+    238,
+    445
+   ],
+   "br": [
+    248,
+    455
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "0",
+   "skin": "",
+   "c": [
+    243,
+    450
+   ],
+   "tl": [
+    234,
+    447
+   ],
+   "br": [
+    251,
+    453
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "0",
+   "skin": "",
+   "c": [
+    243,
+    450
+   ],
+   "tl": [
+    234,
+    447
+   ],
+   "br": [
+    251,
+    453
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?/?/?/?"
+  },
+  {
+   "name": "setBtn",
+   "t": "",
+   "skin": "",
+   "c": [
+    260,
+    457
+   ],
+   "tl": [
+    251,
+    447
+   ],
+   "br": [
+    269,
+    468
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/setBtn"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/btn_chat_set.png",
+   "c": [
+    259,
+    457
+   ],
+   "tl": [
+    251,
+    447
+   ],
+   "br": [
+    266,
+    467
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/setBtn/?"
+  },
+  {
+   "name": "chatline",
+   "t": "",
+   "skin": "x5_mainview/main_shu.png",
+   "c": [
+    224,
+    456
+   ],
+   "tl": [
+    224,
+    444
+   ],
+   "br": [
+    225,
+    469
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/chatline"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_comp/few_black.png",
+   "c": [
+    137,
+    524
+   ],
+   "tl": [
+    0,
+    519
+   ],
+   "br": [
+    273,
+    528
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?"
+  },
+  {
+   "name": "bg",
+   "t": "",
+   "skin": "res/x5_unpack/mainview_bottombg.png",
+   "c": [
+    68,
+    498
+   ],
+   "tl": [
+    0,
+    477
+   ],
+   "br": [
+    137,
+    519
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/bg"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "res/x5_unpack/mainview_bottombg.png",
+   "c": [
+    205,
+    498
+   ],
+   "tl": [
+    273,
+    477
+   ],
+   "br": [
+    137,
+    519
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/bg/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "",
+   "c": [
+    137,
+    500
+   ],
+   "tl": [
+    54,
+    480
+   ],
+   "br": [
+    219,
+    519
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    187,
+    497
+   ],
+   "tl": [
+    177,
+    482
+   ],
+   "br": [
+    198,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    208,
+    497
+   ],
+   "tl": [
+    218,
+    482
+   ],
+   "br": [
+    198,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    65,
+    497
+   ],
+   "tl": [
+    55,
+    482
+   ],
+   "br": [
+    76,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    86,
+    497
+   ],
+   "tl": [
+    97,
+    482
+   ],
+   "br": [
+    76,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    105,
+    497
+   ],
+   "tl": [
+    95,
+    482
+   ],
+   "br": [
+    116,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    126,
+    497
+   ],
+   "tl": [
+    137,
+    482
+   ],
+   "br": [
+    116,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    146,
+    497
+   ],
+   "tl": [
+    136,
+    482
+   ],
+   "br": [
+    157,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/main_iconbg.png",
+   "c": [
+    167,
+    497
+   ],
+   "tl": [
+    178,
+    482
+   ],
+   "br": [
+    157,
+    513
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?"
+  },
+  {
+   "name": "enhance",
+   "t": "",
+   "skin": "",
+   "c": [
+    197,
+    500
+   ],
+   "tl": [
+    176,
+    480
+   ],
+   "br": [
+    218,
+    519
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/btn_duanzao2.png",
+   "c": [
+    198,
+    498
+   ],
+   "tl": [
+    187,
+    487
+   ],
+   "br": [
+    209,
+    509
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/btn_duanzao12.png",
+   "c": [
+    198,
+    509
+   ],
+   "tl": [
+    188,
+    503
+   ],
+   "br": [
+    208,
+    515
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_comp/icon_tip.png",
+   "c": [
+    209,
+    487
+   ],
+   "tl": [
+    203,
+    482
+   ],
+   "br": [
+    214,
+    493
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/enhance/?"
+  },
+  {
+   "name": "equipment",
+   "t": "",
+   "skin": "x5_mainview/btn_renwu1.png",
+   "c": [
+    156,
+    499
+   ],
+   "tl": [
+    135,
+    480
+   ],
+   "br": [
+    178,
+    518
+   ],
+   "me": true,
+   "click": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/equipment"
+  },
+  {
+   "name": "bag",
+   "t": "",
+   "skin": "x5_mainview/btn_beibao1.png",
+   "c": [
+    116,
+    499
+   ],
+   "tl": [
+    94,
+    480
+   ],
+   "br": [
+    137,
+    518
+   ],
+   "me": true,
+   "click": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/bag"
+  },
+  {
+   "name": "skill",
+   "t": "",
+   "skin": "x5_mainview/btn_jineng1.png",
+   "c": [
+    75,
+    499
+   ],
+   "tl": [
+    54,
+    480
+   ],
+   "br": [
+    97,
+    518
+   ],
+   "me": true,
+   "click": true,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/skill"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_comp/icon_tip.png",
+   "c": [
+    87,
+    487
+   ],
+   "tl": [
+    81,
+    482
+   ],
+   "br": [
+    92,
+    493
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/skill/?"
+  },
+  {
+   "name": "ball_glass",
+   "t": "",
+   "skin": "x5_mainview/bg_5.png",
+   "c": [
+    238,
+    499
+   ],
+   "tl": [
+    227,
+    476
+   ],
+   "br": [
+    249,
+    521
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/ball_glass"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/bg_5.png",
+   "c": [
+    261,
+    499
+   ],
+   "tl": [
+    272,
+    476
+   ],
+   "br": [
+    249,
+    521
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/ball_glass/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/bg_top_88.png",
+   "c": [
+    247,
+    499
+   ],
+   "tl": [
+    225,
+    476
+   ],
+   "br": [
+    270,
+    521
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_mainview/soulRoad_gray.png",
+   "c": [
+    25,
+    492
+   ],
+   "tl": [
+    0,
+    467
+   ],
+   "br": [
+    49,
+    518
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "",
+   "c": [
+    258,
+    418
+   ],
+   "tl": [
+    243,
+    402
+   ],
+   "br": [
+    273,
+    433
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "",
+   "c": [
+    137,
+    342
+   ],
+   "tl": [
+    121,
+    326
+   ],
+   "br": [
+    152,
+    357
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?"
+  },
+  {
+   "name": "bg",
+   "t": "",
+   "skin": "art/res/buttons2/B_MAIL.png",
+   "c": [
+    137,
+    341
+   ],
+   "tl": [
+    121,
+    326
+   ],
+   "br": [
+    152,
+    356
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/bg"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "",
+   "c": [
+    145,
+    333
+   ],
+   "tl": [
+    138,
+    327
+   ],
+   "br": [
+    152,
+    339
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_comp/icon_tip.png",
+   "c": [
+    144,
+    332
+   ],
+   "tl": [
+    138,
+    327
+   ],
+   "br": [
+    150,
+    338
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/?"
+  },
+  {
+   "name": "tipText",
+   "t": "6",
+   "skin": "",
+   "c": [
+    144,
+    334
+   ],
+   "tl": [
+    136,
+    329
+   ],
+   "br": [
+    152,
+    339
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText"
+  },
+  {
+   "name": "",
+   "t": "6",
+   "skin": "",
+   "c": [
+    144,
+    334
+   ],
+   "tl": [
+    136,
+    329
+   ],
+   "br": [
+    152,
+    339
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "",
+   "c": [
+    258,
+    418
+   ],
+   "tl": [
+    243,
+    402
+   ],
+   "br": [
+    273,
+    433
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?"
+  },
+  {
+   "name": "bg",
+   "t": "",
+   "skin": "art/res/buttons2/B_ALLIANCE_HELP.png",
+   "c": [
+    258,
+    417
+   ],
+   "tl": [
+    243,
+    402
+   ],
+   "br": [
+    273,
+    432
+   ],
+   "me": true,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/bg"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "",
+   "c": [
+    266,
+    409
+   ],
+   "tl": [
+    260,
+    402
+   ],
+   "br": [
+    273,
+    415
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?"
+  },
+  {
+   "name": "",
+   "t": "",
+   "skin": "x5_comp/icon_tip.png",
+   "c": [
+    265,
+    408
+   ],
+   "tl": [
+    260,
+    402
+   ],
+   "br": [
+    271,
+    414
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/?"
+  },
+  {
+   "name": "tipText",
+   "t": "4",
+   "skin": "",
+   "c": [
+    265,
+    410
+   ],
+   "tl": [
+    257,
+    405
+   ],
+   "br": [
+    273,
+    415
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText"
+  },
+  {
+   "name": "",
+   "t": "4",
+   "skin": "",
+   "c": [
+    265,
+    410
+   ],
+   "tl": [
+    257,
+    405
+   ],
+   "br": [
+    273,
+    415
+   ],
+   "me": false,
+   "click": false,
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText/?"
+  }
+ ]
+}

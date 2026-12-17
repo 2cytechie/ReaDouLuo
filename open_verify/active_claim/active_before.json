@@ -1,0 +1,2551 @@
+{
+ "panel": true,
+ "items": [
+  {
+   "name": "item0",
+   "c": [
+    85,
+    83
+   ],
+   "texts": [
+    "x1",
+    "x1",
+    "30",
+    "x55",
+    "x55"
+   ],
+   "kids": [
+    {
+     "n": "item0",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "art/res/x5_icon/i_chest_js02.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item_panel.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "30",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_tip/tipword_ylq.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/vip_double.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/pointBg.png",
+     "vis": false,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/dragon_icon.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    }
+   ],
+   "clickables": [
+    {
+     "p": "panel/?/?/?/?/item0/item0",
+     "c": [
+      85,
+      83
+     ],
+     "me": true,
+     "src": [
+      "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce.ins.equipNum+ce.ins.propsNum+ce.ins.bonesNum<ce.ins.equipTotalNum-3?(Zs.ins.reqAddPointReward(this.t",
+      "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+     ]
+    }
+   ],
+   "own": {
+    "taskId": 7,
+    "_excelData": [
+     "id",
+     "_idx_level",
+     "point",
+     "_idx_rewardDefs",
+     "_idx_vipReward",
+     "_idx_actReward",
+     "_idx_buttonReward",
+     "_idx_allReward",
+     "_idx_activity",
+     "_idx_functionAdd",
+     "_idx_allReward2",
+     "_idx_allReward3"
+    ],
+    "_curCfg": null,
+    "m_extracPointId": -1,
+    "clickExtractPoint": false,
+    "imgBg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "imgItem": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "boxEff": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "imgBg2": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "txtNum": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "txtPro": [
+     "_clipPoint",
+     "_currBitmapFont",
+     "_text",
+     "_isChanged",
+     "_textWidth",
+     "_textHeight",
+     "_lines",
+     "_lineWidths",
+     "_startX",
+     "_startY",
+     "_lastVisibleLineIndex",
+     "_words"
+    ],
+    "imgGet": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "icon_vip": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointIcon": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointTxt": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "extractImg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "_idMap": null,
+    "_aniList": null,
+    "_watchMap": [],
+    "_comXml": null,
+    "_layout": [
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "centerX",
+     "centerY",
+     "anchorX",
+     "anchorY",
+     "enable"
+    ],
+    "_dataSource": null,
+    "_toolTip": null,
+    "_tag": null,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_transform": null,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 100,
+    "_height": 120,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_style": [
+     "_tf",
+     "alpha",
+     "visible",
+     "scrollRect",
+     "blendMode",
+     "_type"
+    ],
+    "_graphics": null,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "_texture": null,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "viewport": null,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "_parent": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "_$P": [
+     "temBM"
+    ],
+    "conchModel": null,
+    "name": "item0",
+    "_destroyed": false,
+    "timer": [
+     "scale",
+     "currTimer",
+     "currFrame",
+     "_lastTimer",
+     "_mid",
+     "_map",
+     "_laters",
+     "_handlers",
+     "_temp",
+     "_count",
+     "_forceClearHandles",
+     "timerCountMax"
+    ],
+    "$_GID": 2583,
+    "runtime": "sub.task.view.DayTaskRewardItem",
+    "renderType": "render"
+   }
+  },
+  {
+   "name": "item1",
+   "c": [
+    116,
+    83
+   ],
+   "texts": [
+    "x1",
+    "x1",
+    "60",
+    "x55",
+    "x55"
+   ],
+   "kids": [
+    {
+     "n": "item1",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "art/res/x5_icon/i_chest_js01.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item_panel.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "60",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_tip/tipword_ylq.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/vip_double.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/pointBg.png",
+     "vis": false,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/dragon_icon.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    }
+   ],
+   "clickables": [
+    {
+     "p": "panel/?/?/?/?/item1/item1",
+     "c": [
+      116,
+      83
+     ],
+     "me": true,
+     "src": [
+      "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce.ins.equipNum+ce.ins.propsNum+ce.ins.bonesNum<ce.ins.equipTotalNum-3?(Zs.ins.reqAddPointReward(this.t",
+      "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+     ]
+    }
+   ],
+   "own": {
+    "taskId": 8,
+    "_excelData": [
+     "id",
+     "_idx_level",
+     "point",
+     "_idx_rewardDefs",
+     "_idx_vipReward",
+     "_idx_actReward",
+     "_idx_buttonReward",
+     "_idx_allReward",
+     "_idx_activity",
+     "_idx_functionAdd",
+     "_idx_allReward2",
+     "_idx_allReward3"
+    ],
+    "_curCfg": null,
+    "m_extracPointId": -1,
+    "clickExtractPoint": false,
+    "imgBg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "imgItem": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "boxEff": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "imgBg2": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "txtNum": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "txtPro": [
+     "_clipPoint",
+     "_currBitmapFont",
+     "_text",
+     "_isChanged",
+     "_textWidth",
+     "_textHeight",
+     "_lines",
+     "_lineWidths",
+     "_startX",
+     "_startY",
+     "_lastVisibleLineIndex",
+     "_words"
+    ],
+    "imgGet": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "icon_vip": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointIcon": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointTxt": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "extractImg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "_idMap": null,
+    "_aniList": null,
+    "_watchMap": [],
+    "_comXml": null,
+    "_layout": [
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "centerX",
+     "centerY",
+     "anchorX",
+     "anchorY",
+     "enable"
+    ],
+    "_dataSource": null,
+    "_toolTip": null,
+    "_tag": null,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_transform": null,
+    "_tfChanged": false,
+    "_x": 64,
+    "_y": 0,
+    "_width": 100,
+    "_height": 120,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_style": [
+     "_tf",
+     "alpha",
+     "visible",
+     "scrollRect",
+     "blendMode",
+     "_type"
+    ],
+    "_graphics": null,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "_texture": null,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "viewport": null,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "_parent": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "_$P": [
+     "temBM"
+    ],
+    "conchModel": null,
+    "name": "item1",
+    "_destroyed": false,
+    "timer": [
+     "scale",
+     "currTimer",
+     "currFrame",
+     "_lastTimer",
+     "_mid",
+     "_map",
+     "_laters",
+     "_handlers",
+     "_temp",
+     "_count",
+     "_forceClearHandles",
+     "timerCountMax"
+    ],
+    "$_GID": 2600,
+    "runtime": "sub.task.view.DayTaskRewardItem",
+    "renderType": "render"
+   }
+  },
+  {
+   "name": "item2",
+   "c": [
+    146,
+    83
+   ],
+   "texts": [
+    "x1",
+    "x1",
+    "80",
+    "x55",
+    "x55"
+   ],
+   "kids": [
+    {
+     "n": "item2",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "art/res/x5_icon/i_chest_014.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item_panel.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "80",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_tip/tipword_ylq.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/vip_double.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/pointBg.png",
+     "vis": false,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/dragon_icon.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    }
+   ],
+   "clickables": [
+    {
+     "p": "panel/?/?/?/?/item2/item2",
+     "c": [
+      146,
+      83
+     ],
+     "me": true,
+     "src": [
+      "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce.ins.equipNum+ce.ins.propsNum+ce.ins.bonesNum<ce.ins.equipTotalNum-3?(Zs.ins.reqAddPointReward(this.t",
+      "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+     ]
+    }
+   ],
+   "own": {
+    "taskId": 9,
+    "_excelData": [
+     "id",
+     "_idx_level",
+     "point",
+     "_idx_rewardDefs",
+     "_idx_vipReward",
+     "_idx_actReward",
+     "_idx_buttonReward",
+     "_idx_allReward",
+     "_idx_activity",
+     "_idx_functionAdd",
+     "_idx_allReward2",
+     "_idx_allReward3"
+    ],
+    "_curCfg": null,
+    "m_extracPointId": -1,
+    "clickExtractPoint": false,
+    "imgBg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "imgItem": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "boxEff": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "imgBg2": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "txtNum": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "txtPro": [
+     "_clipPoint",
+     "_currBitmapFont",
+     "_text",
+     "_isChanged",
+     "_textWidth",
+     "_textHeight",
+     "_lines",
+     "_lineWidths",
+     "_startX",
+     "_startY",
+     "_lastVisibleLineIndex",
+     "_words"
+    ],
+    "imgGet": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "icon_vip": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointIcon": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointTxt": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "extractImg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "_idMap": null,
+    "_aniList": null,
+    "_watchMap": [],
+    "_comXml": null,
+    "_layout": [
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "centerX",
+     "centerY",
+     "anchorX",
+     "anchorY",
+     "enable"
+    ],
+    "_dataSource": null,
+    "_toolTip": null,
+    "_tag": null,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_transform": null,
+    "_tfChanged": false,
+    "_x": 128,
+    "_y": 0,
+    "_width": 100,
+    "_height": 120,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_style": [
+     "_tf",
+     "alpha",
+     "visible",
+     "scrollRect",
+     "blendMode",
+     "_type"
+    ],
+    "_graphics": null,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "_texture": null,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "viewport": null,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "_parent": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "_$P": [
+     "temBM"
+    ],
+    "conchModel": null,
+    "name": "item2",
+    "_destroyed": false,
+    "timer": [
+     "scale",
+     "currTimer",
+     "currFrame",
+     "_lastTimer",
+     "_mid",
+     "_map",
+     "_laters",
+     "_handlers",
+     "_temp",
+     "_count",
+     "_forceClearHandles",
+     "timerCountMax"
+    ],
+    "$_GID": 2616,
+    "runtime": "sub.task.view.DayTaskRewardItem",
+    "renderType": "render"
+   }
+  },
+  {
+   "name": "item3",
+   "c": [
+    176,
+    83
+   ],
+   "texts": [
+    "x1",
+    "x1",
+    "100",
+    "x55",
+    "x55"
+   ],
+   "kids": [
+    {
+     "n": "item3",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "art/res/x5_icon/i_chest_015.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item_panel.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "100",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_tip/tipword_ylq.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/vip_double.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/pointBg.png",
+     "vis": false,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/dragon_icon.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    }
+   ],
+   "clickables": [
+    {
+     "p": "panel/?/?/?/?/item3/item3",
+     "c": [
+      176,
+      83
+     ],
+     "me": true,
+     "src": [
+      "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce.ins.equipNum+ce.ins.propsNum+ce.ins.bonesNum<ce.ins.equipTotalNum-3?(Zs.ins.reqAddPointReward(this.t",
+      "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+     ]
+    }
+   ],
+   "own": {
+    "taskId": 10,
+    "_excelData": [
+     "id",
+     "_idx_level",
+     "point",
+     "_idx_rewardDefs",
+     "_idx_vipReward",
+     "_idx_actReward",
+     "_idx_buttonReward",
+     "_idx_allReward",
+     "_idx_activity",
+     "_idx_functionAdd",
+     "_idx_allReward2",
+     "_idx_allReward3"
+    ],
+    "_curCfg": null,
+    "m_extracPointId": -1,
+    "clickExtractPoint": false,
+    "imgBg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "imgItem": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "boxEff": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "imgBg2": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "txtNum": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "txtPro": [
+     "_clipPoint",
+     "_currBitmapFont",
+     "_text",
+     "_isChanged",
+     "_textWidth",
+     "_textHeight",
+     "_lines",
+     "_lineWidths",
+     "_startX",
+     "_startY",
+     "_lastVisibleLineIndex",
+     "_words"
+    ],
+    "imgGet": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "icon_vip": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointIcon": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointTxt": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "extractImg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "_idMap": null,
+    "_aniList": null,
+    "_watchMap": [],
+    "_comXml": null,
+    "_layout": [
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "centerX",
+     "centerY",
+     "anchorX",
+     "anchorY",
+     "enable"
+    ],
+    "_dataSource": null,
+    "_toolTip": null,
+    "_tag": null,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_transform": null,
+    "_tfChanged": false,
+    "_x": 192,
+    "_y": 0,
+    "_width": 100,
+    "_height": 120,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_style": [
+     "_tf",
+     "alpha",
+     "visible",
+     "scrollRect",
+     "blendMode",
+     "_type"
+    ],
+    "_graphics": null,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "_texture": null,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "viewport": null,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "_parent": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "_$P": [
+     "temBM"
+    ],
+    "conchModel": null,
+    "name": "item3",
+    "_destroyed": false,
+    "timer": [
+     "scale",
+     "currTimer",
+     "currFrame",
+     "_lastTimer",
+     "_mid",
+     "_map",
+     "_laters",
+     "_handlers",
+     "_temp",
+     "_count",
+     "_forceClearHandles",
+     "timerCountMax"
+    ],
+    "$_GID": 2632,
+    "runtime": "sub.task.view.DayTaskRewardItem",
+    "renderType": "render"
+   }
+  },
+  {
+   "name": "item4",
+   "c": [
+    207,
+    83
+   ],
+   "texts": [
+    "x1",
+    "x1",
+    "120",
+    "x55",
+    "x55"
+   ],
+   "kids": [
+    {
+     "n": "item4",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "art/res/x5_icon/i_chest_016.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item_panel.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "120",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_tip/tipword_ylq.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/vip_double.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/pointBg.png",
+     "vis": false,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/dragon_icon.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    }
+   ],
+   "clickables": [
+    {
+     "p": "panel/?/?/?/?/item4/item4",
+     "c": [
+      207,
+      83
+     ],
+     "me": true,
+     "src": [
+      "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce.ins.equipNum+ce.ins.propsNum+ce.ins.bonesNum<ce.ins.equipTotalNum-3?(Zs.ins.reqAddPointReward(this.t",
+      "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+     ]
+    }
+   ],
+   "own": {
+    "taskId": 11,
+    "_excelData": [
+     "id",
+     "_idx_level",
+     "point",
+     "_idx_rewardDefs",
+     "_idx_vipReward",
+     "_idx_actReward",
+     "_idx_buttonReward",
+     "_idx_allReward",
+     "_idx_activity",
+     "_idx_functionAdd",
+     "_idx_allReward2",
+     "_idx_allReward3"
+    ],
+    "_curCfg": null,
+    "m_extracPointId": -1,
+    "clickExtractPoint": false,
+    "imgBg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "imgItem": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "boxEff": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "imgBg2": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "txtNum": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "txtPro": [
+     "_clipPoint",
+     "_currBitmapFont",
+     "_text",
+     "_isChanged",
+     "_textWidth",
+     "_textHeight",
+     "_lines",
+     "_lineWidths",
+     "_startX",
+     "_startY",
+     "_lastVisibleLineIndex",
+     "_words"
+    ],
+    "imgGet": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "icon_vip": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointIcon": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointTxt": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "extractImg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "_idMap": null,
+    "_aniList": null,
+    "_watchMap": [],
+    "_comXml": null,
+    "_layout": [
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "centerX",
+     "centerY",
+     "anchorX",
+     "anchorY",
+     "enable"
+    ],
+    "_dataSource": null,
+    "_toolTip": null,
+    "_tag": null,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_transform": null,
+    "_tfChanged": false,
+    "_x": 256,
+    "_y": 0,
+    "_width": 100,
+    "_height": 120,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_style": [
+     "_tf",
+     "alpha",
+     "visible",
+     "scrollRect",
+     "blendMode",
+     "_type"
+    ],
+    "_graphics": null,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "_texture": null,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "viewport": null,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "_parent": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "_$P": [
+     "temBM"
+    ],
+    "conchModel": null,
+    "name": "item4",
+    "_destroyed": false,
+    "timer": [
+     "scale",
+     "currTimer",
+     "currFrame",
+     "_lastTimer",
+     "_mid",
+     "_map",
+     "_laters",
+     "_handlers",
+     "_temp",
+     "_count",
+     "_forceClearHandles",
+     "timerCountMax"
+    ],
+    "$_GID": 2648,
+    "runtime": "sub.task.view.DayTaskRewardItem",
+    "renderType": "render"
+   }
+  },
+  {
+   "name": "item5",
+   "c": [
+    237,
+    83
+   ],
+   "texts": [
+    "x1",
+    "x1",
+    "200",
+    "x55",
+    "x55"
+   ],
+   "kids": [
+    {
+     "n": "item5",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "art/res/x5_icon/i_chest_017.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/frame_item_panel.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x1",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "200",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_tip/tipword_ylq.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/vip_double.png",
+     "vis": false,
+     "t": "",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/pointBg.png",
+     "vis": false,
+     "t": "",
+     "me": true
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "",
+     "vis": true,
+     "t": "x55",
+     "me": false
+    },
+    {
+     "n": "",
+     "sk": "x5_dayTask/dragon_icon.png",
+     "vis": true,
+     "t": "",
+     "me": false
+    }
+   ],
+   "clickables": [
+    {
+     "p": "panel/?/?/?/?/item5/item5",
+     "c": [
+      237,
+      83
+     ],
+     "me": true,
+     "src": [
+      "function(t){var i,e,s;this.clickExtractPoint?this.clickExtractPoint=!1:(ft.ins.playSound(29),s=io.ins.initialData.finishPoint,e=io.ins.initialData.finishPointRewIdList,io.ins.initialData.allPointList,i=XC.ins.getDataById(this.taskId),!(0<=e.indexOf(this.taskId))&&s>=i.point?(ft.ins.playSound(29),ce.ins.equipNum+ce.ins.propsNum+ce.ins.bonesNum<ce.ins.equipTotalNum-3?(Zs.ins.reqAddPointReward(this.t",
+      "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+     ]
+    }
+   ],
+   "own": {
+    "taskId": 12,
+    "_excelData": [
+     "id",
+     "_idx_level",
+     "point",
+     "_idx_rewardDefs",
+     "_idx_vipReward",
+     "_idx_actReward",
+     "_idx_buttonReward",
+     "_idx_allReward",
+     "_idx_activity",
+     "_idx_functionAdd",
+     "_idx_allReward2",
+     "_idx_allReward3"
+    ],
+    "_curCfg": null,
+    "m_extracPointId": -1,
+    "clickExtractPoint": false,
+    "imgBg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "imgItem": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "boxEff": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "imgBg2": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "txtNum": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "txtPro": [
+     "_clipPoint",
+     "_currBitmapFont",
+     "_text",
+     "_isChanged",
+     "_textWidth",
+     "_textHeight",
+     "_lines",
+     "_lineWidths",
+     "_startX",
+     "_startY",
+     "_lastVisibleLineIndex",
+     "_words"
+    ],
+    "imgGet": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "icon_vip": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointIcon": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "extractPointTxt": [
+     "_tf",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x"
+    ],
+    "extractImg": [
+     "_bitmap",
+     "_skin",
+     "_group",
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform"
+    ],
+    "_idMap": null,
+    "_aniList": null,
+    "_watchMap": [],
+    "_comXml": null,
+    "_layout": [
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "centerX",
+     "centerY",
+     "anchorX",
+     "anchorY",
+     "enable"
+    ],
+    "_dataSource": null,
+    "_toolTip": null,
+    "_tag": null,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_transform": null,
+    "_tfChanged": false,
+    "_x": 320,
+    "_y": 0,
+    "_width": 100,
+    "_height": 120,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_style": [
+     "_tf",
+     "alpha",
+     "visible",
+     "scrollRect",
+     "blendMode",
+     "_type"
+    ],
+    "_graphics": null,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "_texture": null,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "viewport": null,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "_parent": [
+     "_comXml",
+     "_layout",
+     "_dataSource",
+     "_toolTip",
+     "_tag",
+     "_disabled",
+     "_gray",
+     "layoutEnabled",
+     "_transform",
+     "_tfChanged",
+     "_x",
+     "_y"
+    ],
+    "_$P": [
+     "temBM"
+    ],
+    "conchModel": null,
+    "name": "item5",
+    "_destroyed": false,
+    "timer": [
+     "scale",
+     "currTimer",
+     "currFrame",
+     "_lastTimer",
+     "_mid",
+     "_map",
+     "_laters",
+     "_handlers",
+     "_temp",
+     "_count",
+     "_forceClearHandles",
+     "timerCountMax"
+    ],
+    "$_GID": 2664,
+    "runtime": "sub.task.view.DayTaskRewardItem",
+    "renderType": "render"
+   }
+  }
+ ],
+ "model": {
+  "activeData": [
+   {
+    "id": 1,
+    "nowValue": 2,
+    "allValue": 2,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 2,
+    "nowValue": 2,
+    "allValue": 2,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 3,
+    "nowValue": 1,
+    "allValue": 1,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 4,
+    "nowValue": 3,
+    "allValue": 12,
+    "nowActiveValue": 48,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 5,
+    "nowValue": 1,
+    "allValue": 2,
+    "nowActiveValue": 3,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 6,
+    "nowValue": 10,
+    "allValue": 10,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 7,
+    "nowValue": 1,
+    "allValue": 1,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 8,
+    "nowValue": 2,
+    "allValue": 2,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 10,
+    "nowValue": 200,
+    "allValue": 200,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 12,
+    "nowValue": 1,
+    "allValue": 2,
+    "nowActiveValue": 5,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 13,
+    "nowValue": 0,
+    "allValue": 1,
+    "nowActiveValue": 10,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 14,
+    "nowValue": 2,
+    "allValue": 2,
+    "nowActiveValue": 0,
+    "isOpen": false,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 15,
+    "nowValue": 1,
+    "allValue": 1,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 16,
+    "nowValue": 1,
+    "allValue": 1,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 17,
+    "nowValue": 2,
+    "allValue": 2,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 18,
+    "nowValue": 10,
+    "allValue": 10,
+    "nowActiveValue": 0,
+    "isOpen": false,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 19,
+    "nowValue": 1,
+    "allValue": 1,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 21,
+    "nowValue": 20,
+    "allValue": 20,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 22,
+    "nowValue": 1,
+    "allValue": 1,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": false,
+    "buf": null
+   },
+   {
+    "id": 23,
+    "nowValue": 0,
+    "allValue": 2,
+    "nowActiveValue": 0,
+    "isOpen": true,
+    "canGet": true,
+    "buf": null
+   }
+  ],
+  "_extraPoint": true,
+  "finishActivityDailyList": [],
+  "_pointTipFlag": true,
+  "_actTipFlag": false,
+  "keyList": [
+   "_initialData",
+   "activeData",
+   "finishActivityDailyList",
+   "finishTask",
+   "finishAchieve",
+   "_everydayTipFlag",
+   "_actTipFlag",
+   "_achieveTipFlag",
+   "_pointTipFlag",
+   "achDic",
+   "_achievePoint",
+   "curWillShowChat",
+   "chatTaskWord",
+   "_isAchiAttrOpen",
+   "_extraPoint",
+   "_activityIds",
+   "newAchieveTask",
+   "achiPointId",
+   "needOpenLingyu",
+   "_events"
+  ]
+ }
+}
