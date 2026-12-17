@@ -1,0 +1,20 @@
+{
+ "link_redacted": "<redacted>",
+ "dry_run": false,
+ "only": "entry",
+ "skip": null,
+ "selected": [
+  "entry"
+ ],
+ "step_defs": {
+  "entry": {
+   "label": "入口 + 清弹窗（ENTRY，维护检测与有限重试）",
+   "kind": "bootstrap",
+   "gated": false,
+   "verified": true,
+   "in_default_sequence": true
+  }
+ },
+ "maintenance_retries": 1,
+ "maintenance_interval_s": 0.0
+}

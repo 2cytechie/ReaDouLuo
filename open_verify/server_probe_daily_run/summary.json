@@ -1,0 +1,43 @@
+{
+ "ok": false,
+ "dry_run": false,
+ "maintenance": true,
+ "selected": [
+  "entry"
+ ],
+ "steps": [
+  {
+   "id": "entry",
+   "label": "入口 + 清弹窗（ENTRY，维护检测与有限重试）",
+   "ok": false,
+   "status": "maintenance",
+   "reason": "服务器维护中，重试 1 次后仍失败",
+   "elapsed_s": 0.0
+  }
+ ],
+ "entry": {
+  "ok": false,
+  "maintenance": true,
+  "attempts": 1,
+  "max_retries": 1,
+  "detection": {
+   "maintenance": true,
+   "method": "template",
+   "reasons": [
+    "模板「维护中」score=1.00"
+   ],
+   "score": 0.9999984502792358,
+   "xy": [
+    136,
+    223
+   ],
+   "laya_ready": false,
+   "body_hit": null,
+   "shot_xy": [
+    136,
+    223
+   ]
+  },
+  "reason": "服务器维护中，重试 1 次后仍失败"
+ }
+}

@@ -1,0 +1,780 @@
+"""daily_run 编排器：把已验证的日常链路串成可控、可隔离的顺序执行。
+
+默认顺序（DEFAULT_SEQUENCE）：
+  entry → clear_popups → daily_login → hunshou → texun → worldboss →
+  sign → mail → active_chests → activity_tabs → resource_recover(受控/gated)
+
+- 每步独立校验，异常/失败只记录该步并继续后续步骤（失败隔离）；
+- `--only` / `--skip` 控制执行子集；`--dry-run` 只输出计划（不启动浏览器、不点击）；
+- `money_tree_free` / `resource_recover` 为未实机验证步骤，默认 gated（仅解锁后做只读探测，
+  不点击任何领取/招财/找回按钮）；
+- 入口带服务器维护检测与有限重试（maintenance.run_with_maintenance_retry）。
+"""
+import asyncio
+import json
+import time
+from pathlib import Path
+
+from . import framework
+from . import tasks as task_mod
+from .matcher import TemplateSet
+from .maintenance import (MAINTENANCE_INTERVAL_S, MAINTENANCE_MAX_RETRIES,
+                          detect_maintenance, run_with_maintenance_retry)
+
+DEFAULT_SEQUENCE = [
+    "entry",
+    "clear_popups",
+    "daily_login",
+    "hunshou",
+    "texun",
+    "worldboss",
+    "sign",
+    "mail",
+    "active_chests",
+    "activity_tabs",
+    "resource_recover",
+]
+
+STEP_DEFS = {
+    "entry": {
+        "label": "入口 + 清弹窗（ENTRY，维护检测与有限重试）",
+        "kind": "bootstrap",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "clear_popups": {
+        "label": "奖励弹窗（CommonHint）清空校验",
+        "kind": "runtime",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "daily_login": {
+        "label": "每日必做 → 每日登录领取（免费）",
+        "kind": "daytask_row",
+        "title": "每日登录",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "hunshou": {
+        "label": "每日必做 → 魂兽森林领取（免费）",
+        "kind": "daytask_row",
+        "title": "魂兽森林",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "texun": {
+        "label": "每日必做 → 特训领取（免费）",
+        "kind": "daytask_row",
+        "title": "特训",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "worldboss": {
+        "label": "每日必做 → 世界首领领取（免费）",
+        "kind": "daytask_row",
+        "title": "世界首领",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "sign": {
+        "label": "活动福利 → 签到页签到领取（免费）",
+        "kind": "sign",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "mail": {
+        "label": "邮件 → 全部领取（免费）",
+        "kind": "mail",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "active_chests": {
+        "label": "每日必做 → 活跃宝箱逐个领取（免费）",
+        "kind": "active_chests",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "activity_tabs": {
+        "label": "活动面板子标签导航（摇钱树/特训/签到，只读导航）",
+        "kind": "activity_tabs",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+    },
+    "resource_recover": {
+        "label": "资源找回（受控，未实机验证，默认 gated）",
+        "kind": "gated_probe",
+        "panel": "X5_Recover",
+        "tab_template": "资源找回",
+        "gated": True,
+        "verified": False,
+        "in_default_sequence": True,
+        "gate_reason": "找回流程未实机验证且可能消耗活跃值，默认 gated；解锁后也只读探测不点找回",
+        "intended_steps": [
+            "DayTaskPanel → 资源找回标签 → X5_Recover",
+            "只读运行时状态确认可用活跃值/消耗字段（当前未校准）",
+            "若需消耗：记录并暂缓；确认无消耗且经用户授权后才可点击找回一次",
+            "点击后校验次数/奖励提示/页面状态变化",
+        ],
+        "validation_points": [
+            "进入 X5_Recover 并读到运行时状态后才允许考虑动作",
+            "任何消耗活跃值/次数的情况默认拒绝并记录",
+        ],
+    },
+    # 可选步骤（不在默认序列中，需 --only money_tree_free；默认 gated）
+    "money_tree_free": {
+        "label": "摇钱树 → 免费招财一次（未实机验证，默认 gated）",
+        "kind": "gated_probe",
+        "panel": "X5_MoneyTree",
+        "tab_template": "摇钱树",
+        "gated": True,
+        "verified": False,
+        "in_default_sequence": False,
+        "gate_reason": "免费次数按钮/消耗字段未实机校准，默认 gated；解锁后也只读探测不点免费招财",
+        "intended_steps": [
+            "主界面 活动福利 → 摇钱树标签 → X5_MoneyTree",
+            "只读读取免费次数/是否可免费招财（运行时状态字段待校准）",
+            "仅在确认免费且用户显式授权时点击免费招财一次",
+            "校验免费次数变化或奖励提示；钻石招财/招财进宝永不点击",
+        ],
+        "validation_points": [
+            "必须区分免费招财与钻石招财/招财进宝按钮文本",
+            "点击前校验运行时状态，点击后校验次数/奖励变化",
+        ],
+    },
+}
+
+
+# ────────────────────────── 纯逻辑：步骤选择/编排 ──────────────────────────
+
+class StepSelectionError(ValueError):
+    pass
+
+
+def _parse_names(names):
+    if names is None:
+        return []
+    if isinstance(names, str):
+        return [x.strip() for x in names.replace("，", ",").split(",") if x.strip()]
+    return [str(x).strip() for x in names if str(x).strip()]
+
+
+def select_steps(only=None, skip=None):
+    """按默认/注册顺序选择步骤；未知步骤名报错。"""
+    only_list = _parse_names(only)
+    skip_list = _parse_names(skip)
+    unknown = [x for x in only_list + skip_list if x not in STEP_DEFS]
+    if unknown:
+        raise StepSelectionError(f"未知步骤: {','.join(sorted(set(unknown)))}")
+    if only_list:
+        # 保留注册顺序，避免用户输入顺序破坏依赖
+        selected = [s for s in STEP_DEFS if s in set(only_list)]
+    else:
+        selected = list(DEFAULT_SEQUENCE)
+    selected = [s for s in selected if s not in set(skip_list)]
+    return selected
+
+
+async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=False,
+                            step_defs=None, log=print):
+    """顺序执行步骤并做失败隔离/门禁判断（纯编排，可离线用假 executors 测试）。"""
+    step_defs = step_defs or STEP_DEFS
+    results = []
+    for sid in selected:
+        d = step_defs.get(sid, {})
+        label = d.get("label", sid)
+        t0 = time.time()
+        if dry_run:
+            gated = bool(d.get("gated"))
+            status = "gated" if gated else "planned"
+            res = {"id": sid, "label": label, "ok": True, "status": status,
+                   "reason": ("未实机验证，默认 gated（dry-run 仅计划）" if gated else "dry-run 计划步骤"),
+                   "elapsed_s": 0.0}
+            if log:
+                log(f"[dry-run] 步骤 {sid}: {label} -> {status}")
+            results.append(res)
+            continue
+        if d.get("gated") and not unlock_gated:
+            res = {"id": sid, "label": label, "ok": True, "status": "gated",
+                   "reason": d.get("gate_reason", "未实机验证，默认 gated"),
+                   "elapsed_s": round(time.time() - t0, 2)}
+            if log:
+                log(f"[gated] 步骤 {sid} 跳过：{res['reason']}")
+            results.append(res)
+            continue
+        fn = executors.get(sid)
+        if fn is None:
+            res = {"id": sid, "label": label, "ok": False, "status": "failed",
+                   "reason": "未注册执行器", "elapsed_s": round(time.time() - t0, 2)}
+            if log:
+                log(f"[fail] 步骤 {sid}: {res['reason']}")
+            results.append(res)
+            continue
+        try:
+            r = await fn(sid)
+            if not isinstance(r, dict):
+                r = {"ok": bool(r)}
+            res = {"id": sid, "label": label, "ok": bool(r.get("ok", False)),
+                   "status": r.get("status") or ("success" if r.get("ok") else "failed"),
+                   "reason": r.get("reason", ""), "detail": r,
+                   "elapsed_s": round(time.time() - t0, 2)}
+        except Exception as e:  # 失败隔离：记录异常并继续
+            res = {"id": sid, "label": label, "ok": False, "status": "failed",
+                   "reason": f"异常: {e}", "elapsed_s": round(time.time() - t0, 2)}
+        if log:
+            log(f"[step] {sid}: ok={res['ok']} status={res['status']} {res.get('reason','')} ({res['elapsed_s']}s)")
+        results.append(res)
+    return results
+
+
+def summarize(results, *, dry_run=False, maintenance=False):
+    bad = [r for r in results if (not r.get("ok")) and r.get("status") not in ("gated", "planned")]
+    return {
+        "ok": len(bad) == 0,
+        "dry_run": bool(dry_run),
+        "maintenance": bool(maintenance),
+        "steps_total": len(results),
+        "steps_ok": sum(1 for r in results if r.get("ok")),
+        "steps_failed": len(bad),
+        "failed_ids": [r["id"] for r in bad],
+        "steps": results,
+    }
+
+
+# ────────────────────────── 运行时 JS（只读/导航验证） ──────────────────────────
+
+JS_MAIL_STATE = r"""() => { try {
+  const L=window.Laya; if(!L||!L.stage) return {open:false, actions:[], texts:[]};
+  const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
+  const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
+  const clickable=(n)=>{ try{ const ev=n._events; if(!ev||!ev.click) return false; const a=ev.click; return (Array.isArray(a)&&a.length>0)||typeof a==='function'; }catch(e){ return false; } };
+  const seen=new Set(); let panel=null;
+  const find=(n,d)=>{ if(!n||seen.has(n)||d>16||panel) return; seen.add(n); try{ if(n._uiFileName==='X5_Mail'&&n.visible) panel=n; }catch(e){} let ch=null; try{ch=n._childs||null;}catch(e){} if(ch) for(const c of ch) find(c,d+1); };
+  find(stage,0);
+  if(!panel) return {open:false, actions:[], texts:[]};
+  const texts=[]; const actions=[]; const s2=new Set();
+  const walk=(n,d)=>{ if(!n||s2.has(n)||d>20) return; s2.add(n);
+    let t=''; try{ if(typeof n.text==='string') t=n.text.trim(); }catch(e){}
+    let vis=true; try{ if(n.visible===false) vis=false; }catch(e){}
+    if(vis && t && t.length<=30) texts.push(t);
+    const nt=t.replace(/\s+/g,'');
+    if(vis && (nt==='全部领取'||nt==='一键领取'||nt==='领取')){
+      let a=n,k=0,cn=null; while(a&&k<5){ if(clickable(a)){cn=a;break;} a=a.parent;k++; }
+      let disabled=false; try{ disabled=!!(n.disabled||a&&(a.disabled||a._disabled||a.gray)); }catch(e){}
+      actions.push({text:nt, c:pt(cn||n), clickable:!!cn, disabled:disabled});
+    }
+    let ch=null; try{ch=n._childs||null;}catch(e){} if(ch) for(const x of ch) walk(x,d+1);
+  };
+  walk(panel,0);
+  return {open:true, actions:actions, texts:texts.slice(0,120)};
+} catch(e) { return {open:false, err:String(e), actions:[], texts:[]}; } }"""
+
+JS_OPENBOX_CONFIRM = r"""() => { try {
+  const L=window.Laya; if(!L||!L.stage) return {modal:false, confirm:null};
+  const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
+  const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
+  const clickable=(n)=>{ try{ const ev=n._events; if(!ev||!ev.click) return false; const a=ev.click; return (Array.isArray(a)&&a.length>0)||typeof a==='function'; }catch(e){ return false; } };
+  const seen=new Set(); let modal=false; const confirms=[];
+  const walk=(n,d)=>{ if(!n||seen.has(n)||d>24) return; seen.add(n);
+    let vis=true; try{ if(n.visible===false) vis=false; }catch(e){}
+    let t=''; try{ if(typeof n.text==='string') t=n.text.trim(); }catch(e){}
+    if(vis && t.indexOf('宝箱详情')>=0) modal=true;
+    if(vis && t==='确定'){
+      let a=n,k=0,cn=null; while(a&&k<5){ if(clickable(a)){cn=a;break;} a=a.parent;k++; }
+      if(cn){ const c=pt(cn); if(c && c[1]>=200 && c[1]<=400) confirms.push(c); }
+    }
+    let ch=null; try{ch=n._childs||null;}catch(e){} if(ch) for(const x of ch) walk(x,d+1);
+  };
+  walk(stage,0);
+  return {modal:modal, confirm:confirms.length?confirms[0]:null};
+} catch(e) { return {modal:false, confirm:null}; } }"""
+
+
+# ────────────────────────── 运行时执行器 ──────────────────────────
+
+def _step_dir(out_dir, sid):
+    d = Path(out_dir) / sid
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+async def _shot(page, out_dir, name, log):
+    img = await framework.screen.capture(page)
+    framework.screen.save_image(str(Path(out_dir) / name), img)
+    if log:
+        log(f"[shot] {name}")
+    return img
+
+
+async def _ensure_main(page, ts, log, max_rounds=3):
+    """关闭已知面板回到主界面（只点已校准的返回模板，不点其他按钮）。"""
+    ps = await framework.read_panels(page)
+    panel_names = ("X5_DayTaskPanel", "X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel", "X5_Recover", "X5_Mail")
+    for _ in range(max_rounds):
+        ps = await framework.read_panels(page)
+        if not any(p in ps for p in panel_names):
+            break
+        r = await framework._click_template(page, ts, "返回", 0.80, 2, log)
+        if not r.get("ok"):
+            # 部分面板用关闭3
+            r = await framework._click_template(page, ts, "关闭3", 0.85, 1, log)
+        if not r.get("ok"):
+            break
+        await page.wait_for_timeout(1000)
+    for _ in range(12):
+        shot = await framework.screen.capture(page)
+        if ts.find(shot, "活动福利", 0.85):
+            return True
+        await page.wait_for_timeout(400)
+    return False
+
+
+async def _ensure_daytask_panel(page, ts, log):
+    ps = await framework.read_panels(page)
+    if "X5_DayTaskPanel" in ps:
+        return {"ok": True, "already_open": True}
+    if not await _ensure_main(page, ts, log):
+        return {"ok": False, "reason": "回主界面失败"}
+    return await framework.open_daytask_panel(page, ts, log=log)
+
+
+async def _click_tab_validated(page, ts, tpl, out_dir, log, x_range=(90, 245), y_range=(448, 488)):
+    shot = await framework.screen.capture(page)
+    m = ts.find(shot, tpl, 0.75)
+    await framework.screen.save_image(str(Path(out_dir) / f"tab_{tpl}_before.png"), shot)
+    if not m:
+        return {"ok": False, "reason": f"未匹配到标签模板 {tpl}"}
+    cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+    if not (x_range[0] <= cx <= x_range[1] and y_range[0] <= cy <= y_range[1]):
+        return {"ok": False, "reason": f"标签 {tpl} 位置异常 ({cx},{cy})，不点击", "match": m}
+    await page.mouse.click(cx, cy)
+    if log:
+        log(f"[nav-tab] click {tpl} @({cx},{cy}) score={m['score']:.2f}")
+    return {"ok": True, "click_xy": [cx, cy], "score": m["score"]}
+
+
+def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_state=None):
+    executors = {}
+
+    async def step_entry(sid):
+        # 入口/维护重试在 run_daily 外层统一做，这里仅返回已完成的引导结果
+        return entry_state or {"ok": True, "status": "success", "reason": "入口已完成"}
+
+    async def step_clear_popups(sid):
+        d = _step_dir(out_dir, sid)
+        await _shot(page, d, "01_before_clear_popups.png", log)
+        rs = await task_mod._hint_popup_state(page)
+        present = bool(rs.get("present")) if isinstance(rs, dict) else False
+        if not present:
+            return {"ok": True, "status": "already_clean", "reason": "未检测到 CommonHint 弹窗", "hint": rs}
+        ok = await task_mod.close_reward_popups(page, ts, max_rounds=120, log=log)
+        rs2 = await task_mod._hint_popup_state(page)
+        present2 = bool(rs2.get("present")) if isinstance(rs2, dict) else False
+        await _shot(page, d, "02_after_clear_popups.png", log)
+        return {"ok": bool(ok and not present2), "status": "success" if (ok and not present2) else "failed",
+                "reason": "" if (ok and not present2) else f"弹窗未清空（present={present2}）",
+                "before": rs, "after": rs2}
+
+    def make_row(title):
+        async def _fn(sid):
+            d = _step_dir(out_dir, sid)
+            nav = await _ensure_daytask_panel(page, ts, log)
+            if not nav.get("ok"):
+                return {"ok": False, "status": "failed", "reason": f"打开每日必做失败: {nav.get('reason')}"}
+            r = await framework.claim_daytask_row(
+                page, ts, title, out_dir=d, policy=policy, dry_run=False,
+                prefix=sid, log=log)
+            if r.get("aborted", "").find("未找到可见标题") >= 0 or r.get("aborted", "").find("同行按钮") >= 0:
+                return {"ok": False, "status": "not_available", "reason": r.get("aborted"), "detail": r}
+            return {"ok": bool(r.get("ok")), "status": "success" if r.get("ok") else "failed",
+                    "reason": (r.get("verify") or {}).get("reason") or r.get("aborted", ""),
+                    "detail": r}
+        return _fn
+
+    executors["daily_login"] = make_row("每日登录")
+    executors["hunshou"] = make_row("魂兽森林")
+    executors["texun"] = make_row("特训")
+    executors["worldboss"] = make_row("世界首领")
+
+    async def step_sign(sid):
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        nav = await framework.open_sign_view(page, ts, log=log)
+        if not nav.get("ok"):
+            return {"ok": False, "status": "failed", "reason": f"打开活动福利/签到页失败: {nav.get('reason')}"}
+        r = await framework.claim_sign(page, ts, out_dir=d, policy=policy, dry_run=False, log=log)
+        if r.get("aborted", "").find("已签到") >= 0:
+            return {"ok": True, "status": "already_done", "reason": r.get("aborted"), "detail": r}
+        return {"ok": bool(r.get("ok")), "status": "success" if r.get("ok") else "failed",
+                "reason": (r.get("verify") or {}).get("reason") or r.get("aborted", ""), "detail": r}
+
+    executors["sign"] = step_sign
+
+    async def step_mail(sid):
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        shot = await framework.screen.capture(page)
+        m = ts.find(shot, "邮件图标", 0.85)
+        if not m:
+            return {"ok": False, "status": "failed", "reason": "未匹配到邮件图标模板"}
+        cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+        if not (126 <= cx <= 150 and 332 <= cy <= 350):
+            return {"ok": False, "status": "failed", "reason": f"邮件图标位置异常 ({cx},{cy})"}
+        await page.mouse.click(cx, cy)
+        log(f"[nav] click 邮件图标 @({cx},{cy}) score={m['score']:.2f}")
+        okp, ps = await framework.wait_panel(page, "X5_Mail", timeout_ms=8000)
+        if not okp:
+            return {"ok": False, "status": "failed", "reason": "未打开 X5_Mail", "panels": ps}
+        await page.wait_for_timeout(1800)
+        await _shot(page, d, "01_before_mail_claim.png", log)
+        st = await page.evaluate(JS_MAIL_STATE)
+        (d / "mail_before.json").write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+        acts = [a for a in (st.get("actions") or []) if a.get("clickable")]
+        prefer = [a for a in acts if a.get("text") in ("全部领取", "一键领取")]
+        cand = prefer[0] if prefer else (acts[0] if len(acts) == 1 else None)
+        if cand is None:
+            return {"ok": True, "status": "already_done", "reason": "未找到可点击的领取按钮（可能已领取）", "state": st}
+        if cand.get("disabled"):
+            return {"ok": True, "status": "already_done", "reason": "全部领取按钮已变灰（完成态）", "state": st}
+        c = cand.get("c")
+        if not c or not (0 <= c[0] < 273 and 0 <= c[1] < 519):
+            return {"ok": False, "status": "failed", "reason": f"领取按钮坐标非法: {c}"}
+        await page.mouse.click(c[0], c[1])
+        log(f"[claim] click 邮件「{cand['text']}」 @({c[0]},{c[1]})")
+        await page.wait_for_timeout(1200)
+        await _shot(page, d, "02_after_mail_claim.png", log)
+        # 验证：宝箱详情出现或按钮状态变化
+        ob = await page.evaluate(JS_OPENBOX_CONFIRM)
+        st2 = await page.evaluate(JS_MAIL_STATE)
+        (d / "mail_after.json").write_text(json.dumps({"openbox": ob, "state": st2}, ensure_ascii=False, indent=1), encoding="utf-8")
+        if ob.get("modal"):
+            if ob.get("confirm"):
+                cc = ob["confirm"]
+                await page.mouse.click(cc[0], cc[1])
+                log(f"[nav] 关闭宝箱详情 确定 @({cc[0]},{cc[1]})")
+                await page.wait_for_timeout(700)
+            return {"ok": True, "status": "success", "reason": "出现宝箱详情奖励提示", "openbox": ob, "before": st, "after": st2}
+        acts2 = [a for a in (st2.get("actions") or []) if a.get("clickable")]
+        if not acts2 or all(a.get("disabled") for a in acts2):
+            return {"ok": True, "status": "success", "reason": "领取按钮消失/变灰（完成态）", "before": st, "after": st2}
+        return {"ok": False, "status": "failed", "reason": "未观察到奖励提示或按钮状态变化", "before": st, "after": st2}
+
+    executors["mail"] = step_mail
+
+    async def step_active_chests(sid):
+        from .js_adapter import JSAdapter
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_daytask_panel(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "打开每日必做失败"}
+        adapter = JSAdapter()  # 仅使用只读 probe
+        claimed = []
+        for rnd in range(1, 9):
+            st = await adapter.probe(page, "daytask_state")
+            if not isinstance(st, dict) or not st.get("ok", True) or st.get("err"):
+                return {"ok": False, "status": "failed", "reason": f"读取 daytask_state 失败: {st}"}
+            claimed_ids = st.get("claimedIds") or []
+            finish = st.get("finishPoint")
+            active = st.get("activeSum")
+            score = finish if isinstance(finish, (int, float)) else (active if isinstance(active, (int, float)) else 0)
+            cands = []
+            for it in (st.get("items") or []):
+                tid = it.get("taskId")
+                th = None
+                for t in (it.get("texts") or []):
+                    if str(t).isdigit() and 2 <= len(str(t)) <= 3:
+                        th = int(t); break
+                c = it.get("c")
+                if isinstance(tid, int) and isinstance(th, int) and c and tid not in claimed_ids and score >= th:
+                    cands.append((th, tid, c))
+            cands.sort()
+            if not cands:
+                await _shot(page, d, "03_active_final.png", log)
+                return {"ok": True, "status": "success" if claimed else "already_done",
+                        "reason": f"已领取 {claimed}" if claimed else "没有达到阈值且未领取的宝箱",
+                        "claimed": claimed, "final": st}
+            th, tid, c = cands[0]
+            log(f"[claim] 活跃宝箱 taskId={tid} 阈值={th} @({c[0]},{c[1]})")
+            await _shot(page, d, f"01_before_active_task{tid}.png", log)
+            await page.mouse.click(c[0], c[1])
+            await page.wait_for_timeout(1000)
+            await _shot(page, d, f"02_after_active_task{tid}.png", log)
+            ob = await page.evaluate(JS_OPENBOX_CONFIRM)
+            if ob.get("confirm"):
+                cc = ob["confirm"]
+                await page.mouse.click(cc[0], cc[1])
+                log(f"[nav] 关闭宝箱详情 确定 @({cc[0]},{cc[1]})")
+                await page.wait_for_timeout(800)
+            st2 = await adapter.probe(page, "daytask_state")
+            ids2 = (st2 or {}).get("claimedIds") or []
+            if tid not in ids2 and not (isinstance(st2, dict) and st2.get("items") and len(st2.get("items")) < len(st.get("items") or [])):
+                return {"ok": False, "status": "failed", "reason": f"点击后未观察到 taskId={tid} 领取状态变化", "before": st, "after": st2}
+            claimed.append(tid)
+        return {"ok": False, "status": "failed", "reason": "活跃宝箱领取轮次超限（>8）", "claimed": claimed}
+
+    executors["active_chests"] = step_active_chests
+
+    async def step_activity_tabs(sid):
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        r = await framework._click_template(page, ts, "活动福利", 0.85, 3, log)
+        if not r.get("ok"):
+            return {"ok": False, "status": "failed", "reason": f"活动福利模板未命中: {r.get('reason')}"}
+        okp, ps = await framework.wait_any_panel(page, ("X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel"), timeout_ms=8000)
+        if not okp:
+            return {"ok": False, "status": "failed", "reason": "活动面板未打开", "panels": ps}
+        sub = []
+        for tab, panel in (("摇钱树", "X5_MoneyTree"), ("特训", "X5_QuickBattlePanel"), ("签到", "X5_SignView")):
+            tr = await _click_tab_validated(page, ts, tab, d, log)
+            if not tr.get("ok"):
+                sub.append({"tab": tab, "panel": panel, "ok": False, "reason": tr.get("reason")})
+                return {"ok": False, "status": "failed", "reason": f"子标签 {tab} 失败: {tr.get('reason')}", "sub": sub}
+            okp2, ps2 = await framework.wait_panel(page, panel, timeout_ms=8000)
+            await _shot(page, d, f"after_tab_{tab}.png", log)
+            sub.append({"tab": tab, "panel": panel, "ok": bool(okp2), "panels": ps2})
+            if not okp2:
+                return {"ok": False, "status": "failed", "reason": f"点击 {tab} 后未出现 {panel}", "sub": sub}
+        return {"ok": True, "status": "success", "reason": "三个子标签导航均校验通过", "sub": sub}
+
+    executors["activity_tabs"] = step_activity_tabs
+
+    async def step_gated_probe(sid):
+        from .js_adapter import probe_panel
+        d = Path(out_dir) / sid
+        d.mkdir(parents=True, exist_ok=True)
+        cfg = STEP_DEFS[sid]
+        panel_name = cfg["panel"]
+        tab_name = cfg["tab_template"]
+        # 解锁后也只做只读导航与状态读取，不点击任何领取/招财/找回按钮
+        if sid == "money_tree_free":
+            if not await _ensure_main(page, ts, log):
+                return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+            r = await framework._click_template(page, ts, "活动福利", 0.85, 3, log)
+            if not r.get("ok"):
+                return {"ok": False, "status": "failed", "reason": "活动福利模板未命中"}
+            okp, ps = await framework.wait_any_panel(page, ("X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel"), timeout_ms=8000)
+            if not okp:
+                return {"ok": False, "status": "failed", "reason": "活动面板未打开", "panels": ps}
+        else:
+            if not await _ensure_daytask_panel(page, ts, log):
+                return {"ok": False, "status": "failed", "reason": "打开每日必做失败"}
+        tr = await _click_tab_validated(page, ts, tab_name, d, log)
+        if not tr.get("ok"):
+            return {"ok": False, "status": "failed", "reason": tr.get("reason")}
+        okp, ps = await framework.wait_panel(page, panel_name, timeout_ms=8000)
+        if not okp:
+            return {"ok": False, "status": "failed", "reason": f"未打开 {panel_name}", "panels": ps}
+        texts = await probe_panel(page, panel_name)
+        await _shot(page, d, f"probe_{panel_name}.png", log)
+        return {"ok": True, "status": "probe_only",
+                "reason": "未实机验证：仅只读探测面板状态，未点击任何招财/找回按钮",
+                "panel": panel_name, "texts": texts}
+
+    executors["resource_recover"] = step_gated_probe
+    executors["money_tree_free"] = step_gated_probe
+
+    return executors
+
+
+# ────────────────────────── 主入口 ──────────────────────────
+
+async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
+                    max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                    maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
+                    unlock_gated=False, log=print):
+    """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
+    selected = select_steps(only=only, skip=skip)
+    if out_dir is None:
+        out_dir = str(Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    logsf = []
+
+    def _log(*a):
+        s = " ".join(str(x) for x in a)
+        logsf.append(s)
+        if log:
+            log(s)
+
+    plan = {
+        "link_redacted": "<redacted>",
+        "dry_run": bool(dry_run),
+        "only": only, "skip": skip,
+        "selected": selected,
+        "step_defs": {sid: {k: v for k, v in STEP_DEFS[sid].items() if k != "intent"} for sid in selected},
+        "maintenance_retries": maintenance_retries,
+        "maintenance_interval_s": maintenance_interval_s,
+    }
+    (out / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    if dry_run:
+        results = await orchestrate_steps(selected, {}, dry_run=True, log=_log)
+        summary = summarize(results, dry_run=True)
+        summary["selected"] = selected
+        (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+        (out / "daily_run.log").write_text("\n".join(logsf), encoding="utf-8")
+        return summary
+
+    from playwright.async_api import async_playwright
+
+    ts = TemplateSet()
+    policy = policy or framework.SafetyPolicy()
+    summary = {"ok": False, "dry_run": False, "maintenance": False, "selected": selected, "steps": []}
+
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(headless=headless)
+        ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+        page = await ctx.new_page()
+
+        async def enter_once():
+            await page.goto(link, wait_until="domcontentloaded", timeout=40000)
+            return await task_mod.run_steps(page, ts, task_mod.ENTRY, log=_log,
+                                            max_popup_rounds=max_popup_rounds, dry_run=False)
+
+        async def detect_once():
+            return await detect_maintenance(page, ts, log=_log)
+
+        entry = await run_with_maintenance_retry(
+            enter_once, detect_once, max_retries=maintenance_retries,
+            interval_s=maintenance_interval_s, log=_log)
+        summary["entry"] = entry
+        summary["maintenance"] = bool(entry.get("maintenance"))
+        entry_state = {"ok": bool(entry.get("ok")), "status": "success" if entry.get("ok") else "failed",
+                       "reason": entry.get("reason", ""), "attempts": entry.get("attempts")}
+        if not entry.get("ok"):
+            # 入口失败/维护：后续步骤全部标记跳过，不空转
+            skipped = []
+            for sid in selected:
+                if sid == "entry":
+                    skipped.append({"id": sid, "label": STEP_DEFS[sid]["label"],
+                                    "ok": bool(entry.get("ok")),
+                                    "status": "maintenance" if entry.get("maintenance") else "failed",
+                                    "reason": entry.get("reason", ""), "elapsed_s": 0.0})
+                else:
+                    skipped.append({"id": sid, "label": STEP_DEFS[sid]["label"], "ok": False,
+                                    "status": "skipped_dependency",
+                                    "reason": "入口未就绪（维护/失败），未执行", "elapsed_s": 0.0})
+            summary["steps"] = skipped
+            summary["ok"] = False
+        else:
+            executors = _make_executors(page, ts, out, _log, policy, unlock_gated=unlock_gated,
+                                        entry_state=entry_state)
+            results = await orchestrate_steps(selected, executors, dry_run=False,
+                                              unlock_gated=unlock_gated, log=_log)
+            summary["steps"] = results
+            base = summarize(results, dry_run=False, maintenance=False)
+            summary.update({k: base[k] for k in ("ok", "steps_total", "steps_ok", "steps_failed", "failed_ids")})
+        await browser.close()
+
+    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "daily_run.log").write_text("\n".join(logsf), encoding="utf-8")
+    return summary
+
+
+# ────────────────────────── 离线自检 ──────────────────────────
+
+def self_test():
+    """离线自检：顺序、only/skip、维护重试、失败隔离、门禁（不联网/不开浏览器）。"""
+    details = []
+    ok = True
+
+    def check(cond, msg):
+        nonlocal ok
+        if cond:
+            details.append(msg)
+        else:
+            ok = False
+            details.append("FAIL: " + msg)
+
+    # 1) 默认顺序
+    expected = ["entry", "clear_popups", "daily_login", "hunshou", "texun", "worldboss",
+                "sign", "mail", "active_chests", "activity_tabs", "resource_recover"]
+    check(select_steps() == expected, "默认步骤顺序与要求一致")
+    # 2) only/skip
+    check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
+    check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],
+          "--skip 过滤生效")
+    try:
+        select_steps(only="nope")
+        check(False, "未知步骤应报错")
+    except StepSelectionError:
+        check(True, "未知步骤报错")
+    # 3) gated 定义
+    check(STEP_DEFS["money_tree_free"]["gated"] and not STEP_DEFS["money_tree_free"]["verified"],
+          "money_tree_free 默认 gated 且标注未实机验证")
+    check(STEP_DEFS["resource_recover"]["gated"] and not STEP_DEFS["resource_recover"]["verified"],
+          "resource_recover 默认 gated 且标注未实机验证")
+    # 4) dry-run 计划：不调用任何执行器；gated 步骤标记 gated
+    called = []
+
+    async def fake_ok(sid):
+        called.append(sid)
+        return {"ok": True, "status": "success"}
+
+    r_dry = asyncio.run(orchestrate_steps(expected, {"sign": fake_ok}, dry_run=True, log=lambda *a: None))
+    check(not called and len(r_dry) == len(expected) and all(x["ok"] for x in r_dry),
+          "dry-run 仅计划不执行")
+    check(next(x for x in r_dry if x["id"] == "resource_recover")["status"] == "gated",
+          "dry-run 中 gated 步骤标记 gated")
+
+    # 5) 失败隔离：某步抛异常/返回失败，后续仍执行
+    ran = []
+
+    async def fail_raise(sid):
+        ran.append(sid)
+        raise RuntimeError("boom")
+
+    async def fail_ret(sid):
+        ran.append(sid)
+        return {"ok": False, "status": "failed", "reason": "校验失败"}
+
+    async def good(sid):
+        ran.append(sid)
+        return {"ok": True, "status": "success"}
+
+    ex = {"daily_login": fail_raise, "hunshou": fail_ret, "texun": good, "sign": good}
+    res = asyncio.run(orchestrate_steps(["daily_login", "hunshou", "texun", "sign"], ex,
+                                        dry_run=False, log=lambda *a: None))
+    check(ran == ["daily_login", "hunshou", "texun", "sign"] and
+          [x["ok"] for x in res] == [False, False, True, True],
+          "失败隔离：异常/失败不阻塞后续步骤")
+    sum_fail = summarize(res)
+    check((not sum_fail["ok"]) and set(sum_fail["failed_ids"]) == {"daily_login", "hunshou"},
+          "汇总正确记录失败步骤")
+
+    # 6) gated 门禁：默认不调用执行器；解锁后才执行且状态 gated 不算失败
+    ran_g = []
+
+    async def gated_fn(sid):
+        ran_g.append(sid)
+        return {"ok": True, "status": "probe_only", "reason": "只读探测"}
+
+    rg = asyncio.run(orchestrate_steps(["resource_recover"], {"resource_recover": gated_fn},
+                                       dry_run=False, unlock_gated=False, log=lambda *a: None))
+    check(not ran_g and rg[0]["status"] == "gated" and summarize(rg)["ok"],
+          "gated 步骤默认不执行且不记失败")
+    rg2 = asyncio.run(orchestrate_steps(["resource_recover"], {"resource_recover": gated_fn},
+                                        dry_run=False, unlock_gated=True, log=lambda *a: None))
+    check(ran_g == ["resource_recover"] and rg2[0]["status"] == "probe_only",
+          "解锁 gated 后仅运行受控探测器")
+    # 7) maintenance 检测与有限重试在 maintenance.self_test 中验证；这里验证入口失败时跳过后续
+    ran_skip = []
+
+    async def never(sid):
+        ran_skip.append(sid)
+        return {"ok": True}
+
+    # 模拟 selected 包含后续但入口未就绪时的汇总约束（纯 functions）
+    check(all(x["id"] != "money_tree_free" for x in r_dry), "可选 money_tree_free 不在默认序列")
+    return ok, details

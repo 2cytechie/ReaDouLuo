@@ -1,0 +1,112 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "maintenance": false,
+ "steps_total": 11,
+ "steps_ok": 11,
+ "steps_failed": 0,
+ "failed_ids": [],
+ "steps": [
+  {
+   "id": "entry",
+   "label": "入口 + 清弹窗（ENTRY，维护检测与有限重试）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "clear_popups",
+   "label": "奖励弹窗（CommonHint）清空校验",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "daily_login",
+   "label": "每日必做 → 每日登录领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "hunshou",
+   "label": "每日必做 → 魂兽森林领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "texun",
+   "label": "每日必做 → 特训领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "worldboss",
+   "label": "每日必做 → 世界首领领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "sign",
+   "label": "活动福利 → 签到页签到领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "mail",
+   "label": "邮件 → 全部领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "active_chests",
+   "label": "每日必做 → 活跃宝箱逐个领取（免费）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "activity_tabs",
+   "label": "活动面板子标签导航（摇钱树/特训/签到，只读导航）",
+   "ok": true,
+   "status": "planned",
+   "reason": "dry-run 计划步骤",
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "resource_recover",
+   "label": "资源找回（受控，未实机验证，默认 gated）",
+   "ok": true,
+   "status": "gated",
+   "reason": "未实机验证，默认 gated（dry-run 仅计划）",
+   "elapsed_s": 0.0
+  }
+ ],
+ "selected": [
+  "entry",
+  "clear_popups",
+  "daily_login",
+  "hunshou",
+  "texun",
+  "worldboss",
+  "sign",
+  "mail",
+  "active_chests",
+  "activity_tabs",
+  "resource_recover"
+ ]
+}

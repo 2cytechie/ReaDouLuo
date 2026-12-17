@@ -359,6 +359,15 @@ async def wait_main_screen(page, ts, timeout_ms=45000, log=print,
                 log("[main] 检测到重登录提示并已处理（页面通常重载到扫码登录）；停止等待主界面，需重新登录")
             return False
         shot = await screen.capture(page)
+        # 维护弹窗/维护页优先识别：命中后立即停止，不点击「关闭弹窗」等模板，避免误点空转
+        try:
+            from .maintenance import detect_maintenance
+            maint = await detect_maintenance(page, ts, shot=shot, log=log)
+            if maint.get("maintenance"):
+                log("[maintenance] 检测到服务器维护页面/弹窗，停止等待主界面（不点击维护弹窗）")
+                return False
+        except Exception:
+            pass
         if ts.find(shot, "活动福利", 0.85):
             log("[main] 主界面就绪")
             await close_reward_popups(page, ts, max_rounds=max_popup_rounds, log=log, dry_run=dry_run)
@@ -393,7 +402,7 @@ async def wait_main_screen(page, ts, timeout_ms=45000, log=print,
             return False
         await page.wait_for_timeout(tick)
         waited += tick
-    log("[main] 等待主界面超时（继续）")
+    log("[main] 等待主界面超时")
     return False
 
 
@@ -417,11 +426,14 @@ async def run_steps(page, ts, steps, log=print, max_popup_rounds=REWARD_POPUP_MA
                            thresh=st.get("thresh"), log=log)
             continue
         if op == "wait_main":
-            await wait_main_screen(
+            main_ok = await wait_main_screen(
                 page, ts, timeout_ms=st.get("timeout", 45000), log=log,
                 max_popup_rounds=st.get("max_popup_rounds", max_popup_rounds),
                 dry_run=dry_run,
             )
+            if not main_ok and not dry_run:
+                log("[stop] 主界面未就绪（维护/超时），停止后续步骤")
+                return False
             continue
         if op == "click_xy":
             if dry_run:

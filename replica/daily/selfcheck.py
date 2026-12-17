@@ -225,6 +225,38 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"combat_plan.self_test 异常: {e}")
 
+    # 8) 服务器维护检测与有限重试离线自检
+    try:
+        from . import maintenance
+        mok, mdetails = maintenance.self_test()
+        if not mok:
+            for d in mdetails:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"maintenance.self_test 失败: {d}")
+        else:
+            summary.append(f"维护检测与有限重试离线自检通过（{len(mdetails)} 项）")
+            if verbose:
+                for d in mdetails:
+                    summary.append("  maintenance: " + d)
+    except Exception as e:
+        errors.append(f"maintenance.self_test 异常: {e}")
+
+    # 9) daily_run 编排器离线自检
+    try:
+        from . import daily_run
+        dok, ddetails = daily_run.self_test()
+        if not dok:
+            for d in ddetails:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"daily_run.self_test 失败: {d}")
+        else:
+            summary.append(f"daily_run 编排器离线自检通过（{len(ddetails)} 项）")
+            if verbose:
+                for d in ddetails:
+                    summary.append("  daily_run: " + d)
+    except Exception as e:
+        errors.append(f"daily_run.self_test 异常: {e}")
+
     return errors, summary
 
 

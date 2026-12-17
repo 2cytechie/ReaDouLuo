@@ -82,6 +82,16 @@ def _cmd_daily(args):
                     help="显式开启会消耗资源的动作（如补签/找回，默认关闭）")
     ap.add_argument("--allow-paid", action="store_true",
                     help="显式开启钻石/付费/购买类动作（默认关闭，不建议自动执行）")
+    ap.add_argument("--daily-run", action="store_true",
+                    help="运行日常编排器：入口→清弹窗→每日登录/魂兽森林/特训/世界首领→签到→邮件→活跃宝箱→活动子标签→资源找回(受控)")
+    ap.add_argument("--only", default="", help="daily_run 仅执行指定步骤（逗号分隔）")
+    ap.add_argument("--skip", default="", help="daily_run 跳过指定步骤（逗号分隔）")
+    ap.add_argument("--maintenance-retries", type=int, default=3,
+                    help="维护时入口最大尝试次数（默认 3）")
+    ap.add_argument("--maintenance-interval", type=float, default=30.0,
+                    help="维护重试间隔秒数（默认 30）")
+    ap.add_argument("--unlock-gated", action="store_true",
+                    help="解锁未实机验证的 gated 步骤（仅只读探测，不点击招财/找回）")
     a = ap.parse_args(args)
 
     if a.list_tasks:
@@ -102,6 +112,25 @@ def _cmd_daily(args):
         return
     if a.shot:
         asyncio.run(screenshot_only(link, a.shot, headless=a.headless))
+        return
+
+    if a.daily_run:
+        from .daily.daily_run import run_daily
+        from .daily.framework import SafetyPolicy
+        pol = SafetyPolicy(allow_purchase_related=a.allow_purchase_related,
+                           allow_consumable=a.allow_consumable,
+                           allow_paid=a.allow_paid)
+        res = asyncio.run(run_daily(
+            link, out_dir=a.out_dir or None, headless=a.headless, dry_run=a.dry_run,
+            only=a.only or None, skip=a.skip or None,
+            max_popup_rounds=a.max_popup_rounds,
+            maintenance_retries=a.maintenance_retries,
+            maintenance_interval_s=a.maintenance_interval,
+            policy=pol, unlock_gated=a.unlock_gated))
+        print(json.dumps({"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
+                          "maintenance": bool(res.get("maintenance")),
+                          "steps_failed": res.get("steps_failed", 0),
+                          "failed_ids": res.get("failed_ids", [])}, ensure_ascii=False))
         return
 
     if a.claim_daytask or a.claim_sign:
