@@ -1,0 +1,420 @@
+{
+ "playerInfo": {
+  "_gold": 25799,
+  "_coin": 3032194946,
+  "_bing": 0,
+  "_jin": 0,
+  "_elementExp": 1344392,
+  "_playerIntegral": 251665,
+  "_contribution": 427960,
+  "_playerActivity": 91,
+  "_allianceMoney": 0,
+  "_targetX": NaN,
+  "_targetY": NaN,
+  "_exp": 0,
+  "_expToPool": 0,
+  "_level": 840,
+  "_personId": 36166915651016500,
+  "_showPlayerId": 36166915651016500,
+  "serverSyncHp": false,
+  "aiDontMove": false,
+  "_ownPlayerId": 36166915651016500,
+  "modelId": 0,
+  "_allianceId": 36166762105944740,
+  "_alliancePosition": 4,
+  "_haveTeamFlag": false,
+  "_nickName": "影53",
+  "_buffModels": "",
+  "_buffHideWuhun": false,
+  "_forceAlpha": false,
+  "_isBanish": false,
+  "_canBeChoose": false,
+  "lastCatShowTime": 1797513411369,
+  "catChange": false,
+  "serNum": 0,
+  "genderAuth": 0,
+  "platformGenderAuth": 0,
+  "_teamPartnerNum": 5,
+  "_allianceName": "皇朝",
+  "_playerName": "魂师",
+  "horseId": 0,
+  "horseSkinId": 0,
+  "_titleId": 0,
+  "_honourId": 0,
+  "_job": 1,
+  "_sex": 2,
+  "_changejob": 0,
+  "_rebirthLv": 0,
+  "_levelbreakType": 0,
+  "_wuHunType": 97,
+  "_buffWuHunType": 0,
+  "_levelbreakLv": 0,
+  "_skinId": 32,
+  "_wuhunLevel": 2,
+  "_buffWuHunLevel": 0,
+  "_jobType": 0,
+  "_type": 1,
+  "_mapId": 15051,
+  "isFakeHP": false,
+  "x": 3025,
+  "y": 2825,
+  "_HP": 386158992,
+  "_rage": 90,
+  "_SD": 100,
+  "_shield": 0,
+  "_holyShieldMax": 0,
+  "_holyShieldCur": 0,
+  "_holyShieldFloor": 0,
+  "_holySpXiongCur": 0,
+  "_holySpXiongMax": 0,
+  "_diamondBangleBol": false,
+  "_mamHpCur": 0,
+  "_mamHpMax": 0,
+  "_beforeMaxHp": 386158992,
+  "_spiderArmorHp": 0,
+  "_godStrength": -1,
+  "_curUseWuHunIndex": 1,
+  "_equipPetId": 300003,
+  "q_weight": 100,
+  "_currentTargetId": 36166915651016500,
+  "_fightPower": 92359422,
+  "_starLv": 0,
+  "_createTime": 1688405757,
+  "_isDead": false,
+  "_rebirth": false,
+  "isfake": false,
+  "nextAtkAddDamage": 0,
+  "expiredTime": 0,
+  "_rebirthLevel": 0,
+  "_isCaptain": false,
+  "_curMonsterWave": 11,
+  "_bonePower": 19998,
+  "_otherBonePower": 0,
+  "_preLevel": 840,
+  "_num": 0,
+  "_isFirst": false,
+  "_showID": "",
+  "_weaponShowID": "",
+  "_otherWeaponShowID": "",
+  "_weaponId": 510107,
+  "_wingShowID": "wing022",
+  "isPreView": false,
+  "_weaponStren": 0,
+  "_isPerfectAttack": false,
+  "perfectAddDamage": 0,
+  "_viewName2": "",
+  "isEmy": false
+ },
+ "bagMethods": [],
+ "cfgMethods": [],
+ "bagScalars": {
+  "_bagNum": 0,
+  "_propsNum": 192,
+  "_equipNum": 20,
+  "totalBagNum": 100,
+  "dataReadyFlag": false,
+  "openItemId": 0,
+  "bubPageIndex": -1,
+  "equipTotalNum": 285,
+  "propsTotalNum": 30,
+  "equipTimeOver": false,
+  "_propsTimeOver": false,
+  "_openGrid": 0,
+  "_nextOpenGrid": 0,
+  "_openTime": 0,
+  "_propsOpenGrid": 0,
+  "_nextPropsOpenGrid": 0,
+  "_propsOpenTime": 0,
+  "equipDiffTime": 0,
+  "propsDiffTime": 0,
+  "_boneNum": 0,
+  "diamonBagID": -1,
+  "$_GID": 89
+ },
+ "arrLens": {
+  "_equipList": 20,
+  "_boneList": 0,
+  "gemList": 0,
+  "medicineList": 0,
+  "propsList": 192,
+  "bagData": 212,
+  "gridsArr": 0,
+  "saveNewArr": 0,
+  "_deprecatedItems": 0,
+  "m_newTagItemTypes": 14
+ },
+ "bagSample": [
+  {
+   "equipScore": 18780,
+   "isEquiped": false,
+   "hasEff": false,
+   "isPlused": false,
+   "enhanceL": {
+    "enhanceLevel": 0,
+    "buf": null
+   },
+   "equipAdd": {
+    "equipAdd": 0,
+    "addAttrs": "Obj{}",
+    "buf": null
+   },
+   "lucky": {
+    "isLucky": false,
+    "isAddEnhanceSuccOdd": false,
+    "buf": null
+   },
+   "equipExc": {
+    "level": 0,
+    "equipExcAtt": "Obj{}",
+    "alreadyUp": "Arr[0]",
+    "_sortExcAttr": null,
+    "buf": null
+   },
+   "isBreak": false,
+   "isEnhanceSucc": false,
+   "isAddSucc": false,
+   "isWashSucc": false,
+   "isExcSucc": false,
+   "isAwakeSucc": false,
+   "isIgnore": {
+    "isIgnoreValue": false,
+    "buf": null
+   },
+   "playerId": null
+  },
+  {
+   "onlyId": {
+    "low": 3956487233,
+    "internalHigh": 8420785
+   },
+   "itemModeId": 521,
+   "num": 2,
+   "state": 0,
+   "present": 0,
+   "deprecatedTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "_isNew": false,
+   "trade": 0,
+   "createTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "activityGain": 0,
+   "isSelfCreate": false,
+   "buf": null
+  },
+  {
+   "onlyId": {
+    "low": 4208108986,
+    "internalHigh": 8420785
+   },
+   "itemModeId": 102252,
+   "num": 2,
+   "state": 0,
+   "present": 0,
+   "deprecatedTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "_isNew": false,
+   "trade": 0,
+   "createTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "activityGain": 0,
+   "isSelfCreate": false,
+   "buf": null
+  }
+ ],
+ "propsSample": [
+  {
+   "onlyId": {
+    "low": 3956487233,
+    "internalHigh": 8420785
+   },
+   "itemModeId": 521,
+   "num": 2,
+   "state": 0,
+   "present": 0,
+   "deprecatedTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "_isNew": false,
+   "trade": 0,
+   "createTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "activityGain": 0,
+   "isSelfCreate": false,
+   "buf": null
+  },
+  {
+   "onlyId": {
+    "low": 4208108986,
+    "internalHigh": 8420785
+   },
+   "itemModeId": 102252,
+   "num": 2,
+   "state": 0,
+   "present": 0,
+   "deprecatedTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "_isNew": false,
+   "trade": 0,
+   "createTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "activityGain": 0,
+   "isSelfCreate": false,
+   "buf": null
+  },
+  {
+   "onlyId": {
+    "low": 4069894589,
+    "internalHigh": 8420785
+   },
+   "itemModeId": 102260,
+   "num": 4,
+   "state": 0,
+   "present": 0,
+   "deprecatedTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "_isNew": false,
+   "trade": 0,
+   "createTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "activityGain": 0,
+   "isSelfCreate": false,
+   "buf": null
+  }
+ ],
+ "equipSample": [
+  {
+   "equipScore": 18780,
+   "isEquiped": false,
+   "hasEff": false,
+   "isPlused": false,
+   "enhanceL": {
+    "enhanceLevel": 0,
+    "buf": null
+   },
+   "equipAdd": {
+    "equipAdd": 0,
+    "addAttrs": "Obj{}",
+    "buf": null
+   },
+   "lucky": {
+    "isLucky": false,
+    "isAddEnhanceSuccOdd": false,
+    "buf": null
+   },
+   "equipExc": {
+    "level": 0,
+    "equipExcAtt": "Obj{}",
+    "alreadyUp": "Arr[0]",
+    "_sortExcAttr": null,
+    "buf": null
+   },
+   "isBreak": false,
+   "isEnhanceSucc": false,
+   "isAddSucc": false,
+   "isWashSucc": false,
+   "isExcSucc": false,
+   "isAwakeSucc": false,
+   "isIgnore": {
+    "isIgnoreValue": false,
+    "buf": null
+   },
+   "playerId": null
+  },
+  {
+   "equipScore": 170998,
+   "isEquiped": false,
+   "hasEff": false,
+   "isPlused": false,
+   "enhanceL": {
+    "enhanceLevel": 0,
+    "buf": null
+   },
+   "equipAdd": {
+    "equipAdd": 0,
+    "addAttrs": "Obj{}",
+    "buf": null
+   },
+   "lucky": {
+    "isLucky": false,
+    "isAddEnhanceSuccOdd": false,
+    "buf": null
+   },
+   "equipExc": {
+    "level": 0,
+    "equipExcAtt": "Obj{7,14,37}",
+    "alreadyUp": "Arr[0]",
+    "_sortExcAttr": null,
+    "buf": null
+   },
+   "isBreak": false,
+   "isEnhanceSucc": false,
+   "isAddSucc": false,
+   "isWashSucc": false,
+   "isExcSucc": false,
+   "isAwakeSucc": false,
+   "isIgnore": {
+    "isIgnoreValue": false,
+    "buf": null
+   },
+   "playerId": null
+  },
+  {
+   "equipScore": 169274,
+   "isEquiped": false,
+   "hasEff": false,
+   "isPlused": false,
+   "enhanceL": {
+    "enhanceLevel": 0,
+    "buf": null
+   },
+   "equipAdd": {
+    "equipAdd": 0,
+    "addAttrs": "Obj{}",
+    "buf": null
+   },
+   "lucky": {
+    "isLucky": false,
+    "isAddEnhanceSuccOdd": false,
+    "buf": null
+   },
+   "equipExc": {
+    "level": 0,
+    "equipExcAtt": "Obj{7,37,209}",
+    "alreadyUp": "Arr[0]",
+    "_sortExcAttr": null,
+    "buf": null
+   },
+   "isBreak": false,
+   "isEnhanceSucc": false,
+   "isAddSucc": false,
+   "isWashSucc": false,
+   "isExcSucc": false,
+   "isAwakeSucc": false,
+   "isIgnore": {
+    "isIgnoreValue": false,
+    "buf": null
+   },
+   "playerId": null
+  }
+ ],
+ "cfgSampleItem": null
+}

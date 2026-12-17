@@ -1,0 +1,1622 @@
+{
+ "bagItems": [
+  10075001,
+  10025001,
+  10015001,
+  10015001,
+  10015001,
+  10063024,
+  10162050,
+  10062050,
+  10061009,
+  10181001,
+  10131001,
+  10111001,
+  10111001,
+  10111001,
+  10111001,
+  10101001,
+  10101001,
+  10091001,
+  10081001,
+  10071001,
+  10071001,
+  10071001,
+  10061001,
+  10061001,
+  10051001,
+  10031001
+ ],
+ "resolveAble": [
+  10075001,
+  10025001,
+  10015001,
+  10015001,
+  10015001,
+  10181001,
+  10131001,
+  10111001,
+  10111001,
+  10111001,
+  10111001,
+  10101001,
+  10101001,
+  10091001,
+  10081001,
+  10071001,
+  10071001,
+  10071001,
+  10061001,
+  10061001,
+  10051001,
+  10031001
+ ],
+ "resolveList": [],
+ "curRoleId": {
+  "low": 1073747762,
+  "internalHigh": 8420766
+ },
+ "ableDetail": [
+  {
+   "id": 10075001,
+   "cfg": {
+    "id": 10075001,
+    "itemId": 5000705,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94207,
+    "nextLevelId": 10075002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000705,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10025001,
+   "cfg": {
+    "id": 10025001,
+    "itemId": 5000205,
+    "_idx_effectIcon": 400,
+    "type": 2,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93252,
+    "nextLevelId": 10025002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "坚盾",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000205,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10015001,
+   "cfg": {
+    "id": 10015001,
+    "itemId": 5000105,
+    "_idx_effectIcon": 400,
+    "type": 1,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93048,
+    "nextLevelId": 10015002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "克敌",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000105,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10015001,
+   "cfg": {
+    "id": 10015001,
+    "itemId": 5000105,
+    "_idx_effectIcon": 400,
+    "type": 1,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93048,
+    "nextLevelId": 10015002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "克敌",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000105,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10015001,
+   "cfg": {
+    "id": 10015001,
+    "itemId": 5000105,
+    "_idx_effectIcon": 400,
+    "type": 1,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93048,
+    "nextLevelId": 10015002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "克敌",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000105,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10181001,
+   "cfg": {
+    "id": 10181001,
+    "itemId": 5001801,
+    "_idx_effectIcon": 400,
+    "type": 18,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 96205,
+    "nextLevelId": 10181002,
+    "exp": 1290,
+    "swallowExp": 270,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "命魂",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001801,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10131001,
+   "cfg": {
+    "id": 10131001,
+    "itemId": 5001301,
+    "_idx_effectIcon": 400,
+    "type": 13,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 95263,
+    "nextLevelId": 10131002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "混沌",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001301,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10101001,
+   "cfg": {
+    "id": 10101001,
+    "itemId": 5001001,
+    "_idx_effectIcon": 400,
+    "type": 10,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94652,
+    "nextLevelId": 10101002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "壁垒",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001001,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10101001,
+   "cfg": {
+    "id": 10101001,
+    "itemId": 5001001,
+    "_idx_effectIcon": 400,
+    "type": 10,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94652,
+    "nextLevelId": 10101002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "壁垒",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001001,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10091001,
+   "cfg": {
+    "id": 10091001,
+    "itemId": 5000901,
+    "_idx_effectIcon": 400,
+    "type": 9,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94455,
+    "nextLevelId": 10091002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "通灵",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000901,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10081001,
+   "cfg": {
+    "id": 10081001,
+    "itemId": 5000801,
+    "_idx_effectIcon": 400,
+    "type": 8,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94256,
+    "nextLevelId": 10081002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "锋刃",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000801,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10071001,
+   "cfg": {
+    "id": 10071001,
+    "itemId": 5000701,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94063,
+    "nextLevelId": 10071002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000701,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10071001,
+   "cfg": {
+    "id": 10071001,
+    "itemId": 5000701,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94063,
+    "nextLevelId": 10071002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000701,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10071001,
+   "cfg": {
+    "id": 10071001,
+    "itemId": 5000701,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94063,
+    "nextLevelId": 10071002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000701,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10061001,
+   "cfg": {
+    "id": 10061001,
+    "itemId": 5000601,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93884,
+    "nextLevelId": 10061002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000601,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10061001,
+   "cfg": {
+    "id": 10061001,
+    "itemId": 5000601,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93884,
+    "nextLevelId": 10061002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000601,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10051001,
+   "cfg": {
+    "id": 10051001,
+    "itemId": 5000501,
+    "_idx_effectIcon": 400,
+    "type": 5,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93703,
+    "nextLevelId": 10051002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "灵动",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000501,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10031001,
+   "cfg": {
+    "id": 10031001,
+    "itemId": 5000301,
+    "_idx_effectIcon": 400,
+    "type": 3,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93303,
+    "nextLevelId": 10031002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "自然",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000301,
+    "desc": ""
+   },
+   "rewards": []
+  }
+ ],
+ "bagDetail": [
+  {
+   "id": 10075001,
+   "cfg": {
+    "id": 10075001,
+    "itemId": 5000705,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94207,
+    "nextLevelId": 10075002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000705,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10025001,
+   "cfg": {
+    "id": 10025001,
+    "itemId": 5000205,
+    "_idx_effectIcon": 400,
+    "type": 2,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93252,
+    "nextLevelId": 10025002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "坚盾",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000205,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10015001,
+   "cfg": {
+    "id": 10015001,
+    "itemId": 5000105,
+    "_idx_effectIcon": 400,
+    "type": 1,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93048,
+    "nextLevelId": 10015002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "克敌",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000105,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10015001,
+   "cfg": {
+    "id": 10015001,
+    "itemId": 5000105,
+    "_idx_effectIcon": 400,
+    "type": 1,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93048,
+    "nextLevelId": 10015002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "克敌",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000105,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10015001,
+   "cfg": {
+    "id": 10015001,
+    "itemId": 5000105,
+    "_idx_effectIcon": 400,
+    "type": 1,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93048,
+    "nextLevelId": 10015002,
+    "exp": 6190,
+    "swallowExp": 2480,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "克敌",
+    "name": null,
+    "quality": 5,
+    "itemId": 5000105,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10063024,
+   "cfg": {
+    "id": 10063024,
+    "itemId": 5000603,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 24,
+    "maxLevel": 50,
+    "_idx_attr": 94008,
+    "nextLevelId": 10063025,
+    "exp": 7510,
+    "swallowExp": 118510,
+    "_idx_swallowRewardDefs": 93986,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 3,
+    "itemId": 5000603,
+    "desc": ""
+   },
+   "rewards": [
+    {
+     "dropProbality": null,
+     "_type": "ELEMENT",
+     "_subType": "",
+     "_modelId": 5000603,
+     "_num": 1,
+     "_itemData": {
+      "id": 5000603,
+      "_idx_chinaname": 234186,
+      "_idx_godChinaname": 400,
+      "_idx_iconBag": 234189,
+      "_idx_godIconBag": 400,
+      "_idx_iconGround": 400,
+      "_idx_itemDescribe": 234162,
+      "_idx_alterDescribe": 400,
+      "_idx_lookTips": 399,
+      "_idx_type": 234153,
+      "_idx_itemModel1": 400,
+      "quality": 3,
+      "overLimit": 1,
+      "_idx_equipmentType": 400,
+      "_idx_jobLimit": 2034,
+      "_idx_strengthLimit": 20110,
+      "_idx_agilityLimit": 20110,
+      "_idx_vitalityLimit": 20110,
+      "_idx_intelligenceLimit": 20110,
+      "_idx_stats": 19,
+      "sortIndex": 8610999,
+      "_idx_sellPrice": 400,
+      "_idx_sellDiamond": 400,
+      "_idx_deprecatedTime": 2040,
+      "_idx_attrCreateType": 400,
+      "_idx_boneEffectId": 399,
+      "_idx_enhanceType": 400,
+      "_idx_addType": 400,
+      "_idx_luckyTypes": 399,
+      "_idx_baptizeType": 400,
+      "_idx_useConditions": 19,
+      "_idx_consumes": 19,
+      "_idx_tipsLevel": 399,
+      "_idx_openUi": 400,
+      "_idx_effectValue": 400,
+      "_idx_UseSound": 400,
+      "_idx_waybutton": 19,
+      "atlasClassify": 7,
+      "_idx_iconPin": 19,
+      "_idx_skill": 399,
+      "_idx_suit": 399,
+      "_idx_itemSkill": 19,
+      "_idx_waybuttonSpecial": 399,
+      "_idx_rareIcon": 400,
+      "_idx_godAttrs": 399,
+      "_idx_maxGeniusSkill": 399,
+      "_idx_iconEffRes": 400,
+      "_idx_iconChange": 400,
+      "_idx_seaGodSuit": 399,
+      "_idx_asuraSuit": 399,
+      "_idx_limitI18": 399,
+      "_idx_definition": 400,
+      "_idx_uwfConditions": 399,
+      "_idx_sellCondition": 399,
+      "_idx_qishaSkill": 399,
+      "_chinaname": "天启",
+      "_iconBag": "soul_single_purple23",
+      "_type": "Element"
+     },
+     "_numType": 1,
+     "_btnType": 14,
+     "_rewardEffQuality": "",
+     "_elementId": 0,
+     "_showGetItem": false,
+     "_index": 0,
+     "_fixage": 0,
+     "_star": 0,
+     "_wuhun": 0,
+     "_key": 0,
+     "_name": "",
+     "_effectQuality": "",
+     "_elementType": 0,
+     "_item": null,
+     "_isShow": true
+    }
+   ]
+  },
+  {
+   "id": 10162050,
+   "cfg": {
+    "id": 10162050,
+    "itemId": 5001602,
+    "_idx_effectIcon": 400,
+    "type": 16,
+    "level": 50,
+    "maxLevel": 50,
+    "_idx_attr": 95923,
+    "swallowExp": 793590,
+    "_idx_swallowRewardDefs": 95881,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "抵御",
+    "name": null,
+    "quality": 2,
+    "itemId": 5001602,
+    "desc": ""
+   },
+   "rewards": [
+    {
+     "dropProbality": null,
+     "_type": "ELEMENT",
+     "_subType": "",
+     "_modelId": 5001602,
+     "_num": 1,
+     "_itemData": {
+      "id": 5001602,
+      "_idx_chinaname": 234232,
+      "_idx_godChinaname": 400,
+      "_idx_iconBag": 234234,
+      "_idx_godIconBag": 400,
+      "_idx_iconGround": 400,
+      "_idx_itemDescribe": 234162,
+      "_idx_alterDescribe": 400,
+      "_idx_lookTips": 399,
+      "_idx_type": 234153,
+      "_idx_itemModel1": 400,
+      "quality": 2,
+      "overLimit": 1,
+      "_idx_equipmentType": 400,
+      "_idx_jobLimit": 2034,
+      "_idx_strengthLimit": 20110,
+      "_idx_agilityLimit": 20110,
+      "_idx_vitalityLimit": 20110,
+      "_idx_intelligenceLimit": 20110,
+      "_idx_stats": 19,
+      "sortIndex": 8610999,
+      "_idx_sellPrice": 400,
+      "_idx_sellDiamond": 400,
+      "_idx_deprecatedTime": 2040,
+      "_idx_attrCreateType": 400,
+      "_idx_boneEffectId": 399,
+      "_idx_enhanceType": 400,
+      "_idx_addType": 400,
+      "_idx_luckyTypes": 399,
+      "_idx_baptizeType": 400,
+      "_idx_useConditions": 19,
+      "_idx_consumes": 19,
+      "_idx_tipsLevel": 399,
+      "_idx_openUi": 400,
+      "_idx_effectValue": 400,
+      "_idx_UseSound": 400,
+      "_idx_waybutton": 19,
+      "atlasClassify": 7,
+      "_idx_iconPin": 19,
+      "_idx_skill": 399,
+      "_idx_suit": 399,
+      "_idx_itemSkill": 19,
+      "_idx_waybuttonSpecial": 399,
+      "_idx_rareIcon": 400,
+      "_idx_godAttrs": 399,
+      "_idx_maxGeniusSkill": 399,
+      "_idx_iconEffRes": 400,
+      "_idx_iconChange": 400,
+      "_idx_seaGodSuit": 399,
+      "_idx_asuraSuit": 399,
+      "_idx_limitI18": 399,
+      "_idx_definition": 400,
+      "_idx_uwfConditions": 399,
+      "_idx_sellCondition": 399,
+      "_idx_qishaSkill": 399,
+      "_chinaname": "抵御",
+      "_iconBag": "soul_single_yellow20",
+      "_type": "Element"
+     },
+     "_numType": 1,
+     "_btnType": 14,
+     "_rewardEffQuality": "",
+     "_elementId": 0,
+     "_showGetItem": false,
+     "_index": 0,
+     "_fixage": 0,
+     "_star": 0,
+     "_wuhun": 0,
+     "_key": 0,
+     "_name": "",
+     "_effectQuality": "",
+     "_elementType": 0,
+     "_item": null,
+     "_isShow": true
+    }
+   ]
+  },
+  {
+   "id": 10062050,
+   "cfg": {
+    "id": 10062050,
+    "itemId": 5000602,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 50,
+    "maxLevel": 50,
+    "_idx_attr": 93983,
+    "swallowExp": 264530,
+    "_idx_swallowRewardDefs": 93937,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 2,
+    "itemId": 5000602,
+    "desc": ""
+   },
+   "rewards": [
+    {
+     "dropProbality": null,
+     "_type": "ELEMENT",
+     "_subType": "",
+     "_modelId": 5000602,
+     "_num": 1,
+     "_itemData": {
+      "id": 5000602,
+      "_idx_chinaname": 234186,
+      "_idx_godChinaname": 400,
+      "_idx_iconBag": 234188,
+      "_idx_godIconBag": 400,
+      "_idx_iconGround": 400,
+      "_idx_itemDescribe": 234162,
+      "_idx_alterDescribe": 400,
+      "_idx_lookTips": 399,
+      "_idx_type": 234153,
+      "_idx_itemModel1": 400,
+      "quality": 2,
+      "overLimit": 1,
+      "_idx_equipmentType": 400,
+      "_idx_jobLimit": 2034,
+      "_idx_strengthLimit": 20110,
+      "_idx_agilityLimit": 20110,
+      "_idx_vitalityLimit": 20110,
+      "_idx_intelligenceLimit": 20110,
+      "_idx_stats": 19,
+      "sortIndex": 8610999,
+      "_idx_sellPrice": 400,
+      "_idx_sellDiamond": 400,
+      "_idx_deprecatedTime": 2040,
+      "_idx_attrCreateType": 400,
+      "_idx_boneEffectId": 399,
+      "_idx_enhanceType": 400,
+      "_idx_addType": 400,
+      "_idx_luckyTypes": 399,
+      "_idx_baptizeType": 400,
+      "_idx_useConditions": 19,
+      "_idx_consumes": 19,
+      "_idx_tipsLevel": 399,
+      "_idx_openUi": 400,
+      "_idx_effectValue": 400,
+      "_idx_UseSound": 400,
+      "_idx_waybutton": 19,
+      "atlasClassify": 7,
+      "_idx_iconPin": 19,
+      "_idx_skill": 399,
+      "_idx_suit": 399,
+      "_idx_itemSkill": 19,
+      "_idx_waybuttonSpecial": 399,
+      "_idx_rareIcon": 400,
+      "_idx_godAttrs": 399,
+      "_idx_maxGeniusSkill": 399,
+      "_idx_iconEffRes": 400,
+      "_idx_iconChange": 400,
+      "_idx_seaGodSuit": 399,
+      "_idx_asuraSuit": 399,
+      "_idx_limitI18": 399,
+      "_idx_definition": 400,
+      "_idx_uwfConditions": 399,
+      "_idx_sellCondition": 399,
+      "_idx_qishaSkill": 399,
+      "_chinaname": "天启",
+      "_iconBag": "soul_single_yellow23",
+      "_type": "Element"
+     },
+     "_numType": 1,
+     "_btnType": 14,
+     "_rewardEffQuality": "",
+     "_elementId": 0,
+     "_showGetItem": false,
+     "_index": 0,
+     "_fixage": 0,
+     "_star": 0,
+     "_wuhun": 0,
+     "_key": 0,
+     "_name": "",
+     "_effectQuality": "",
+     "_elementType": 0,
+     "_item": null,
+     "_isShow": true
+    }
+   ]
+  },
+  {
+   "id": 10061009,
+   "cfg": {
+    "id": 10061009,
+    "itemId": 5000601,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 9,
+    "maxLevel": 50,
+    "_idx_attr": 93893,
+    "nextLevelId": 10061010,
+    "exp": 980,
+    "swallowExp": 7270,
+    "_idx_swallowRewardDefs": 93886,
+    "_attr": "Arr[1]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000601,
+    "desc": ""
+   },
+   "rewards": [
+    {
+     "dropProbality": null,
+     "_type": "ELEMENT",
+     "_subType": "",
+     "_modelId": 5000601,
+     "_num": 1,
+     "_itemData": {
+      "id": 5000601,
+      "_idx_chinaname": 234186,
+      "_idx_godChinaname": 400,
+      "_idx_iconBag": 234187,
+      "_idx_godIconBag": 400,
+      "_idx_iconGround": 400,
+      "_idx_itemDescribe": 234162,
+      "_idx_alterDescribe": 400,
+      "_idx_lookTips": 399,
+      "_idx_type": 234153,
+      "_idx_itemModel1": 400,
+      "quality": 1,
+      "overLimit": 1,
+      "_idx_equipmentType": 400,
+      "_idx_jobLimit": 2034,
+      "_idx_strengthLimit": 20110,
+      "_idx_agilityLimit": 20110,
+      "_idx_vitalityLimit": 20110,
+      "_idx_intelligenceLimit": 20110,
+      "_idx_stats": 19,
+      "sortIndex": 8610999,
+      "_idx_sellPrice": 400,
+      "_idx_sellDiamond": 400,
+      "_idx_deprecatedTime": 2040,
+      "_idx_attrCreateType": 400,
+      "_idx_boneEffectId": 399,
+      "_idx_enhanceType": 400,
+      "_idx_addType": 400,
+      "_idx_luckyTypes": 399,
+      "_idx_baptizeType": 400,
+      "_idx_useConditions": 19,
+      "_idx_consumes": 19,
+      "_idx_tipsLevel": 399,
+      "_idx_openUi": 400,
+      "_idx_effectValue": 400,
+      "_idx_UseSound": 400,
+      "_idx_waybutton": 19,
+      "atlasClassify": 7,
+      "_idx_iconPin": 19,
+      "_idx_skill": 399,
+      "_idx_suit": 399,
+      "_idx_itemSkill": 19,
+      "_idx_waybuttonSpecial": 399,
+      "_idx_rareIcon": 400,
+      "_idx_godAttrs": 399,
+      "_idx_maxGeniusSkill": 399,
+      "_idx_iconEffRes": 400,
+      "_idx_iconChange": 400,
+      "_idx_seaGodSuit": 399,
+      "_idx_asuraSuit": 399,
+      "_idx_limitI18": 399,
+      "_idx_definition": 400,
+      "_idx_uwfConditions": 399,
+      "_idx_sellCondition": 399,
+      "_idx_qishaSkill": 399,
+      "_chinaname": "天启",
+      "_iconBag": "soul_single_white23",
+      "_type": "Element"
+     },
+     "_numType": 1,
+     "_btnType": 14,
+     "_rewardEffQuality": "",
+     "_elementId": 0,
+     "_showGetItem": false,
+     "_index": 0,
+     "_fixage": 0,
+     "_star": 0,
+     "_wuhun": 0,
+     "_key": 0,
+     "_name": "",
+     "_effectQuality": "",
+     "_elementType": 0,
+     "_item": null,
+     "_isShow": true
+    }
+   ]
+  },
+  {
+   "id": 10181001,
+   "cfg": {
+    "id": 10181001,
+    "itemId": 5001801,
+    "_idx_effectIcon": 400,
+    "type": 18,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 96205,
+    "nextLevelId": 10181002,
+    "exp": 1290,
+    "swallowExp": 270,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "命魂",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001801,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10131001,
+   "cfg": {
+    "id": 10131001,
+    "itemId": 5001301,
+    "_idx_effectIcon": 400,
+    "type": 13,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 95263,
+    "nextLevelId": 10131002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "混沌",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001301,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10111001,
+   "cfg": {
+    "id": 10111001,
+    "itemId": 5001101,
+    "_idx_effectIcon": 400,
+    "type": 11,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94856,
+    "nextLevelId": 10111002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "守护",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001101,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10101001,
+   "cfg": {
+    "id": 10101001,
+    "itemId": 5001001,
+    "_idx_effectIcon": 400,
+    "type": 10,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94652,
+    "nextLevelId": 10101002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "壁垒",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001001,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10101001,
+   "cfg": {
+    "id": 10101001,
+    "itemId": 5001001,
+    "_idx_effectIcon": 400,
+    "type": 10,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94652,
+    "nextLevelId": 10101002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "壁垒",
+    "name": null,
+    "quality": 1,
+    "itemId": 5001001,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10091001,
+   "cfg": {
+    "id": 10091001,
+    "itemId": 5000901,
+    "_idx_effectIcon": 400,
+    "type": 9,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94455,
+    "nextLevelId": 10091002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "通灵",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000901,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10081001,
+   "cfg": {
+    "id": 10081001,
+    "itemId": 5000801,
+    "_idx_effectIcon": 400,
+    "type": 8,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94256,
+    "nextLevelId": 10081002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "锋刃",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000801,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10071001,
+   "cfg": {
+    "id": 10071001,
+    "itemId": 5000701,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94063,
+    "nextLevelId": 10071002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000701,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10071001,
+   "cfg": {
+    "id": 10071001,
+    "itemId": 5000701,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94063,
+    "nextLevelId": 10071002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000701,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10071001,
+   "cfg": {
+    "id": 10071001,
+    "itemId": 5000701,
+    "_idx_effectIcon": 400,
+    "type": 7,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 94063,
+    "nextLevelId": 10071002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "神佑",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000701,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10061001,
+   "cfg": {
+    "id": 10061001,
+    "itemId": 5000601,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93884,
+    "nextLevelId": 10061002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000601,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10061001,
+   "cfg": {
+    "id": 10061001,
+    "itemId": 5000601,
+    "_idx_effectIcon": 400,
+    "type": 6,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93884,
+    "nextLevelId": 10061002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "天启",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000601,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10051001,
+   "cfg": {
+    "id": 10051001,
+    "itemId": 5000501,
+    "_idx_effectIcon": 400,
+    "type": 5,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93703,
+    "nextLevelId": 10051002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "灵动",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000501,
+    "desc": ""
+   },
+   "rewards": []
+  },
+  {
+   "id": 10031001,
+   "cfg": {
+    "id": 10031001,
+    "itemId": 5000301,
+    "_idx_effectIcon": 400,
+    "type": 3,
+    "level": 1,
+    "maxLevel": 50,
+    "_idx_attr": 93303,
+    "nextLevelId": 10031002,
+    "exp": 860,
+    "swallowExp": 180,
+    "_idx_swallowRewardDefs": 19,
+    "_attr": "Arr[1]",
+    "_swallowRewardDefs": "Arr[0]"
+   },
+   "item": {
+    "chinaname": "自然",
+    "name": null,
+    "quality": 1,
+    "itemId": 5000301,
+    "desc": ""
+   },
+   "rewards": []
+  }
+ ]
+}
