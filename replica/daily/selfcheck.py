@@ -193,6 +193,38 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"framework.self_test 异常: {e}")
 
+    # 6) 受控 JS 适配层离线自检（只读探测注册表 / 白名单 / 消费与付费门禁）
+    try:
+        from . import js_adapter
+        jok, jdetails = js_adapter.self_test()
+        if not jok:
+            for d in jdetails:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"js_adapter.self_test 失败: {d}")
+        else:
+            summary.append(f"受控 JS 适配层离线自检通过（{len(jdetails)} 项）")
+            if verbose:
+                for d in jdetails:
+                    summary.append("  js_adapter: " + d)
+    except Exception as e:
+        errors.append(f"js_adapter.self_test 异常: {e}")
+
+    # 7) 战斗步骤定义离线自检（仅结构/引用/门禁，不执行）
+    try:
+        from . import combat_plan
+        cok, cdetails = combat_plan.self_test()
+        if not cok:
+            for d in cdetails:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"combat_plan.self_test 失败: {d}")
+        else:
+            summary.append(f"战斗步骤定义离线自检通过（{len(cdetails)} 项）")
+            if verbose:
+                for d in cdetails:
+                    summary.append("  combat_plan: " + d)
+    except Exception as e:
+        errors.append(f"combat_plan.self_test 异常: {e}")
+
     return errors, summary
 
 
