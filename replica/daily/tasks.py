@@ -19,10 +19,10 @@ REWARD_POPUP_FEATURE = "使用2"      # 奖励弹窗的黄色「使用」按钮�
 REWARD_POPUP_FEATURE_THRESH = 0.55
 REWARD_POPUP_CLOSE_TPL = "奖励弹窗X"   # 奖励弹窗右上角 X（从实跑截图裁出）
 REWARD_POPUP_CLOSE_THRESH = 0.80
-REWARD_POPUP_MAX_ROUNDS = 10          # 默认最大关闭轮次（CLI: --max-popup-rounds）
+REWARD_POPUP_MAX_ROUNDS = 120         # 默认最大关闭轮次（CLI: --max-popup-rounds；实测 CommonHint 队列积压 98）
 REWARD_POPUP_SETTLE_CHECKS = 2        # 连续 N 次无弹窗特征才视为清空稳定
 REWARD_POPUP_SETTLE_MS = 500
-REWARD_POPUP_CLICK_WAIT_MS = 900
+REWARD_POPUP_CLICK_WAIT_MS = 450      # 运行时节点关闭后等待队列切换（原模板等待 900ms）
 RELOGIN_CUEBOX_TPL = "重登录确定"      # X5_CueBox「帐号已在其它地方登录」的确定按钮（66×24）
 RELOGIN_CUEBOX_THRESH = 0.80
 RELOGIN_CUEBOX_ACTIONS = ("confirm", "cancel")
@@ -101,6 +101,77 @@ async def _cuebox_visible(page):
         return await page.evaluate(JS_CUEBOX_VISIBLE)
     except Exception:
         return {"laya": False}
+
+
+# 奖励/提示弹窗（CommonHint 队列）运行时只读识别：
+# 实测弹窗节点位于 popLayer，节点带 dataList（真实积压队列，曾见 98 条），
+# 关闭按钮的 click 处理器源码为 `this.dataList.shift(), ... ? this.update() : this.close()`。
+# 这里直接定位该关闭节点并读取队列长度，不依赖模板，也绝不触碰「使用」按钮。
+JS_HINT_POPUP = r"""() => { try {
+  const L = window.Laya;
+  if (!L || !L.stage) return {laya: false};
+  const stage = L.stage;
+  const sx = (window.innerWidth || 273) / (stage.width || 576);
+  const sy = (window.innerHeight || 519) / (stage.height || 1096);
+  const pt = (n) => { try {
+    const p = n.localToGlobal(new Laya.Point((n.width || 0) / 2, (n.height || 0) / 2));
+    return [Math.round(p.x * sx), Math.round(p.y * sy)];
+  } catch (e) { return null; } };
+  const seen = new Set(); let popup = null;
+  const walk = (n, d) => {
+    if (!n || seen.has(n) || d > 16 || popup) return; seen.add(n);
+    let vis = true; try { if (n.visible === false) vis = false; } catch (e) {}
+    if (vis) {
+      let dl = null, hasBtn = false;
+      try { dl = n.dataList || n._dataList || null; } catch (e) {}
+      try { hasBtn = !!n.hintCloseBtn || (n.hintCloseBtn === null); } catch (e) {}
+      let isList = false; try { isList = !!(dl && typeof dl.length === 'number'); } catch (e) {}
+      if (isList && (hasBtn || n.hintCloseBtn !== undefined)) { popup = n; return; }
+    }
+    let ch = null; try { ch = n._childs || null; } catch (e) {}
+    if (ch) for (const c of ch) walk(c, d + 1);
+  };
+  walk(stage, 0);
+  if (!popup) return {laya: true, present: false};
+  let qlen = null; try { qlen = popup.dataList ? popup.dataList.length : (popup._dataList ? popup._dataList.length : null); } catch (e) {}
+  let title = ''; try { if (popup.titleTxt && typeof popup.titleTxt.text === 'string') title = popup.titleTxt.text.trim(); } catch (e) {}
+  if (!title) { try { const cur = popup.data; if (cur && typeof cur.content === 'string') title = cur.content.trim().slice(0, 40); } catch (e) {} }
+  let close_xy = null, close_path = '';
+  const findClose = (n, d, path) => {
+    if (!n || d > 10 || close_xy) return;
+    let name = ''; try { name = n.name || ''; } catch (e) {}
+    const p = path ? path + '/' + (name || '?') : 'hint';
+    try {
+      const ev = n._events;
+      if (ev && ev.click) {
+        const arr = ev.click;
+        if (Array.isArray(arr)) {
+          for (const it of arr) {
+            let fn = null;
+            if (typeof it === 'function') fn = it;
+            else if (it && typeof it === 'object') fn = it.method || it.listener || it.handler || it.fn || null;
+            const s = (fn && typeof fn === 'function') ? String(fn) : '';
+            if (s.indexOf('dataList.shift()') >= 0) { close_xy = pt(n); close_path = p; if (close_xy) return; }
+          }
+        } else if (typeof arr === 'function') {
+          if (String(arr).indexOf('dataList.shift()') >= 0) { close_xy = pt(n); close_path = p; if (close_xy) return; }
+        }
+      }
+    } catch (e) {}
+    let ch = null; try { ch = n._childs || null; } catch (e) {}
+    if (ch) for (const c of ch) findClose(c, d + 1, p);
+  };
+  findClose(popup, 0, '');
+  return {laya: true, present: true, queue_len: qlen, title: title, close_xy: close_xy,
+          close_path: close_path, popup_xy: pt(popup)};
+} catch (e) { return {laya: true, err: String(e)}; } }"""
+
+
+async def _hint_popup_state(page):
+    try:
+        return await page.evaluate(JS_HINT_POPUP)
+    except Exception as e:
+        return {"laya": False, "err": str(e)}
 
 
 async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log=print, dry_run=False):
@@ -183,17 +254,50 @@ async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log
 
 
 async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=print, dry_run=False):
-    """循环关闭奖励弹窗直到稳定或达到上限，绝不点「使用」。
+    """循环关闭奖励/提示弹窗（CommonHint 队列）直到稳定或达到上限，绝不点「使用」。
 
-    - 每轮先命中 `使用2` 特征识别奖励弹窗，再点 `奖励弹窗X` 关闭；
-    - 连续 REWARD_POPUP_SETTLE_CHECKS 次截图都无弹窗特征才判定「清空完毕」；
-    - 达到 max_rounds 仍有特征、或命中特征但找不到 X 时，如实记录「未清空完毕」并返回 False；
-    - dry_run 时只记录首轮将要点击的模板/坐标/分数，不实际点击、不循环。
+    - 优先读运行时节点：定位带 dataList 的 CommonHint 弹窗与其关闭节点
+      （click 源码含 `this.dataList.shift()`），点击关闭节点的真实屏幕中心；
+    - 每次记录队列长度与当前弹窗标题，实测队列可能积压 98 条（不是模板误判/同一弹窗未关）；
+    - 运行时无弹窗前再回退模板 `使用2` 特征 + `奖励弹窗X`（兼容 Laya 不可用/过渡态）；
+    - 连续 REWARD_POPUP_SETTLE_CHECKS 次无弹窗才判定「清空完毕」；
+    - 达到 max_rounds 仍存在弹窗时如实记录「未清空完毕」并返回 False；
+    - dry_run 时只记录首轮将要点击的运行时节点/坐标/队列长度，不实际点击、不循环。
     """
     max_rounds = max(0, int(max_rounds))
     closed = 0
     stable = 0
     while True:
+        rs = await _hint_popup_state(page)
+        if isinstance(rs, dict) and rs.get("present"):
+            stable = 0
+            qlen = rs.get("queue_len")
+            title = rs.get("title") or ""
+            xy = rs.get("close_xy")
+            if dry_run:
+                if closed >= max_rounds:
+                    log(f"[dry-run] CommonHint 弹窗未清空：队列剩余 {qlen}，上限 {max_rounds}")
+                    return False
+                if not xy:
+                    log(f"[dry-run] 检测到 CommonHint 弹窗（队列 {qlen}，当前={title}），但未定位到运行时关闭节点")
+                    return False
+                log(f"[dry-run] 将点击 运行时节点=CommonHint关闭X @({xy[0]},{xy[1]})"
+                    f"（队列剩余 {qlen}，当前={title}；不点「使用」）")
+                log("[dry-run] 未实际点击，弹窗队列不会推进（仅演练首轮）")
+                return True
+            if closed >= max_rounds:
+                log(f"[popup] 奖励弹窗未清空完毕：已关闭 {closed} 个，达到上限 max_rounds={max_rounds}，"
+                    f"CommonHint 队列仍剩 {qlen} 个（当前={title}）")
+                return False
+            if not xy:
+                log(f"[popup] 检测到 CommonHint 弹窗（队列 {qlen}，当前={title}），但运行时未定位到关闭节点")
+                return False
+            await page.mouse.click(int(xy[0]), int(xy[1]))
+            closed += 1
+            log(f"[popup] 关闭运行时弹窗#{closed} @({xy[0]},{xy[1]}) 队列剩余={qlen} 当前={title} (上限 {max_rounds})")
+            await page.wait_for_timeout(REWARD_POPUP_CLICK_WAIT_MS)
+            continue
+        # 运行时未发现 CommonHint 弹窗（或 Laya 不可用）：用模板特征确认是否还有其它弹窗/过渡残留
         shot = await screen.capture(page)
         feat = ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH)
         if dry_run:
@@ -213,7 +317,7 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
             stable += 1
             if stable >= REWARD_POPUP_SETTLE_CHECKS:
                 if closed:
-                    log(f"[popup] 奖励弹窗清空完毕（关闭 {closed} 个，连续 {stable} 次确认稳定；上限 {max_rounds}）")
+                    log(f"[popup] 奖励弹窗清空完毕（关闭 {closed} 个，连续 {stable} 次确认无弹窗；上限 {max_rounds}）")
                 else:
                     log(f"[popup] 未检测到奖励弹窗（无需关闭；上限 {max_rounds}）")
                 return True
@@ -230,6 +334,7 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
                 f"但未命中关闭模板 {REWARD_POPUP_CLOSE_TPL}")
             return False
         cx, cy = xm["x"] + xm["w"] // 2, xm["y"] + xm["h"] // 2
+        log("[popup] 运行时未识别到 CommonHint 节点，回退模板关闭")
         await page.mouse.click(cx, cy)
         closed += 1
         log(f"[popup] 关闭奖励弹窗#{closed} @({cx},{cy}) use={feat['score']:.2f} x={xm['score']:.2f} (上限 {max_rounds})")
