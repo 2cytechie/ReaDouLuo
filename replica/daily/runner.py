@@ -102,3 +102,88 @@ async def screenshot_only(link, out_path, headless=False, wait_ms=8000, log=prin
     finally:
         await browser.close()
         await pw.stop()
+
+
+async def run_claim_daytask(link, titles, out_dir, headless=True,
+                            max_popup_rounds=REWARD_POPUP_MAX_ROUNDS, dry_run=False,
+                            allow_purchase_related=False, allow_consumable=False,
+                            allow_paid=False, log=print):
+    """通用运行时框架：进入游戏 → 打开每日必做 → 按标题逐行领取并验证。"""
+    from . import framework
+    ts = TemplateSet()
+    out_path = __import__("pathlib").Path(out_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    policy = framework.SafetyPolicy(allow_purchase_related=allow_purchase_related,
+                                    allow_consumable=allow_consumable, allow_paid=allow_paid)
+    results = []
+    pw = await async_playwright().start()
+    browser = await pw.chromium.launch(headless=headless)
+    try:
+        ctx = await browser.new_context(viewport=_VIEW)
+        page = await ctx.new_page()
+        log(f"打开: {_safe(link)}")
+        await page.goto(link, wait_until="domcontentloaded", timeout=40000)
+        ok = await run_steps(page, ts, ENTRY, log=log, max_popup_rounds=max_popup_rounds, dry_run=dry_run)
+        log(f"ENTRY ok={ok}")
+        if not ok:
+            summary = {"ok": False, "reason": "ENTRY 失败", "results": []}
+            (out_path / "summary.json").write_text(__import__("json").dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+            return summary
+        nav = await framework.open_daytask_panel(page, ts, log=log, dry_run=dry_run)
+        log("[nav] DayTaskPanel " + __import__("json").dumps(nav, ensure_ascii=False))
+        if not nav.get("ok"):
+            summary = {"ok": False, "reason": nav.get("reason", "DayTaskPanel 未打开"), "results": []}
+            (out_path / "summary.json").write_text(__import__("json").dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+            return summary
+        for i, title in enumerate(titles):
+            title = title.strip()
+            if not title:
+                continue
+            log(f"=== [{i+1}/{len(titles)}] {title} ===")
+            r = await framework.claim_daytask_row(
+                page, ts, title, out_dir=out_path, policy=policy, dry_run=dry_run,
+                prefix=f"{i+1:02d}", log=log)
+            results.append(r)
+            if not r.get("ok"):
+                log(f"[stop] {title} 未成功（{r.get('aborted') or (r.get('verify') or {}).get('reason')}），本批停止，不继续点击其他行")
+                break
+        summary = {"ok": all(r.get("ok") for r in results) if results else False,
+                   "results": results}
+        (out_path / "summary.json").write_text(__import__("json").dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+        return summary
+    finally:
+        await browser.close()
+        await pw.stop()
+
+
+async def run_claim_sign(link, out_dir, headless=True,
+                         max_popup_rounds=REWARD_POPUP_MAX_ROUNDS, dry_run=False, log=print):
+    """通用运行时框架：进入游戏 → 活动福利 → 签到页 → 按运行时数据领取当前签到格。"""
+    from . import framework
+    ts = TemplateSet()
+    out_path = __import__("pathlib").Path(out_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    pw = await async_playwright().start()
+    browser = await pw.chromium.launch(headless=headless)
+    try:
+        ctx = await browser.new_context(viewport=_VIEW)
+        page = await ctx.new_page()
+        log(f"打开: {_safe(link)}")
+        await page.goto(link, wait_until="domcontentloaded", timeout=40000)
+        ok = await run_steps(page, ts, ENTRY, log=log, max_popup_rounds=max_popup_rounds, dry_run=dry_run)
+        log(f"ENTRY ok={ok}")
+        if not ok:
+            summary = {"ok": False, "reason": "ENTRY 失败"}
+        else:
+            nav = await framework.open_sign_view(page, ts, log=log, dry_run=dry_run)
+            log("[nav] SignView " + __import__("json").dumps(nav, ensure_ascii=False))
+            if not nav.get("ok"):
+                summary = {"ok": False, "reason": nav.get("reason", "签到页未打开"), "nav": nav}
+            else:
+                summary = await framework.claim_sign(page, ts, out_dir=out_path, dry_run=dry_run, log=log)
+                summary["nav"] = nav
+        (out_path / "summary.json").write_text(__import__("json").dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+        return summary
+    finally:
+        await browser.close()
+        await pw.stop()

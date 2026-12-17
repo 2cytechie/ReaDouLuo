@@ -178,6 +178,21 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     if not any("坐标" in e for e in errors):
         summary.append(f"坐标全部在 {win_w}x{win_h} 范围内（检查 {checked_coords} 项）")
 
+    # 5) 通用运行时框架离线自检（按标题定位/结果验证/安全策略，不开浏览器）
+    try:
+        from . import framework
+        fok, fdetails = framework.self_test()
+        if not fok:
+            for d in fdetails:
+                errors.append(f"framework.self_test 失败: {d}")
+        else:
+            summary.append(f"通用运行时框架离线自检通过（{len(fdetails)} 项）")
+            if verbose:
+                for d in fdetails:
+                    summary.append("  framework: " + d)
+    except Exception as e:
+        errors.append(f"framework.self_test 异常: {e}")
+
     return errors, summary
 
 

@@ -1,0 +1,32 @@
+[click] 点击返回 @(136,478) score=0.76
+[click] 同意协议 @(44,403) score=0.48
+[click] 进入游戏 @(137,374) score=0.62
+[main] 主界面就绪
+[popup] 关闭奖励弹窗#1 @(170,263) use=0.62 x=0.97 (上限 10)
+[popup] 关闭奖励弹窗#2 @(170,263) use=0.62 x=0.97 (上限 10)
+[popup] 关闭奖励弹窗#3 @(170,263) use=0.62 x=0.99 (上限 10)
+[popup] 关闭奖励弹窗#4 @(170,263) use=0.62 x=0.99 (上限 10)
+[popup] 关闭奖励弹窗#5 @(170,263) use=0.62 x=0.98 (上限 10)
+[popup] 关闭奖励弹窗#6 @(170,263) use=0.62 x=0.98 (上限 10)
+[popup] 关闭奖励弹窗#7 @(170,263) use=0.62 x=0.88 (上限 10)
+[popup] 关闭奖励弹窗#8 @(170,263) use=0.62 x=0.93 (上限 10)
+[popup] 关闭奖励弹窗#9 @(170,263) use=0.62 x=0.98 (上限 10)
+[popup] 关闭奖励弹窗#10 @(170,263) use=0.62 x=0.96 (上限 10)
+[popup] 奖励弹窗未清空完毕：已关闭 10 个，达到上限 max_rounds=10，仍检测到弹窗特征(使用2=0.62)
+entry_ok= True
+[click] 活动福利 @(256,166) score=0.94
+click 活动福利 ok= True
+panels_after_open= ['X5_KeepOnlineRewardEffectPanel', 'X5_GameMenu', 'X5_TransJobTopPanel', 'X5_FirstPayTopPanel', 'X5_MoneyTree']
+签到标签模板匹配: {"score": 0.8730791211128235, "x": 210, "y": 447, "w": 24, "h": 36, "scale": 1.0}
+[nav-tab] click 签到 @(222,465) score=0.87
+panels_after_sign_tab= ['X5_KeepOnlineRewardEffectPanel', 'X5_GameMenu', 'X5_TransJobTopPanel', 'X5_FirstPayTopPanel', 'X5_SignView']
+[shot] 01_before_sign.png
+before_state= {"cur": {"canSignDay": 15, "isSigned": false, "totalDays": 14, "canAddSignDays": 0, "circle": 31, "signTotalRewardArr": {"3": 2, "7": 2, "14": 2, "21": 0, "28": 0}}, "targetText": {"text": "第15天", "vis": true, "screen": [166, 187], "p": "/?/?/?/item14/?"}, "targetCell": {"name": "item14", "vis": true, "me": true, "screen": [166, 167], "x": 248, "y": 423, "w": 122, "h": 150}, "targetInner": {"name": "", "me": true, "screen": [166, 167], "x": 0, "y": 5, "w": 122, "h": 140}, "targetClickSrc": "function(){var t;2!=this._saveData.isSignMark&&(this.curSignData=rT.ins.signData,this.curSignData.isSigned||this._saveData.day!=rT.ins.signData.totalDays+1?3==this._saveData.isSignMark&&(0==rT.ins.signData.canAddSignDays?os.ins.noticeConfig(1028004):((t=new Bi).titleLabel=ns.getLan(12245),t.str=ns.getLan(12246,[as.getGoldDes(Ps.ins.curVipCfg.addSignCost)]),t.yesFun=oe.create(this,this.reqSign),t.btnMode=2,ut.popmanager.cue(t))):Km.ins.reqSign(rT.ins.signData.totalDays+1))}", "ylq": [{"name": "ylq_0", "vis": true}, {"name": "ylq_1", "vis": true}, {"name": "ylq_2", "vis": true}, {"name": "ylq_3", "vis": false}, {"name": "ylq_4", "vis": false}]}
+precheck= {"is_view_signview": true, "ok_not_signed": true, "ok_day15": true, "ok_tile_clickable": true, "ok_sign_handler": true, "ok_pos": true, "click_xy": [166, 167]}
+[claim] click 签到页当前可签到格 第15天 @(166,167)
+[shot] 02_after_sign_1_412ms.png
+[shot] 02_after_sign_2_1264ms.png
+[shot] 02_after_sign_3_2314ms.png
+[shot] 02_after_sign_4_3658ms.png
+panels_after= ['X5_KeepOnlineRewardEffectPanel', 'X5_GameMenu', 'X5_TransJobTopPanel', 'X5_FirstPayTopPanel', 'X5_SignView']
+after_state= {"cur": {"canSignDay": 15, "isSigned": true, "totalDays": 15, "canAddSignDays": 0, "circle": 31, "signTotalRewardArr": {"3": 2, "7": 2, "14": 2, "21": 0, "28": 0}}, "targetText": {"text": "第15天", "vis": true, "screen": [166, 187], "p": "/?/?/?/item14/?"}, "targetCell": {"name": "item14", "vis": true, "me": true, "screen": [166, 167], "x": 248, "y": 423, "w": 122, "h": 150}, "targetInner": {"name": "", "me": true, "screen": [166, 167], "x": 0, "y": 5, "w": 122, "h": 140}, "ylq": [{"name": "ylq_0", "vis": true}, {"name": "ylq_1", "vis": true}, {"name": "ylq_2", "vis": true}, {"name": "ylq_3", "vis": false}, {"name": "ylq_4", "vis": false}]}

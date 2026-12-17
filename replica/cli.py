@@ -70,6 +70,18 @@ def _cmd_daily(args):
                     help=f"奖励弹窗最大关闭轮次（默认 {REWARD_POPUP_MAX_ROUNDS}；循环清空直到稳定或达到上限）")
     ap.add_argument("--dry-run", action="store_true",
                     help="演练模式：所有点击只记录将要点击的模板、坐标、分数，不真正点击")
+    ap.add_argument("--claim-daytask", default="", metavar="标题[,标题...]",
+                    help="通用运行时框架：进入游戏→每日必做→按标题定位并领取（校验+前后截图+验证）")
+    ap.add_argument("--claim-sign", action="store_true",
+                    help="通用运行时框架：进入游戏→活动福利→签到页→按运行时状态领取当日签到")
+    ap.add_argument("--out-dir", default="",
+                    help="运行时领取的截图/结果输出目录（默认 open_verify/runtime_<action>）")
+    ap.add_argument("--allow-purchase-related", action="store_true",
+                    help="显式开启标题含购买/礼包的任务奖励领取（默认关闭）")
+    ap.add_argument("--allow-consumable", action="store_true",
+                    help="显式开启会消耗资源的动作（如补签/找回，默认关闭）")
+    ap.add_argument("--allow-paid", action="store_true",
+                    help="显式开启钻石/付费/购买类动作（默认关闭，不建议自动执行）")
     a = ap.parse_args(args)
 
     if a.list_tasks:
@@ -90,6 +102,25 @@ def _cmd_daily(args):
         return
     if a.shot:
         asyncio.run(screenshot_only(link, a.shot, headless=a.headless))
+        return
+
+    if a.claim_daytask or a.claim_sign:
+        from .daily.runner import run_claim_daytask, run_claim_sign
+        if a.claim_daytask:
+            titles = [x.strip() for x in a.claim_daytask.split(",") if x.strip()]
+            out_dir = a.out_dir or "open_verify/runtime_daytask"
+            res = asyncio.run(run_claim_daytask(
+                link, titles, out_dir, headless=a.headless,
+                max_popup_rounds=a.max_popup_rounds, dry_run=a.dry_run,
+                allow_purchase_related=a.allow_purchase_related,
+                allow_consumable=a.allow_consumable, allow_paid=a.allow_paid))
+        else:
+            out_dir = a.out_dir or "open_verify/runtime_sign"
+            res = asyncio.run(run_claim_sign(
+                link, out_dir, headless=a.headless,
+                max_popup_rounds=a.max_popup_rounds, dry_run=a.dry_run))
+        print(json.dumps({"ok": bool(res.get("ok")), "out_dir": out_dir},
+                         ensure_ascii=False))
         return
 
     if a.free_daily:
