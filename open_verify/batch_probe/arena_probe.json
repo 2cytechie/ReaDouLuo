@@ -1,0 +1,252 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_DanPanel"
+ ],
+ "texts": [
+  {
+   "t": "00:45:01",
+   "c": [
+    134,
+    390
+   ],
+   "uf": ""
+  },
+  {
+   "t": "00:45:01",
+   "c": [
+    134,
+    390
+   ],
+   "uf": ""
+  },
+  {
+   "t": "影53(100%)",
+   "c": [
+    73,
+    255
+   ],
+   "uf": ""
+  },
+  {
+   "t": "影53(100%)",
+   "c": [
+    73,
+    255
+   ],
+   "uf": ""
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    73,
+    240
+   ],
+   "uf": ""
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    73,
+    240
+   ],
+   "uf": ""
+  },
+  {
+   "t": "660/800",
+   "c": [
+    163,
+    298
+   ],
+   "uf": ""
+  },
+  {
+   "t": "660/800",
+   "c": [
+    163,
+    298
+   ],
+   "uf": ""
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    164,
+    282
+   ],
+   "uf": ""
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    164,
+    282
+   ],
+   "uf": ""
+  },
+  {
+   "t": "18",
+   "c": [
+    98,
+    333
+   ],
+   "uf": ""
+  },
+  {
+   "t": "18",
+   "c": [
+    98,
+    333
+   ],
+   "uf": ""
+  },
+  {
+   "t": "18",
+   "c": [
+    225,
+    331
+   ],
+   "uf": ""
+  },
+  {
+   "t": "18",
+   "c": [
+    225,
+    331
+   ],
+   "uf": ""
+  },
+  {
+   "t": "10/10",
+   "c": [
+    103,
+    352
+   ],
+   "uf": ""
+  },
+  {
+   "t": "10/10",
+   "c": [
+    103,
+    352
+   ],
+   "uf": ""
+  },
+  {
+   "t": "3倍匹配",
+   "c": [
+    137,
+    410
+   ],
+   "uf": ""
+  },
+  {
+   "t": "赛季场次：",
+   "c": [
+    60,
+    331
+   ],
+   "uf": ""
+  },
+  {
+   "t": "赛季场次：",
+   "c": [
+    60,
+    331
+   ],
+   "uf": ""
+  },
+  {
+   "t": "剩余次数：",
+   "c": [
+    59,
+    353
+   ],
+   "uf": ""
+  },
+  {
+   "t": "剩余次数：",
+   "c": [
+    59,
+    353
+   ],
+   "uf": ""
+  },
+  {
+   "t": "赛季胜场：",
+   "c": [
+    190,
+    331
+   ],
+   "uf": ""
+  },
+  {
+   "t": "赛季胜场：",
+   "c": [
+    190,
+    331
+   ],
+   "uf": ""
+  },
+  {
+   "t": "每日5点结算奖励",
+   "c": [
+    65,
+    384
+   ],
+   "uf": ""
+  },
+  {
+   "t": "每日5点结算奖励",
+   "c": [
+    65,
+    384
+   ],
+   "uf": ""
+  },
+  {
+   "t": "12月15日5点 - 12月22日5点",
+   "c": [
+    160,
+    63
+   ],
+   "uf": ""
+  },
+  {
+   "t": "12月15日5点 - 12月22日5点",
+   "c": [
+    160,
+    63
+   ],
+   "uf": ""
+  }
+ ],
+ "clicks": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "影53/影53·魂师2/影53·魂师3/影53·魂师4/影53·魂师5/熊猫宝宝",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlayer;if(t&&1!=t.curStatus&&t.isAlive()&&!this.isMovedByPlayer&&(MapControl.ins.isNormalMap()||MapControl.ins.curMapLogic.isPlayerControl()||MapControl.ins.isPlayerControlMap())){if(MapControl.ins.isMineMountainsMap()){if(2==t.moveType)return void X5Util.showMsg(NoticeControl.ins.getNoticeConfig(2040040));if(MapControl.ins.curMapLogic.isPathingtoDig)return;if(!MineBossModel.ins.is",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    410
+   ],
+   "txt": "3倍匹配",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){var t,i,e,s;tf.ins.detailInfo.inCD?os.ins.noticeConfig(1012024):(i=\"\",e=0,s=((s=wm.ins.getVipCfg(hs.ins.playerInfo.vipInfo.tmpVipLv))?s.danbuy:0)-tf.ins.detailInfo.buyTime,0==this.leftTimes?0<s?(e=this._buyTimesCost[tf.ins.detailInfo.buyTime],i=ns.getLan(10936)+as.getGoldDes(e)+ns.getLan(11205),(t=new Bi).titleLabel=ns.getLan(10007),t.str=i,t.yesFun=oe.create(this,this.buyTimesSecondConfirm,[e]),t.isShowBottomTxtTip=!0,i=ns.getLan(11074,[s]),e=As.font2(i,\"#067800\"),t.bottomTxt=ns.getLan(11196,[e]),ut.popmanager.cue(t)):(s=oe.create(this,this.closeDanPanel),Es.ins.showTip(\"danbuy\",s)"
+   ]
+  }
+ ]
+}

@@ -667,6 +667,16 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             return {"ok": False, "status": "failed", "reason": f"未打开 {panel_name}", "panels": ps}
         texts = await probe_panel(page, panel_name)
         await _shot(page, d, f"probe_{panel_name}.png", log)
+        (d / "probe.json").write_text(json.dumps({"panel": panel_name, "texts": texts}, ensure_ascii=False, indent=1), encoding="utf-8")
+        joined = " ".join((x.get("t") or "") for x in ((texts or {}).get("texts") or []) if isinstance(x, dict))
+        if sid == "money_tree_free" and ("免费摇一摇倒计时" in joined or "招财进宝" in joined):
+            return {"ok": True, "status": "skipped",
+                    "reason": "免费摇一摇处于倒计时（当前无可用免费次数）；唯一按钮为招财进宝/付费入口，按边界不点击",
+                    "panel": panel_name, "texts": texts}
+        if sid == "resource_recover" and "/次" in joined:
+            return {"ok": True, "status": "skipped",
+                    "reason": "X5_Recover 所有条目均消耗活跃值（/次），无可零消耗项，已跳过不点击",
+                    "panel": panel_name, "texts": texts}
         return {"ok": True, "status": "probe_only",
                 "reason": "未实机验证：仅只读探测面板状态，未点击任何招财/找回按钮",
                 "panel": panel_name, "texts": texts}

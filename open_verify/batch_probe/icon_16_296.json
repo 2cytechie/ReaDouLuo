@@ -1,0 +1,25 @@
+{
+ "found": true,
+ "c": [
+  16,
+  296
+ ],
+ "nm": "bg",
+ "sk": "",
+ "src": [
+  "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+  "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType.ins.setClickButton(this._data.id,!0,!0),MainTopControl.ins.sendClickRecord(this._data.id)),e)&&(GameMenuControl.ins.handlerData[this._data.id]?GameMenuControl.ins.handlerData[this._data.id].run():UIOperUtil.openUIByType(this._data.type)),GameMenuType.ins.setClickButtonLight(this._data.id),this.isNeedLight=!1,GameMenuModel.ins.setClicked(this._data.id,!0),this.checkLight()}"
+ ],
+ "kids": [
+  {
+   "nm": "bg",
+   "sk": "",
+   "t": ""
+  },
+  {
+   "nm": "",
+   "sk": "art/res/buttons2/4004.png",
+   "t": ""
+  }
+ ]
+}
