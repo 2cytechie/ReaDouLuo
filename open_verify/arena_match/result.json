@@ -1,0 +1,109 @@
+{
+ "stage": "start",
+ "clicks": [
+  {
+   "t": 0,
+   "c": [
+    137,
+    410
+   ],
+   "label": "3倍匹配"
+  }
+ ],
+ "events": [],
+ "result_detected": {
+  "t": 10,
+  "left_changed": true,
+  "texts": [
+   "影53·魂师2",
+   "影53·魂师4",
+   "影53·魂师5",
+   "增益",
+   "25829",
+   "25829",
+   "30.3亿",
+   "30.3亿",
+   "25.1万",
+   "25.1万",
+   "19:38:14",
+   "19:38:14"
+  ]
+ },
+ "before_state": {
+  "leftTimes": 10,
+  "baseTimes": 10,
+  "isMatching": false,
+  "detail": {
+   "currScore": 660,
+   "preScore": 660,
+   "lastGet": 200,
+   "canRewPreRank": true,
+   "winNum": 18,
+   "failNum": 0,
+   "drawNum": 0,
+   "useTime": 0,
+   "buyTime": 0,
+   "useItemTime": 0,
+   "lastTime": {
+    "low": 513442923,
+    "internalHigh": 393
+   },
+   "cDEndTime": {
+    "low": 515350890,
+    "internalHigh": 393
+   },
+   "inCD": false,
+   "finishTime": {
+    "low": 2590470272,
+    "internalHigh": 418
+   },
+   "backTimes": 0,
+   "usebackTimes": 0,
+   "buf": null
+  },
+  "gold": 25829
+ },
+ "after_state": {
+  "leftTimes": 7,
+  "baseTimes": 10,
+  "isMatching": false,
+  "detail": {
+   "currScore": 660,
+   "preScore": 660,
+   "lastGet": 200,
+   "canRewPreRank": true,
+   "winNum": 18,
+   "failNum": 0,
+   "drawNum": 0,
+   "useTime": 3,
+   "buyTime": 0,
+   "useItemTime": 0,
+   "lastTime": {
+    "low": 513442923,
+    "internalHigh": 393
+   },
+   "cDEndTime": {
+    "low": 515350890,
+    "internalHigh": 393
+   },
+   "inCD": false,
+   "finishTime": {
+    "low": 2590470272,
+    "internalHigh": 418
+   },
+   "backTimes": 0,
+   "usebackTimes": 0,
+   "buf": null
+  },
+  "gold": 25829
+ },
+ "after_panels": [
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_DanZhen",
+  "X5_HiddenWeaponView",
+  "X5_DanFightPanel"
+ ],
+ "during_left_minus1": false,
+ "events_count": 9
+}

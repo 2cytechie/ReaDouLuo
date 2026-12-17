@@ -1,0 +1,279 @@
+{
+ "panelOpen": true,
+ "texts": [
+  {
+   "t": "影53(100%)",
+   "c": [
+    73,
+    255
+   ]
+  },
+  {
+   "t": "影53(100%)",
+   "c": [
+    73,
+    255
+   ]
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    73,
+    240
+   ]
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    73,
+    240
+   ]
+  },
+  {
+   "t": "660/800",
+   "c": [
+    163,
+    298
+   ]
+  },
+  {
+   "t": "660/800",
+   "c": [
+    163,
+    298
+   ]
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    164,
+    282
+   ]
+  },
+  {
+   "t": "金斗魂",
+   "c": [
+    164,
+    282
+   ]
+  },
+  {
+   "t": "18",
+   "c": [
+    98,
+    333
+   ]
+  },
+  {
+   "t": "18",
+   "c": [
+    98,
+    333
+   ]
+  },
+  {
+   "t": "18",
+   "c": [
+    225,
+    331
+   ]
+  },
+  {
+   "t": "18",
+   "c": [
+    225,
+    331
+   ]
+  },
+  {
+   "t": "10/10",
+   "c": [
+    103,
+    352
+   ]
+  },
+  {
+   "t": "10/10",
+   "c": [
+    103,
+    352
+   ]
+  },
+  {
+   "t": "3倍匹配",
+   "c": [
+    137,
+    410
+   ]
+  },
+  {
+   "t": "赛季场次：",
+   "c": [
+    60,
+    331
+   ]
+  },
+  {
+   "t": "赛季场次：",
+   "c": [
+    60,
+    331
+   ]
+  },
+  {
+   "t": "剩余次数：",
+   "c": [
+    59,
+    353
+   ]
+  },
+  {
+   "t": "剩余次数：",
+   "c": [
+    59,
+    353
+   ]
+  },
+  {
+   "t": "赛季胜场：",
+   "c": [
+    190,
+    331
+   ]
+  },
+  {
+   "t": "赛季胜场：",
+   "c": [
+    190,
+    331
+   ]
+  },
+  {
+   "t": "每日5点结算奖励",
+   "c": [
+    65,
+    384
+   ]
+  },
+  {
+   "t": "每日5点结算奖励",
+   "c": [
+    65,
+    384
+   ]
+  },
+  {
+   "t": "12月15日5点 - 12月22日5点",
+   "c": [
+    160,
+    63
+   ]
+  },
+  {
+   "t": "12月15日5点 - 12月22日5点",
+   "c": [
+    160,
+    63
+   ]
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    129,
+    352
+   ],
+   "txt": "",
+   "src": [
+    "function(){ef.ins.OnBuyTime(null)}"
+   ],
+   "reqMatchSrc": null,
+   "leftTimes": null
+  },
+  {
+   "c": [
+    129,
+    352
+   ],
+   "txt": "",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}"
+   ],
+   "reqMatchSrc": null,
+   "leftTimes": null
+  },
+  {
+   "c": [
+    137,
+    410
+   ],
+   "txt": "3倍匹配",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){var t,i,e,s;tf.ins.detailInfo.inCD?os.ins.noticeConfig(1012024):(i=\"\",e=0,s=((s=wm.ins.getVipCfg(hs.ins.playerInfo.vipInfo.tmpVipLv))?s.danbuy:0)-tf.ins.detailInfo.buyTime,0==this.leftTimes?0<s?(e=this._buyTimesCost[tf.ins.detailInfo.buyTime],i=ns.getLan(10936)+as.getGoldDes(e)+ns.getLan(11205),(t=new Bi).titleLabel=ns.getLan(10007),t.str=i,t.yesFun=oe.create(this,this.buyTimesSecondConfirm,[e]),t.isShowBottomTxtTip=!0,i=ns.getLan(11074,[s]),e=As.font2(i,\"#067800\"),t.bottomTxt=ns.getLan(11196,[e]),ut.popmanager.cue(t)):(s=oe.create(this,this.closeDanPanel),Es.ins.showTip(\"danbuy\",s)):this.reqMatch())}"
+   ],
+   "reqMatchSrc": null,
+   "leftTimes": null
+  },
+  {
+   "c": [
+    188,
+    353
+   ],
+   "txt": "",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(){this.vipBtnFlag?os.ins.noticeConfig(2001031):Hg.ins.openDoubleTZ(107)}"
+   ],
+   "reqMatchSrc": null,
+   "leftTimes": null
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ],
+   "reqMatchSrc": null,
+   "leftTimes": null
+  }
+ ],
+ "state": {
+  "leftTimes": 10,
+  "baseTimes": 10,
+  "isMatching": false,
+  "detail": {
+   "currScore": 660,
+   "preScore": 660,
+   "lastGet": 200,
+   "canRewPreRank": true,
+   "winNum": 18,
+   "failNum": 0,
+   "drawNum": 0,
+   "useTime": 0,
+   "buyTime": 0,
+   "useItemTime": 0,
+   "lastTime": {
+    "low": 513442923,
+    "internalHigh": 393
+   },
+   "cDEndTime": {
+    "low": 515350890,
+    "internalHigh": 393
+   },
+   "inCD": false,
+   "finishTime": {
+    "low": 2590470272,
+    "internalHigh": 418
+   },
+   "backTimes": 0,
+   "usebackTimes": 0,
+   "buf": null
+  },
+  "gold": 25829
+ }
+}

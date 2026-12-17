@@ -1,0 +1,326 @@
+{
+ "info": {
+  "state": {
+   "isOpenDouble": true,
+   "curDoubleTimes": 2,
+   "maxFloor": 0,
+   "startFloor": 0,
+   "mapPass": false,
+   "m_lastBitMap": 0
+  },
+  "left": 2,
+  "max": 2,
+  "mapId": 15051,
+  "src": {
+   "LeftTime": "function(){return CopyModel.ins.leftTime(this.cfgObj.getFirstMapCfg().id,53101,null)}",
+   "MaxTime": "function(){return CopyModel.ins.maxTime(53101,null)}",
+   "onEnter": "function(e,t){MapControl.ins.isChangingMap||(MapControl.ins.isActiveMap()?(this.model.m_lastFightPos=null,this.model.m_curLevelInfo=null,SwitchMapControl.ins.reqSwitchMap(e)&&(this.model.startFloor=l.ins.cfgObj.getMapRoundByMapId(e),this.model.maxFloor=l.ins.cfgObj.getPreMapRoundByMapId(e),this.isNotReward()||CopyModel.ins.addEnterCounts(e,t))):X5Util.showMsgI18(5003808))}",
+   "isNotReward": "function(){return 0==this.LeftTime()}",
+   "OnBuyTime": "function(e){CopyModel.ins.buyTime(this.cfgObj.getFirstMapCfg().id,53101,null,\"seaGodbuy\",53102,Handler.create(this,function(){e(),l.ins.closePanel()}),null)}",
+   "CanBuyTime": "function(){return!0}"
+  }
+ },
+ "ui": {
+  "panels": [
+   "X5_KeepOnlineRewardEffectPanel",
+   "X5_SeaGodPanel"
+  ],
+  "texts": [
+   {
+    "t": "01:07:13",
+    "c": [
+     134,
+     390
+    ],
+    "uf": ""
+   },
+   {
+    "t": "01:07:13",
+    "c": [
+     134,
+     390
+    ],
+    "uf": ""
+   },
+   {
+    "t": "九考说明：",
+    "c": [
+     49,
+     242
+    ],
+    "uf": ""
+   },
+   {
+    "t": "九考说明：",
+    "c": [
+     49,
+     242
+    ],
+    "uf": ""
+   },
+   {
+    "t": "1.副本内分为九级考试，难度较高，建议",
+    "c": [
+     36,
+     251
+    ],
+    "uf": ""
+   },
+   {
+    "t": "组队前往",
+    "c": [
+     36,
+     251
+    ],
+    "uf": ""
+   },
+   {
+    "t": "。",
+    "c": [
+     36,
+     251
+    ],
+    "uf": ""
+   },
+   {
+    "t": "2.各级考试分为D、C、B、A、S评价，评价越高，获得的奖励越好。",
+    "c": [
+     36,
+     251
+    ],
+    "uf": ""
+   },
+   {
+    "t": "3.评价达到S时，可进行下一级考试。",
+    "c": [
+     36,
+     251
+    ],
+    "uf": ""
+   },
+   {
+    "t": "4.各考核的策略性较高，请注意查看怪物信息。",
+    "c": [
+     36,
+     251
+    ],
+    "uf": ""
+   },
+   {
+    "t": "奖励预览：",
+    "c": [
+     48,
+     329
+    ],
+    "uf": ""
+   },
+   {
+    "t": "奖励预览：",
+    "c": [
+     48,
+     329
+    ],
+    "uf": ""
+   },
+   {
+    "t": "可获奖励次数：",
+    "c": [
+     57,
+     362
+    ],
+    "uf": ""
+   },
+   {
+    "t": "可获奖励次数：",
+    "c": [
+     57,
+     362
+    ],
+    "uf": ""
+   },
+   {
+    "t": "2/2",
+    "c": [
+     107,
+     363
+    ],
+    "uf": ""
+   },
+   {
+    "t": "2/2",
+    "c": [
+     107,
+     363
+    ],
+    "uf": ""
+   },
+   {
+    "t": "规则说明",
+    "c": [
+     50,
+     384
+    ],
+    "uf": ""
+   },
+   {
+    "t": "规则说明",
+    "c": [
+     50,
+     384
+    ],
+    "uf": ""
+   },
+   {
+    "t": "单人2倍进入",
+    "c": [
+     83,
+     408
+    ],
+    "uf": ""
+   },
+   {
+    "t": "队伍2倍进入",
+    "c": [
+     189,
+     408
+    ],
+    "uf": ""
+   },
+   {
+    "t": "地穴魔蛛",
+    "c": [
+     85,
+     15
+    ],
+    "uf": ""
+   },
+   {
+    "t": "在魂兽森林出现，魂师们快去挑战吧！",
+    "c": [
+     85,
+     15
+    ],
+    "uf": ""
+   }
+  ],
+  "buttons": [
+   {
+    "c": [
+     137,
+     260
+    ],
+    "txt": "影53/影53·魂师2/影53·魂师3/影53·魂师4/影53·魂师5/熊猫宝宝/史莱克护胸/史莱克护额/史莱克护胸/史莱克护额",
+    "nm": "",
+    "sk": ""
+   },
+   {
+    "c": [
+     135,
+     378
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": ""
+   },
+   {
+    "c": [
+     391,
+     314
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": ""
+   },
+   {
+    "c": [
+     94,
+     330
+    ],
+    "txt": "",
+    "nm": "item0",
+    "sk": ""
+   },
+   {
+    "c": [
+     137,
+     330
+    ],
+    "txt": "",
+    "nm": "item1",
+    "sk": ""
+   },
+   {
+    "c": [
+     128,
+     362
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png"
+   },
+   {
+    "c": [
+     55,
+     384
+    ],
+    "txt": "规则说明/规则说明",
+    "nm": "",
+    "sk": ""
+   },
+   {
+    "c": [
+     83,
+     408
+    ],
+    "txt": "单人2倍进入",
+    "nm": "",
+    "sk": "x5_comp/gamebutton_green.png"
+   },
+   {
+    "c": [
+     189,
+     408
+    ],
+    "txt": "队伍2倍进入",
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png"
+   },
+   {
+    "c": [
+     220,
+     362
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": ""
+   },
+   {
+    "c": [
+     217,
+     361
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": "x5_common/btn_vip.png"
+   },
+   {
+    "c": [
+     253,
+     36
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png"
+   },
+   {
+    "c": [
+     36,
+     460
+    ],
+    "txt": "",
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png"
+   }
+  ]
+ }
+}

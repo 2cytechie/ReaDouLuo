@@ -1,0 +1,296 @@
+{
+ "state": {
+  "leftTimes": 10,
+  "baseTimes": 10,
+  "funType": 4,
+  "isMatching": false,
+  "detail": {
+   "currScore": 660,
+   "preScore": 660,
+   "lastGet": 200,
+   "canRewPreRank": true,
+   "winNum": 18,
+   "failNum": 0,
+   "drawNum": 0,
+   "useTime": 0,
+   "buyTime": 0,
+   "useItemTime": 0,
+   "lastTime": {
+    "low": 513442923,
+    "internalHigh": 393
+   },
+   "cDEndTime": {
+    "low": 515350890,
+    "internalHigh": 393
+   },
+   "inCD": false,
+   "finishTime": {
+    "low": 2590470272,
+    "internalHigh": 418
+   },
+   "backTimes": 0,
+   "usebackTimes": 0,
+   "buf": null
+  }
+ },
+ "fns": {
+  "reqMatchAndPkTarget": "function(){this._protocol.reqMatchAndPkTarget()}",
+  "openFightPanle": "function(t,n){void 0===t&&(t=!1);var i=this;ModuleUtil.ins.loadJsByClass(\"sub.dan.views.DanFightPanel\",Handler.create(this,function(e){i._fightPanel=i._fightPanel||e,i._fightPanel.needShowDanMuBtn=t,i._fightPanel.exitHandler=n,i._fightPanel.open()}))}",
+  "updateBtnLabel": "function(){this._panel&&this._panel.updateBtnLabel()}",
+  "updateMatchViewTimes": "function(){this._panel&&this._panel.updateMatchViewTimes()}",
+  "reqDanDetailInfo": "function(e,t,n){void 0===t&&(t=0),void 0===n&&(n=!0),(e=1==e&&n?this.getNeedOpenByTask():e)&&!MapControl.ins.isActiveMap()?NoticeControl.ins.noticeConfig(1019003):(this._needOpen=e,this.openIdx=t,this._protocol.reqDanDetailInfo())}",
+  "buyTimesSecondConfirm2": "function(){var e=ConfigCfgObj.ins.getDataById(10074).content;(e=ToolKit.deleteDoubleQuotes(e)).split(\"|\")[DanModel.ins.detailInfo.buyTime]>UserObj.ins.playerInfo.gold.toNumber()?this.showRecharge():(t.ins.reqDanBuyTime(),NoticeControl.ins.noticeConfig(1012025))}",
+  "OnBuyTime": "function(e){var t,n;this._onCloseExternalPanel=e,DanModel.ins.detailInfo&&(DanModel.ins.isMatching?NoticeControl.ins.addToGeneral(Lan.getLan(11194)):(e=ConfigCfgObj.ins.getDataById(10074).content,t=(e=ToolKit.deleteDoubleQuotes(e)).split(\"|\"),0<(n=((n=VipCfgObj.ins.getVipCfg(UserObj.ins.playerInfo.vipInfo.tmpVipLv))?n.danbuy:0)-DanModel.ins.detailInfo.buyTime)?(t=t[DanModel.ins.detailInfo.buyTime],SystemPasswordControl.ins.getPassWord(2,1,t)?(e=Lan.getLan(11195,[ToolKit.getGoldDes(t)]),(t=new CueParams).titleLabel=Lan.getLan(10007),t.str=e,t.yesFun=Handler.create(this,this.buyTimesSecondConfirm2),t.isShowBottomTxtTip=!0,e=Lan.getLan(11074,[n]),n=HtmlTextUtil.font2(e,\"#067800\"),t.bottomTxt=Lan.getLan(11196,[n]),FrameworkGlobal.popmanager.cue(t)):SystemPasswordControl.ins.openPasswordCheckTip(2)):(e=Handler.create(this,this.closeExternalPanel),VipControl.ins.showTip(\"danbuy\",e))))}",
+  "proto_reqMatch": "function(){var e=new CM_MatchAndPkTarget;this.send(e)}",
+  "proto_reqDetail": "function(){var e=new CM_GetDanDetailInfo;e.bb=Browser.document&&Browser.document.location&&Browser.document.location.hostname?Browser.document.location.hostname:\"minigame\",this.send(e)}"
+ },
+ "buttons": [
+  {
+   "c": [
+    129,
+    352
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 216,
+    "_y": 167,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false
+   },
+   "extra": {},
+   "extraOwn": {},
+   "src": [
+    "function(){ef.ins.OnBuyTime(null)}"
+   ],
+   "wt": [
+    30,
+    30
+   ]
+  },
+  {
+   "c": [
+    129,
+    352
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_plus_2.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_comp/btn_plus_2.png",
+    "_autoSize": true,
+    "_stateNum": 2,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2531
+   },
+   "extra": {},
+   "extraOwn": {},
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}"
+   ],
+   "wt": [
+    30,
+    30
+   ]
+  },
+  {
+   "c": [
+    137,
+    410
+   ],
+   "txt": "3倍匹配",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "props": {
+    "_sizeType": "big",
+    "_color": "blue",
+    "_normalSkin": "blue",
+    "_originSkin": "blue",
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_comp/gamebutton_blue.png",
+    "_autoSize": true,
+    "_stateNum": 2,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 214,
+    "_y": 798,
+    "_width": 148,
+    "_height": 60,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2561,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": true,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2535
+   },
+   "extra": {},
+   "extraOwn": {},
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){var t,i,e,s;tf.ins.detailInfo.inCD?os.ins.noticeConfig(1012024):(i=\"\",e=0,s=((s=wm.ins.getVipCfg(hs.ins.playerInfo.vipInfo.tmpVipLv))?s.danbuy:0)-tf.ins.detailInfo.buyTime,0==this.leftTimes?0<s?(e=this._buyTimesCost[tf.ins.detailInfo.buyTime],i=ns.getLan(10936)+as.getGoldDes(e)+ns.getLan(11205),(t=new Bi).titleLabel=ns.getLan(10007),t.str=i,t.yesFun=oe.create(this,this.buyTimesSecondConfirm,[e]),t.isShowBottomTxtTip=!0,i=ns.getLan(11074,[s]),e=As.font2(i,\"#067800\"),t.bottomTxt=ns.getLan(11196,[e]),ut.popmanager.cue(t)):(s=oe.create(this,this.closeDanPanel),Es.ins.showTip(\"danbuy\",s)):this.reqMatch())}"
+   ],
+   "wt": [
+    148,
+    60
+   ]
+  },
+  {
+   "c": [
+    188,
+    353
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_common/btn_vip.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_common/btn_vip.png",
+    "_autoSize": true,
+    "_stateNum": 2,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2546
+   },
+   "extra": {},
+   "extraOwn": {},
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(){this.vipBtnFlag?os.ins.noticeConfig(2001031):Hg.ins.openDoubleTZ(107)}"
+   ],
+   "wt": [
+    94,
+    42
+   ]
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_comp/btn_close1.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 31,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 510,
+    "_y": 16,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2468
+   },
+   "extra": {},
+   "extraOwn": {},
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ],
+   "wt": [
+    48,
+    48
+   ]
+  }
+ ]
+}
