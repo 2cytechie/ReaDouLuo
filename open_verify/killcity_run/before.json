@@ -1,0 +1,431 @@
+{
+ "panels": [
+  "X5_CopyKillCityPanel"
+ ],
+ "texts": [
+  {
+   "t": "VIP5解锁海神之光，复活全部角色秒杀该层所有怪物",
+   "c": [
+    127,
+    412
+   ]
+  },
+  {
+   "t": "VIP5解锁海神之光，复活全部角色秒杀该层所有怪物",
+   "c": [
+    127,
+    412
+   ]
+  },
+  {
+   "t": "2倍挑战",
+   "c": [
+    135,
+    374
+   ]
+  },
+  {
+   "t": "剩余次数：",
+   "c": [
+    61,
+    339
+   ]
+  },
+  {
+   "t": "剩余次数：",
+   "c": [
+    61,
+    339
+   ]
+  },
+  {
+   "t": "2/2",
+   "c": [
+    96,
+    340
+   ]
+  },
+  {
+   "t": "2/2",
+   "c": [
+    96,
+    340
+   ]
+  },
+  {
+   "t": "杀戮之都十七层",
+   "c": [
+    137,
+    246
+   ]
+  },
+  {
+   "t": "杀戮之都十七层",
+   "c": [
+    137,
+    246
+   ]
+  },
+  {
+   "t": "至少5个角色达到",
+   "c": [
+    42,
+    262
+   ]
+  },
+  {
+   "t": "封号斗罗70级",
+   "c": [
+    42,
+    262
+   ]
+  },
+  {
+   "t": "杀戮之都十三层",
+   "c": [
+    137,
+    36
+   ]
+  },
+  {
+   "t": "杀戮之都十三层",
+   "c": [
+    137,
+    36
+   ]
+  },
+  {
+   "t": "至少5个角色达到",
+   "c": [
+    42,
+    52
+   ]
+  },
+  {
+   "t": "魂斗罗40级",
+   "c": [
+    42,
+    52
+   ]
+  },
+  {
+   "t": "杀戮之都十四层",
+   "c": [
+    137,
+    89
+   ]
+  },
+  {
+   "t": "杀戮之都十四层",
+   "c": [
+    137,
+    89
+   ]
+  },
+  {
+   "t": "至少5个角色达到",
+   "c": [
+    42,
+    104
+   ]
+  },
+  {
+   "t": "魂斗罗70级",
+   "c": [
+    42,
+    104
+   ]
+  },
+  {
+   "t": "杀戮之都十五层",
+   "c": [
+    137,
+    141
+   ]
+  },
+  {
+   "t": "杀戮之都十五层",
+   "c": [
+    137,
+    141
+   ]
+  },
+  {
+   "t": "至少5个角色达到",
+   "c": [
+    42,
+    157
+   ]
+  },
+  {
+   "t": "封号斗罗10级",
+   "c": [
+    42,
+    157
+   ]
+  },
+  {
+   "t": "杀戮之都十六层",
+   "c": [
+    137,
+    194
+   ]
+  },
+  {
+   "t": "杀戮之都十六层",
+   "c": [
+    137,
+    194
+   ]
+  },
+  {
+   "t": "至少5个角色达到",
+   "c": [
+    42,
+    209
+   ]
+  },
+  {
+   "t": "封号斗罗40级",
+   "c": [
+    42,
+    209
+   ]
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "老杰克/赵无极/戴沐白/宁荣荣/波赛西/小舞/弗兰德/唐昊/剑斗罗尘心/大师/奥斯卡/阿银/比比东/千仞雪/宁风致/柳二龙/朱竹清/马红俊/唐三/霍雨浩/【唐门18553服】-点点/影53/皇朝[成员]",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(e){this._reminderNum=0}",
+    "function(e){var t,n,i,s,o;this._scaleIng||MovieControl.ins.isPlaying||MapObj.getCityinsance().data&&!MapObj.getCityinsance().data.tileByteArrays||!this.isMovedByPlayer&&(this.clickedPlayer=null,e.target==this||this.contains(e.target))&&(t=(Laya.stage.mouseX-this._gameLayer.x*this.scaleX)/this.scaleX,n=(Laya.stage.mouseY-this._gameLayer.y*this.scaleY)/this.scaleY,t/=this._curScale,n/=this._curScale,MapControl.ins.showClick&&console.info(\"==[\"+t+\",\"+n+\"]\"),(i=this.getRoleByPoint(t,n))&&Laya.__typeof(i,CityPlayer)&&this.checkIsSceneSkinPlayer(i)&&(o=i.info),i||(s=this.getClickRoleSpine(t,n))&&(o=s.playerInfo),o?(e.stopPropagation(),FriendControl.ins.showPlayerMenu(o.nickName,12,null,null,null,UserObj.ins.serverId,o.personId)):(s=CityRoleList.ins.player,i?Laya.__typeof(i,Npc)?(this.clickedPlayer=i,PathMapControl.ins.pathToNpc(i.npcId,Handler.create(this,this.playerArrivePointHandler,[!0,s]),null,null)):Laya.__typeof(i,CityPlayer)&&i.info.nickName!=UserObj.ins.playerInfo.nickName&&(this.NEAR_DIS,e.stopPropagation(),CityControl.ins.openPlayerMenu(i)):!s||s.aiManager.isAuto&&!BagModel.ins.judgeBagIsFull()||(o=s.judgeCanMove(t,n),s.pathByCoo(t,n),CityModel.ins.setPlayerPos(s.armX,s.armY),C"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curBox.close()):FrameworkGlobal.popmanager.closeCueBox())}"
+   ]
+  },
+  {
+   "c": [
+    136,
+    412
+   ],
+   "txt": "VIP5解锁海神之光，复活全部角色秒杀该层所有怪物/VIP5解锁海神之光，复活全部角色秒杀该层所有怪物",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(){var t=os.ins.getNoticeConfig(5002904);c.ins.showDescPanel(t)}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    374
+   ],
+   "txt": "2倍挑战/50/50",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){var t,i,e,s=this;function n(){ga.ins.enter(s._mapCfg.id,50101,null,t,i,oe.create(this,function(){s._fun.Close()}),oe.create(this,s.reqSMap,[s._mapCfg.id]))}1==this.txtCDTime.visible?os.ins.noticeConfig(1002003):(Hg.ins.isNeedHideView=!0,i=0,102==this._mapCfg.group&&(i=10059,t=\"devilbuy\"),e=rs.ins.getContenById(10794).split(\",\")[this.enterTime-1].split(\"_\")[1]/100,jx.ins.checkExpPoolFull(e,0,null,oe.create(this,n))&&n())}"
+   ]
+  },
+  {
+   "c": [
+    119,
+    339
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(){this._fun.OnBuyTime(null)}"
+   ]
+  },
+  {
+   "c": [
+    119,
+    339
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_plus_2.png",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}"
+   ]
+  },
+  {
+   "c": [
+    208,
+    339
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_common/btn_vip.png",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(){Hg.ins.openDoubleTZ(ga.ins.selectIdx)}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    258
+   ],
+   "txt": "杀戮之都十七层/杀戮之都十七层/至少5个角色达到/封号斗罗70级",
+   "nm": "item0",
+   "sk": "",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandler&&this.mouseHandler.runWith([t,i]))):this._isCanClick=!0}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    257
+   ],
+   "txt": "杀戮之都十七层/杀戮之都十七层/至少5个角色达到/封号斗罗70级",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(t){pm.ins.checkMapCondition(this._mapCfg,!1,!1)||(os.ins.noticeConfig(1002060),t.stopPropagation());var i=L.ins.getMapById((parseInt(this._dataSource)+1).toString());i&&pm.ins.checkMapCondition(i,!1,!1)&&(os.ins.noticeConfig(1002059),t.stopPropagation())}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    48
+   ],
+   "txt": "杀戮之都十三层/杀戮之都十三层/至少5个角色达到/魂斗罗40级",
+   "nm": "item4",
+   "sk": "",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandler&&this.mouseHandler.runWith([t,i]))):this._isCanClick=!0}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    47
+   ],
+   "txt": "杀戮之都十三层/杀戮之都十三层/至少5个角色达到/魂斗罗40级",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(t){pm.ins.checkMapCondition(this._mapCfg,!1,!1)||(os.ins.noticeConfig(1002060),t.stopPropagation());var i=L.ins.getMapById((parseInt(this._dataSource)+1).toString());i&&pm.ins.checkMapCondition(i,!1,!1)&&(os.ins.noticeConfig(1002059),t.stopPropagation())}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    100
+   ],
+   "txt": "杀戮之都十四层/杀戮之都十四层/至少5个角色达到/魂斗罗70级",
+   "nm": "item5",
+   "sk": "",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandler&&this.mouseHandler.runWith([t,i]))):this._isCanClick=!0}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    99
+   ],
+   "txt": "杀戮之都十四层/杀戮之都十四层/至少5个角色达到/魂斗罗70级",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(t){pm.ins.checkMapCondition(this._mapCfg,!1,!1)||(os.ins.noticeConfig(1002060),t.stopPropagation());var i=L.ins.getMapById((parseInt(this._dataSource)+1).toString());i&&pm.ins.checkMapCondition(i,!1,!1)&&(os.ins.noticeConfig(1002059),t.stopPropagation())}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    153
+   ],
+   "txt": "杀戮之都十五层/杀戮之都十五层/至少5个角色达到/封号斗罗10级",
+   "nm": "item6",
+   "sk": "",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandler&&this.mouseHandler.runWith([t,i]))):this._isCanClick=!0}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    152
+   ],
+   "txt": "杀戮之都十五层/杀戮之都十五层/至少5个角色达到/封号斗罗10级",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(t){pm.ins.checkMapCondition(this._mapCfg,!1,!1)||(os.ins.noticeConfig(1002060),t.stopPropagation());var i=L.ins.getMapById((parseInt(this._dataSource)+1).toString());i&&pm.ins.checkMapCondition(i,!1,!1)&&(os.ins.noticeConfig(1002059),t.stopPropagation())}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    205
+   ],
+   "txt": "杀戮之都十六层/杀戮之都十六层/至少5个角色达到/封号斗罗40级",
+   "nm": "item7",
+   "sk": "",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandler&&this.mouseHandler.runWith([t,i]))):this._isCanClick=!0}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    205
+   ],
+   "txt": "杀戮之都十六层/杀戮之都十六层/至少5个角色达到/封号斗罗40级",
+   "nm": "",
+   "sk": "",
+   "src": [
+    "function(t){pm.ins.checkMapCondition(this._mapCfg,!1,!1)||(os.ins.noticeConfig(1002060),t.stopPropagation());var i=L.ins.getMapById((parseInt(this._dataSource)+1).toString());i&&pm.ins.checkMapCondition(i,!1,!1)&&(os.ins.noticeConfig(1002059),t.stopPropagation())}"
+   ]
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ]
+  },
+  {
+   "c": [
+    36,
+    460
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckMouseDown&&\"mouseout\"==t.type&&(this.isCheckMouseDown=!1,W.stage.off(\"mousemove\",this,this.stageMouseMove),W.stage.off(\"mouseup\",this,this.stageMouseMove)),this._selected||(this.state=Pc.stateMap[t.type])))}",
+    "function(e){this.win&&this._isCanClick&&(110<e.target.mouseY||((e=this.manager.getDataByName(TagBarManager.ins.sortTagData(this.win.tagBar)[this.win.tagIndex]))&&null!=e.close?Laya.__typeof(e.close,Handler)?e.close.run():UIOperUtil.closePanelByType(e.close):this.win.close(1)))}"
+   ]
+  }
+ ]
+}

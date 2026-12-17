@@ -1,0 +1,3605 @@
+{
+ "panels": [
+  "X5_SmallChat",
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MainBottom",
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_MapLoading2"
+ ],
+ "texts": [
+  {
+   "t": "赵无极",
+   "c": [
+    17,
+    281
+   ]
+  },
+  {
+   "t": "戴沐白",
+   "c": [
+    196,
+    101
+   ]
+  },
+  {
+   "t": "宁荣荣",
+   "c": [
+    17,
+    -78
+   ]
+  },
+  {
+   "t": "影53",
+   "c": [
+    161,
+    230
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    137,
+    215
+   ]
+  },
+  {
+   "t": "影2622",
+   "c": [
+    -140,
+    186
+   ]
+  },
+  {
+   "t": "珩435",
+   "c": [
+    -470,
+    261
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -491,
+    246
+   ]
+  },
+  {
+   "t": "地方斗罗",
+   "c": [
+    -505,
+    262
+   ]
+  },
+  {
+   "t": "地方斗罗",
+   "c": [
+    -505,
+    262
+   ]
+  },
+  {
+   "t": "珩335",
+   "c": [
+    -13,
+    -66
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -34,
+    -81
+   ]
+  },
+  {
+   "t": "是的斗罗",
+   "c": [
+    -49,
+    -65
+   ]
+  },
+  {
+   "t": "是的斗罗",
+   "c": [
+    -49,
+    -65
+   ]
+  },
+  {
+   "t": "晚迟沫沫",
+   "c": [
+    -120,
+    -149
+   ]
+  },
+  {
+   "t": "无敌小沫神",
+   "c": [
+    -165,
+    -147
+   ]
+  },
+  {
+   "t": "皇朝[宗主]",
+   "c": [
+    -144,
+    -164
+   ]
+  },
+  {
+   "t": "珩53",
+   "c": [
+    -464,
+    14
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -485,
+    -1
+   ]
+  },
+  {
+   "t": "大沫斗罗",
+   "c": [
+    -496,
+    15
+   ]
+  },
+  {
+   "t": "大沫斗罗",
+   "c": [
+    -496,
+    15
+   ]
+  },
+  {
+   "t": "珩13",
+   "c": [
+    -250,
+    77
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -271,
+    62
+   ]
+  },
+  {
+   "t": "非常斗罗",
+   "c": [
+    -283,
+    78
+   ]
+  },
+  {
+   "t": "非常斗罗",
+   "c": [
+    -283,
+    78
+   ]
+  },
+  {
+   "t": "HLM箐甍",
+   "c": [
+    4,
+    10
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -17,
+    -6
+   ]
+  },
+  {
+   "t": "小沫斗罗",
+   "c": [
+    -39,
+    11
+   ]
+  },
+  {
+   "t": "小沫斗罗",
+   "c": [
+    -39,
+    11
+   ]
+  },
+  {
+   "t": "晚迟墨羽",
+   "c": [
+    202,
+    323
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    178,
+    308
+   ]
+  },
+  {
+   "t": "珩231",
+   "c": [
+    -328,
+    78
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -349,
+    63
+   ]
+  },
+  {
+   "t": "不能斗罗",
+   "c": [
+    -363,
+    79
+   ]
+  },
+  {
+   "t": "不能斗罗",
+   "c": [
+    -363,
+    79
+   ]
+  },
+  {
+   "t": "影5103",
+   "c": [
+    52,
+    -52
+   ]
+  },
+  {
+   "t": "辰メ沐馨妤",
+   "c": [
+    -315,
+    236
+   ]
+  },
+  {
+   "t": "古茗神",
+   "c": [
+    -366,
+    238
+   ]
+  },
+  {
+   "t": "皇朝[副宗主]",
+   "c": [
+    -339,
+    221
+   ]
+  },
+  {
+   "t": "珩12",
+   "c": [
+    -672,
+    536
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -693,
+    521
+   ]
+  },
+  {
+   "t": "发给斗罗",
+   "c": [
+    -704,
+    537
+   ]
+  },
+  {
+   "t": "发给斗罗",
+   "c": [
+    -704,
+    537
+   ]
+  },
+  {
+   "t": "影73",
+   "c": [
+    115,
+    -76
+   ]
+  },
+  {
+   "t": "谷粱承悦",
+   "c": [
+    -339,
+    9
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -364,
+    -7
+   ]
+  },
+  {
+   "t": "放得好斗罗",
+   "c": [
+    -386,
+    9
+   ]
+  },
+  {
+   "t": "放得好斗罗",
+   "c": [
+    -386,
+    9
+   ]
+  },
+  {
+   "t": "多多",
+   "c": [
+    -2,
+    293
+   ]
+  },
+  {
+   "t": "霸天神",
+   "c": [
+    -36,
+    294
+   ]
+  },
+  {
+   "t": "皇朝[长老]",
+   "c": [
+    -25,
+    277
+   ]
+  },
+  {
+   "t": "晚迟剑魂",
+   "c": [
+    -244,
+    290
+   ]
+  },
+  {
+   "t": "戮曜冥神",
+   "c": [
+    -289,
+    291
+   ]
+  },
+  {
+   "t": "皇朝[副宗主]",
+   "c": [
+    -268,
+    274
+   ]
+  },
+  {
+   "t": "珩521",
+   "c": [
+    -204,
+    149
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -225,
+    133
+   ]
+  },
+  {
+   "t": "封号斗罗",
+   "c": [
+    -239,
+    150
+   ]
+  },
+  {
+   "t": "封号斗罗",
+   "c": [
+    -239,
+    150
+   ]
+  },
+  {
+   "t": "珩421",
+   "c": [
+    -591,
+    488
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -612,
+    473
+   ]
+  },
+  {
+   "t": "小沫斗罗",
+   "c": [
+    -627,
+    489
+   ]
+  },
+  {
+   "t": "小沫斗罗",
+   "c": [
+    -627,
+    489
+   ]
+  },
+  {
+   "t": "恩30",
+   "c": [
+    51,
+    16
+   ]
+  },
+  {
+   "t": "龙猪双雄",
+   "c": [
+    -111,
+    282
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -136,
+    267
+   ]
+  },
+  {
+   "t": "发地方斗罗",
+   "c": [
+    -158,
+    283
+   ]
+  },
+  {
+   "t": "发地方斗罗",
+   "c": [
+    -158,
+    283
+   ]
+  },
+  {
+   "t": "影282",
+   "c": [
+    79,
+    70
+   ]
+  },
+  {
+   "t": "影72",
+   "c": [
+    -332,
+    328
+   ]
+  },
+  {
+   "t": "辰メ卿暮槿",
+   "c": [
+    -77,
+    -135
+   ]
+  },
+  {
+   "t": "分币神",
+   "c": [
+    -128,
+    -134
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -101,
+    -151
+   ]
+  },
+  {
+   "t": "珩210",
+   "c": [
+    -14,
+    212
+   ]
+  },
+  {
+   "t": "皇朝[成员]",
+   "c": [
+    -35,
+    196
+   ]
+  },
+  {
+   "t": "封号斗罗",
+   "c": [
+    -49,
+    213
+   ]
+  },
+  {
+   "t": "封号斗罗",
+   "c": [
+    -49,
+    213
+   ]
+  },
+  {
+   "t": "miaoshu",
+   "c": [
+    17,
+    259
+   ]
+  },
+  {
+   "t": "miaoshu",
+   "c": [
+    196,
+    80
+   ]
+  },
+  {
+   "t": "miaoshu",
+   "c": [
+    17,
+    -100
+   ]
+  },
+  {
+   "t": "miaoshu",
+   "c": [
+    286,
+    306
+   ]
+  },
+  {
+   "t": "02:00:49",
+   "c": [
+    134,
+    390
+   ]
+  },
+  {
+   "t": "02:00:49",
+   "c": [
+    134,
+    390
+   ]
+  },
+  {
+   "t": "5",
+   "c": [
+    265,
+    410
+   ]
+  },
+  {
+   "t": "5",
+   "c": [
+    265,
+    410
+   ]
+  },
+  {
+   "t": "解锁新的宗门科技啦！",
+   "c": [
+    193,
+    465
+   ]
+  },
+  {
+   "t": "魂环年份继承功能已开启",
+   "c": [
+    71,
+    465
+   ]
+  },
+  {
+   "t": "5",
+   "c": [
+    56,
+    155
+   ]
+  },
+  {
+   "t": "5",
+   "c": [
+    56,
+    155
+   ]
+  },
+  {
+   "t": "3",
+   "c": [
+    24,
+    188
+   ]
+  },
+  {
+   "t": "3",
+   "c": [
+    24,
+    188
+   ]
+  },
+  {
+   "t": "增益",
+   "c": [
+    95,
+    21
+   ]
+  },
+  {
+   "t": "25799",
+   "c": [
+    248,
+    8
+   ]
+  },
+  {
+   "t": "25799",
+   "c": [
+    248,
+    8
+   ]
+  },
+  {
+   "t": "30.3亿",
+   "c": [
+    209,
+    8
+   ]
+  },
+  {
+   "t": "30.3亿",
+   "c": [
+    209,
+    8
+   ]
+  },
+  {
+   "t": "25.1万",
+   "c": [
+    149,
+    7
+   ]
+  },
+  {
+   "t": "25.1万",
+   "c": [
+    149,
+    7
+   ]
+  },
+  {
+   "t": "20:41:06",
+   "c": [
+    83,
+    32
+   ]
+  },
+  {
+   "t": "20:41:06",
+   "c": [
+    83,
+    32
+   ]
+  },
+  {
+   "t": "影53",
+   "c": [
+    55,
+    21
+   ]
+  },
+  {
+   "t": "影53",
+   "c": [
+    55,
+    21
+   ]
+  },
+  {
+   "t": "30",
+   "c": [
+    28,
+    27
+   ]
+  },
+  {
+   "t": "30",
+   "c": [
+    20,
+    59
+   ]
+  },
+  {
+   "t": "30",
+   "c": [
+    46,
+    59
+   ]
+  },
+  {
+   "t": "30",
+   "c": [
+    71,
+    59
+   ]
+  },
+  {
+   "t": "25",
+   "c": [
+    96,
+    59
+   ]
+  },
+  {
+   "t": "19天3小时",
+   "c": [
+    257,
+    71
+   ]
+  },
+  {
+   "t": "19天3小时",
+   "c": [
+    257,
+    71
+   ]
+  },
+  {
+   "t": "03:18:53",
+   "c": [
+    257,
+    210
+   ]
+  },
+  {
+   "t": "03:18:53",
+   "c": [
+    257,
+    210
+   ]
+  },
+  {
+   "t": "31天3小时",
+   "c": [
+    257,
+    309
+   ]
+  },
+  {
+   "t": "31天3小时",
+   "c": [
+    257,
+    309
+   ]
+  },
+  {
+   "t": "03:18:52",
+   "c": [
+    225,
+    210
+   ]
+  },
+  {
+   "t": "03:18:52",
+   "c": [
+    225,
+    210
+   ]
+  },
+  {
+   "t": "03:18:52",
+   "c": [
+    225,
+    243
+   ]
+  },
+  {
+   "t": "03:18:52",
+   "c": [
+    225,
+    243
+   ]
+  },
+  {
+   "t": "商城中有新的道具出售",
+   "c": [
+    14,
+    205
+   ]
+  },
+  {
+   "t": "有新的防御号角",
+   "c": [
+    46,
+    238
+   ]
+  },
+  {
+   "t": "今日21:05争夺开始",
+   "c": [
+    79,
+    238
+   ]
+  },
+  {
+   "t": "正在加载场景 50%",
+   "c": [
+    137,
+    293
+   ]
+  },
+  {
+   "t": "修罗试炼中建议多用输出类魂环",
+   "c": [
+    137,
+    308
+   ]
+  },
+  {
+   "t": "修罗试炼中建议多用输出类魂环",
+   "c": [
+    137,
+    308
+   ]
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "老杰克/赵无极/戴沐白/宁荣荣/波赛西/小舞/弗兰德/唐昊/剑斗罗尘心/大师/奥斯卡/阿银/比比东/千仞雪/宁风致/柳二龙",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "designWidth": 273,
+    "designHeight": 519,
+    "canvasRotation": false,
+    "canvasDegree": 0,
+    "renderingEnabled": true,
+    "screenAdaptationEnabled": true,
+    "_screenMode": "none",
+    "_scaleMode": "game",
+    "_alignV": "middle",
+    "_alignH": "center",
+    "_bgColor": "#000000",
+    "_mouseMoveTime": 1797511265704,
+    "_renderCount": 2478,
+    "_frameStartTime": 1797511267225,
+    "_isFocused": true,
+    "_isVisibility": true,
+    "_frameRate": "mouse",
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 273,
+    "_height": 519,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2052,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2
+   },
+   "src": [
+    "function(e){this._reminderNum=0}",
+    "function(e){var t,n,i,s,o;this._scaleIng||MovieControl.ins.isPlaying||MapObj.getCityinsance().data&&!MapObj.getCityinsance().data.tileByteArrays||!this.isMovedByPlayer&&(this.clickedPlayer=null,e.targ"
+   ]
+  },
+  {
+   "c": [
+    17,
+    254
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "art/res/buttons2/10002.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "art/res/buttons2/10002.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 3,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2874
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e.stopPropagation(),this.npcVo&&0!=this.npcVo.func&&UIOperUtil.openUIByType(this.npcVo.func,this.npcVo.funclist,this.npcVo)}"
+   ]
+  },
+  {
+   "c": [
+    196,
+    74
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "art/res/buttons2/10001.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "art/res/buttons2/10001.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 3,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2883
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e.stopPropagation(),this.npcVo&&0!=this.npcVo.func&&UIOperUtil.openUIByType(this.npcVo.func,this.npcVo.funclist,this.npcVo)}"
+   ]
+  },
+  {
+   "c": [
+    17,
+    -105
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "art/res/buttons2/10007_NEW.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "art/res/buttons2/10007_NEW.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 3,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 2892
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e.stopPropagation(),this.npcVo&&0!=this.npcVo.func&&UIOperUtil.openUIByType(this.npcVo.func,this.npcVo.funclist,this.npcVo)}"
+   ]
+  },
+  {
+   "c": [
+    286,
+    306
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 3,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 512,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 3044
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e.stopPropagation(),this.npcVo&&0!=this.npcVo.func&&UIOperUtil.openUIByType(this.npcVo.func,this.npcVo.funclist,this.npcVo)}"
+   ]
+  },
+  {
+   "c": [
+    115,
+    456
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_isLock": false,
+    "_isMove": false,
+    "fontSize": 16,
+    "_isSmallChat": true,
+    "_scrollChanged": false,
+    "_realContentHeigth": 2,
+    "_realContentWidth": 486,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 486,
+    "_height": 94,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 737
+   },
+   "src": [
+    "function(e){e.target&&Laya.__typeof(e.target,ChatBaseItem)||(GSoundManager.ins.playSound(439),e=-1,(MapControl.ins.isPKIslandMap()||MapControl.ins.isPKIslandMapBOSS()||MapControl.ins.isPKIslandMapMons"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": -128,
+    "_y": -62,
+    "_width": 251,
+    "_height": 55,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 0,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 1730
+   },
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.c"
+   ]
+  },
+  {
+   "c": [
+    237,
+    458
+   ],
+   "txt": "0/0",
+   "nm": "box_friend",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 482,
+    "_y": -62,
+    "_width": 38,
+    "_height": 44,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "box_friend",
+    "_destroyed": false,
+    "$_GID": 198
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),FriendControl.ins.openOrClosePanel(),e.stopPropagation()}"
+   ]
+  },
+  {
+   "c": [
+    237,
+    457
+   ],
+   "txt": "0/0",
+   "nm": "",
+   "sk": "x5_mainview/btn_chat_friend.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_chat_friend.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2561,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 197
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    260,
+    457
+   ],
+   "txt": "",
+   "nm": "setBtn",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 530,
+    "_y": -63,
+    "_width": 38,
+    "_height": 44,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "setBtn",
+    "_destroyed": false,
+    "$_GID": 200
+   },
+   "src": [
+    "function(e){SceneSkinModel.ins.setBubbleRecord(),SystemSettingControl.ins.open(),e.stopPropagation()}"
+   ]
+  },
+  {
+   "c": [
+    259,
+    457
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/btn_chat_set.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_chat_set.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 199
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    197,
+    500
+   ],
+   "txt": "",
+   "nm": "enhance",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 257,
+    "_y": 0,
+    "_width": 90,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "enhance",
+    "_destroyed": false,
+    "$_GID": 231
+   },
+   "src": [
+    "function(e){this.moreFuncOpen?0<ButtonSortCfgObj.ins.getButtonByStatus(\"all\",9,1).length?(e.stopPropagation(),this.isMoreOpen=!this.isMoreOpen,this.updateMoreBtn()):X5Util.showMsgI18(1065100):X5Util.s"
+   ]
+  },
+  {
+   "c": [
+    198,
+    498
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/btn_duanzao2.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_duanzao2.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 46,
+    "_y": 37,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 225
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    156,
+    499
+   ],
+   "txt": "",
+   "nm": "equipment",
+   "sk": "x5_mainview/btn_renwu1.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_renwu1.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 171,
+    "_y": 0,
+    "_width": 90,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2561,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "equipment",
+    "_destroyed": false,
+    "$_GID": 234
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){UiOpenController.ins.openUIByCustomType(3e4)}"
+   ]
+  },
+  {
+   "c": [
+    116,
+    499
+   ],
+   "txt": "",
+   "nm": "bag",
+   "sk": "x5_mainview/btn_beibao1.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_beibao1.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 85,
+    "_y": 0,
+    "_width": 90,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2561,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bag",
+    "_destroyed": false,
+    "$_GID": 238
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){WarehouseControl.ins.isShowFromNpc=!1,BagControl.ins.openOrCloseBagPanel()}"
+   ]
+  },
+  {
+   "c": [
+    75,
+    499
+   ],
+   "txt": "",
+   "nm": "skill",
+   "sk": "x5_mainview/btn_jineng1.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_jineng1.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 90,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2561,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "skill",
+    "_destroyed": false,
+    "$_GID": 245
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){WuHunModel.ins.isShowRedTips||WuHunModel.ins.isShowlegendRedTips||WuHunModel.ins.isShowStarRedTips||WuHunModel.ins.showBloodRed?WuHunControl.ins.openPanel():UIOperUtil.checkOpen(10019,!1)&&"
+   ]
+  },
+  {
+   "c": [
+    247,
+    499
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/bg_top_88.png",
+   "props": {
+    "_skin": "x5_mainview/bg_top_88.png",
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 474,
+    "_y": -2,
+    "_width": 96,
+    "_height": 96,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 514,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 252
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),UIOperUtil.checkOpen(3004,!1)?ExpPoolControl.ins.openPanel():NoticeControl.ins.noticeConfig(1000037)}"
+   ]
+  },
+  {
+   "c": [
+    25,
+    492
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/soulRoad_gray.png",
+   "props": {
+    "_skin": "x5_mainview/soulRoad_gray.png",
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": -20,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 514,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false
+   },
+   "src": [
+    "function(){var e,t;GSoundManager.ins.playSound(439),UIOperUtil.checkOpen(10018,!1)?(UIOperUtil.openUIByType(134,ExploreWaringControl.SoulRoadIdx),ExploreWaringControl.SoulRoadIdx=-1,(0==SoulRoadContro"
+   ]
+  },
+  {
+   "c": [
+    137,
+    342
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "key": "B_MAIL",
+    "endTime": NaN,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": -256,
+    "_y": -160,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 820
+   },
+   "src": [
+    "function(){this.handler&&this.handler.run(),GSoundManager.ins.playSound(439)}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    341
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "art/res/buttons2/B_MAIL.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "art/res/buttons2/B_MAIL.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": true,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 32,
+    "_y": 32,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 814
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    258,
+    418
+   ],
+   "txt": "5/5",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "key": "B_ALLIANCE_HELP",
+    "endTime": NaN,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 869
+   },
+   "src": [
+    "function(){this.handler&&this.handler.run(),GSoundManager.ins.playSound(439)}"
+   ]
+  },
+  {
+   "c": [
+    258,
+    417
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "art/res/buttons2/B_ALLIANCE_HELP.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "art/res/buttons2/B_ALLIANCE_HELP.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": true,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 32,
+    "_y": 32,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 863
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    16,
+    129
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_3.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_comp/btn_3.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 433,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 26,
+    "_y": 26,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 517,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 1179
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){this.setIsLeftOpen(!this.isLeftOpen,!0)}"
+   ]
+  },
+  {
+   "c": [
+    225,
+    229
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1516
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    225,
+    196
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1504
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    225,
+    163
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1492
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    257,
+    296
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1480
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    257,
+    263
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1468
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    257,
+    229
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1456
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    257,
+    196
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1444
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    257,
+    163
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1432
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    23,
+    94
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1420
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    81,
+    263
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1351
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    81,
+    229
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1339
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    81,
+    196
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1327
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    81,
+    163
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1315
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    48,
+    296
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1303
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    48,
+    263
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1291
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    48,
+    229
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1279
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    48,
+    196
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1267
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    48,
+    163
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1255
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    16,
+    296
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1243
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    16,
+    263
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1231
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    16,
+    229
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1219
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    16,
+    196
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1207
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    16,
+    163
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 68,
+    "_height": 68,
+    "_repaint": 1,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2560,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 1195
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "c": [
+    219,
+    30
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 347,
+    "_y": 24,
+    "_width": 229,
+    "_height": 77,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": true,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 382
+   },
+   "src": [
+    "function(e){!SwitchMapModel.ins.hasLockMap()&&OffLineControl.canGetReward()&&CityModel.ins.isInCity?this.switchMapHandler():(GSoundManager.ins.playSound(439),SwitchMapControl.ins.openMapPanel())}"
+   ]
+  },
+  {
+   "c": [
+    219,
+    26
+   ],
+   "txt": "",
+   "nm": "mapBg",
+   "sk": "x5_mainview/bg_top_1_1.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/bg_top_1_1.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "mapBg",
+    "_destroyed": false,
+    "$_GID": 369
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    260,
+    27
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 80,
+    "_height": 80,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 512,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 394
+   },
+   "src": [
+    "function(){GSoundManager.ins.playSound(439),MapControl.ins.isChangingMap||FrameworkGlobal.popmanager.isBlackShowing()||(MapControl.ins.isActiveMap()?MovieControl.ins.isPlaying||ExploreFuncUtilOne.isPl"
+   ]
+  },
+  {
+   "c": [
+    224,
+    7
+   ],
+   "txt": "",
+   "nm": "icon_diamond",
+   "sk": "x5_comp/icon_main_diamond.png",
+   "props": {
+    "_skin": "x5_comp/icon_main_diamond.png",
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": -1,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 517,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "icon_diamond",
+    "_destroyed": false,
+    "$_GID": 400
+   },
+   "src": [
+    "function(){RechargeControl.ins.openRecharge()}"
+   ]
+  },
+  {
+   "c": [
+    228,
+    9
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/btn_plus_2.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_plus_2.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 401
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    243,
+    9
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 2,
+    "_width": 103,
+    "_height": 28,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 512,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 403
+   },
+   "src": [
+    "function(){GSoundManager.ins.playSound(439),RechargeControl.ins.openRecharge()}"
+   ]
+  },
+  {
+   "c": [
+    194,
+    9
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 358,
+    "_y": 4,
+    "_width": 102,
+    "_height": 28,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 415
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isCrossServerTypeMap()||MapControl.ins.isMovieBossMap()||ItemTipsControl.ins.openItemTips(e,null,0,-1,null,-1,!1,null,!1,null,-1,!0)}"
+   ]
+  },
+  {
+   "c": [
+    177,
+    9
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/btn_plus_2.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_plus_2.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 7,
+    "_y": 6,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 412
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    144,
+    9
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 252,
+    "_y": 4,
+    "_width": 102,
+    "_height": 28,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 423
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isCrossServerTypeMap()||MapControl.ins.isMovieBossMap()||ItemTipsControl.ins.openItemTips(e,null,0,-1,null,-1,!1,null,!1,null,-1,!0)}"
+   ]
+  },
+  {
+   "c": [
+    127,
+    9
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_mainview/btn_plus_2.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_plus_2.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 29,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 7,
+    "_y": 6,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 420
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    18,
+    20
+   ],
+   "txt": "龙虾斗罗/龙虾斗罗",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_index": 0,
+    "curIsWorldBoss": false,
+    "time": 0,
+    "looping": false,
+    "isInit": true,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 3,
+    "_width": 74,
+    "_height": 80,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 467,
+    "runtime": "com.game.mainTop.view.MainTopBigItemMain"
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isPkScene()||MapControl.ins.isCrossServerTypeMap()||MapControl.ins.isMovieBossMap()||MapControl.ins.isDGMap()||MapControl.ins.isHTRMMap()||U"
+   ]
+  },
+  {
+   "c": [
+    13,
+    58
+   ],
+   "txt": "小白龙斗罗/小白龙斗罗",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_index": 1,
+    "isShow": true,
+    "_visible": true,
+    "_origialX": 2,
+    "time": -1,
+    "looping": false,
+    "canCreate": false,
+    "isInit": true,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 2,
+    "_y": 88,
+    "_width": 52,
+    "_height": 67,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 510,
+    "sizeGrid": "0,0,0,184",
+    "runtime": "com.game.mainTop.view.MainTopItemMain"
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isPkScene()||MapControl.ins.isMovieBossMap()||MapControl.ins.isDGMap()||MapControl.ins.isHTRMMap()||(this.canCreate?MapControl.ins.isActiveM"
+   ]
+  },
+  {
+   "c": [
+    39,
+    58
+   ],
+   "txt": "女大斗罗/女大斗罗",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_index": 2,
+    "isShow": true,
+    "_visible": true,
+    "_origialX": 56,
+    "time": -1,
+    "looping": false,
+    "canCreate": false,
+    "isInit": true,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 56,
+    "_y": 88,
+    "_width": 52,
+    "_height": 67,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 553,
+    "sizeGrid": "0,0,0,184",
+    "runtime": "com.game.mainTop.view.MainTopItemMain"
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isPkScene()||MapControl.ins.isMovieBossMap()||MapControl.ins.isDGMap()||MapControl.ins.isHTRMMap()||(this.canCreate?MapControl.ins.isActiveM"
+   ]
+  },
+  {
+   "c": [
+    64,
+    58
+   ],
+   "txt": "二费斗罗/二费斗罗",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_index": 3,
+    "isShow": true,
+    "_visible": true,
+    "_origialX": 110,
+    "time": -1,
+    "looping": false,
+    "canCreate": false,
+    "isInit": true,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 110,
+    "_y": 88,
+    "_width": 52,
+    "_height": 67,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 596,
+    "sizeGrid": "0,0,0,184",
+    "runtime": "com.game.mainTop.view.MainTopItemMain"
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isPkScene()||MapControl.ins.isMovieBossMap()||MapControl.ins.isDGMap()||MapControl.ins.isHTRMMap()||(this.canCreate?MapControl.ins.isActiveM"
+   ]
+  },
+  {
+   "c": [
+    89,
+    58
+   ],
+   "txt": "及爱斗罗/及爱斗罗",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_index": 4,
+    "isShow": true,
+    "_visible": true,
+    "_origialX": 162,
+    "time": -1,
+    "looping": false,
+    "canCreate": false,
+    "isInit": true,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 162,
+    "_y": 88,
+    "_width": 52,
+    "_height": 67,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": true,
+    "_bits": 3,
+    "_displayedInStage": true,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 639,
+    "sizeGrid": "0,0,0,184",
+    "runtime": "com.game.mainTop.view.MainTopItemMain"
+   },
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),MapControl.ins.isPkScene()||MapControl.ins.isMovieBossMap()||MapControl.ins.isDGMap()||MapControl.ins.isHTRMMap()||(this.canCreate?MapControl.ins.isActiveM"
+   ]
+  },
+  {
+   "c": [
+    95,
+    21
+   ],
+   "txt": "增益",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 152,
+    "_y": 28.5,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false
+   },
+   "src": [
+    "function(){(MapControl.ins.isServerFight()||ServerFightModel.ins.reportInfo?ServerFightControl:BuffViewControl).ins.openBuffPanel()}"
+   ]
+  },
+  {
+   "c": [
+    95,
+    21
+   ],
+   "txt": "增益",
+   "nm": "",
+   "sk": "x5_mainview/btn_gray_3.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "x5_mainview/btn_gray_3.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 1.5,
+    "_y": 0,
+    "_width": 0,
+    "_height": 0,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2561,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 640
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "c": [
+    257,
+    55
+   ],
+   "txt": "",
+   "nm": "bg",
+   "sk": "art/res/buttons2/182411.png",
+   "props": {
+    "toggle": false,
+    "_state": 0,
+    "_selected": false,
+    "_skin": "art/res/buttons2/182411.png",
+    "_autoSize": true,
+    "_stateNum": 1,
+    "_stateChanged": false,
+    "isCheckMouseDown": false,
+    "soundId": 439,
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 0,
+    "_y": 0,
+    "_width": 64,
+    "_height": 64,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 513,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "bg",
+    "_destroyed": false,
+    "$_GID": 792
+   },
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&!this._clickHandler.run()||(this._data&&(1==this._data.clickRecord&&(GameMenuType.ins.setClickButton(this._data.id,!0,!0),MainTopControl.ins.send"
+   ]
+  },
+  {
+   "c": [
+    130,
+    27
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "props": {
+    "_disabled": false,
+    "_gray": false,
+    "layoutEnabled": true,
+    "_tfChanged": false,
+    "_x": 246,
+    "_y": 30,
+    "_width": 55,
+    "_height": 52,
+    "_repaint": 0,
+    "_mouseEnableState": 2,
+    "_zOrder": 0,
+    "_renderType": 2048,
+    "_optimizeScrollRect": false,
+    "mouseThrough": false,
+    "autoSize": false,
+    "hitTestPrior": false,
+    "_bits": 2,
+    "_displayedInStage": false,
+    "name": "",
+    "_destroyed": false,
+    "$_GID": 680
+   },
+   "src": [
+    "function(){MapControl.ins.isCrossServerTypeMap()?X5Util.showMsg(Lan.getLan(11823)):(GSoundManager.ins.playSound(439),VipControl.ins.open())}"
+   ]
+  }
+ ]
+}

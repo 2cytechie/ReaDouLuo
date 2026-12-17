@@ -257,6 +257,22 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"daily_run.self_test 异常: {e}")
 
+    # 10) 顶号恢复流程离线自检
+    try:
+        from . import recovery
+        rok, rdetails = recovery.self_test()
+        if not rok:
+            for d in rdetails:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"recovery.self_test 失败: {d}")
+        else:
+            summary.append(f"顶号恢复流程离线自检通过（{len(rdetails)} 项）")
+            if verbose:
+                for d in rdetails:
+                    summary.append("  recovery: " + d)
+    except Exception as e:
+        errors.append(f"recovery.self_test 异常: {e}")
+
     return errors, summary
 
 

@@ -1,0 +1,314 @@
+{
+ "com.game.copy.control.CopyControl": {
+  "static": [],
+  "methods": [
+   "openDoubleTZ:function(e){var t=this;this.saveType=e,ModuleUtil.ins.loadJsByClass(\"sub.copy.view.DoubleT",
+   "closeCopyPanel:function(){this._panel&&Uiutil.isBoxOpen(this._panel)&&this._panel.close(),this._killcityP",
+   "closeBeginView:function(){this._beginLoopView&&Uiutil.isBoxOpen(this._beginLoopView)&&this._beginLoopView",
+   "closeSchoolView:function(){this._copySchoolView&&this._copySchoolView.close()}",
+   "closeInfoEff:function(){}",
+   "closeInfoPanel:function(){this._infoPanel&&this._infoPanel.close()}",
+   "closeTimePanel:function(){this._timeJyPanel&&this._timeJyPanel.isOpen&&this._timeJyPanel.close()}",
+   "closeSytTipPanel:function(){this._sytTipPanel&&this._sytTipPanel.isOpen&&this._sytTipPanel.close()}",
+   "closeRestTimeEff:function(){this._tipsPanel&&this._tipsPanel.isOpen&&this._tipsPanel.onComplete()}",
+   "closeTipsEffect:function(){Laya.timer.once(1e3,this,this.closeTipsEffect1)}",
+   "closeTipsEffect1:function(){this._tipsPanel.showBaoqi1Eff(!1,!1)}",
+   "closeTipsPanel:function(){this._tipsPanel&&this._tipsPanel.close()}",
+   "closeInspirePanel:function(){this._inspireView&&this._inspireView.close()}",
+   "closeNewYearBtnView:function(){this._newYearBtnView&&this._newYearBtnView.close()}",
+   "closeExpPanel:function(){this._expPanel&&this._expPanel.close()}",
+   "closeTTExpPanel:function(){this._ttexpPanel&&this._ttexpPanel.close()}",
+   "closeSkillPanel:function(){this._skillPanel&&this._skillPanel.close()}",
+   "closeJyStartPanel:function(){}",
+   "openJyQuickEndPanel:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.copy.view.CopyJyQuickEndPanel\",Han",
+   "closeJyQuickEndPanel:function(){this._jyQuickEndPanel&&this._jyQuickEndPanel.close()}",
+   "openEndView:function(e){void 0===e&&(e=0),BossControl.ins.isPanelOpen()&&!BossControl.ins.isPanelDoing",
+   "copyEnd:function(){}",
+   "closeAllCopy:function(){this.closeWaveTipPanel(),this.closeInfoPanel(),this.closeTipsPanel(),this.close",
+   "closeWaveTipPanel:function(){this._wavePanel&&this._wavePanel.isOpen&&this._wavePanel.close()}",
+   "closeLoopTime:function(){this._timePanel&&this._timePanel.isOpen&&this._timePanel.close()}",
+   "exitCopy:function(){var e=(CopyModel.ins.curCopyInfo||CopyModel.ins).preMapId;UserObj.ins.playerInf",
+   "exitCopy2:function(){CopyModel.ins.copyEndInfo=null,MainTopControl.ins.hidCityBtn(!0),MainTopControl",
+   "reqCopyJyEnd:function(e){this._protocal.reqCopyJyEnd(e)}"
+  ],
+  "insExit": {
+   "_jyQuickEndPanel": "object"
+  }
+ },
+ "com.game.copy.control.CopyFun": {
+  "static": [],
+  "methods": [
+   "__class:function e(e,t){this._funType=0,this._mapCfg=null,this._group=0,this.onCloseExternalPanel=",
+   "OnBuyTime:function(e){this.onCloseExternalPanel=e;var t,n,e=0,i=0,s=0,o=!1,a=!1;if(101==this._group)",
+   "Close:function(){null!=this.onCloseExternalPanel&&this.onCloseExternalPanel()}"
+  ],
+  "insExit": {}
+ },
+ "com.game.copy.model.CopyCfgObj": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.model.CopyGroup": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.model.CopyInspireCfgObj": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.model.CopyModel": {
+  "static": [],
+  "methods": [
+   "__class:function M(){this.copyEndInfo=null,this.curCopyInfo=null,this.allInfos=null,this.pickInfo=",
+   "updateAddBackTimes:function(e,t){if(this.allInfos){for(var n in this.allInfos.infos)if(parseInt(n)==e){this.a"
+  ],
+  "insExit": {
+   "copyEndInfo": "object",
+   "jyEndTime": "number",
+   "curJyEnd": "object",
+   "copyJyEndTipId": "number",
+   "copyJyEndTipToJewelId": "number"
+  }
+ },
+ "com.game.copy.handler.ResCopyAllMapInfoHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyBuyTimesHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyDetailInfoHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyEndHandler": {
+  "static": [],
+  "methods": [
+   "action:function(){var e=this.message;CopyModel.ins.copyEndInfo=e,UIOperUtil.closePanelByAll(),Map"
+  ],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyInspireHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyJYCurMapHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyJYEliteRankHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyJYMapInfoHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyJyGetReportHandler": {
+  "static": [],
+  "methods": [
+   "action:function(){this.message;ServerFightModel.ins.setEndHandler(Handler.create(this,this.toCopy",
+   "toCopyEnd:function(){var e=UserObj.ins.playerInfo.mapId,e=SmallMapCfgObj.ins.getMapById(e+\"\"),t=Math"
+  ],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyJySweepMapHandler": {
+  "static": [],
+  "methods": [
+   "action:function(){var e=this.message;CopyModel.ins.curJyEnd=e,CopyModel.ins.sweepTimes=e.sweepAll"
+  ],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyPickUpHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResCopyUpdateRoundHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.handler.ResSetDoubleTZResultHandler": {
+  "static": [],
+  "methods": [],
+  "insExit": {}
+ },
+ "com.game.copy.protocol.CopyProtocol": {
+  "static": [],
+  "methods": [
+   "toEvilSquareInspire:function(e,t){var n=new ReqCopySquareInspire;n.type=e,n.mapGroupId=t,this.send(n)}",
+   "toBuyTimes:function(e){var t=new ReqCopyBuyTimes;t.mapGroupId=e,this.send(t)}",
+   "toPickUpReturn:function(){var e=new ReqCopyPickUpReturn;this.send(e)}",
+   "toCopyJYMapInfo:function(e){var t=new ReqCopyJYMapInfo;t.mapId=e,this.send(t)}",
+   "toCopyJYCurMap:function(){var e=new ReqCopyJYCurMap;this.send(e)}",
+   "toCopyJYSweep:function(e,t){var n=new ReqCopyJySweepMap;n.time=e,n.mapGroupId=t,this.send(n)}",
+   "reqCopyJYRank:function(){var e=new ReqCopyJYEliteRank;this.send(e)}",
+   "reqCopyJyReport:function(e){var t=new ReqCopyJyGetReport;t.mapId=e,this.send(t)}",
+   "reqCopyJyEnd:function(e){var t=new ReqCopyJyFightEnd;t.time=e,this.send(t)}",
+   "reqSetDoubleTZ:function(e,t){var n=new ReqSetDouble;n.mapGroup=e,n.isOpen=t,this.send(n)}",
+   "reqEvilExp:function(e){var t=new CM_EvilExp;t.round=e,this.send(t)}",
+   "reqSpringFightExp:function(e){var t=new CM_SpringFestivalFightGetExp;t.round=e,this.send(t)}",
+   "reqEvilRefNext:function(e){void 0===e&&(e=2);var t=new CM_EvilRefNext;t.flag=e,this.send(t)}",
+   "reqCopyPassData:function(){var e=new CM_EvilPassInfo;this.send(e)}",
+   "reqexitMap:function(){var e=new CM_EvilExit;this.send(e)}",
+   "reqSpringFightexitMap:function(){var e=new CM_SpringFestivalFightExit;this.send(e)}"
+  ],
+  "insExit": {}
+ },
+ "killcity.KillCityModel": {
+  "methods": [
+   "hasOwnProperty:function(t,e){return e=e||this,Object.hasOwnProperty.call(e,t)||function t(e,i){return!!Ob",
+   "__class:function e(){this.evilOneMonsterExp=null,this.startFloor=0,this.evilExp=0,this._killCityLe",
+   "resetData:function(){this.currRound=0,this.limitRound=0,this.maxFloor=0,this.evilExp=0,this.startFlo",
+   "_$get_killCityLeftSkillNum:function(){return this._killCityLeftSkillNum}",
+   "_$set_killCityLeftSkillNum:function(e){this._killCityLeftSkillNum=e,KillCityControl.ins.event(\"UpdateKillCitySkillLef"
+  ],
+  "insFns": []
+ },
+ "killcity.KillCityControl": {
+  "methods": [
+   "hasOwnProperty:function(t,e){return e=e||this,Object.hasOwnProperty.call(e,t)||function t(e,i){return!!Ob",
+   "__class:function t(){this.model=null,this._protocal=null,e.call(this),this._protocal=new CopyProto",
+   "__super:function es(){this._events=null}",
+   "reqEvilExp:function(e){0<e&&this._protocal.reqEvilExp(e)}",
+   "reqEvilRefNext:function(e){var t=this;LoginControl.ins.checkConnect(Handler.create(this,function(){t._pro",
+   "reqexitMap:function(){this._protocal.reqexitMap()}"
+  ],
+  "insFns": []
+ },
+ "killcity.MapKillCityCopy": {
+  "methods": [
+   "hasOwnProperty:function(t,e){return e=e||this,Object.hasOwnProperty.call(e,t)||function t(e,i){return!!Ob",
+   "__class:function t(){this.infoPanel=null,this.isRebirthIng=!1,this._wavePanel=null,this._beginLoop",
+   "__super:function t(){this._curMapCfg=null,this._enterTime=NaN,this.isCalcByRole=!1,this.isPlaySoul",
+   "isPlayerControl:function(){return!1}",
+   "needTeammate:function(){return!0}",
+   "canBeBack:function(){return!1}",
+   "onBegin:function(){}",
+   "onBeginStep2:function(){CopyModel.ins.selectIdx=102,MainTopControl.ins.hidCityBtn(!1),FrameworkGlobal.p",
+   "onBeginStep1:function(){}",
+   "onEnd:function(e){BottomBtnControl.ins.showUI(!0),LayerManager.ins.gameScene.isFacusCameraPos=!0",
+   "onDetailInfo:function(e){this.model.recover=e.recover,this.model.maxFloor=e.maxFloor,this.model.startFl",
+   "checkLoadedMap:function(){this.loadMapCount++,2==this.loadMapCount&&(1<this.model.startFloor?this.openSta",
+   "updateRound:function(e){this.model.currRound!=e.currRound&&(this.model.currRound=e.currRound,this.upda",
+   "resServerFightTestReportHandler:function(){this.setRoleDead(),1!=this.model.firstReport&&(this.model.firstReport=!0,MapCon",
+   "moveZhenComplete:function(){ServerFightControl.ins.showCopyPlayerWuhun(Handler.create(this,this.showWuhuanC",
+   "showWuhuanComplete:function(){this.setStartFightCountEvil()}",
+   "setStartFightCountEvil:function(){this.oneSecCount++,2==this.oneSecCount&&this.startRealFight()}",
+   "startRealFight:function(){var e;ServerFightControl.ins.updateRoles(),MainTopControl.ins.isShowTeamInfo(!0",
+   "updateInspireData:function(e){this.model.hpCount=e.hpCount,this.model.damageCount=e.damageCount,1<this.model",
+   "reqEvilRefNext:function(e,t){void 0===t&&(t=1),(e=void 0===e?!0:e)?this.reqRefNext(t):this.model.currRoun",
+   "monsterDeathHandler:function(e){e.isKillCityExpMonster()&&this.model.evilOneMonsterExp&&(this.model.evilExp+=t",
+   "blackMap:function(e){void 0===e&&(e=1),MapControl.ins.needCheckRoleCenter=!1;var t=MapControl.ins.c",
+   "finishOpenView:function(e){Laya.timer.once(600,this,this.reqRefNext,[e=void 0===e?1:e])}",
+   "reqEvilExp:function(e){this.control.reqEvilExp(e)}",
+   "reqRefNext:function(e){void 0===e&&(e=1),this.model.recover=!1,CopyControl.ins.closeLoopTime(),this.m",
+   "reqexitMap:function(){this.control.reqexitMap()}",
+   "waitopenBegin:function(){var e=!0,t=0;this.model.currRound==this.model.startFloor||1==this.model.currRou",
+   "openBeginView:function(t,n){void 0===n&&(n=!0);var i=this,s=this;ModuleUtil.ins.loadJsByClass(\"sub.copy.",
+   "openWaveView:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.copy.view.CopyWaveTipView\",Handler",
+   "getRealReport:function(e){3!=(this.model.nowTime=e)&&1!=e||this.model.needGetNewReport&&(this.control.re",
+   "setRoleDead:function(){var e,t,n=RoleList.ins.roles;for(t in n)(e=n[t]).info&&e.info.isRole()&&e.info.",
+   "openInfoPanel:function(){var t=this,n=this;ModuleUtil.ins.loadJsByClass(\"sub.copy.view.CopyInfoPanel\",Ha",
+   "showInfoView:function(){this.infoPanel.alpha=0;this.infoPanel.x=FrameworkGlobal.viewWidth,Tween.to(this",
+   "updateExp:function(){var e=this.infoPanel;e&&e.isOpen&&1==e.alpha&&0<this.model.evilExp&&this.create",
+   "createSoul:function(e,t,n,i,s){var o;n&&n.parent&&(o=Soul.create(e,t,n,(i+s)%2+1,115,86),n.parent.add",
+   "update:function(){var e,t;this.infoPanel&&this.infoPanel.isOpen&&(this.infoPanel.titleTxt=Lan.get",
+   "getTxt4:function(){var e=\"\",t=RoleList.ins.getRole(UserObj.ins.playerInfo.personId);if(t&&t.info&&",
+   "moveComplete:function(){this.infoPanel.alpha=1,Tween.to(this.infoPanel,{x:FrameworkGlobal.viewWidth-thi",
+   "updateInfoView:function(){this.infoPanel.alpha=1}",
+   "openTipsPanel:function(){var t=this,n=this;ModuleUtil.ins.loadJsByClass(\"sub.copy.view.CopyTipsView\",Han",
+   "showTipView:function(){this._tipsPanel&&(this._tipsPanel.x=(FrameworkGlobal.viewWidth-this._tipsPanel.",
+   "tweenTipViewComplete:function(){this._tipsPanel&&this._tipsPanel.showBaoqi1Eff(!1,!1)}",
+   "openInspireView:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.copy.view.CopyInspireView\",Handler",
+   "openSkillPanel:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.killcity.view.CopyKillCitySkillVie",
+   "openIconView:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.killcity.view.CopyKillCitySkillIco",
+   "closeInspireView:function(){this._inspireView&&this._inspireView.isOpen&&this._inspireView.close()}",
+   "closeSkillView:function(){this._skillView&&this._skillView.isOpen&&this._skillView.close()}",
+   "closeIconView:function(){this._iconView&&this._iconView.isOpen&&this._iconView.close()}",
+   "openEndPanel:function(){var t=this,n=(ServerFightAIControl.ins.stopServerFight(!0),MapControl.ins.needC",
+   "closeHandler:function(){MapControl.ins.backToCity=!0,ServerFightControl.ins.exitMap()}",
+   "closeEndPanel:function(){this._endPanel&&this._endPanel.isOpen&&this._endPanel.close()}",
+   "openRebirthTip:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.killcity.view.CopyVipTip\",Handler.",
+   "closeRebirthTip:function(){this._rebirthTip&&this._rebirthTip.isOpen&&this._rebirthTip.close()}",
+   "closeBeginView:function(){this._beginLoopView&&this._beginLoopView.isOpen&&(this._beginLoopView.setCloseH",
+   "closeWaveView:function(){this._wavePanel&&this._wavePanel.isOpen&&(this._wavePanel.setCloseHandler(null)",
+   "clearTimer:function(){Laya.timer.clear(this,this.showShine),Laya.timer.clear(this,this.dokillAllMonst",
+   "closeTipPanel:function(){this._tipsPanel&&this._tipsPanel.isOpen&&this._tipsPanel.close()}",
+   "closeInfoPanel:function(){this.infoPanel&&this.infoPanel.isOpen&&this.infoPanel.close()}",
+   "closeStartFloorView:function(){this._startFloor&&this._startFloor.isOpen&&this._startFloor.close()}",
+   "openView:function(){this.openWaveView(),this.openInfoPanel(),this.openTipsPanel(),this.openInspireV",
+   "exitFun:function(){var e=new CueParams;e.titleLabel=Lan.getLan(10007),e.str=ServerNoticeCfgObj.ins",
+   "openStartFloorView:function(t){var n=this;ModuleUtil.ins.loadJsByClass(\"sub.killcity.view.CopyStartFloor\",Han",
+   "closeLastFloorView:function(){this._lastFloor&&this._lastFloor.isOpen&&this._lastFloor.close()}",
+   "openLastFloorView:function(){var t=this;ModuleUtil.ins.loadJsByClass(\"sub.killcity.view.CopyLastFloor\",Handl",
+   "updateTipView:function(){this._tipsPanel&&this._tipsPanel.isOpen&&this._tipsPanel.update()}",
+   "checkRebirTh:function(){0<this.model.killCityLeftSkillNum?(Laya.timer.once(1e3,this,this.delayRebirth),",
+   "delayRebirth:function(){for(var e in this.isRebirthIng=!0,ServerFightModel.ins.roleInfos)ServerFightMod",
+   "killAllMonster:function(){this.model.killCityLeftSkillNum--,this.showShineEff(),Laya.timer.once(1500,this",
+   "dokillAllMonster:function(){var e,t,n,i=RoleList.ins.roles;for(e in i)(n=i[e]).info&&n.info.isSFMonster()?(",
+   "nextRound:function(){this.isRebirthIng=!1,this.reqEvilExp(this.model.currRound),this.reqEvilRefNext(",
+   "showShineEff:function(){this.shineCount=0;var e,t,n=RoleList.ins.roles;for(t in n)(e=n[t]).info&&e.info",
+   "showShine:function(){this.shineCount++;var e,t,n,i,s,o,a,r=RoleList.ins.roles;for(e in r)(a=r[e]).in",
+   "onReconnect:function(){ServerFightModel.ins.isEnd&&(this.control.reqEvilRefNext(4),this.control.reqEvi",
+   "doAutoInspire:function(){CopyModel.ins.doAutoInspire(this.model.damageCount)}",
+   "fightEnd:function(){CopyControl.ins.closeLoopTime();var e=KillCityControl.ins.model;this.oneSecCoun"
+  ],
+  "insFns": []
+ },
+ "mapControl": [
+  "leaveMap:function(e,t){if(void 0===t&&(t=-1),!(e<=0||e==t)){var n=SmallMapCfgObj.ins.getMapById(\"\"+e);if(0<e&",
+  "quitOrEnterCity:function(e){(e=void 0===e?!1:e)&&UserObj.ins.getNumOfLevel(ConfigCfgObj.ins.getContenIntById(93501))",
+  "isCopySchool:function(e){return 0!=(e=void 0===e?-1:e)&&!!(e=-1!=e?SmallMapCfgObj.ins.getMapById(\"\"+e):this.curMa",
+  "isCopyKillCity:function(e){return 0!=(e=void 0===e?-1:e)&&!!(e=-1!=e?SmallMapCfgObj.ins.getMapById(\"\"+e):this.curMa",
+  "isCopySpringFight:function(e){return 0!=(e=void 0===e?-1:e)&&!!(e=-1!=e?SmallMapCfgObj.ins.getMapById(\"\"+e):this.curMa",
+  "isBossCopyScene:function(e){return 0!=(e=void 0===e?-1:e)&&!!(e=-1!=e?SmallMapCfgObj.ins.getMapById(\"\"+e):this.curMa",
+  "_$get_backToCity:function(){return this._backToCity}",
+  "_$set_backToCity:function(e){this._backToCity=e}",
+  "_$get_lastCanBackMapId:function(){return this._lastCanBackMapId}"
+ ],
+ "exitNodes": [
+  {
+   "uf": "",
+   "name": "box_friend",
+   "sk": "",
+   "txt": "",
+   "vis": true,
+   "h": "[object Object] M:function(e){GSoundManager.ins.playSound(439),FriendControl.ins.openOrClosePanel(),e.stopPropagation()}",
+   "w": 38,
+   "h2": 44
+  },
+  {
+   "uf": "",
+   "name": "boxAchi",
+   "sk": "",
+   "txt": "",
+   "vis": false,
+   "h": "[object Object] M:function(){var e,t;GSoundManager.ins.playSound(439),UIOperUtil.checkOpen(3007,!1)?(AchieveTaskControl.ins.openOrCloseTaskBox(),(0==SoulRoadControl.nowTime||10<T",
+   "w": 168,
+   "h2": 82
+  },
+  {
+   "uf": "",
+   "name": "bg",
+   "sk": "x5_comp/btn_exit.png",
+   "txt": "",
+   "vis": true,
+   "h": "[object Object],[object Object]",
+   "w": 64,
+   "h2": 64
+  }
+ ]
+}

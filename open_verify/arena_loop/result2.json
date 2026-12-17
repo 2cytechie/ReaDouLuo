@@ -1,0 +1,131 @@
+{
+ "rounds": [
+  {
+   "ok": true,
+   "before": {
+    "leftTimes": 4,
+    "baseTimes": 10,
+    "isMatching": false,
+    "detail": {
+     "currScore": 880,
+     "preScore": 660,
+     "lastGet": 200,
+     "canRewPreRank": true,
+     "winNum": 24,
+     "failNum": 0,
+     "drawNum": 0,
+     "useTime": 6,
+     "buyTime": 0,
+     "useItemTime": 0,
+     "lastTime": {
+      "low": 513442923,
+      "internalHigh": 393
+     },
+     "cDEndTime": {
+      "low": 515350890,
+      "internalHigh": 393
+     },
+     "inCD": false,
+     "finishTime": {
+      "low": 2590470272,
+      "internalHigh": 418
+     },
+     "backTimes": 0,
+     "usebackTimes": 0,
+     "buf": null
+    },
+    "gold": 25829
+   },
+   "after": {
+    "leftTimes": 1,
+    "baseTimes": 10,
+    "isMatching": false,
+    "detail": {
+     "currScore": 1000,
+     "preScore": 660,
+     "lastGet": 200,
+     "canRewPreRank": true,
+     "winNum": 27,
+     "failNum": 0,
+     "drawNum": 0,
+     "useTime": 9,
+     "buyTime": 0,
+     "useItemTime": 0,
+     "lastTime": {
+      "low": 513442923,
+      "internalHigh": 393
+     },
+     "cDEndTime": {
+      "low": 515350890,
+      "internalHigh": 393
+     },
+     "inCD": false,
+     "finishTime": {
+      "low": 2590470272,
+      "internalHigh": 418
+     },
+     "backTimes": 0,
+     "usebackTimes": 0,
+     "buf": null
+    },
+    "gold": 25829
+   },
+   "t": 112
+  }
+ ],
+ "recovery": {
+  "detected": {
+   "present": false,
+   "laya": true,
+   "matched": false
+  },
+  "result": {
+   "recovered": false,
+   "reason": "kick not detected"
+  }
+ },
+ "clicks": [
+  {
+   "round": 2,
+   "c": [
+    137,
+    410
+   ],
+   "label": "3倍匹配"
+  }
+ ],
+ "final": {
+  "leftTimes": 1,
+  "baseTimes": 10,
+  "isMatching": false,
+  "detail": {
+   "currScore": 1000,
+   "preScore": 660,
+   "lastGet": 200,
+   "canRewPreRank": true,
+   "winNum": 27,
+   "failNum": 0,
+   "drawNum": 0,
+   "useTime": 9,
+   "buyTime": 0,
+   "useItemTime": 0,
+   "lastTime": {
+    "low": 513442923,
+    "internalHigh": 393
+   },
+   "cDEndTime": {
+    "low": 515350890,
+    "internalHigh": 393
+   },
+   "inCD": false,
+   "finishTime": {
+    "low": 2590470272,
+    "internalHigh": 418
+   },
+   "backTimes": 0,
+   "usebackTimes": 0,
+   "buf": null
+  },
+  "gold": 25829
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "panels_before": [
+  "X5_SmallChat",
+  "X5_CopyTipsView",
+  "X5_MainBottom",
+  "X5_MainTop",
+  "X5_GameMenu",
+  "X5_FirstPayTopPanel",
+  "X5_MainBuffold",
+  "X5_CopyWaveTipView",
+  "X5_CopyBeginView",
+  "X5_CopyInfoPanel",
+  "X5_CopyInspireView",
+  "X5_CopyKillCitySkillIcon"
+ ],
+ "kill_before": {
+  "gold": {
+   "low": 25799,
+   "internalHigh": 0
+  },
+  "coin": {
+   "low": 3030898946,
+   "internalHigh": 0
+  },
+  "level": 840
+ },
+ "exitcopy_result": true,
+ "kill_after": {
+  "gold": {
+   "low": 25799,
+   "internalHigh": 0
+  },
+  "coin": {
+   "low": 3030898946,
+   "internalHigh": 0
+  },
+  "level": 840
+ },
+ "row": {
+  "found": true,
+  "titleC": [
+   89,
+   288
+  ],
+  "btnC": [
+   207,
+   300
+  ],
+  "rowTexts": [
+   {
+    "t": "学院试炼",
+    "c": [
+     89,
+     288
+    ]
+   },
+   {
+    "t": "次数：",
+    "c": [
+     89,
+     301
+    ]
+   },
+   {
+    "t": "活跃：",
+    "c": [
+     89,
+     316
+    ]
+   },
+   {
+    "t": "0/30",
+    "c": [
+     115,
+     315
+    ]
+   },
+   {
+    "t": "2/2",
+    "c": [
+     114,
+     299
+    ]
+   },
+   {
+    "t": "2/2",
+    "c": [
+     114,
+     299
+    ]
+   },
+   {
+    "t": "前 往",
+    "c": [
+     207,
+     300
+    ]
+   }
+  ]
+ }
+}
