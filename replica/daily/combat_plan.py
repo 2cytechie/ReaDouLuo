@@ -207,6 +207,46 @@ BUILTIN_BATTLE_TASKS_NOT_IN_BOOT = {
 }
 
 
+# 每日必做战斗项的时间窗口条件（入口行不自动点击，仅提供判定函数）
+# 实测：两行均附带提示「斗魂争霸赛期间暂停开放」，即使窗口内也需运行时确认未暂停。
+TIME_WINDOWS = {
+    "学院试炼": {
+        "start": "18:30", "end": "24:00", "source": "每日必做行 开放时段 18:30-24:00",
+        "pause_note": "斗魂争霸赛期间暂停开放",
+        "title_xy": [89, 288], "action_xy": [207, 300], "enabled": False,
+    },
+    "杀戮之都": {
+        "start": "20:00", "end": "21:00", "source": "每日必做行 开放时段 20:00-21:00",
+        "pause_note": "斗魂争霸赛期间暂停开放",
+        "title_xy": [89, 339], "action_xy": [207, 352], "enabled": False,
+    },
+}
+
+
+def _hhmm_to_min(s):
+    h, m = s.split(":")
+    return int(h) * 60 + int(m)
+
+
+def time_window_state(name, now):
+    """判定每日必做战斗项是否在开放时间段内；返回 dict(open/in_window/reason)。"""
+    cfg = TIME_WINDOWS[name]
+    start = _hhmm_to_min(cfg["start"])
+    end = _hhmm_to_min(cfg["end"])
+    cur = now.hour * 60 + now.minute
+    if end == 1440:
+        inside = cur >= start
+    else:
+        inside = start <= cur < end
+    return {
+        "task": name, "in_window": bool(inside), "now": now.strftime("%H:%M"),
+        "start": cfg["start"], "end": cfg["end"],
+        "pause_note": cfg.get("pause_note", ""),
+        "reason": (f"在开放时间 {cfg['start']}-{cfg['end']} 内" if inside
+                   else f"不在开放时间 {cfg['start']}-{cfg['end']} 内"),
+    }
+
+
 def action_names():
     out = []
     for plan in COMBAT_PLANS.values():
@@ -261,4 +301,20 @@ def self_test():
     check(not ungated, f"消费/付费动作均显式标注 gate（缺失 {ungated}）")
     check(len(action_names()) >= 8 and len(BUILTIN_BATTLE_TASKS_NOT_IN_BOOT) == 7,
           "动作/内置未定义任务数量符合预期")
+    # 时间窗口条件：学院试炼 18:30-24:00；杀戮之都 20:00-21:00
+    from datetime import datetime
+    cases = [
+        ("学院试炼", (18, 29), False), ("学院试炼", (18, 30), True),
+        ("学院试炼", (23, 59), True), ("学院试炼", (0, 0), False),
+        ("杀戮之都", (19, 59), False), ("杀戮之都", (20, 0), True),
+        ("杀戮之都", (20, 59), True), ("杀戮之都", (21, 0), False),
+    ]
+    bad_tw = []
+    for nm, (hh, mm), expect in cases:
+        got = time_window_state(nm, datetime(2026, 12, 17, hh, mm))["in_window"]
+        if got != expect:
+            bad_tw.append(f"{nm}@{hh:02d}:{mm:02d}={got}!={expect}")
+    check(not bad_tw, f"时间窗口条件判定正确（学院试炼18:30-24:00/杀戮之都20:00-21:00；异常 {bad_tw}）")
+    check(all(not cfg.get("enabled") for cfg in TIME_WINDOWS.values()),
+          "时间窗口任务均未启用自动点击（enabled=False）")
     return ok, details
