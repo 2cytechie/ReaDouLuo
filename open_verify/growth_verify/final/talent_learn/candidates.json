@@ -1,0 +1,2484 @@
+{
+ "roles": [
+  {
+   "idx": 0,
+   "pid": "36166915651016498",
+   "name": "魂师",
+   "point": 0,
+   "idsLen": 49,
+   "type2Point": {
+    "1": 154,
+    "2": 121,
+    "3": 174
+   },
+   "configs": [
+    {
+     "qId": 97101110,
+     "qSkillId": 971011,
+     "qName": "远程克星",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97101310,
+     "qSkillId": 971013,
+     "qName": "魂力护盾",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97102310,
+     "qSkillId": 971023,
+     "qName": "意气风发",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97104310,
+     "qSkillId": 971043,
+     "qName": "魂力波动",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97103210,
+     "qSkillId": 971032,
+     "qName": "装备大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97102110,
+     "qSkillId": 971021,
+     "qName": "强攻精通",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97104110,
+     "qSkillId": 971041,
+     "qName": "专注",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97106110,
+     "qSkillId": 971061,
+     "qName": "欢欣鼓舞",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97106310,
+     "qSkillId": 971063,
+     "qName": "月华渐盈",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97107310,
+     "qSkillId": 971073,
+     "qName": "灵兔追刃",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97108310,
+     "qSkillId": 971083,
+     "qName": "暗香浮动",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97107110,
+     "qSkillId": 971071,
+     "qName": "气定神闲",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97108110,
+     "qSkillId": 971081,
+     "qName": "月杀缚魂",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97104210,
+     "qSkillId": 971042,
+     "qName": "魂环护体",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97201110,
+     "qSkillId": 972011,
+     "qName": "情丝渡厄",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97201310,
+     "qSkillId": 972013,
+     "qName": "金身承泽",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97202110,
+     "qSkillId": 972021,
+     "qName": "金丝缠骨",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97204310,
+     "qSkillId": 972043,
+     "qName": "怪物猎人",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97204101,
+     "qSkillId": 972041,
+     "qName": "长夜未央",
+     "qClass": 2,
+     "qLevel": 1,
+     "qMaxLevel": 1,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97203210,
+     "qSkillId": 972032,
+     "qName": "星级之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97204210,
+     "qSkillId": 972042,
+     "qName": "魂环之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97205110,
+     "qSkillId": 972051,
+     "qName": "九天踏月",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97206110,
+     "qSkillId": 972061,
+     "qName": "月签偶得",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97206303,
+     "qSkillId": 972063,
+     "qName": "影刃双至",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97207310,
+     "qSkillId": 972073,
+     "qName": "金丝回绞",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97207103,
+     "qSkillId": 972071,
+     "qName": "归本还灵",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97208310,
+     "qSkillId": 972083,
+     "qName": "月华再临",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97301110,
+     "qSkillId": 973011,
+     "qName": "魂力威压",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97301204,
+     "qSkillId": 973012,
+     "qName": "浴血奋战",
+     "qClass": 3,
+     "qLevel": 4,
+     "qMaxLevel": 10,
+     "qualityLv": 3,
+     "part": 2
+    },
+    {
+     "qId": 97301310,
+     "qSkillId": 973013,
+     "qName": "生命之护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97302310,
+     "qSkillId": 973023,
+     "qName": "怪物猎人",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97302110,
+     "qSkillId": 973021,
+     "qName": "防御强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97304310,
+     "qSkillId": 973043,
+     "qName": "启迪",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97303210,
+     "qSkillId": 973032,
+     "qName": "蛛矛庇护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97304110,
+     "qSkillId": 973041,
+     "qName": "防具精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97305310,
+     "qSkillId": 973053,
+     "qName": "屠戮之心",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97305110,
+     "qSkillId": 973051,
+     "qName": "生命强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97306310,
+     "qSkillId": 973063,
+     "qName": "神装加持",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97306110,
+     "qSkillId": 973061,
+     "qName": "神装护体",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97307310,
+     "qSkillId": 973073,
+     "qName": "神装祝福",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97307110,
+     "qSkillId": 973071,
+     "qName": "全副武装",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97308310,
+     "qSkillId": 973083,
+     "qName": "征服者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97308110,
+     "qSkillId": 973081,
+     "qName": "守护者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97304210,
+     "qSkillId": 973042,
+     "qName": "饰品精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97305210,
+     "qSkillId": 973052,
+     "qName": "蛛矛掌控",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97101204,
+     "qSkillId": 971012,
+     "qName": "魔戒之力",
+     "qClass": 1,
+     "qLevel": 4,
+     "qMaxLevel": 10,
+     "qualityLv": 3,
+     "part": 3
+    },
+    {
+     "qId": 97105210,
+     "qSkillId": 971052,
+     "qName": "魂骨大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97202310,
+     "qSkillId": 972023,
+     "qName": "一气还元",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 97205304,
+     "qSkillId": 972053,
+     "qName": "双生灵刃",
+     "qClass": 2,
+     "qLevel": 4,
+     "qMaxLevel": 5,
+     "qualityLv": 0,
+     "part": 0
+    }
+   ]
+  },
+  {
+   "idx": 1,
+   "pid": "36166915651016776",
+   "name": "魂师2",
+   "point": 3,
+   "idsLen": 48,
+   "type2Point": {
+    "1": 154,
+    "2": 142,
+    "3": 150
+   },
+   "configs": [
+    {
+     "qId": 75201110,
+     "qSkillId": 752011,
+     "qName": "天生地养",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75201310,
+     "qSkillId": 752013,
+     "qName": "四方为战",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75204310,
+     "qSkillId": 752043,
+     "qName": "怪物猎人",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75204101,
+     "qSkillId": 752041,
+     "qName": "本我真兽",
+     "qClass": 2,
+     "qLevel": 1,
+     "qMaxLevel": 1,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75205305,
+     "qSkillId": 752053,
+     "qName": "与子同袍",
+     "qClass": 2,
+     "qLevel": 5,
+     "qMaxLevel": 5,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75205110,
+     "qSkillId": 752051,
+     "qName": "野兽战意",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75206303,
+     "qSkillId": 752063,
+     "qName": "真我黯甲",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75206103,
+     "qSkillId": 752061,
+     "qName": "古代血脉",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75207310,
+     "qSkillId": 752073,
+     "qName": "狂兽出笼",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75207110,
+     "qSkillId": 752071,
+     "qName": "首领之佑",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75208310,
+     "qSkillId": 752083,
+     "qName": "川灵炼气",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75208110,
+     "qSkillId": 752081,
+     "qName": "魔音贯耳",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75301310,
+     "qSkillId": 753013,
+     "qName": "生命之护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75302310,
+     "qSkillId": 753023,
+     "qName": "怪物猎人",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75304310,
+     "qSkillId": 753043,
+     "qName": "启迪",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75301110,
+     "qSkillId": 753011,
+     "qName": "魂力威压",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75302110,
+     "qSkillId": 753021,
+     "qName": "防御强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75304110,
+     "qSkillId": 753041,
+     "qName": "防具精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75101110,
+     "qSkillId": 751011,
+     "qName": "远程抵抗",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75102110,
+     "qSkillId": 751021,
+     "qName": "巨兽血统",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75101310,
+     "qSkillId": 751013,
+     "qName": "魂力护盾",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75104110,
+     "qSkillId": 751041,
+     "qName": "坚韧",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75305310,
+     "qSkillId": 753053,
+     "qName": "屠戮之心",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75305110,
+     "qSkillId": 753051,
+     "qName": "生命强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75306310,
+     "qSkillId": 753063,
+     "qName": "神装加持",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75306110,
+     "qSkillId": 753061,
+     "qName": "神装护体",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75307110,
+     "qSkillId": 753071,
+     "qName": "全副武装",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75307310,
+     "qSkillId": 753073,
+     "qName": "神装祝福",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75308310,
+     "qSkillId": 753083,
+     "qName": "征服者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75308110,
+     "qSkillId": 753081,
+     "qName": "守护者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75102310,
+     "qSkillId": 751023,
+     "qName": "意气风发",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75104310,
+     "qSkillId": 751043,
+     "qName": "魂力波动",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75106110,
+     "qSkillId": 751061,
+     "qName": "欢欣鼓舞",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75106310,
+     "qSkillId": 751063,
+     "qName": "斥力排放",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75107310,
+     "qSkillId": 751073,
+     "qName": "严阵以待",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75108310,
+     "qSkillId": 751083,
+     "qName": "踏山震岳",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75107110,
+     "qSkillId": 751071,
+     "qName": "气定神闲",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75108110,
+     "qSkillId": 751081,
+     "qName": "野性解放",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75103210,
+     "qSkillId": 751032,
+     "qName": "装备大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75104210,
+     "qSkillId": 751042,
+     "qName": "魂环护体",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75203210,
+     "qSkillId": 752032,
+     "qName": "星级之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75204210,
+     "qSkillId": 752042,
+     "qName": "魂环之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75303210,
+     "qSkillId": 753032,
+     "qName": "蛛矛庇护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75101204,
+     "qSkillId": 751012,
+     "qName": "魔戒之力",
+     "qClass": 1,
+     "qLevel": 4,
+     "qMaxLevel": 10,
+     "qualityLv": 3,
+     "part": 3
+    },
+    {
+     "qId": 75105210,
+     "qSkillId": 751052,
+     "qName": "魂骨大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75202110,
+     "qSkillId": 752021,
+     "qName": "双层板甲",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75202310,
+     "qSkillId": 752023,
+     "qName": "勇往直前",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 75205210,
+     "qSkillId": 752052,
+     "qName": "海神之威",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    }
+   ]
+  },
+  {
+   "idx": 2,
+   "pid": "36166915651375564",
+   "name": "魂师3",
+   "point": 3,
+   "idsLen": 48,
+   "type2Point": {
+    "1": 154,
+    "2": 132,
+    "3": 160
+   },
+   "configs": [
+    {
+     "qId": 94301110,
+     "qSkillId": 943011,
+     "qName": "魂力威压",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94301310,
+     "qSkillId": 943013,
+     "qName": "生命之护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94302310,
+     "qSkillId": 943023,
+     "qName": "怪物猎人",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94304310,
+     "qSkillId": 943043,
+     "qName": "启迪",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94302110,
+     "qSkillId": 943021,
+     "qName": "防御强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94304110,
+     "qSkillId": 943041,
+     "qName": "防具精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94303210,
+     "qSkillId": 943032,
+     "qName": "蛛矛庇护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94304210,
+     "qSkillId": 943042,
+     "qName": "饰品精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94305310,
+     "qSkillId": 943053,
+     "qName": "屠戮之心",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94306310,
+     "qSkillId": 943063,
+     "qName": "神装加持",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94305110,
+     "qSkillId": 943051,
+     "qName": "生命强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94307310,
+     "qSkillId": 943073,
+     "qName": "神装祝福",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94308310,
+     "qSkillId": 943083,
+     "qName": "征服者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94306110,
+     "qSkillId": 943061,
+     "qName": "神装护体",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94307110,
+     "qSkillId": 943071,
+     "qName": "全副武装",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94308110,
+     "qSkillId": 943081,
+     "qName": "守护者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94201110,
+     "qSkillId": 942011,
+     "qName": "结魄锁心",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94202110,
+     "qSkillId": 942021,
+     "qName": "黯日破芒",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94204310,
+     "qSkillId": 942043,
+     "qName": "怪物猎人",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94204101,
+     "qSkillId": 942041,
+     "qName": "虚无之翼",
+     "qClass": 2,
+     "qLevel": 1,
+     "qMaxLevel": 1,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94203210,
+     "qSkillId": 942032,
+     "qName": "星级之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94204210,
+     "qSkillId": 942042,
+     "qName": "魂环之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94205110,
+     "qSkillId": 942051,
+     "qName": "终焉审判",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94206303,
+     "qSkillId": 942063,
+     "qName": "暗影疗愈",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94207310,
+     "qSkillId": 942073,
+     "qName": "黯日濯身",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94206110,
+     "qSkillId": 942061,
+     "qName": "堕神之魄",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94207103,
+     "qSkillId": 942071,
+     "qName": "黯翼回天",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94208310,
+     "qSkillId": 942083,
+     "qName": "暗夜裁决",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94101110,
+     "qSkillId": 941011,
+     "qName": "近战克星",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94101310,
+     "qSkillId": 941013,
+     "qName": "魂力护盾",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94102310,
+     "qSkillId": 941023,
+     "qName": "意气风发",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94102110,
+     "qSkillId": 941021,
+     "qName": "强攻精通",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94104310,
+     "qSkillId": 941043,
+     "qName": "魂力波动",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94104110,
+     "qSkillId": 941041,
+     "qName": "专注",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94106310,
+     "qSkillId": 941063,
+     "qName": "汲魂之斥",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94106110,
+     "qSkillId": 941061,
+     "qName": "欢欣鼓舞",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94107310,
+     "qSkillId": 941073,
+     "qName": "噬魂夺魄",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94107110,
+     "qSkillId": 941071,
+     "qName": "气定神闲",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94108310,
+     "qSkillId": 941083,
+     "qName": "逆生回魂",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94108110,
+     "qSkillId": 941081,
+     "qName": "黯翼觉醒",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94103210,
+     "qSkillId": 941032,
+     "qName": "装备大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94104210,
+     "qSkillId": 941042,
+     "qName": "魂环护体",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94101204,
+     "qSkillId": 941012,
+     "qName": "魔戒之力",
+     "qClass": 1,
+     "qLevel": 4,
+     "qMaxLevel": 10,
+     "qualityLv": 3,
+     "part": 3
+    },
+    {
+     "qId": 94105210,
+     "qSkillId": 941052,
+     "qName": "魂骨大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94201310,
+     "qSkillId": 942013,
+     "qName": "深渊星芒",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94202310,
+     "qSkillId": 942023,
+     "qName": "黯灭鸦羽",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94205210,
+     "qSkillId": 942052,
+     "qName": "海神之威",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 94205305,
+     "qSkillId": 942053,
+     "qName": "千载幽咽",
+     "qClass": 2,
+     "qLevel": 5,
+     "qMaxLevel": 5,
+     "qualityLv": 0,
+     "part": 0
+    }
+   ]
+  },
+  {
+   "idx": 3,
+   "pid": "36166990814503241",
+   "name": "魂师4",
+   "point": 4,
+   "idsLen": 49,
+   "type2Point": {
+    "1": 155,
+    "2": 129,
+    "3": 161
+   },
+   "configs": [
+    {
+     "qId": 88101110,
+     "qSkillId": 881011,
+     "qName": "近战克星",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88101310,
+     "qSkillId": 881013,
+     "qName": "魂力护盾",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88102310,
+     "qSkillId": 881023,
+     "qName": "意气风发",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88102110,
+     "qSkillId": 881021,
+     "qName": "强攻精通",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88104310,
+     "qSkillId": 881043,
+     "qName": "魂力波动",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88104110,
+     "qSkillId": 881041,
+     "qName": "专注",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88106310,
+     "qSkillId": 881063,
+     "qName": "魂灵共情",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88106110,
+     "qSkillId": 881061,
+     "qName": "欢欣鼓舞",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88107301,
+     "qSkillId": 881073,
+     "qName": "情绪爆发",
+     "qClass": 1,
+     "qLevel": 1,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88107310,
+     "qSkillId": 881073,
+     "qName": "情绪爆发",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88107110,
+     "qSkillId": 881071,
+     "qName": "气定神闲",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88108310,
+     "qSkillId": 881083,
+     "qName": "情绪封神",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88108110,
+     "qSkillId": 881081,
+     "qName": "灵魂共鸣",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88103210,
+     "qSkillId": 881032,
+     "qName": "装备大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88104210,
+     "qSkillId": 881042,
+     "qName": "魂环护体",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88201110,
+     "qSkillId": 882011,
+     "qName": "碧蝎破冰",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88201303,
+     "qSkillId": 882013,
+     "qName": "玄草融冰",
+     "qClass": 2,
+     "qLevel": 3,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88202310,
+     "qSkillId": 882023,
+     "qName": "律动之殇",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88202110,
+     "qSkillId": 882021,
+     "qName": "超能增幅",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88204310,
+     "qSkillId": 882043,
+     "qName": "怪物猎人",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88204111,
+     "qSkillId": 882041,
+     "qName": "命运律动",
+     "qClass": 2,
+     "qLevel": 1,
+     "qMaxLevel": 1,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88205110,
+     "qSkillId": 882051,
+     "qName": "无双战神",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88206310,
+     "qSkillId": 882063,
+     "qName": "多重增幅",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88206110,
+     "qSkillId": 882061,
+     "qName": "双倍共鸣",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88207310,
+     "qSkillId": 882073,
+     "qName": "控魂之法",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88207110,
+     "qSkillId": 882071,
+     "qName": "灵魂再生",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88208310,
+     "qSkillId": 882083,
+     "qName": "冰极战神",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88203210,
+     "qSkillId": 882032,
+     "qName": "星级之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88204210,
+     "qSkillId": 882042,
+     "qName": "魂环之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88301110,
+     "qSkillId": 883011,
+     "qName": "魂力威压",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88301310,
+     "qSkillId": 883013,
+     "qName": "生命之护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88302310,
+     "qSkillId": 883023,
+     "qName": "怪物猎人",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88302110,
+     "qSkillId": 883021,
+     "qName": "防御强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88304310,
+     "qSkillId": 883043,
+     "qName": "启迪",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88304110,
+     "qSkillId": 883041,
+     "qName": "防具精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88303210,
+     "qSkillId": 883032,
+     "qName": "蛛矛庇护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88304210,
+     "qSkillId": 883042,
+     "qName": "饰品精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88305110,
+     "qSkillId": 883051,
+     "qName": "生命强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88305310,
+     "qSkillId": 883053,
+     "qName": "屠戮之心",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88306310,
+     "qSkillId": 883063,
+     "qName": "神装加持",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88306110,
+     "qSkillId": 883061,
+     "qName": "神装护体",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88307310,
+     "qSkillId": 883073,
+     "qName": "神装祝福",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88307110,
+     "qSkillId": 883071,
+     "qName": "全副武装",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88308310,
+     "qSkillId": 883083,
+     "qName": "征服者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88308110,
+     "qSkillId": 883081,
+     "qName": "守护者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88301201,
+     "qSkillId": 883012,
+     "qName": "浴血奋战",
+     "qClass": 3,
+     "qLevel": 1,
+     "qMaxLevel": 10,
+     "qualityLv": 1,
+     "part": 2
+    },
+    {
+     "qId": 88101204,
+     "qSkillId": 881012,
+     "qName": "魔戒之力",
+     "qClass": 1,
+     "qLevel": 4,
+     "qMaxLevel": 10,
+     "qualityLv": 3,
+     "part": 3
+    },
+    {
+     "qId": 88105210,
+     "qSkillId": 881052,
+     "qName": "魂骨大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 88205305,
+     "qSkillId": 882053,
+     "qName": "风雪漫天",
+     "qClass": 2,
+     "qLevel": 5,
+     "qMaxLevel": 5,
+     "qualityLv": 0,
+     "part": 0
+    }
+   ]
+  },
+  {
+   "idx": 4,
+   "pid": "36166990814513241",
+   "name": "魂师5",
+   "point": 2,
+   "idsLen": 47,
+   "type2Point": {
+    "1": 151,
+    "2": 136,
+    "3": 160
+   },
+   "configs": [
+    {
+     "qId": 20301310,
+     "qSkillId": 203013,
+     "qName": "生命之护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20302310,
+     "qSkillId": 203023,
+     "qName": "怪物猎人",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20304310,
+     "qSkillId": 203043,
+     "qName": "启迪",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20201110,
+     "qSkillId": 202011,
+     "qName": "蛛丝掠敌",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20202310,
+     "qSkillId": 202023,
+     "qName": "血脉贯通",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20204310,
+     "qSkillId": 202043,
+     "qName": "怪物猎人",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20204101,
+     "qSkillId": 202041,
+     "qName": "蛛魂庇佑",
+     "qClass": 2,
+     "qLevel": 1,
+     "qMaxLevel": 1,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20205110,
+     "qSkillId": 202051,
+     "qName": "异形伤口",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20205305,
+     "qSkillId": 202053,
+     "qName": "魔蛛千刃",
+     "qClass": 2,
+     "qLevel": 5,
+     "qMaxLevel": 5,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20206310,
+     "qSkillId": 202063,
+     "qName": "魔蛛噬魂",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20208110,
+     "qSkillId": 202081,
+     "qName": "狩猎本能",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20207110,
+     "qSkillId": 202071,
+     "qName": "致命创伤",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20101110,
+     "qSkillId": 201011,
+     "qName": "死亡之爪",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20102110,
+     "qSkillId": 201021,
+     "qName": "魔蛛之握",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20104110,
+     "qSkillId": 201041,
+     "qName": "专注",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20106110,
+     "qSkillId": 201061,
+     "qName": "欢欣鼓舞",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20305310,
+     "qSkillId": 203053,
+     "qName": "屠戮之心",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20301110,
+     "qSkillId": 203011,
+     "qName": "魂力威压",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20302110,
+     "qSkillId": 203021,
+     "qName": "防御强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20304110,
+     "qSkillId": 203041,
+     "qName": "防具精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20303210,
+     "qSkillId": 203032,
+     "qName": "蛛矛庇护",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20304210,
+     "qSkillId": 203042,
+     "qName": "饰品精通",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20306310,
+     "qSkillId": 203063,
+     "qName": "神装加持",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20305110,
+     "qSkillId": 203051,
+     "qName": "生命强化",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20306110,
+     "qSkillId": 203061,
+     "qName": "神装护体",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20307310,
+     "qSkillId": 203073,
+     "qName": "神装祝福",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20308310,
+     "qSkillId": 203083,
+     "qName": "征服者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20307110,
+     "qSkillId": 203071,
+     "qName": "全副武装",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20308110,
+     "qSkillId": 203081,
+     "qName": "守护者",
+     "qClass": 3,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20102310,
+     "qSkillId": 201023,
+     "qName": "意气风发",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20104310,
+     "qSkillId": 201043,
+     "qName": "魂力波动",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20106310,
+     "qSkillId": 201063,
+     "qName": "邪意沸腾",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20107310,
+     "qSkillId": 201073,
+     "qName": "魔蛛索命",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20107110,
+     "qSkillId": 201071,
+     "qName": "气定神闲",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20108310,
+     "qSkillId": 201083,
+     "qName": "邪意护体",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20108110,
+     "qSkillId": 201081,
+     "qName": "蛛魂侵蚀",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20103210,
+     "qSkillId": 201032,
+     "qName": "装备大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20104210,
+     "qSkillId": 201042,
+     "qName": "魂环护体",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20203210,
+     "qSkillId": 202032,
+     "qName": "星级之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20204210,
+     "qSkillId": 202042,
+     "qName": "魂环之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20101201,
+     "qSkillId": 201012,
+     "qName": "魔戒之力",
+     "qClass": 1,
+     "qLevel": 1,
+     "qMaxLevel": 10,
+     "qualityLv": 1,
+     "part": 3
+    },
+    {
+     "qId": 20101310,
+     "qSkillId": 201013,
+     "qName": "魂力护盾",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20105210,
+     "qSkillId": 201052,
+     "qName": "魂骨大师",
+     "qClass": 1,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20201310,
+     "qSkillId": 202013,
+     "qName": "空间之力",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20202110,
+     "qSkillId": 202021,
+     "qName": "致命毒牙",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20205210,
+     "qSkillId": 202052,
+     "qName": "海神之威",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    },
+    {
+     "qId": 20206110,
+     "qSkillId": 202061,
+     "qName": "无影铠甲",
+     "qClass": 2,
+     "qLevel": 10,
+     "qMaxLevel": 10,
+     "qualityLv": 0,
+     "part": 0
+    }
+   ]
+  }
+ ]
+}

@@ -289,6 +289,22 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"cleanup.self_test 异常: {e}")
 
+    # 12) 装备/养成链受控单步离线自检
+    try:
+        from . import growth
+        g_ok, g_details = growth.self_test()
+        if not g_ok:
+            for d in g_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"growth.self_test 失败: {d}")
+        else:
+            summary.append(f"装备/养成链受控单步离线自检通过（{len(g_details)} 项）")
+            if verbose:
+                for d in g_details:
+                    summary.append("  growth: " + d)
+    except Exception as e:
+        errors.append(f"growth.self_test 异常: {e}")
+
     return errors, summary
 
 

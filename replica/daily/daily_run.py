@@ -35,6 +35,12 @@ DEFAULT_SEQUENCE = [
     "hunyin_decompose",
     "ring_enhance",
     "backpack_cleanup",
+    "equip_onekey_wear",
+    "suit_upgrade",
+    "suit_enhance",
+    "artifact_enhance",
+    "affinity_up",
+    "talent_learn",
     "resource_recover",
 ]
 
@@ -148,6 +154,79 @@ STEP_DEFS = {
             "出售装备空列表记录 no_items；出售道具先勾选低价值项并核对预计获得，再一键出售",
             "使用/开箱先核对数量并设为 1，再核对道具数量 -1 与产物/货币变化；入库核对背包数量 -1",
             "异常/无法定位项记录 absent 或中止，不盲点",
+        ],
+    },
+    "equip_onekey_wear": {
+        "label": "装备一键穿戴 → 角色装备页 → 一键穿戴 1 次（前后对比战力/属性，确认无消耗）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "主界面 equipment(156,499) → 角色面板 → 装备页签 X5_RoleEquip",
+            "读战力(_fightPower)/属性(_attribute)/资源/背包；点击「一键穿戴」一次",
+            "校验资源(钻石/金币/魂币)与背包无消耗；战力/属性/装备变化则记为 executed，无更优装备记为 unchanged",
+        ],
+    },
+    "suit_upgrade": {
+        "label": "套装升级 → 更多/必备养成/锻造 → 套装页 → 升阶 1 次（仅套装石材料）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "更多(197,500) → 必备养成(66,460) → 装备强化(27,292) → suit_turn(232,462) → X5_SuitPanel",
+            "读 SuitModel.getUpConsume 与 X5_SuitPartTipPanel【升阶需要】；拒绝钻石/付费/拆解",
+            "点击「升 阶」1 次（如有确认面板再确认 1 次），校验 suitLevel +1、材料减少、钻石/金币未变",
+        ],
+    },
+    "suit_enhance": {
+        "label": "强化套装 → X5_SuitPanel 强化套装页 → 升阶 1 次（仅套装石/强化套装石）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "X5_SuitPanel 点击「强化套装」页签(195,403) → 套装位 → X5_SuitPartTipPanel",
+            "读 getUpConsume(plus=true) 与 tips 消耗；仅当全部为材料且足够才点击",
+            "校验 suitLevel2 +1/强化评分变化、材料减少、钻石/金币未变",
+        ],
+    },
+    "artifact_enhance": {
+        "label": "魂导器强化 → 读 ArtifactModel 状态与消耗（无数据/未校准时只记录不点击）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "读 ArtifactModel.artifactData/bagData 与资源；无魂导器数据时记录 absent 且不点击",
+            "有数据但强化消耗/按钮未实机校准时 gated_ui_uncalibrated，不盲点",
+            "任何钻石/付费强化路径拒绝",
+        ],
+    },
+    "affinity_up": {
+        "label": "魂环亲和 → 武魂/魂环亲和页 → 读亲和度与注入消耗（已满级只记录不点击）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "武魂(75,499) → 拖动页签栏 → hunhuan_affinity → X5_HunHuanAffinityPanel",
+            "读 HunHuanAffinityModel 全孔位 level 与面板注入消耗文案",
+            "全部 Lv.50/MAX 时记 already_max 不点击；未满但动作未校准时 skipped_unverified",
+        ],
+    },
+    "talent_learn": {
+        "label": "天赋学习 → 更多/天赋 → 选可升级天赋 → tips「升级」1 次（消耗免费天赋点）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "更多(197,500) → 必备养成(66,460) → 天赋(81,334) → X5_GeniusSkillPanel",
+            "选天赋点>0 的角色与 lv<max 且无品质上限的天赋；点击天赋打开 tips",
+            "校验 tips 无禁词且未达品质上限后点击「升 级」1 次（绝不点一键满级）",
+            "校验天赋点 -1、对应系投入 +1、天赋列表/等级变化",
         ],
     },
     # 可选 gated 目录项（未实机验证；不在默认序列；仅只读探测，不执行消耗）
@@ -754,6 +833,61 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["backpack_cleanup"] = step_backpack_cleanup
 
+    def _map_growth(r):
+        st = r.get("status")
+        ok = bool(r.get("ok"))
+        if ok and st == "executed":
+            status = "success"
+        elif ok:
+            status = st or "skipped"
+        else:
+            status = "failed"
+        return {"ok": ok, "status": status, "reason": r.get("reason", ""), "detail": r}
+
+    async def _run_growth(sid, fn):
+        from . import growth
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        r = await fn(page, ts, d, log=log, dry_run=False)
+        return _map_growth(r)
+
+    async def step_equip_onekey_wear(sid):
+        from . import growth
+        return await _run_growth(sid, growth.equip_onekey_wear_once)
+
+    executors["equip_onekey_wear"] = step_equip_onekey_wear
+
+    async def step_suit_upgrade(sid):
+        from . import growth
+        return await _run_growth(sid, lambda page, ts, d, log=None, dry_run=False: growth.suit_action_once(page, ts, d, log=log, plus=False, dry_run=dry_run))
+
+    executors["suit_upgrade"] = step_suit_upgrade
+
+    async def step_suit_enhance(sid):
+        from . import growth
+        return await _run_growth(sid, lambda page, ts, d, log=None, dry_run=False: growth.suit_action_once(page, ts, d, log=log, plus=True, dry_run=dry_run))
+
+    executors["suit_enhance"] = step_suit_enhance
+
+    async def step_artifact_enhance(sid):
+        from . import growth
+        return await _run_growth(sid, growth.artifact_enhance_once)
+
+    executors["artifact_enhance"] = step_artifact_enhance
+
+    async def step_affinity_up(sid):
+        from . import growth
+        return await _run_growth(sid, growth.affinity_up_once)
+
+    executors["affinity_up"] = step_affinity_up
+
+    async def step_talent_learn(sid):
+        from . import growth
+        return await _run_growth(sid, growth.talent_learn_once)
+
+    executors["talent_learn"] = step_talent_learn
+
     async def step_gated_catalog(sid):
         from .config import load_config
         cfg = load_config() or {}
@@ -927,7 +1061,9 @@ def self_test():
     # 1) 默认顺序
     expected = ["entry", "clear_popups", "daily_login", "hunshou", "texun", "worldboss",
                 "sign", "mail", "active_chests", "activity_tabs",
-                "hunyin_decompose", "ring_enhance", "backpack_cleanup", "resource_recover"]
+                "hunyin_decompose", "ring_enhance", "backpack_cleanup",
+                "equip_onekey_wear", "suit_upgrade", "suit_enhance",
+                "artifact_enhance", "affinity_up", "talent_learn", "resource_recover"]
     check(select_steps() == expected, "默认步骤顺序与要求一致")
     check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
           "ring_enhance 已实机验证并接入默认序列")
@@ -935,6 +1071,11 @@ def self_test():
           "hunyin_decompose 已实机验证并接入默认序列")
     check(STEP_DEFS["backpack_cleanup"]["verified"] and not STEP_DEFS["backpack_cleanup"]["gated"],
           "backpack_cleanup 已实机验证并接入默认序列")
+    new_growth = ["equip_onekey_wear", "suit_upgrade", "suit_enhance",
+                  "artifact_enhance", "affinity_up", "talent_learn"]
+    check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
+              for s in new_growth),
+          "装备/养成链 6 步已注册并接入默认序列（带前置校验）")
     check(STEP_DEFS["role_up"]["gated"] and not STEP_DEFS["role_up"]["verified"]
           and STEP_DEFS["equip_enhance"]["gated"] and not STEP_DEFS["equip_enhance"]["verified"],
           "role_up / equip_enhance 仅注册为 gated 未验证目录项")
