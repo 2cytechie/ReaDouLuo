@@ -1,0 +1,1150 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_NeutralBossPage"
+ ],
+ "texts": [
+  {
+   "t": "00:58:00",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "00:58:00",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "魂环掉落",
+   "c": [
+    137,
+    212
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?"
+  },
+  {
+   "t": "物品掉落",
+   "c": [
+    137,
+    278
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?"
+  },
+  {
+   "t": "进 入",
+   "c": [
+    137,
+    359
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/btnEnter/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    70
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    70
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    70
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    70
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?"
+  },
+  {
+   "t": "01:23:39",
+   "c": [
+    46,
+    76
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?"
+  },
+  {
+   "t": "01:23:39",
+   "c": [
+    46,
+    76
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    40
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    40
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    39
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    39
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    129
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    129
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    129
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    129
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?"
+  },
+  {
+   "t": "00:26:07",
+   "c": [
+    46,
+    135
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?"
+  },
+  {
+   "t": "00:26:07",
+   "c": [
+    46,
+    135
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    99
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    99
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    98
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    98
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    188
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    188
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    188
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    188
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?"
+  },
+  {
+   "t": "01:23:39",
+   "c": [
+    46,
+    195
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?"
+  },
+  {
+   "t": "01:23:39",
+   "c": [
+    46,
+    195
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    158
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    158
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    157
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    157
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?/?"
+  },
+  {
+   "t": "2/2",
+   "c": [
+    93,
+    62
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?"
+  },
+  {
+   "t": "2/2",
+   "c": [
+    93,
+    62
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?"
+  },
+  {
+   "t": "每天05：00清零一次疲劳值",
+   "c": [
+    167,
+    63
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?"
+  },
+  {
+   "t": "每天05：00清零一次疲劳值",
+   "c": [
+    167,
+    63
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?"
+  },
+  {
+   "t": "疲劳值：",
+   "c": [
+    58,
+    62
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?"
+  },
+  {
+   "t": "疲劳值：",
+   "c": [
+    58,
+    62
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?"
+  },
+  {
+   "t": "目前挑战",
+   "c": [
+    35,
+    416
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?"
+  },
+  {
+   "t": "1200年",
+   "c": [
+    35,
+    416
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?"
+  },
+  {
+   "t": "及以上的魂兽，最终归属者发放宗门宝箱",
+   "c": [
+    35,
+    416
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?"
+  },
+  {
+   "t": "丛林猛兽",
+   "c": [
+    68,
+    398
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/5/smallBox/nameLab"
+  },
+  {
+   "t": "丛林猛兽",
+   "c": [
+    68,
+    398
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/5/smallBox/nameLab/?"
+  },
+  {
+   "t": "洪荒异兽",
+   "c": [
+    146,
+    398
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/4/smallBox/nameLab"
+  },
+  {
+   "t": "洪荒异兽",
+   "c": [
+    146,
+    398
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/4/smallBox/nameLab/?"
+  },
+  {
+   "t": "上古神兽",
+   "c": [
+    223,
+    398
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/3/smallBox/nameLab"
+  },
+  {
+   "t": "上古神兽",
+   "c": [
+    223,
+    398
+   ],
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/3/smallBox/nameLab/?"
+  },
+  {
+   "t": "白甜",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?/?"
+  },
+  {
+   "t": "成功将",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "第三角色",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "，激活",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "1",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "件",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "公主小舞皮肤",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "！",
+   "c": [
+    41,
+    15
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlay",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?",
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.cm_onHookGainReward()"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curB"
+   ]
+  },
+  {
+   "c": [
+    137,
+    359
+   ],
+   "txt": "",
+   "nm": "btnEnter",
+   "sk": "x5_comp/gamebutton_gray.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/btnEnter",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){var t;pm.ins.checkMapCondition(this._mapCfg,!0)&&(S.ins.isActiveMap()?(t=oi.ins.model.getEnterCDEndTime(),0<Math.floor(t.toNumber()/1e3)-as.getServerTime()?os.ins.noticeConfig(1047032):S.ins.isNeutralBoss()?ls"
+   ]
+  },
+  {
+   "c": [
+    226,
+    368
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?",
+   "src": [
+    "function(){oi.ins.openRewardTipsPanel()}"
+   ]
+  },
+  {
+   "c": [
+    64,
+    309
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    64,
+    309
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item0/?",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "c": [
+    104,
+    309
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    104,
+    309
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item1/?",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "c": [
+    144,
+    309
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item2",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    144,
+    309
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item2/?",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "c": [
+    184,
+    309
+   ],
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item3",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    184,
+    309
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item3/?",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "c": [
+    224,
+    309
+   ],
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item4",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    224,
+    309
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item4/?",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "c": [
+    264,
+    309
+   ],
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item5",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    264,
+    309
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/?/item5/?",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "c": [
+    81,
+    332
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/scrollBar/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    67,
+    246
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/item0",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    106,
+    246
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/item1",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    146,
+    246
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/item2",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    185,
+    246
+   ],
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/item3",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    224,
+    246
+   ],
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/item4",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    264,
+    246
+   ],
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/?/item5",
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    60,
+    272
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/?/?/scrollBar/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    137,
+    52
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    228,
+    65
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?",
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ]
+  },
+  {
+   "c": [
+    236,
+    39
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item0/?/?",
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t"
+   ]
+  },
+  {
+   "c": [
+    137,
+    111
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    228,
+    124
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?",
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ]
+  },
+  {
+   "c": [
+    236,
+    99
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item1/?/?",
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t"
+   ]
+  },
+  {
+   "c": [
+    137,
+    171
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    228,
+    183
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?",
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ]
+  },
+  {
+   "c": [
+    236,
+    158
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/?/item2/?/?",
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t"
+   ]
+  },
+  {
+   "c": [
+    33,
+    60
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tipicon.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){var t=os.ins.getNoticeConfig(2080012);c.ins.showDescPanel(t,ns.getLan(12498),\"#ffeea0\")}"
+   ]
+  },
+  {
+   "c": [
+    137,
+    420
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?",
+   "src": [
+    "function(){var t=os.ins.getNoticeConfig(5003128);c.ins.showDescPanel(t,ns.getLan(10008),\"#ffeea0\")}"
+   ]
+  },
+  {
+   "c": [
+    61,
+    398
+   ],
+   "txt": "",
+   "nm": "5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/5",
+   "src": [
+    "function(e){e=e.currentTarget,e=parseInt(e.name);if(GSoundManager.ins.playSound(433),e!=this._curId){if(this.canClickTabHandler)if(!this.canClickTabHandler.runWith(this.getIndexById(e)))return;null!=this._updateFun&&this"
+   ]
+  },
+  {
+   "c": [
+    139,
+    398
+   ],
+   "txt": "",
+   "nm": "4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/4",
+   "src": [
+    "function(e){e=e.currentTarget,e=parseInt(e.name);if(GSoundManager.ins.playSound(433),e!=this._curId){if(this.canClickTabHandler)if(!this.canClickTabHandler.runWith(this.getIndexById(e)))return;null!=this._updateFun&&this"
+   ]
+  },
+  {
+   "c": [
+    216,
+    398
+   ],
+   "txt": "",
+   "nm": "3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/?/3",
+   "src": [
+    "function(e){e=e.currentTarget,e=parseInt(e.name);if(GSoundManager.ins.playSound(433),e!=this._curId){if(this.canClickTabHandler)if(!this.canClickTabHandler.runWith(this.getIndexById(e)))return;null!=this._updateFun&&this"
+   ]
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_NeutralBossPage/topBox/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ]
+  },
+  {
+   "c": [
+    86,
+    464
+   ],
+   "txt": "",
+   "nm": "worldBoss",
+   "sk": "art/res/pageBtn/worldBoss.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/worldBoss",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    131,
+    464
+   ],
+   "txt": "",
+   "nm": "neutralBoss",
+   "sk": "art/res/pageBtn/neutralBoss.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/neutralBoss",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    177,
+    464
+   ],
+   "txt": "",
+   "nm": "vipPersonBoss",
+   "sk": "art/res/pageBtn/vipPersonBoss.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/vipPersonBoss",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    222,
+    464
+   ],
+   "txt": "",
+   "nm": "worldBossDrop",
+   "sk": "art/res/pageBtn/worldBossDrop.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/worldBossDrop",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    36,
+    460
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){this.win&&this._isCanClick&&(110<e.target.mouseY||((e=this.manager.getDataByName(TagBarManager.ins.sortTagData(this.win.tagBar)[this.win.tagIndex]))&&null!=e.close?Laya.__typeof(e.close,Handler)?e.close.run()"
+   ]
+  },
+  {
+   "c": [
+    45,
+    19
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/tipsLayer/?/?/?/?/?/?",
+   "src": [
+    "function(t){if(\"click\"===t.type)for(var e=this;e;)e.event(\"link\",[this.href,t.target]),e=e.parent}"
+   ]
+  },
+  {
+   "c": [
+    54,
+    19
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/tipsLayer/?/?/?/?/?/?",
+   "src": [
+    "function(t){if(\"click\"===t.type)for(var e=this;e;)e.event(\"link\",[this.href,t.target]),e=e.parent}"
+   ]
+  }
+ ]
+}

@@ -45,6 +45,9 @@ DEFAULT_SEQUENCE = [
     "equip_enhance",
     "soul_road_normal",
     "soul_road_hard",
+    "soul_road_battle",
+    "world_boss_challenge",
+    "tangmen_readonly",
     "resource_recover",
 ]
 
@@ -282,6 +285,46 @@ STEP_DEFS = {
             "X5_SoulRoadPanel 只点击困难页签(139,466)，若未开放则记 locked",
             "读困难章节(101~145)/当前章节/关卡/条件/按钮；不点关卡/挑战/一键通关",
             "只读记录，不发起战斗、不消耗任何资源",
+        ],
+    },
+    "soul_road_battle": {
+        "label": "斗罗之路（普通）→ 第45章第一关 → 挑战 1 次 → 观察战斗/结算（重复通关无奖励，无消耗）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "X5_SoulRoadPanel 普通页签(92,466)，校验当前章=45、第一关 checkpoint 最小，点首格卡片打开 X5_SoulRoadDetailPanel",
+            "校验详情标题「第1-3关」、自动挑战未勾选、挑战按钮「再打一次/挑战」无禁词，只点击 1 次（不点一键通关/扫荡）",
+            "仅点剧情对白推进与结算「确认」；检测复活/购买/钻石/付费按钮立即中止且不点击",
+            "记录战报 result/time、结算「重复通关无奖励」、资源/背包变化（步骤内 Δ0）",
+        ],
+    },
+    "world_boss_challenge": {
+        "label": "世界首领 → 主界面图标(16,196) → 世界首领页签(131,464) → 读疲劳/存活BOSS/进入按钮（疲劳满跳过不购买）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "主界面 X5_GameMenu 图标(16,196) 打开 X5_WorldBossPage → 世界首领页签(131,464) 打开 X5_NeutralBossPage",
+            "读 NeutralModel：tiredValue/totalTiredTimes(配置10563=2)/存活 BOSS 列表/进入按钮状态/疲劳值 2/2 文案",
+            "evaluate_world_boss_gate：疲劳已满(2/2)或购买消耗(70)属购买/付费边界 → 只记录 skipped_fatigue_full，不点 BOSS/进入/购买",
+            "仅当剩余免费次数>0 且存活 BOSS 存在才允许考虑挑战（选怪/进入/战斗链路待免费窗口校准，不盲点）",
+        ],
+    },
+    "tangmen_readonly": {
+        "label": "绝世唐门 → 斗罗之路(25,492) → 唐门页签(187,466) → 只读状态/文案/按钮（不点击页内任何按钮）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "read_only": True,
+        "validation_points": [
+            "主界面(25,492) 打开 X5_SoulRoadPanel → 点击 training/train 页签(187,466)（若已在该页签则不重复点）",
+            "读 TangMenTrainControl.ins.model：tangMenInfo/gateId、highestChallengeCfg/curChallengeCfg、isAllLevelPassed",
+            "记录 冰鳄护卫/9000年魂兽/首次通关奖励/魂导器与魂环生效提示/精神力解锁条件(1520/2500)/前往提升 等文案与按钮",
+            "只读不点页内任何按钮；仅关闭面板；资源变化记 safety_violation",
         ],
     },
     "resource_recover": {
@@ -940,6 +983,26 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["soul_road_hard"] = step_soul_road_hard
 
+    async def step_soul_road_battle(sid):
+        from . import growth
+        return await _run_growth(sid, lambda page, ts, d, log=None, dry_run=False: growth.soul_road_battle_once(
+            page, ts, d, log=log, mode="normal", chapter_id=45, dry_run=dry_run))
+
+    executors["soul_road_battle"] = step_soul_road_battle
+
+    async def step_world_boss_challenge(sid):
+        from . import growth
+        return await _run_growth(sid, growth.world_boss_challenge_once)
+
+    executors["world_boss_challenge"] = step_world_boss_challenge
+
+    async def step_tangmen_readonly(sid):
+        from . import growth
+        return await _run_growth(sid, lambda page, ts, d, log=None, dry_run=False: growth.tangmen_readonly_once(
+            page, ts, d, log=log))
+
+    executors["tangmen_readonly"] = step_tangmen_readonly
+
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
         d = Path(out_dir) / sid
@@ -1104,7 +1167,8 @@ def self_test():
                 "hunyin_decompose", "ring_enhance", "backpack_cleanup",
                 "equip_onekey_wear", "suit_upgrade", "suit_enhance",
                 "artifact_enhance", "affinity_up", "talent_learn",
-                "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard", "resource_recover"]
+                "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard",
+                "soul_road_battle", "world_boss_challenge", "tangmen_readonly", "resource_recover"]
     check(select_steps() == expected, "默认步骤顺序与要求一致")
     check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
           "ring_enhance 已实机验证并接入默认序列")
@@ -1114,12 +1178,17 @@ def self_test():
           "backpack_cleanup 已实机验证并接入默认序列")
     new_growth = ["equip_onekey_wear", "suit_upgrade", "suit_enhance",
                   "artifact_enhance", "affinity_up", "talent_learn",
-                  "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard"]
+                  "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard",
+                  "soul_road_battle", "world_boss_challenge", "tangmen_readonly"]
     check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
               for s in new_growth),
-          "装备/养成链 10 步已注册并接入默认序列（带前置校验）")
+          "装备/养成链 13 步已注册并接入默认序列（带前置校验）")
     check(STEP_DEFS["soul_road_normal"].get("read_only") and STEP_DEFS["soul_road_hard"].get("read_only"),
           "斗罗之路普通/困难标记为只读（不发起战斗）")
+    check(not STEP_DEFS["soul_road_battle"].get("read_only") and STEP_DEFS["tangmen_readonly"].get("read_only"),
+          "斗罗之路普通战斗 1 次非只读；绝世唐门只读")
+    check(STEP_DEFS["world_boss_challenge"]["verified"] and STEP_DEFS["world_boss_challenge"]["in_default_sequence"],
+          "世界首领挑战门禁步骤已接入默认序列")
     # 2) only/skip
     check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
     check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],

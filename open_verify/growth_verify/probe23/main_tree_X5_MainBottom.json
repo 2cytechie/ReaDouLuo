@@ -1,0 +1,2100 @@
+{
+ "panel": "X5_MainBottom",
+ "nodes": [
+  {
+   "p": "X5_MainBottom",
+   "name": "",
+   "sk": "",
+   "uf": "X5_MainBottom",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    137,
+    260
+   ],
+   "lx": 0,
+   "ty": 0,
+   "r": 273,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox",
+   "name": "mainBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    137,
+    481
+   ],
+   "lx": 0,
+   "ty": 444,
+   "r": 273,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid",
+   "name": "boxMid",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    137,
+    498
+   ],
+   "lx": 0,
+   "ty": 477,
+   "r": 273,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/bgImg",
+   "name": "bgImg",
+   "sk": "x5_comp/bg_chat.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    137,
+    482
+   ],
+   "lx": 0,
+   "ty": 444,
+   "r": 274,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/box_friend",
+   "name": "box_friend",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    237,
+    458
+   ],
+   "lx": 228,
+   "ty": 447,
+   "r": 246,
+   "b": 468,
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),FriendControl.ins.openOrClosePanel(),e.stopPropagation()}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/box_friend/?",
+   "name": "",
+   "sk": "x5_mainview/btn_chat_friend.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    237,
+    457
+   ],
+   "lx": 228,
+   "ty": 447,
+   "r": 245,
+   "b": 466,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/box_friend/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": true,
+   "c": [
+    243,
+    450
+   ],
+   "lx": 238,
+   "ty": 445,
+   "r": 248,
+   "b": 455,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/box_friend/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0",
+   "vis": false,
+   "click": false,
+   "c": [
+    243,
+    450
+   ],
+   "lx": 234,
+   "ty": 447,
+   "r": 251,
+   "b": 453,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/box_friend/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0",
+   "vis": false,
+   "click": false,
+   "c": [
+    243,
+    450
+   ],
+   "lx": 234,
+   "ty": 447,
+   "r": 251,
+   "b": 453,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/setBtn",
+   "name": "setBtn",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    260,
+    457
+   ],
+   "lx": 251,
+   "ty": 447,
+   "r": 269,
+   "b": 468,
+   "src": [
+    "function(e){SceneSkinModel.ins.setBubbleRecord(),SystemSettingControl.ins.open(),e.stopPropagation()}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/setBtn/?",
+   "name": "",
+   "sk": "x5_mainview/btn_chat_set.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    259,
+    457
+   ],
+   "lx": 251,
+   "ty": 447,
+   "r": 266,
+   "b": 467,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/chatline",
+   "name": "chatline",
+   "sk": "x5_mainview/main_shu.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    224,
+    456
+   ],
+   "lx": 224,
+   "ty": 444,
+   "r": 225,
+   "b": 469,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?",
+   "name": "",
+   "sk": "x5_comp/few_black.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    137,
+    524
+   ],
+   "lx": 0,
+   "ty": 519,
+   "r": 273,
+   "b": 528,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/bg",
+   "name": "bg",
+   "sk": "res/x5_unpack/mainview_bottombg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    68,
+    498
+   ],
+   "lx": 0,
+   "ty": 477,
+   "r": 137,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/bg/?",
+   "name": "",
+   "sk": "res/x5_unpack/mainview_bottombg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    205,
+    498
+   ],
+   "lx": 273,
+   "ty": 477,
+   "r": 137,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    187,
+    497
+   ],
+   "lx": 177,
+   "ty": 482,
+   "r": 198,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    208,
+    497
+   ],
+   "lx": 218,
+   "ty": 482,
+   "r": 198,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    65,
+    497
+   ],
+   "lx": 55,
+   "ty": 482,
+   "r": 76,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    86,
+    497
+   ],
+   "lx": 97,
+   "ty": 482,
+   "r": 76,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    105,
+    497
+   ],
+   "lx": 95,
+   "ty": 482,
+   "r": 116,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    126,
+    497
+   ],
+   "lx": 137,
+   "ty": 482,
+   "r": 116,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    146,
+    497
+   ],
+   "lx": 136,
+   "ty": 482,
+   "r": 157,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/main_iconbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    167,
+    497
+   ],
+   "lx": 178,
+   "ty": 482,
+   "r": 157,
+   "b": 513,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/enhance",
+   "name": "enhance",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    197,
+    500
+   ],
+   "lx": 176,
+   "ty": 480,
+   "r": 218,
+   "b": 519,
+   "src": [
+    "function(e){this.moreFuncOpen?0<ButtonSortCfgObj.ins.getButtonByStatus(\"all\",9,1).length?(e.stopPropagation(),this.isMoreOpen=!this.isMoreOpen,this.updateMoreBtn()):X5Util.showMsgI18(1065100):X5Util.s"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/enhance/?",
+   "name": "",
+   "sk": "x5_mainview/btn_duanzao2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    198,
+    498
+   ],
+   "lx": 187,
+   "ty": 487,
+   "r": 209,
+   "b": 509,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/enhance/?",
+   "name": "",
+   "sk": "x5_mainview/btn_duanzao12.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    198,
+    509
+   ],
+   "lx": 188,
+   "ty": 503,
+   "r": 208,
+   "b": 515,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/enhance/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    209,
+    487
+   ],
+   "lx": 203,
+   "ty": 482,
+   "r": 214,
+   "b": 493,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/equipment",
+   "name": "equipment",
+   "sk": "x5_mainview/btn_renwu1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    156,
+    499
+   ],
+   "lx": 135,
+   "ty": 480,
+   "r": 178,
+   "b": 518,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){UiOpenController.ins.openUIByCustomType(3e4)}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/equipment/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    168,
+    487
+   ],
+   "lx": 162,
+   "ty": 482,
+   "r": 173,
+   "b": 493,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/bag",
+   "name": "bag",
+   "sk": "x5_mainview/btn_beibao1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    116,
+    499
+   ],
+   "lx": 94,
+   "ty": 480,
+   "r": 137,
+   "b": 518,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){WarehouseControl.ins.isShowFromNpc=!1,BagControl.ins.openOrCloseBagPanel()}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/bag/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    127,
+    487
+   ],
+   "lx": 121,
+   "ty": 482,
+   "r": 133,
+   "b": 493,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/skill",
+   "name": "skill",
+   "sk": "x5_mainview/btn_jineng1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    75,
+    499
+   ],
+   "lx": 54,
+   "ty": 480,
+   "r": 97,
+   "b": 518,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){WuHunModel.ins.isShowRedTips||WuHunModel.ins.isShowlegendRedTips||WuHunModel.ins.isShowStarRedTips||WuHunModel.ins.showBloodRed?WuHunControl.ins.openPanel():UIOperUtil.checkOpen(10019,!1)&&"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/skill/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    87,
+    487
+   ],
+   "lx": 81,
+   "ty": 482,
+   "r": 92,
+   "b": 493,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/skill/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    66,
+    488
+   ],
+   "lx": 60,
+   "ty": 481,
+   "r": 72,
+   "b": 495,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/skill/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    62,
+    487
+   ],
+   "lx": 56,
+   "ty": 481,
+   "r": 68,
+   "b": 492,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/ball_glass",
+   "name": "ball_glass",
+   "sk": "x5_mainview/bg_5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    238,
+    499
+   ],
+   "lx": 227,
+   "ty": 476,
+   "r": 249,
+   "b": 521,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/ball_glass/?",
+   "name": "",
+   "sk": "x5_mainview/bg_5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    261,
+    499
+   ],
+   "lx": 272,
+   "ty": 476,
+   "r": 249,
+   "b": 521,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_88.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    247,
+    499
+   ],
+   "lx": 225,
+   "ty": 476,
+   "r": 270,
+   "b": 521,
+   "src": [
+    "function(e){GSoundManager.ins.playSound(439),UIOperUtil.checkOpen(3004,!1)?ExpPoolControl.ins.openPanel():NoticeControl.ins.noticeConfig(1000037)}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?",
+   "name": "",
+   "sk": "x5_mainview/soulRoad_gray.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    25,
+    492
+   ],
+   "lx": 0,
+   "ty": 467,
+   "r": 49,
+   "b": 518,
+   "src": [
+    "function(){var e,t;GSoundManager.ins.playSound(439),UIOperUtil.checkOpen(10018,!1)?(UIOperUtil.openUIByType(134,ExploreWaringControl.SoulRoadIdx),ExploreWaringControl.SoulRoadIdx=-1,(0==SoulRoadContro"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    137,
+    342
+   ],
+   "lx": 121,
+   "ty": 326,
+   "r": 152,
+   "b": 357,
+   "src": [
+    "function(){this.handler&&this.handler.run(),GSoundManager.ins.playSound(439)}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/bg",
+   "name": "bg",
+   "sk": "art/res/buttons2/B_MAIL.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    137,
+    341
+   ],
+   "lx": 121,
+   "ty": 326,
+   "r": 152,
+   "b": 356,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    144,
+    332
+   ],
+   "lx": 138,
+   "ty": 327,
+   "r": 150,
+   "b": 338,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "10",
+   "vis": true,
+   "click": false,
+   "c": [
+    144,
+    334
+   ],
+   "lx": 136,
+   "ty": 329,
+   "r": 152,
+   "b": 339,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?/tipText/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "10",
+   "vis": true,
+   "click": false,
+   "c": [
+    144,
+    334
+   ],
+   "lx": 136,
+   "ty": 329,
+   "r": 152,
+   "b": 339,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    258,
+    418
+   ],
+   "lx": 243,
+   "ty": 402,
+   "r": 273,
+   "b": 433,
+   "src": [
+    "function(){this.handler&&this.handler.run(),GSoundManager.ins.playSound(439)}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/bg",
+   "name": "bg",
+   "sk": "art/res/buttons2/B_ALLIANCE_HELP.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    258,
+    417
+   ],
+   "lx": 243,
+   "ty": 402,
+   "r": 273,
+   "b": 432,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    265,
+    408
+   ],
+   "lx": 260,
+   "ty": 402,
+   "r": 271,
+   "b": 414,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "9",
+   "vis": true,
+   "click": false,
+   "c": [
+    265,
+    410
+   ],
+   "lx": 257,
+   "ty": 405,
+   "r": 273,
+   "b": 415,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxMid/?/?/?/tipText/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "9",
+   "vis": true,
+   "click": false,
+   "c": [
+    265,
+    410
+   ],
+   "lx": 257,
+   "ty": 405,
+   "r": 273,
+   "b": 415,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/bgBaseBar",
+   "name": "bgBaseBar",
+   "sk": "x5_mainview/progress_0.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    137,
+    518
+   ],
+   "lx": 56,
+   "ty": 518,
+   "r": 217,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/tweenBar",
+   "name": "tweenBar",
+   "sk": "x5_mainview/progress_gray.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    56,
+    518
+   ],
+   "lx": 56,
+   "ty": 518,
+   "r": 57,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/progressExp",
+   "name": "progressExp",
+   "sk": "x5_mainview/progress_0.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    56,
+    518
+   ],
+   "lx": 56,
+   "ty": 518,
+   "r": 56,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/_expMask",
+   "name": "_expMask",
+   "sk": "x5_mainview/progress_0.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    56,
+    518
+   ],
+   "lx": 56,
+   "ty": 518,
+   "r": 56,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_mainview/img_max.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    137,
+    517
+   ],
+   "lx": 132,
+   "ty": 514,
+   "r": 142,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxAchi",
+   "name": "boxAchi",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": true,
+   "c": [
+    137,
+    415
+   ],
+   "lx": 97,
+   "ty": 396,
+   "r": 176,
+   "b": 435,
+   "src": [
+    "function(){var e,t;GSoundManager.ins.playSound(439),UIOperUtil.checkOpen(3007,!1)?(AchieveTaskControl.ins.openOrCloseTaskBox(),(0==SoulRoadControl.nowTime||10<ToolKit.getServerTime()-SoulRoadControl.n"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxAchi/?/?",
+   "name": "",
+   "sk": "res/x5_unpack/unpack_llbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    152,
+    415
+   ],
+   "lx": 106,
+   "ty": 400,
+   "r": 198,
+   "b": 429,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxAchi/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    100,
+    414
+   ],
+   "lx": 94,
+   "ty": 401,
+   "r": 107,
+   "b": 428,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxAchi/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    114,
+    414
+   ],
+   "lx": 120,
+   "ty": 401,
+   "r": 107,
+   "b": 428,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxAchi/?/?",
+   "name": "",
+   "sk": "x5_mainview/lilian.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    107,
+    415
+   ],
+   "lx": 90,
+   "ty": 396,
+   "r": 125,
+   "b": 434,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect",
+   "name": "boxEffect",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    137,
+    478
+   ],
+   "lx": 0,
+   "ty": 457,
+   "r": 273,
+   "b": 499,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/boxEff",
+   "name": "boxEff",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    26,
+    499
+   ],
+   "lx": 26,
+   "ty": 499,
+   "r": 26,
+   "b": 499,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/boxExpEff",
+   "name": "boxExpEff",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    250,
+    499
+   ],
+   "lx": 250,
+   "ty": 499,
+   "r": 250,
+   "b": 499,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/ball_Water",
+   "name": "ball_Water",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    223,
+    466
+   ],
+   "lx": 218,
+   "ty": 457,
+   "r": 228,
+   "b": 476,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/glass_box",
+   "name": "glass_box",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    237,
+    487
+   ],
+   "lx": 227,
+   "ty": 476,
+   "r": 248,
+   "b": 497,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/lightbox",
+   "name": "lightbox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    273,
+    457
+   ],
+   "lx": 273,
+   "ty": 457,
+   "r": 273,
+   "b": 457,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/achiIconBox",
+   "name": "achiIconBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    97,
+    414
+   ],
+   "lx": 97,
+   "ty": 414,
+   "r": 97,
+   "b": 414,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/achiLightBox",
+   "name": "achiLightBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    124,
+    414
+   ],
+   "lx": 97,
+   "ty": 414,
+   "r": 151,
+   "b": 414,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/boxEffect/weixianBox",
+   "name": "weixianBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    0,
+    457
+   ],
+   "lx": 0,
+   "ty": 457,
+   "r": 0,
+   "b": 457,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_mainview/lock_exppool.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    238,
+    495
+   ],
+   "lx": 228,
+   "ty": 475,
+   "r": 249,
+   "b": 514,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/lock_exppool.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    259,
+    495
+   ],
+   "lx": 270,
+   "ty": 475,
+   "r": 249,
+   "b": 514,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    243,
+    512
+   ],
+   "lx": 273,
+   "ty": 506,
+   "r": 213,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_mainview/word_shihai.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    514
+   ],
+   "lx": 235,
+   "ty": 508,
+   "r": 263,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    30,
+    512
+   ],
+   "lx": 0,
+   "ty": 506,
+   "r": 60,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_mainview/word_xiuxing.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    25,
+    514
+   ],
+   "lx": 8,
+   "ty": 509,
+   "r": 42,
+   "b": 519,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    267,
+    479
+   ],
+   "lx": 261,
+   "ty": 473,
+   "r": 273,
+   "b": 484,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/txtExpPer",
+   "name": "txtExpPer",
+   "sk": "",
+   "uf": "",
+   "txt": "15.30%",
+   "vis": false,
+   "click": false,
+   "c": [
+    137,
+    519
+   ],
+   "lx": 114,
+   "ty": 514,
+   "r": 159,
+   "b": 523,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/txtExpPer/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "15.30%",
+   "vis": false,
+   "click": false,
+   "c": [
+    137,
+    519
+   ],
+   "lx": 114,
+   "ty": 514,
+   "r": 159,
+   "b": 523,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "14.5%",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    496
+   ],
+   "lx": 224,
+   "ty": 492,
+   "r": 273,
+   "b": 500,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "14.5%",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    496
+   ],
+   "lx": 224,
+   "ty": 492,
+   "r": 273,
+   "b": 500,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    43,
+    481
+   ],
+   "lx": 37,
+   "ty": 475,
+   "r": 49,
+   "b": 486,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": true,
+   "c": [
+    194,
+    349
+   ],
+   "lx": 182,
+   "ty": 336,
+   "r": 206,
+   "b": 362,
+   "src": [
+    "function(){BuildUpControl.ins.open()}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_comp/buildUpIcon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    194,
+    349
+   ],
+   "lx": 182,
+   "ty": 336,
+   "r": 206,
+   "b": 362,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/mainBox/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    201,
+    341
+   ],
+   "lx": 196,
+   "ty": 336,
+   "r": 207,
+   "b": 347,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/bottomeffLayer",
+   "name": "bottomeffLayer",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    0,
+    0
+   ],
+   "lx": 0,
+   "ty": 0,
+   "r": 0,
+   "b": 0,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/bottomeffLayer/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    120,
+    402
+   ],
+   "lx": 115,
+   "ty": 397,
+   "r": 126,
+   "b": 408,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?",
+   "name": "",
+   "sk": "res/x5_unpack/hunhuan_new_bubble_bg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": true,
+   "c": [
+    97,
+    427
+   ],
+   "lx": 51,
+   "ty": 370,
+   "r": 143,
+   "b": 484,
+   "src": [
+    "function(){WuHunControl.ins.openHunHuanBag(1,0,null,0,0)}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "泰坦之锤锤9.9万年",
+   "vis": false,
+   "click": false,
+   "c": [
+    97,
+    452
+   ],
+   "lx": 53,
+   "ty": 447,
+   "r": 141,
+   "b": 456,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "泰坦之锤锤9.9万年",
+   "vis": false,
+   "click": false,
+   "c": [
+    97,
+    452
+   ],
+   "lx": 53,
+   "ty": 447,
+   "r": 141,
+   "b": 456,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": true,
+   "c": [
+    95,
+    420
+   ],
+   "lx": 77,
+   "ty": 403,
+   "r": 113,
+   "b": 438,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ]
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_bg3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    95,
+    420
+   ],
+   "lx": 77,
+   "ty": 403,
+   "r": 113,
+   "b": 438,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    226,
+    470
+   ],
+   "lx": 189,
+   "ty": 479,
+   "r": 263,
+   "b": 462,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "解锁新的宗门科技啦！",
+   "vis": true,
+   "click": false,
+   "c": [
+    193,
+    465
+   ],
+   "lx": 193,
+   "ty": 465,
+   "r": 193,
+   "b": 465,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    204,
+    468
+   ],
+   "lx": 192,
+   "ty": 464,
+   "r": 215,
+   "b": 473,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    171,
+    470
+   ],
+   "lx": 203,
+   "ty": 479,
+   "r": 138,
+   "b": 462,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "有新的道具出售",
+   "vis": false,
+   "click": false,
+   "c": [
+    133,
+    465
+   ],
+   "lx": 133,
+   "ty": 465,
+   "r": 133,
+   "b": 465,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    189,
+    471
+   ],
+   "lx": 178,
+   "ty": 466,
+   "r": 200,
+   "b": 475,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    145,
+    436
+   ],
+   "lx": 112,
+   "ty": 445,
+   "r": 177,
+   "b": 428,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "有新的道具出售",
+   "vis": false,
+   "click": false,
+   "c": [
+    116,
+    431
+   ],
+   "lx": 116,
+   "ty": 431,
+   "r": 116,
+   "b": 431,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    127,
+    434
+   ],
+   "lx": 116,
+   "ty": 430,
+   "r": 138,
+   "b": 438,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    94,
+    436
+   ],
+   "lx": 126,
+   "ty": 445,
+   "r": 62,
+   "b": 428,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "有新的道具出售",
+   "vis": false,
+   "click": false,
+   "c": [
+    56,
+    431
+   ],
+   "lx": 56,
+   "ty": 431,
+   "r": 56,
+   "b": 431,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    113,
+    437
+   ],
+   "lx": 101,
+   "ty": 432,
+   "r": 124,
+   "b": 441,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    108,
+    470
+   ],
+   "lx": 67,
+   "ty": 479,
+   "r": 148,
+   "b": 462,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "魂环年份继承功能已开启",
+   "vis": true,
+   "click": false,
+   "c": [
+    71,
+    465
+   ],
+   "lx": 71,
+   "ty": 465,
+   "r": 71,
+   "b": 465,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    82,
+    468
+   ],
+   "lx": 71,
+   "ty": 464,
+   "r": 93,
+   "b": 473,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    49,
+    470
+   ],
+   "lx": 81,
+   "ty": 479,
+   "r": 17,
+   "b": 462,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "有新的道具出售",
+   "vis": false,
+   "click": false,
+   "c": [
+    11,
+    465
+   ],
+   "lx": 11,
+   "ty": 465,
+   "r": 11,
+   "b": 465,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    68,
+    471
+   ],
+   "lx": 56,
+   "ty": 466,
+   "r": 79,
+   "b": 475,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    283,
+    430
+   ],
+   "lx": 251,
+   "ty": 439,
+   "r": 315,
+   "b": 422,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "有新的道具出售",
+   "vis": false,
+   "click": false,
+   "c": [
+    255,
+    425
+   ],
+   "lx": 255,
+   "ty": 425,
+   "r": 255,
+   "b": 425,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    428
+   ],
+   "lx": 254,
+   "ty": 424,
+   "r": 276,
+   "b": 432,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/maintop_addbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    232,
+    430
+   ],
+   "lx": 264,
+   "ty": 439,
+   "r": 200,
+   "b": 422,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "有新的道具出售",
+   "vis": false,
+   "click": false,
+   "c": [
+    194,
+    425
+   ],
+   "lx": 194,
+   "ty": 425,
+   "r": 194,
+   "b": 425,
+   "src": null
+  },
+  {
+   "p": "X5_MainBottom/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/fuc_label.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    251,
+    431
+   ],
+   "lx": 240,
+   "ty": 426,
+   "r": 262,
+   "b": 435,
+   "src": null
+  }
+ ]
+}

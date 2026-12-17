@@ -1,0 +1,472 @@
+{
+ "state": {
+  "tired": 2,
+  "total": 2,
+  "buyTime": 0,
+  "curSelectMapId": 20503,
+  "curMapConfig": {
+   "id": 20503,
+   "name": "凤尾鸡冠蛇"
+  },
+  "vos": [
+   {
+    "mapId": 20301,
+    "curHp": 2802618,
+    "maxHp": 2802618,
+    "isDead": false,
+    "battlingNum": 0,
+    "reliveTime": 0
+   },
+   {
+    "mapId": 20302,
+    "curHp": 3606768,
+    "maxHp": 3606768,
+    "isDead": false,
+    "battlingNum": 0,
+    "reliveTime": 0
+   },
+   {
+    "mapId": 20303,
+    "curHp": 6302610,
+    "maxHp": 6302610,
+    "isDead": false,
+    "battlingNum": 0,
+    "reliveTime": 0
+   },
+   {
+    "mapId": 20304,
+    "curHp": 0,
+    "maxHp": 15556307,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797526294820
+   },
+   {
+    "mapId": 20305,
+    "curHp": 50996560,
+    "maxHp": 50996560,
+    "isDead": false,
+    "battlingNum": 0,
+    "reliveTime": 0
+   },
+   {
+    "mapId": 20306,
+    "curHp": 0,
+    "maxHp": 74204616,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528128654
+   },
+   {
+    "mapId": 20307,
+    "curHp": 106474250,
+    "maxHp": 106474250,
+    "isDead": false,
+    "battlingNum": 0,
+    "reliveTime": 0
+   },
+   {
+    "mapId": 20308,
+    "curHp": 0,
+    "maxHp": 239482450,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528184102
+   },
+   {
+    "mapId": 20401,
+    "curHp": 0,
+    "maxHp": 609691124,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528023163
+   },
+   {
+    "mapId": 20402,
+    "curHp": 0,
+    "maxHp": 1610644900,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528078152
+   },
+   {
+    "mapId": 20403,
+    "curHp": 0,
+    "maxHp": 3653835467,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528151670
+   },
+   {
+    "mapId": 20404,
+    "curHp": 0,
+    "maxHp": 5916036587,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528694719
+   },
+   {
+    "mapId": 20405,
+    "curHp": 0,
+    "maxHp": 10067682171,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528567855
+   },
+   {
+    "mapId": 20406,
+    "curHp": 0,
+    "maxHp": 14707475280,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528567681
+   },
+   {
+    "mapId": 20407,
+    "curHp": 0,
+    "maxHp": 20249188816,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528564931
+   },
+   {
+    "mapId": 20408,
+    "curHp": 0,
+    "maxHp": 27173431794,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528559606
+   },
+   {
+    "mapId": 20501,
+    "curHp": 0,
+    "maxHp": 27173431794,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528909901
+   },
+   {
+    "mapId": 20502,
+    "curHp": 0,
+    "maxHp": 27173431794,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797525457122
+   },
+   {
+    "mapId": 20503,
+    "curHp": 0,
+    "maxHp": 27173431794,
+    "isDead": true,
+    "battlingNum": 0,
+    "reliveTime": 1797528909207
+   }
+  ],
+  "cfg10563": "2",
+  "tiredPrice": 70,
+  "isOpen": true,
+  "enterCDEnd": 1797504013711
+ },
+ "gate": {
+  "tired": 2,
+  "total": 2,
+  "remaining": 0,
+  "buy_cost": 70,
+  "buy_blocked": true,
+  "free": false,
+  "status": "fatigue_full",
+  "reason": "疲劳值已满 2/2（免费次数已耗尽，进入无法造成伤害/无归属）；购买1点需消耗 70，属购买/付费边界，拒绝执行"
+ },
+ "texts": [
+  "00:58:00",
+  "魂环掉落",
+  "物品掉落",
+  "进 入",
+  "争夺：",
+  "0人",
+  "01:23:39",
+  "年份：3400年",
+  "关注：",
+  "00:26:07",
+  "2/2",
+  "每天05：00清零一次疲劳值",
+  "疲劳值：",
+  "目前挑战",
+  "1200年",
+  "及以上的魂兽，最终归属者发放宗门宝箱",
+  "丛林猛兽",
+  "洪荒异兽",
+  "上古神兽",
+  "白甜",
+  "成功将",
+  "第三角色",
+  "，激活",
+  "1",
+  "件",
+  "公主小舞皮肤",
+  "！"
+ ],
+ "buttons": [
+  {
+   "txt": "",
+   "nm": "btnEnter",
+   "sk": "x5_comp/gamebutton_gray.png",
+   "c": [
+    137,
+    359
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "c": [
+    64,
+    309
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "c": [
+    104,
+    309
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "c": [
+    144,
+    309
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "c": [
+    184,
+    309
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "c": [
+    224,
+    309
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "c": [
+    264,
+    309
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "c": [
+    67,
+    246
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "c": [
+    106,
+    246
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "c": [
+    146,
+    246
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "c": [
+    185,
+    246
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "c": [
+    224,
+    246
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "c": [
+    264,
+    246
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "c": [
+    137,
+    52
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "c": [
+    236,
+    39
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "c": [
+    137,
+    111
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "c": [
+    236,
+    99
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "c": [
+    137,
+    171
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "c": [
+    236,
+    158
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tipicon.png",
+   "c": [
+    33,
+    60
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "5",
+   "sk": "",
+   "c": [
+    61,
+    398
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "4",
+   "sk": "",
+   "c": [
+    139,
+    398
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "3",
+   "sk": "",
+   "c": [
+    216,
+    398
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "c": [
+    253,
+    36
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "worldBoss",
+   "sk": "art/res/pageBtn/worldBoss.png",
+   "c": [
+    86,
+    464
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "neutralBoss",
+   "sk": "art/res/pageBtn/neutralBoss.png",
+   "c": [
+    131,
+    464
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "vipPersonBoss",
+   "sk": "art/res/pageBtn/vipPersonBoss.png",
+   "c": [
+    177,
+    464
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "worldBossDrop",
+   "sk": "art/res/pageBtn/worldBossDrop.png",
+   "c": [
+    222,
+    464
+   ]
+  },
+  {
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "c": [
+    36,
+    460
+   ]
+  }
+ ]
+}

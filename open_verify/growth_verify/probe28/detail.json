@@ -1,0 +1,511 @@
+{
+ "_selectIndex": 2,
+ "combox": {
+  "_infoVo": {
+   "mapId": 20503,
+   "battlingNum": 0,
+   "maxHp": 27173431794,
+   "curHp": 0,
+   "isDead": true,
+   "reliveTime": 1797523332776,
+   "ownerRecords": [
+    {
+     "ownerTime": 1797517932776,
+     "account": "128699_2598959266",
+     "nickname": "辰メ沐曦琪",
+     "power": 1243803577,
+     "honourId": 0,
+     "divinityCountryId": 4,
+     "buf": null
+    },
+    {
+     "ownerTime": 1797512463685,
+     "account": "128658_2017606246",
+     "nickname": "晚迟星辰",
+     "power": 861479849,
+     "honourId": 0,
+     "divinityCountryId": 4,
+     "buf": null
+    },
+    {
+     "ownerTime": 1797502936486,
+     "account": "128638_2651210794",
+     "nickname": "辰メ沐旼炡",
+     "power": 1700306192,
+     "honourId": 0,
+     "divinityCountryId": 4,
+     "buf": null
+    }
+   ],
+   "attention": 1,
+   "buf": null
+  },
+  "_mapCfg": {
+   "id": 20503,
+   "_idx_name": 423,
+   "_idx_floor": 400,
+   "mapType": 23,
+   "_idx_iceFireIcon": 400,
+   "_idx_iceFireColor": 400,
+   "fighttype": 2,
+   "_idx_scale": 275510,
+   "loadingType": 3,
+   "_idx_background": 400,
+   "_idx_listName": 400,
+   "_idx_bossBackGround": 400,
+   "_idx_qMapresid": 275581,
+   "qMapWidth": 1536,
+   "qMapHeight": 1536,
+   "qBornX": 17,
+   "qBornY": 19,
+   "objectId": 20503,
+   "_idx_lvl": 275883,
+   "_idx_oldlvl": 19,
+   "personNum": 5,
+   "_idx_areaName": 400,
+   "_idx_year": 278310,
+   "_idx_isProfitTips": 400,
+   "_idx_enterConditionDefs": 399,
+   "_idx_lvlmax": 275484,
+   "_idx_enterConsumeDefs": 19,
+   "group": 116,
+   "_idx_reward": 278323,
+   "_idx_joinReward": 399,
+   "_idx_cameraPos": 275588,
+   "_idx_Born": 275583,
+   "_idx_Born2": 275584,
+   "_idx_Born3": 275585,
+   "_idx_Born4": 399,
+   "_idx_attackerStance": 399,
+   "_idx_defancerStance": 399,
+   "_idx_exp": 2528,
+   "_idx_equip": 400,
+   "music": 456
+  },
+  "btnEnter": {
+   "gray": true,
+   "disabled": false,
+   "skin": "x5_comp/gamebutton_gray.png",
+   "keys": [
+    "_sizeType",
+    "_color",
+    "_graySkin",
+    "_normalSkin",
+    "_originSkin",
+    "toggle",
+    "_bitmap",
+    "_text",
+    "_labelColors",
+    "_strokeColors",
+    "_state",
+    "_selected",
+    "_skin",
+    "_autoSize",
+    "_stateNum",
+    "_sources",
+    "_clickHandler",
+    "_stateChanged",
+    "isCheckMouseDown",
+    "soundId",
+    "_comXml",
+    "_layout",
+    "_dataSource",
+    "_toolTip",
+    "_tag",
+    "_disabled",
+    "_gray",
+    "layoutEnabled",
+    "_transform",
+    "_tfChanged"
+   ]
+  }
+ },
+ "label_tired": "2/2",
+ "tipTxt": null,
+ "texts": [
+  {
+   "t": "魂环掉落",
+   "c": [
+    137,
+    212
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?"
+  },
+  {
+   "t": "物品掉落",
+   "c": [
+    137,
+    278
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?"
+  },
+  {
+   "t": "进 入",
+   "c": [
+    137,
+    359
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/?/btnEnter/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    70
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    70
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    70
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    70
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?/?"
+  },
+  {
+   "t": "00:06:23",
+   "c": [
+    46,
+    76
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?"
+  },
+  {
+   "t": "00:06:23",
+   "c": [
+    46,
+    76
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    40
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    40
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    39
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    39
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item0/?/?/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    129
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    129
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    129
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    129
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?/?"
+  },
+  {
+   "t": "00:43:04",
+   "c": [
+    46,
+    135
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?"
+  },
+  {
+   "t": "00:43:04",
+   "c": [
+    46,
+    135
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    99
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    99
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    98
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    98
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item1/?/?/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    188
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?"
+  },
+  {
+   "t": "争夺：",
+   "c": [
+    87,
+    188
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    188
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?"
+  },
+  {
+   "t": "0人",
+   "c": [
+    110,
+    188
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?/?"
+  },
+  {
+   "t": "00:07:39",
+   "c": [
+    46,
+    195
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?"
+  },
+  {
+   "t": "00:07:39",
+   "c": [
+    46,
+    195
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    158
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?"
+  },
+  {
+   "t": "年份：3400年",
+   "c": [
+    178,
+    158
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    157
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?/?"
+  },
+  {
+   "t": "关注：",
+   "c": [
+    218,
+    157
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/item2/?/?/?"
+  },
+  {
+   "t": "2/2",
+   "c": [
+    93,
+    62
+   ],
+   "p": "X5_NeutralBossPage/?/?"
+  },
+  {
+   "t": "2/2",
+   "c": [
+    93,
+    62
+   ],
+   "p": "X5_NeutralBossPage/?/?/?"
+  },
+  {
+   "t": "每天05：00清零一次疲劳值",
+   "c": [
+    167,
+    63
+   ],
+   "p": "X5_NeutralBossPage/?/?"
+  },
+  {
+   "t": "每天05：00清零一次疲劳值",
+   "c": [
+    167,
+    63
+   ],
+   "p": "X5_NeutralBossPage/?/?/?"
+  },
+  {
+   "t": "疲劳值：",
+   "c": [
+    58,
+    62
+   ],
+   "p": "X5_NeutralBossPage/?/?"
+  },
+  {
+   "t": "疲劳值：",
+   "c": [
+    58,
+    62
+   ],
+   "p": "X5_NeutralBossPage/?/?/?"
+  },
+  {
+   "t": "目前挑战",
+   "c": [
+    35,
+    416
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/?"
+  },
+  {
+   "t": "1200年",
+   "c": [
+    35,
+    416
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/?"
+  },
+  {
+   "t": "及以上的魂兽，最终归属者发放宗门宝箱",
+   "c": [
+    35,
+    416
+   ],
+   "p": "X5_NeutralBossPage/?/?/?/?"
+  },
+  {
+   "t": "丛林猛兽",
+   "c": [
+    68,
+    398
+   ],
+   "p": "X5_NeutralBossPage/?/?/5/smallBox/nameLab"
+  },
+  {
+   "t": "丛林猛兽",
+   "c": [
+    68,
+    398
+   ],
+   "p": "X5_NeutralBossPage/?/?/5/smallBox/nameLab/?"
+  },
+  {
+   "t": "洪荒异兽",
+   "c": [
+    146,
+    398
+   ],
+   "p": "X5_NeutralBossPage/?/?/4/smallBox/nameLab"
+  },
+  {
+   "t": "洪荒异兽",
+   "c": [
+    146,
+    398
+   ],
+   "p": "X5_NeutralBossPage/?/?/4/smallBox/nameLab/?"
+  },
+  {
+   "t": "上古神兽",
+   "c": [
+    223,
+    398
+   ],
+   "p": "X5_NeutralBossPage/?/?/3/smallBox/nameLab"
+  },
+  {
+   "t": "上古神兽",
+   "c": [
+    223,
+    398
+   ],
+   "p": "X5_NeutralBossPage/?/?/3/smallBox/nameLab/?"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "globals": {
+  "ConfigCfgObj": "undefined",
+  "Lan": "undefined",
+  "ConfigValueHelper": "undefined",
+  "NeutralControl": "undefined"
+ },
+ "cfgErr": "ReferenceError: ConfigCfgObj is not defined",
+ "lan": {
+  "10563": "err",
+  "11698": "err",
+  "11734": "err",
+  "11888": "err",
+  "11889": "err",
+  "11890": "err"
+ },
+ "mapsErr": "ReferenceError: ConfigCfgObj is not defined"
+}

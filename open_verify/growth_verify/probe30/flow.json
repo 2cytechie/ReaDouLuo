@@ -1,0 +1,67 @@
+[
+ {
+  "t": 1.0,
+  "panels": [
+   "X5_SmallChat",
+   "X5_KeepOnlineRewardEffectPanel",
+   "X5_MainBottom",
+   "X5_MainTop",
+   "X5_GameMenu",
+   "X5_TransJobTopPanel",
+   "X5_FirstPayTopPanel",
+   "X5_EnterMission"
+  ],
+  "sr": {
+   "curId": 0,
+   "canFight": true,
+   "_auto": false,
+   "_autoOpen": true,
+   "isOpenResult": false,
+   "isMovieing": true,
+   "hasNode": true,
+   "nodeId": 104513
+  },
+  "map": {
+   "id": 10112,
+   "name": "魂斗场"
+  },
+  "report": null,
+  "btns": [],
+  "texts": [
+   "顾千帆",
+   ":出一个觉醒",
+   "北栀丶寒晗",
+   ":顾千帆",
+   "北栀丶寒晗",
+   ":啥觉醒",
+   "粉红娘娘",
+   "已在魂兽森林出现，魂师们快去挑战吧！",
+   "我要去挑战",
+   "00:45:08",
+   "10",
+   "7",
+   "解锁新的宗门科技啦！",
+   "魂环年份继承功能已开启",
+   "5",
+   "增益",
+   "25864",
+   "30.3亿",
+   "25.1万",
+   "23:58:38",
+   "影53",
+   "30",
+   "30",
+   "30",
+   "30",
+   "25",
+   "19天1小时",
+   "00:01:21",
+   "31天1小时",
+   "00:01:20",
+   "00:01:20",
+   "商城中有新的道具出售",
+   "龙脉修炼互帮互助",
+   "斗罗之路打不过？试试不同的魂环搭配"
+  ]
+ }
+]

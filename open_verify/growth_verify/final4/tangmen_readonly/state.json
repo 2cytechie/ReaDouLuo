@@ -1,0 +1,47 @@
+{
+ "ok": true,
+ "state": {
+  "gateId": 105,
+  "infoKeys": [
+   "gateId",
+   "buf"
+  ],
+  "highest": {
+   "id": 106,
+   "chapter": 1,
+   "index": 6,
+   "checkpoint": 6,
+   "score": 2500,
+   "monsterId": [
+    9100025,
+    9100026,
+    9100027,
+    9100028,
+    9100029
+   ],
+   "mapId": 98552,
+   "reward": 84801,
+   "matter": [
+    45,
+    101,
+    46,
+    45,
+    6,
+    47
+   ],
+   "matter2": [
+    46,
+    1,
+    47,
+    6
+   ],
+   "dec": null
+  },
+  "cur": null,
+  "isAllLevelPassed": false,
+  "hasOpenPanel": true
+ },
+ "soulroad": {
+  "index": 2
+ }
+}

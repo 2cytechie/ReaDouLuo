@@ -1,0 +1,403 @@
+{
+ "keys": [
+  "_pathToMapId",
+  "findMapID",
+  "_neutralMapBossInfo",
+  "_curSelectMapId",
+  "_curMapConfig",
+  "openPanelId",
+  "_tiredTime",
+  "_buyTime",
+  "_preMapId",
+  "_bossSimpleInfoList",
+  "playerHp",
+  "_equips",
+  "_reliveGotoMapId"
+ ],
+ "curSelectMapId": 20503,
+ "curMapConfig": {
+  "id": 20503,
+  "_idx_name": 423,
+  "_idx_floor": 400,
+  "mapType": 23,
+  "_idx_iceFireIcon": 400,
+  "_idx_iceFireColor": 400,
+  "fighttype": 2,
+  "_idx_scale": 275510,
+  "loadingType": 3,
+  "_idx_background": 400,
+  "_idx_listName": 400,
+  "_idx_bossBackGround": 400,
+  "_idx_qMapresid": 275581,
+  "qMapWidth": 1536,
+  "qMapHeight": 1536,
+  "qBornX": 17,
+  "qBornY": 19,
+  "objectId": 20503,
+  "_idx_lvl": 275883,
+  "_idx_oldlvl": 19,
+  "personNum": 5,
+  "_idx_areaName": 400,
+  "_idx_year": 278310,
+  "_idx_isProfitTips": 400,
+  "_idx_enterConditionDefs": 399,
+  "_idx_lvlmax": 275484,
+  "_idx_enterConsumeDefs": 19,
+  "group": 116,
+  "_idx_reward": 278323,
+  "_idx_joinReward": 399,
+  "_idx_cameraPos": 275588,
+  "_idx_Born": 275583,
+  "_idx_Born2": 275584,
+  "_idx_Born3": 275585,
+  "_idx_Born4": 399,
+  "_idx_attackerStance": 399,
+  "_idx_defancerStance": 399,
+  "_idx_exp": 2528,
+  "_idx_equip": 400,
+  "music": 456,
+  "duration": 600,
+  "_idx_ruleDefs": 278324,
+  "_idx_passReward": 278325,
+  "_idx_extraReward": 400,
+  "_idx_soulDeblocking": 400,
+  "_idx_bigReward": 278323,
+  "_idx_activityReward": 278326,
+  "_idx_i18nId": 278218,
+  "transitMap": 30016,
+  "_idx_hunhuan1": 399
+ },
+ "tired": 2,
+ "buyTime": 0,
+ "totalTired": 2,
+ "vipCurBuy": 0,
+ "vipMaxBuy": 0,
+ "isOpen": true,
+ "enterCDEnd": 1797504013711,
+ "neutralMapBossInfo": {
+  "_buyTime": 0,
+  "_tiredValue": 2,
+  "_vos": [
+   {
+    "mapId": 20301,
+    "battlingNum": 0,
+    "maxHp": 2802618,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797523030672,
+    "ownerRecords": [
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20302,
+    "battlingNum": 0,
+    "maxHp": 3606768,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797523061386,
+    "ownerRecords": [
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20303,
+    "battlingNum": 0,
+    "maxHp": 6302610,
+    "curHp": 6302610,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20304,
+    "battlingNum": 0,
+    "maxHp": 15556307,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797526294820,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]",
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20305,
+    "battlingNum": 0,
+    "maxHp": 50996560,
+    "curHp": 50996560,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20306,
+    "battlingNum": 0,
+    "maxHp": 74204616,
+    "curHp": 74204616,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20307,
+    "battlingNum": 0,
+    "maxHp": 106474250,
+    "curHp": 106474250,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20308,
+    "battlingNum": 0,
+    "maxHp": 239482450,
+    "curHp": 239482450,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20401,
+    "battlingNum": 0,
+    "maxHp": 609691124,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797528023163,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20402,
+    "battlingNum": 1,
+    "maxHp": 1610644900,
+    "curHp": 42950538,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20403,
+    "battlingNum": 0,
+    "maxHp": 3653835467,
+    "curHp": 3653835467,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20404,
+    "battlingNum": 0,
+    "maxHp": 5916036587,
+    "curHp": 5916036587,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20405,
+    "battlingNum": 0,
+    "maxHp": 10067682171,
+    "curHp": 10067682171,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20406,
+    "battlingNum": 0,
+    "maxHp": 14707475280,
+    "curHp": 14707475280,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20407,
+    "battlingNum": 0,
+    "maxHp": 20249188816,
+    "curHp": 20249188816,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20408,
+    "battlingNum": 0,
+    "maxHp": 27173431794,
+    "curHp": 27173431794,
+    "isDead": false,
+    "reliveTime": 0,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20501,
+    "battlingNum": 0,
+    "maxHp": 27173431794,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797523256278,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20502,
+    "battlingNum": 0,
+    "maxHp": 27173431794,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797525457122,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 0,
+    "buf": null
+   },
+   {
+    "mapId": 20503,
+    "battlingNum": 0,
+    "maxHp": 27173431794,
+    "curHp": 0,
+    "isDead": true,
+    "reliveTime": 1797523332776,
+    "ownerRecords": [
+     "[obj]",
+     "[obj]",
+     "[obj]"
+    ],
+    "attention": 1,
+    "buf": null
+   }
+  ],
+  "_enterCDEnd": 1797504013711,
+  "buf": null
+ },
+ "bossSimpleInfoList": null,
+ "curVo": {
+  "mapId": 20503,
+  "battlingNum": 0,
+  "maxHp": 27173431794,
+  "curHp": 0,
+  "isDead": true,
+  "reliveTime": 1797523332776,
+  "ownerRecords": [
+   {
+    "ownerTime": 1797517932776,
+    "account": "128699_2598959266",
+    "nickname": "辰メ沐曦琪",
+    "power": 1243803577,
+    "honourId": 0,
+    "divinityCountryId": 4,
+    "buf": null
+   },
+   {
+    "ownerTime": 1797512463685,
+    "account": "128658_2017606246",
+    "nickname": "晚迟星辰",
+    "power": 861479849,
+    "honourId": 0,
+    "divinityCountryId": 4,
+    "buf": null
+   },
+   {
+    "ownerTime": 1797502936486,
+    "account": "128638_2651210794",
+    "nickname": "辰メ沐旼炡",
+    "power": 1700306192,
+    "honourId": 0,
+    "divinityCountryId": 4,
+    "buf": null
+   }
+  ],
+  "attention": 1,
+  "buf": null
+ },
+ "mapsRaw": [
+  30009,
+  30015,
+  30016
+ ],
+ "cfg": {},
+ "cfgErr": "TypeError: Cannot read properties of undefined (reading 'model')",
+ "tiredPrice": 70
+}

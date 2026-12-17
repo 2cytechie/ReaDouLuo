@@ -1,0 +1,2900 @@
+{
+ "panel": "X5_GameMenu",
+ "nodes": [
+  {
+   "p": "X5_GameMenu",
+   "name": "",
+   "sk": "res/x5_unpack/btn_comp_skill.png",
+   "uf": "X5_GameMenu",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    137,
+    227
+   ],
+   "lx": 0,
+   "ty": 117,
+   "r": 273,
+   "b": 337,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    16,
+    129
+   ],
+   "lx": 3,
+   "ty": 117,
+   "r": 28,
+   "b": 142,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){this.setIsLeftOpen(!this.isLeftOpen,!0)}"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    23,
+    120
+   ],
+   "lx": 18,
+   "ty": 115,
+   "r": 29,
+   "b": 126,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": true,
+   "c": [
+    256,
+    129
+   ],
+   "lx": 269,
+   "ty": 142,
+   "r": 244,
+   "b": 117,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(){this.setIsRightOpen(!this.isRightOpen,!0)}"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    264,
+    120
+   ],
+   "lx": 258,
+   "ty": 115,
+   "r": 270,
+   "b": 126,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/main_btnbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    225,
+    243
+   ],
+   "lx": 210,
+   "ty": 238,
+   "r": 239,
+   "b": 247,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    218,
+    229
+   ],
+   "lx": 211,
+   "ty": 216,
+   "r": 225,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    231,
+    229
+   ],
+   "lx": 238,
+   "ty": 216,
+   "r": 225,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    225,
+    229
+   ],
+   "lx": 209,
+   "ty": 213,
+   "r": 241,
+   "b": 246,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/18576.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    225,
+    229
+   ],
+   "lx": 209,
+   "ty": 213,
+   "r": 241,
+   "b": 246,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    233,
+    221
+   ],
+   "lx": 227,
+   "ty": 216,
+   "r": 238,
+   "b": 227,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    232,
+    221
+   ],
+   "lx": 224,
+   "ty": 218,
+   "r": 241,
+   "b": 224,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    217,
+    221
+   ],
+   "lx": 211,
+   "ty": 214,
+   "r": 222,
+   "b": 228,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/main_btnbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    225,
+    209
+   ],
+   "lx": 210,
+   "ty": 205,
+   "r": 239,
+   "b": 214,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    218,
+    196
+   ],
+   "lx": 211,
+   "ty": 183,
+   "r": 225,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    231,
+    196
+   ],
+   "lx": 238,
+   "ty": 183,
+   "r": 225,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    225,
+    196
+   ],
+   "lx": 209,
+   "ty": 180,
+   "r": 241,
+   "b": 212,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/17401.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    225,
+    196
+   ],
+   "lx": 209,
+   "ty": 180,
+   "r": 241,
+   "b": 212,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    233,
+    188
+   ],
+   "lx": 227,
+   "ty": 182,
+   "r": 238,
+   "b": 194,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    232,
+    188
+   ],
+   "lx": 224,
+   "ty": 185,
+   "r": 241,
+   "b": 191,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    217,
+    188
+   ],
+   "lx": 211,
+   "ty": 181,
+   "r": 222,
+   "b": 195,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    218,
+    163
+   ],
+   "lx": 211,
+   "ty": 150,
+   "r": 225,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    231,
+    163
+   ],
+   "lx": 238,
+   "ty": 150,
+   "r": 225,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    225,
+    163
+   ],
+   "lx": 209,
+   "ty": 147,
+   "r": 241,
+   "b": 179,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/15607.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    225,
+    163
+   ],
+   "lx": 209,
+   "ty": 147,
+   "r": 241,
+   "b": 179,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    233,
+    155
+   ],
+   "lx": 227,
+   "ty": 149,
+   "r": 238,
+   "b": 161,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    232,
+    155
+   ],
+   "lx": 224,
+   "ty": 152,
+   "r": 241,
+   "b": 157,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    217,
+    155
+   ],
+   "lx": 211,
+   "ty": 148,
+   "r": 222,
+   "b": 162,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/main_btnbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    309
+   ],
+   "lx": 243,
+   "ty": 305,
+   "r": 271,
+   "b": 313,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    250,
+    296
+   ],
+   "lx": 244,
+   "ty": 282,
+   "r": 257,
+   "b": 309,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    264,
+    296
+   ],
+   "lx": 270,
+   "ty": 282,
+   "r": 257,
+   "b": 309,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    257,
+    296
+   ],
+   "lx": 241,
+   "ty": 280,
+   "r": 273,
+   "b": 312,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/15905.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    296
+   ],
+   "lx": 241,
+   "ty": 280,
+   "r": 273,
+   "b": 312,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    265,
+    288
+   ],
+   "lx": 259,
+   "ty": 282,
+   "r": 271,
+   "b": 293,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    265,
+    287
+   ],
+   "lx": 257,
+   "ty": 284,
+   "r": 273,
+   "b": 290,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    288
+   ],
+   "lx": 243,
+   "ty": 281,
+   "r": 255,
+   "b": 295,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    250,
+    263
+   ],
+   "lx": 244,
+   "ty": 249,
+   "r": 257,
+   "b": 276,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    264,
+    263
+   ],
+   "lx": 270,
+   "ty": 249,
+   "r": 257,
+   "b": 276,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    257,
+    263
+   ],
+   "lx": 241,
+   "ty": 246,
+   "r": 273,
+   "b": 279,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/1108002.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    263
+   ],
+   "lx": 241,
+   "ty": 246,
+   "r": 273,
+   "b": 279,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    255
+   ],
+   "lx": 259,
+   "ty": 249,
+   "r": 271,
+   "b": 260,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    254
+   ],
+   "lx": 257,
+   "ty": 251,
+   "r": 273,
+   "b": 257,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    255
+   ],
+   "lx": 243,
+   "ty": 248,
+   "r": 255,
+   "b": 261,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    250,
+    229
+   ],
+   "lx": 244,
+   "ty": 216,
+   "r": 257,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    264,
+    229
+   ],
+   "lx": 270,
+   "ty": 216,
+   "r": 257,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    257,
+    229
+   ],
+   "lx": 241,
+   "ty": 213,
+   "r": 273,
+   "b": 246,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10507.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    229
+   ],
+   "lx": 241,
+   "ty": 213,
+   "r": 273,
+   "b": 246,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    221
+   ],
+   "lx": 259,
+   "ty": 216,
+   "r": 271,
+   "b": 227,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    221
+   ],
+   "lx": 257,
+   "ty": 218,
+   "r": 273,
+   "b": 224,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    221
+   ],
+   "lx": 243,
+   "ty": 214,
+   "r": 255,
+   "b": 228,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/main_btnbg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    209
+   ],
+   "lx": 243,
+   "ty": 205,
+   "r": 271,
+   "b": 214,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    250,
+    196
+   ],
+   "lx": 244,
+   "ty": 183,
+   "r": 257,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    264,
+    196
+   ],
+   "lx": 270,
+   "ty": 183,
+   "r": 257,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    257,
+    196
+   ],
+   "lx": 241,
+   "ty": 180,
+   "r": 273,
+   "b": 212,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10135.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    196
+   ],
+   "lx": 241,
+   "ty": 180,
+   "r": 273,
+   "b": 212,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    188
+   ],
+   "lx": 259,
+   "ty": 182,
+   "r": 271,
+   "b": 194,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    188
+   ],
+   "lx": 257,
+   "ty": 185,
+   "r": 273,
+   "b": 191,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    188
+   ],
+   "lx": 243,
+   "ty": 181,
+   "r": 255,
+   "b": 195,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    250,
+    163
+   ],
+   "lx": 244,
+   "ty": 150,
+   "r": 257,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    264,
+    163
+   ],
+   "lx": 270,
+   "ty": 150,
+   "r": 257,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    257,
+    163
+   ],
+   "lx": 241,
+   "ty": 147,
+   "r": 273,
+   "b": 179,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/1017_NEW.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    257,
+    163
+   ],
+   "lx": 241,
+   "ty": 147,
+   "r": 273,
+   "b": 179,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    155
+   ],
+   "lx": 259,
+   "ty": 149,
+   "r": 271,
+   "b": 161,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    265,
+    155
+   ],
+   "lx": 257,
+   "ty": 152,
+   "r": 273,
+   "b": 157,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    249,
+    155
+   ],
+   "lx": 243,
+   "ty": 148,
+   "r": 255,
+   "b": 162,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    11,
+    89
+   ],
+   "lx": 5,
+   "ty": 75,
+   "r": 18,
+   "b": 102,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    25,
+    89
+   ],
+   "lx": 31,
+   "ty": 75,
+   "r": 18,
+   "b": 102,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    23,
+    94
+   ],
+   "lx": 7,
+   "ty": 78,
+   "r": 39,
+   "b": 110,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10132.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    18,
+    89
+   ],
+   "lx": -3,
+   "ty": 67,
+   "r": 39,
+   "b": 110,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    31,
+    86
+   ],
+   "lx": 26,
+   "ty": 80,
+   "r": 37,
+   "b": 91,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    31,
+    85
+   ],
+   "lx": 23,
+   "ty": 82,
+   "r": 39,
+   "b": 88,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    15,
+    86
+   ],
+   "lx": 9,
+   "ty": 79,
+   "r": 21,
+   "b": 93,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    74,
+    196
+   ],
+   "lx": 67,
+   "ty": 183,
+   "r": 81,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    87,
+    196
+   ],
+   "lx": 94,
+   "ty": 183,
+   "r": 81,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    81,
+    196
+   ],
+   "lx": 64,
+   "ty": 180,
+   "r": 97,
+   "b": 212,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/11296.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    81,
+    196
+   ],
+   "lx": 64,
+   "ty": 180,
+   "r": 97,
+   "b": 212,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    89,
+    188
+   ],
+   "lx": 83,
+   "ty": 182,
+   "r": 94,
+   "b": 194,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    88,
+    188
+   ],
+   "lx": 80,
+   "ty": 185,
+   "r": 96,
+   "b": 191,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    73,
+    188
+   ],
+   "lx": 67,
+   "ty": 181,
+   "r": 78,
+   "b": 195,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    74,
+    163
+   ],
+   "lx": 67,
+   "ty": 150,
+   "r": 81,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    87,
+    163
+   ],
+   "lx": 94,
+   "ty": 150,
+   "r": 81,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    81,
+    163
+   ],
+   "lx": 64,
+   "ty": 147,
+   "r": 97,
+   "b": 179,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/11280.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    81,
+    163
+   ],
+   "lx": 64,
+   "ty": 147,
+   "r": 97,
+   "b": 179,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    89,
+    155
+   ],
+   "lx": 83,
+   "ty": 149,
+   "r": 94,
+   "b": 161,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    88,
+    155
+   ],
+   "lx": 80,
+   "ty": 152,
+   "r": 96,
+   "b": 157,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    73,
+    155
+   ],
+   "lx": 67,
+   "ty": 148,
+   "r": 78,
+   "b": 162,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    42,
+    296
+   ],
+   "lx": 35,
+   "ty": 282,
+   "r": 48,
+   "b": 309,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    55,
+    296
+   ],
+   "lx": 62,
+   "ty": 282,
+   "r": 48,
+   "b": 309,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    48,
+    296
+   ],
+   "lx": 32,
+   "ty": 280,
+   "r": 64,
+   "b": 312,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10991.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    48,
+    296
+   ],
+   "lx": 32,
+   "ty": 280,
+   "r": 64,
+   "b": 312,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    288
+   ],
+   "lx": 51,
+   "ty": 282,
+   "r": 62,
+   "b": 293,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    287
+   ],
+   "lx": 48,
+   "ty": 284,
+   "r": 64,
+   "b": 290,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    40,
+    288
+   ],
+   "lx": 35,
+   "ty": 281,
+   "r": 46,
+   "b": 295,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    42,
+    263
+   ],
+   "lx": 35,
+   "ty": 249,
+   "r": 48,
+   "b": 276,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    55,
+    263
+   ],
+   "lx": 62,
+   "ty": 249,
+   "r": 48,
+   "b": 276,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    48,
+    263
+   ],
+   "lx": 32,
+   "ty": 246,
+   "r": 64,
+   "b": 279,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10700.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    48,
+    263
+   ],
+   "lx": 32,
+   "ty": 246,
+   "r": 64,
+   "b": 279,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    255
+   ],
+   "lx": 51,
+   "ty": 249,
+   "r": 62,
+   "b": 260,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    254
+   ],
+   "lx": 48,
+   "ty": 251,
+   "r": 64,
+   "b": 257,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    40,
+    255
+   ],
+   "lx": 35,
+   "ty": 248,
+   "r": 46,
+   "b": 261,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    42,
+    229
+   ],
+   "lx": 35,
+   "ty": 216,
+   "r": 48,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    55,
+    229
+   ],
+   "lx": 62,
+   "ty": 216,
+   "r": 48,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    48,
+    229
+   ],
+   "lx": 32,
+   "ty": 213,
+   "r": 64,
+   "b": 246,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10583_14.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    48,
+    229
+   ],
+   "lx": 32,
+   "ty": 213,
+   "r": 64,
+   "b": 246,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    221
+   ],
+   "lx": 51,
+   "ty": 216,
+   "r": 62,
+   "b": 227,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    221
+   ],
+   "lx": 48,
+   "ty": 218,
+   "r": 64,
+   "b": 224,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    40,
+    221
+   ],
+   "lx": 35,
+   "ty": 214,
+   "r": 46,
+   "b": 228,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    42,
+    196
+   ],
+   "lx": 35,
+   "ty": 183,
+   "r": 48,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    55,
+    196
+   ],
+   "lx": 62,
+   "ty": 183,
+   "r": 48,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    48,
+    196
+   ],
+   "lx": 32,
+   "ty": 180,
+   "r": 64,
+   "b": 212,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10111.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    48,
+    196
+   ],
+   "lx": 32,
+   "ty": 180,
+   "r": 64,
+   "b": 212,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    188
+   ],
+   "lx": 51,
+   "ty": 182,
+   "r": 62,
+   "b": 194,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    188
+   ],
+   "lx": 48,
+   "ty": 185,
+   "r": 64,
+   "b": 191,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    40,
+    188
+   ],
+   "lx": 35,
+   "ty": 181,
+   "r": 46,
+   "b": 195,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    42,
+    163
+   ],
+   "lx": 35,
+   "ty": 150,
+   "r": 48,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    55,
+    163
+   ],
+   "lx": 62,
+   "ty": 150,
+   "r": 48,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    48,
+    163
+   ],
+   "lx": 32,
+   "ty": 147,
+   "r": 64,
+   "b": 179,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/10644.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    48,
+    163
+   ],
+   "lx": 32,
+   "ty": 147,
+   "r": 64,
+   "b": 179,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    155
+   ],
+   "lx": 51,
+   "ty": 149,
+   "r": 62,
+   "b": 161,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "5",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    155
+   ],
+   "lx": 48,
+   "ty": 152,
+   "r": 64,
+   "b": 157,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5",
+   "vis": true,
+   "click": false,
+   "c": [
+    56,
+    155
+   ],
+   "lx": 48,
+   "ty": 152,
+   "r": 64,
+   "b": 157,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    40,
+    155
+   ],
+   "lx": 35,
+   "ty": 148,
+   "r": 46,
+   "b": 162,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    9,
+    296
+   ],
+   "lx": 3,
+   "ty": 282,
+   "r": 16,
+   "b": 309,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    23,
+    296
+   ],
+   "lx": 29,
+   "ty": 282,
+   "r": 16,
+   "b": 309,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    16,
+    296
+   ],
+   "lx": 0,
+   "ty": 280,
+   "r": 32,
+   "b": 312,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/4004.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    16,
+    296
+   ],
+   "lx": 0,
+   "ty": 280,
+   "r": 32,
+   "b": 312,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    288
+   ],
+   "lx": 18,
+   "ty": 282,
+   "r": 30,
+   "b": 293,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    287
+   ],
+   "lx": 16,
+   "ty": 284,
+   "r": 32,
+   "b": 290,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    8,
+    288
+   ],
+   "lx": 2,
+   "ty": 281,
+   "r": 14,
+   "b": 295,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    9,
+    263
+   ],
+   "lx": 3,
+   "ty": 249,
+   "r": 16,
+   "b": 276,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    23,
+    263
+   ],
+   "lx": 29,
+   "ty": 249,
+   "r": 16,
+   "b": 276,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    16,
+    263
+   ],
+   "lx": 0,
+   "ty": 246,
+   "r": 32,
+   "b": 279,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/4006_NEW.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    16,
+    263
+   ],
+   "lx": 0,
+   "ty": 246,
+   "r": 32,
+   "b": 279,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    24,
+    255
+   ],
+   "lx": 18,
+   "ty": 249,
+   "r": 30,
+   "b": 260,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    24,
+    254
+   ],
+   "lx": 16,
+   "ty": 251,
+   "r": 32,
+   "b": 257,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    8,
+    255
+   ],
+   "lx": 2,
+   "ty": 248,
+   "r": 14,
+   "b": 261,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    9,
+    229
+   ],
+   "lx": 3,
+   "ty": 216,
+   "r": 16,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    23,
+    229
+   ],
+   "lx": 29,
+   "ty": 216,
+   "r": 16,
+   "b": 243,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    16,
+    229
+   ],
+   "lx": 0,
+   "ty": 213,
+   "r": 32,
+   "b": 246,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/1016.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    16,
+    229
+   ],
+   "lx": 0,
+   "ty": 213,
+   "r": 32,
+   "b": 246,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    221
+   ],
+   "lx": 18,
+   "ty": 216,
+   "r": 30,
+   "b": 227,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    221
+   ],
+   "lx": 16,
+   "ty": 218,
+   "r": 32,
+   "b": 224,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    8,
+    221
+   ],
+   "lx": 2,
+   "ty": 214,
+   "r": 14,
+   "b": 228,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    9,
+    196
+   ],
+   "lx": 3,
+   "ty": 183,
+   "r": 16,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    23,
+    196
+   ],
+   "lx": 29,
+   "ty": 183,
+   "r": 16,
+   "b": 209,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    16,
+    196
+   ],
+   "lx": 0,
+   "ty": 180,
+   "r": 32,
+   "b": 212,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/1007.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    16,
+    196
+   ],
+   "lx": 0,
+   "ty": 180,
+   "r": 32,
+   "b": 212,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    188
+   ],
+   "lx": 18,
+   "ty": 182,
+   "r": 30,
+   "b": 194,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    188
+   ],
+   "lx": 16,
+   "ty": 185,
+   "r": 32,
+   "b": 191,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    8,
+    188
+   ],
+   "lx": 2,
+   "ty": 181,
+   "r": 14,
+   "b": 195,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    9,
+    163
+   ],
+   "lx": 3,
+   "ty": 150,
+   "r": 16,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/bg_top_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    23,
+    163
+   ],
+   "lx": 29,
+   "ty": 150,
+   "r": 16,
+   "b": 176,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg",
+   "name": "bg",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": true,
+   "c": [
+    16,
+    163
+   ],
+   "lx": 0,
+   "ty": 147,
+   "r": 32,
+   "b": 179,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):",
+    "function(e){e&&e.stopPropagation(),this._clickHandler&&this._clickHandler.run(),this._data&&(GameMenuType.ins.event(MainEvent.OPEN_CLICK_ALLWAYS,this._data.id),1==this._data.clickRecord&&(GameMenuType"
+   ]
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/bg/?",
+   "name": "",
+   "sk": "art/res/buttons2/1018.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    16,
+    163
+   ],
+   "lx": 0,
+   "ty": 147,
+   "r": 32,
+   "b": 179,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    155
+   ],
+   "lx": 18,
+   "ty": 149,
+   "r": 30,
+   "b": 161,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?/tipText",
+   "name": "tipText",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "click": false,
+   "c": [
+    24,
+    155
+   ],
+   "lx": 16,
+   "ty": 152,
+   "r": 32,
+   "b": 157,
+   "src": null
+  },
+  {
+   "p": "X5_GameMenu/?/?/?/?",
+   "name": "",
+   "sk": "x5_mainview/new_icon.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "click": false,
+   "c": [
+    8,
+    155
+   ],
+   "lx": 2,
+   "ty": 148,
+   "r": 14,
+   "b": 162,
+   "src": null
+  }
+ ]
+}

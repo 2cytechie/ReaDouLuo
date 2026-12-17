@@ -1,0 +1,343 @@
+{
+ "mapInfoKeys": [
+  "bossCopyInfos",
+  "useTime",
+  "buyTime",
+  "addTime",
+  "isFirstOpen",
+  "isDouble",
+  "isAuto",
+  "isOpenNewYearMonster",
+  "buf"
+ ],
+ "mapS": {
+  "bossCopyInfos": "[arr 73]",
+  "useTime": 11,
+  "buyTime": 0,
+  "addTime": "[obj]",
+  "isFirstOpen": false,
+  "isDouble": true,
+  "isAuto": false,
+  "isOpenNewYearMonster": false,
+  "buf": null
+ },
+ "bossCount": 73,
+ "liveCount": 57,
+ "live": [
+  {
+   "mapId": 20101,
+   "curHP": 24310,
+   "maxHP": 24310,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2225614185,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20102,
+   "curHP": 69440,
+   "maxHP": 69440,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2225656271,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20103,
+   "curHP": 113680,
+   "maxHP": 113680,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2225675074,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20104,
+   "curHP": 144928,
+   "maxHP": 144928,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2225765221,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20105,
+   "curHP": 207040,
+   "maxHP": 207040,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2224611578,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20106,
+   "curHP": 505200,
+   "maxHP": 505200,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2225318322,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20107,
+   "curHP": 505200,
+   "maxHP": 505200,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2225634775,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20108,
+   "curHP": 624000,
+   "maxHP": 624000,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2211491066,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20109,
+   "curHP": 624000,
+   "maxHP": 624000,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2211862917,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20111,
+   "curHP": 943920,
+   "maxHP": 943920,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20112,
+   "curHP": 1417977,
+   "maxHP": 1417977,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20113,
+   "curHP": 1417977,
+   "maxHP": 1417977,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20114,
+   "curHP": 1550515,
+   "maxHP": 1550515,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20115,
+   "curHP": 1550515,
+   "maxHP": 1550515,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20116,
+   "curHP": 1854278,
+   "maxHP": 1854278,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2213795418,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20117,
+   "curHP": 1854278,
+   "maxHP": 1854278,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20118,
+   "curHP": 2017267,
+   "maxHP": 2017267,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20119,
+   "curHP": 2017267,
+   "maxHP": 2017267,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20120,
+   "curHP": 2017267,
+   "maxHP": 2017267,
+   "isDead": false,
+   "reliveTime": {
+    "low": 2210619336,
+    "internalHigh": 418
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20121,
+   "curHP": 3424636,
+   "maxHP": 3424636,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20122,
+   "curHP": 3424636,
+   "maxHP": 3424636,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20123,
+   "curHP": 3424636,
+   "maxHP": 3424636,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20124,
+   "curHP": 4828636,
+   "maxHP": 4828636,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20125,
+   "curHP": 4828636,
+   "maxHP": 4828636,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  },
+  {
+   "mapId": 20126,
+   "curHP": 4828636,
+   "maxHP": 4828636,
+   "isDead": false,
+   "reliveTime": {
+    "low": 0,
+    "internalHigh": 0
+   },
+   "num": 0
+  }
+ ],
+ "curMapId": 0,
+ "openPanelId": 0,
+ "curBossId": null,
+ "curBossName": "",
+ "curDamage": 0,
+ "worldBossLv": 1701,
+ "bossDetailInfo": null,
+ "inspect": null,
+ "buyCostArr": [
+  "21",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42",
+  "43",
+  "44",
+  "45",
+  "46",
+  "47",
+  "48",
+  "49",
+  "50"
+ ]
+}

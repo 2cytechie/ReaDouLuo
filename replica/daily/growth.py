@@ -143,6 +143,107 @@ def should_continue_enhance(initial_owned, consumed, next_cost, clicks, max_step
     return True, "ok"
 
 
+def pick_soul_road_first_stage(stages, chapter=45, mode="normal"):
+    """从斗罗之路章节关卡中挑第一关：按 checkpoint/id 升序，校验章节与难度。"""
+    diff = 2 if mode == "hard" else 1
+    cand = []
+    for s in stages or []:
+        try:
+            if int(s.get("chapter") or 0) != int(chapter):
+                continue
+            if int(s.get("difficulty") or 0) != diff:
+                continue
+            cand.append(s)
+        except Exception:
+            continue
+    cand.sort(key=lambda x: (int(x.get("checkpoint") or 0), int(x.get("id") or 0)))
+    return cand[0] if cand else None
+
+
+def summarize_soul_road_result(texts, report=None):
+    """汇总斗罗之路结算文案与战报（只做判断，不触发任何操作）。"""
+    xs = [str(x or "") for x in (texts or [])]
+    joined = "".join(xs)
+    title = None
+    for i, x in enumerate(xs):
+        if "恭喜你通关" in x:
+            m = re.search(r"恭喜你通关\s*[—\-－]+\s*(.+)", x)
+            cand = m.group(1).strip().strip("—-－ ").strip() if m else ""
+            if cand and not any(k in cand for k in ("重复通关", "确认", "伤害统计")):
+                title = cand
+            elif i + 1 < len(xs):
+                nxt = xs[i + 1].strip()
+                if nxt and nxt.strip("—-－ ") and not any(k in nxt for k in ("重复通关", "确认", "伤害统计", "奖励")):
+                    title = nxt
+            if title:
+                break
+    if not title:
+        joined_clean = joined.replace("重复通关无奖励", "").replace("伤害统计", "")
+        m = re.search(r"恭喜你通关\s*[—\-－]+\s*([^\s，,。！!确伤—-]+)", joined_clean)
+        if m and m.group(1).strip("—-－ "):
+            title = m.group(1).strip("—-－ ")
+    reported_win = None
+    if isinstance(report, dict) and report.get("result") is not None:
+        reported_win = (report.get("result") == 1)
+    won = ("恭喜你通关" in joined) or ("战斗胜利" in joined) or bool(reported_win)
+    confirm_text = next((x for x in xs if "确认" in x.replace(" ", "")), None)
+    return {
+        "won": bool(won),
+        "reported_win": reported_win,
+        "result_panel_text": ("恭喜你通关" in joined) or ("战斗胜利" in joined),
+        "repeated_no_reward": ("重复通关无奖励" in joined),
+        "has_damage_stats": ("伤害统计" in joined),
+        "confirm_text": confirm_text,
+        "title": title,
+        "texts": [x for x in xs if any(k in x for k in ("通关", "胜利", "奖励", "伤害统计", "确认", title or "__none__"))][:20],
+    }
+
+
+def evaluate_world_boss_gate(tired, total, alive_count=1, buy_cost=70):
+    """世界首领（NeutralBoss）免费挑战门禁。
+
+    模型：totalTiredTimes=配置10563+buyTime；tiredValue() 为已消耗疲劳值；
+    疲劳值已满(total - tired <= 0)时虽可前往但无法造成伤害/获得归属，且购买1点属购买/付费边界。
+    """
+    try:
+        tired = int(tired)
+        total = int(total)
+        alive = int(alive_count or 0)
+    except Exception:
+        return {"free": False, "status": "state_error", "remaining": None,
+                "reason": "世界首领疲劳/首领状态不可读"}
+    remaining = max(0, total - tired)
+    base = {"tired": tired, "total": total, "remaining": remaining,
+            "buy_cost": buy_cost, "buy_blocked": True}
+    if alive <= 0:
+        return dict(base, free=False, status="no_alive_boss",
+                    reason="世界首领当前无存活BOSS（全部已击杀），不点击进入")
+    if remaining <= 0:
+        return dict(base, free=False, status="fatigue_full",
+                    reason=(f"疲劳值已满 {tired}/{total}（免费次数已耗尽，进入无法造成伤害/无归属）；"
+                            f"购买1点需消耗 {buy_cost}，属购买/付费边界，拒绝执行"))
+    return dict(base, free=True, status="ok",
+                reason=f"疲劳值 {tired}/{total}，剩余免费挑战 {remaining} 次；无钻石/道具消耗")
+
+
+def pick_alive_world_boss(boss_vos):
+    """从 NeutralModel._vos 中挑存活 BOSS（优先 mapId 最小），无存活返回 None。"""
+    alive = []
+    for b in boss_vos or []:
+        try:
+            if b.get("isDead"):
+                continue
+            hp = b.get("curHp")
+            if hp is not None and float(hp) <= 0:
+                continue
+            alive.append({"mapId": b.get("mapId"), "curHp": b.get("curHp"),
+                          "maxHp": b.get("maxHp"), "battlingNum": b.get("battlingNum", 0)})
+        except Exception:
+            continue
+    alive.sort(key=lambda x: (int(x.get("mapId") or 10 ** 9)))
+    return alive[0] if alive else None
+
+
 # ────────────────────────── 运行时 JS ──────────────────────────
 
 JS_GROWTH_CORE = r"""() => { try {
@@ -1469,6 +1570,605 @@ async def soul_road_probe_once(page, ts, out_dir, log=print, mode="normal", dry_
     return result
 
 
+# ────────────────────────── 9) 斗罗之路普通第一关战斗 1 次 ──────────────────────────
+
+JS_CLICK_TEXT_PREFIX = r"""(arg) => { try {
+  const L=window.Laya, st=L.stage;
+  const prefix=String(arg.prefix||'').replace(/\s+/g,'');
+  const panelWant=arg.panel||null;
+  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
+  const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  let root=st;
+  if(panelWant){ let panel=null; const seen=new Set();
+    const find=(n,d)=>{if(!n||seen.has(n)||d>22||panel)return;seen.add(n);try{if(n._uiFileName===panelWant&&effVis(n)){panel=n;return;}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);};
+    find(st,0); if(!panel) return {found:[], err:'panel not found'}; root=panel;
+  }
+  const found=[]; const seen2=new Set();
+  const walk=(n,d)=>{ if(!n||seen2.has(n)||d>28)return; seen2.add(n);
+    if(effVis(n)){ const t=txt(n).replace(/\s+/g,''); if(t && t.indexOf(prefix)===0){
+      let pushed=false;
+      let a=n; for(let i=0;i<4&&a;i++){ if(hasClick(a)){ const c=pt(a); if(c){ found.push({t:txt(n), c:c, sk:a.skin||a._skin||'', w:Math.round(a.width||0), h:Math.round(a.height||0), via:'ancestor'}); pushed=true; } break; } a=a.parent; }
+      if(!pushed){ const c=pt(n); if(c) found.push({t:txt(n), c:c, sk:'', via:'text'}); }
+    } }
+    let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)walk(c,d+1);
+  };
+  walk(root,0);
+  return {found:found};
+} catch(e){ return {found:[], err:String(e)}; } }"""
+
+JS_SOULROAD_DETAIL_INFO = r"""() => { try {
+  const L=window.Laya, st=L.stage;
+  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
+  const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  let panel=null; const seen=new Set();
+  const find=((n,d)=>{if(!n||seen.has(n)||d>22||panel)return;seen.add(n);try{if(n._uiFileName==='X5_SoulRoadDetailPanel'&&effVis(n)){panel=n;return;}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);});
+  find(st,0); if(!panel) return {ok:false, err:'detail panel not open'};
+  const texts=[]; const checks=[]; const buttons=[]; const seen2=new Set();
+  const labels=['再打一次','挑战','开始挑战','一键通关','扫荡','自动挑战','前往提升'];
+  const walk=(n,d,path)=>{ if(!n||seen2.has(n)||d>14)return; seen2.add(n);
+    let nm='';try{nm=n.name||'';}catch(e){}; let sk='';try{sk=n.skin||n._skin||'';}catch(e){}
+    const pp=path+'/'+(nm||'?');
+    if(effVis(n)){
+      const t=txt(n); const c=pt(n);
+      if(t && t.length<=120) texts.push({t:t, c:c, p:pp});
+      if(/checkbox/i.test(sk)) checks.push({sk:sk, c:c, selected:!!(n.selected||n._selected), path:pp});
+      const nt=t.replace(/\s+/g,'');
+      if(nt && labels.indexOf(nt)>=0){
+        let a=n; for(let i=0;i<4&&a;i++){ if(hasClick(a)){ const cc=pt(a); if(cc) buttons.push({label:nt, c:cc, sk:a.skin||a._skin||'', path:pp}); break; } a=a.parent; }
+      }
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const x of ch)walk(x,d+1,pp);
+  };
+  walk(panel,0,'X5_SoulRoadDetailPanel');
+  const all=texts.map(x=>x.t);
+  return {ok:true, texts:texts, checks:checks, buttons:buttons,
+    title: (texts.find(x=>/第\s*\d+\s*-\s*\d+\s*关/.test(x.t))||{}).t || null,
+    story: all.find(x=>x.length>20) || null,
+    reward_texts: all.filter(x=>/x\d+|首次通关奖励|奖励/.test(x)).slice(0,12),
+    cost_texts: all.filter(x=>/消耗|花费|次数|门票|挑战券|钻石|金币/.test(x)).slice(0,20)};
+} catch(e){ return {ok:false, err:String(e)}; } }"""
+
+JS_SOULROAD_FLOW = r"""() => { try {
+  const L=window.Laya, st=L.stage;
+  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
+  const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  const panels=[]; const seenP=new Set();
+  const pw=(n,d)=>{if(!n||seenP.has(n)||d>20)return;seenP.add(n);let uf='';try{uf=n._uiFileName||'';}catch(e){}if(uf&&effVis(n)&&panels.indexOf(uf)<0)panels.push(uf);let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)pw(c,d+1);};
+  pw(st,0);
+  const texts=[]; const buttons=[]; const seen=new Set();
+  const walk=(n,d,path)=>{ if(!n||seen.has(n)||d>26)return; seen.add(n);
+    let nm='';try{nm=n.name||'';}catch(e){}; let uf='';try{uf=n._uiFileName||'';}catch(e){}; const pp=path+'/'+(nm||uf||'?');
+    if(effVis(n)){
+      const t=txt(n); const c=pt(n);
+      if(t && t.length<=120 && c) texts.push({t:t, c:c, p:pp});
+      if(t){
+        let a=n; for(let i=0;i<4&&a;i++){ if(hasClick(a)){ const cc=pt(a); if(cc) buttons.push({t:t, c:cc, sk:a.skin||a._skin||'', p:pp}); break; } a=a.parent; }
+      }
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const x of ch)walk(x,d+1,pp);
+  };
+  walk(st,0,'');
+  const dedT=new Set(); const ut=[]; for(const x of texts){ const k=x.t+'@'+JSON.stringify(x.c); if(!dedT.has(k)){dedT.add(k); ut.push(x);} }
+  const dedB=new Set(); const ub=[]; for(const x of buttons){ const k=x.t+'@'+JSON.stringify(x.c); if(!dedB.has(k)){dedB.add(k); ub.push(x);} }
+  const out={panels:panels, texts:ut.slice(0,90), buttons:ub.slice(0,30)};
+  try{ const M=com.game.soulroad.model.SoulRoadModel.ins; const C=com.game.soulroad.control.SoulRoadControl.ins;
+    out.sr={curId:M.curId, canFight:M.canFightBattle, auto:M._auto, isOpenResult:!!C.isOpenResult,
+      isMovieing:!!com.game.map.control.ExploreSoulRoadControl.isMovieing,
+      hasNode:!!C.hasNode, nodeId:C.hasNode?C.hasNode.id:null, status: M.getStatus?M.getStatus(104513):null};
+  }catch(e){ out.sr={err:String(e)}; }
+  try{ const R=com.game.serverFight.ServerFightModel.ins; const ri=R.reportInfo;
+    out.report=ri?{result:ri.result, time:ri.time, winnerAccount:ri.winnerAccount, mapId:ri.mapId}:null;
+  }catch(e){ out.report={err:String(e)}; }
+  try{ const MC=com.game.map.control.MapControl.ins; const cfg=MC.curMapCfg; out.map=cfg?{id:cfg.id, name:cfg.name}:null; out.inSoulRoadMap=MC.isSoulRoadMap?MC.isSoulRoadMap():null; }catch(e){ out.map={err:String(e)}; }
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_WORLD_BOSS_ENTRY = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const M=com.game.neutral.NeutralModel.ins;
+  const mi=M._neutralMapBossInfo||{};
+  const vos=(mi._vos||mi[0]&&mi||[]).map?((mi._vos||[]).map(b=>({mapId:num(b.mapId),curHp:num(b.curHp),maxHp:num(b.maxHp),isDead:!!b.isDead,battlingNum:num(b.battlingNum),reliveTime:num(b.reliveTime)}))):[];
+  let cur=null; try{ const c=M.curMapConfig; cur=c?{id:c.id,name:c.name}:null; }catch(e){}
+  let cfg10563=null, buyPrice=null;
+  try{ const C=com.Light37.ResourceSystem.data.ConfigCfgObj.ins; cfg10563=C.getContenById(10563); }catch(e){}
+  try{ buyPrice=num(M.getTiredPrice(M.tiredValue())); }catch(e){}
+  return {tired:num(M.tiredValue()), total:num(M.totalTiredTimes), buyTime:num(M.buyTime()),
+    curSelectMapId:M.curSelectMapId, curMapConfig:cur, vos:vos, cfg10563:cfg10563, tiredPrice:buyPrice,
+    isOpen:M.isOpen, enterCDEnd:num(M.getEnterCDEndTime?M.getEnterCDEndTime():mi._enterCDEnd)};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_TANGMEN_READ = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const C=com.game.tangMenTrain.TangMenTrainControl.ins; const M=C&&C.model;
+  const pickCfg=c=>{ if(!c) return null; return {id:num(c.id), chapter:num(c.chapter), index:num(c.index), checkpoint:num(c.checkpoint),
+    score:num(c.score), monsterId:num(c.monsterId), mapId:num(c.map), reward:num(c.reward), matter:c.matter||null, matter2:c.matter2||null, dec:c.dec||null}; };
+  const info=M&&M.tangMenInfo;
+  const out={ok:!!M};
+  if(!M) return out;
+  out.state={gateId:info&&info.gateId!==undefined?num(info.gateId):null, infoKeys:info?Object.keys(info):null,
+    highest:pickCfg(M.highestChallengeCfg), cur:pickCfg(M.curChallengeCfg),
+    isAllLevelPassed:!!M.isAllLevelPassed, hasOpenPanel:!!M.hasOpenPanel};
+  try{ out.soulroad={index:com.game.soulroad.control.SoulRoadControl.ins.index}; }catch(e){}
+  return out;
+} catch(e){ return {ok:false, err:String(e)}; } }"""
+
+
+async def _click_text_prefix(page, prefix, panel=None, log=None):
+    try:
+        r = await page.evaluate(JS_CLICK_TEXT_PREFIX, {"prefix": prefix, "panel": panel})
+    except Exception:
+        return None
+    found = (r or {}).get("found") or []
+    if not found:
+        return None
+    xy = found[0].get("c")
+    if log:
+        log(f"[click-prefix] {prefix} -> {found[0]}")
+    if xy:
+        try:
+            await cleanup._uncover_point(page, xy[0], xy[1], log=log or (lambda *a: None))
+        except Exception:
+            pass
+    return xy
+
+
+async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", chapter_id=45,
+                                dry_run=False, max_wait_s=120):
+    """斗罗之路普通：选当前第 45 章第一关→详情校验→点「挑战/再打一次」1 次→观察战斗/结算。
+
+    安全：
+      - 只在普通页签、当前章==chapter_id、详情标题含第 1-x 关、自动挑战关闭时点击 1 次；
+      - 只点详情页挑战按钮 1 次；进入战斗后仅点击剧情对白推进与结算「确认」；
+      - 检测到复活/购买/钻石按钮立即中止，绝不点击；
+      - 前后对比资源，任何 diamond/gold/coin/level 变化记 safety_violation。
+    """
+    step = "soul_road_battle"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "mode": mode, "chapter_target": chapter_id, "ok": False, "status": "init",
+              "reason": "", "dry_run": bool(dry_run), "cost": {"shown": False, "attempts": None, "items": []}}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    res0 = before.get("resources") or {}
+    bag0 = before.get("bagCounts") or {}
+    result["before"] = {"resources": res0, "fightPower": before.get("fightPower")}
+
+    ps = await _panels(page)
+    if "X5_SoulRoadPanel" not in ps:
+        await page.mouse.click(25, 492)
+        ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", 10.0, log)
+        log(f"[soulroad_battle] open ok={ok} dt={dt}s panels={ps}")
+        if not ok:
+            result.update(status="no_entry", reason="点击入口(25,492)未打开 X5_SoulRoadPanel")
+            return result
+        await page.wait_for_timeout(1600)
+    if mode == "hard":
+        tab_xy = [139, 466]
+        want_index = 1
+    else:
+        tab_xy = [92, 466]
+        want_index = 0
+    await page.mouse.click(tab_xy[0], tab_xy[1])
+    await page.wait_for_timeout(1600)
+    st0 = await page.evaluate(JS_SOULROAD_STATE)
+    ctrl = st0.get("control") or {}
+    model0 = st0.get("model") or {}
+    cur = st0.get("currentChapter") or {}
+    stages = st0.get("currentStages") or []
+    first_stage = pick_soul_road_first_stage(stages, chapter=chapter_id, mode=mode)
+    result["state_before"] = {
+        "control_index": ctrl.get("index"), "model_is_normal": model0.get("isNormal"),
+        "current_chapter": cur, "stages_count": len(stages), "first_stage": first_stage,
+        "chapter_vo": next((x for x in (model0.get("chapterIds") or []) if x.get("chapter") == cur.get("chapter")), None),
+    }
+    _write_json(out_dir, "state_before.json", st0)
+    if ctrl.get("index") != want_index or bool(model0.get("isNormal")) != (mode != "hard"):
+        result.update(status="tab_mismatch", reason=f"页签未达预期: want={want_index}, got={ctrl.get('index')}/{model0.get('isNormal')}")
+        await _close_all(page, log)
+        return result
+    if not first_stage or int(cur.get("chapter") or 0) != int(chapter_id):
+        result.update(status="target_mismatch", reason=f"当前章/关卡不符合目标: cur={cur.get('chapter')}, first={first_stage}")
+        await _close_all(page, log)
+        return result
+    result["first_stage"] = first_stage
+
+    # 读面板首格（当前第 45 章第一关卡片）坐标与数据
+    items = await page.evaluate(r"""() => { try {
+      const C=com.game.soulroad.control.SoulRoadControl.ins; const p=C&&C.panel; if(!p) return {err:'no panel'};
+      const L=window.Laya, st=L.stage; const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+      const out=[];
+      for(let i=0;i<(p.itemList||[]).length;i++){ const it=p.itemList[i]; const d=it._data||it.data||{};
+        let c=null; try{const q=it.localToGlobal(new L.Point((it.width||0)/2,(it.height||0)/2)); c=[Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){}
+        out.push({i:i, id:d.id, chapter:d.chapter, checkpoint:d.checkpoint, fullname:d.fullname, matter:d.matter, c:c});
+      }
+      return {items:out};
+    } catch(e){ return {err:String(e)}; } }""")
+    _write_json(out_dir, "panel_items.json", items)
+    pitems = items.get("items") or []
+    target_item = None
+    for it in pitems:
+        if it.get("checkpoint") == first_stage.get("checkpoint") or it.get("id") == first_stage.get("id"):
+            target_item = it; break
+    if not target_item and pitems:
+        target_item = pitems[0]
+    if not target_item or not target_item.get("c"):
+        result.update(status="no_card", reason="未定位到第一关卡片坐标")
+        await _close_all(page, log)
+        return result
+    if int(target_item.get("chapter") or 0) not in (0, int(chapter_id)) and "第四十五章" not in str(target_item.get("fullname")):
+        result.update(status="target_mismatch", reason=f"首格不是第{chapter_id}章关卡: {target_item}")
+        await _close_all(page, log)
+        return result
+    result["card"] = target_item
+    log(f"[soulroad_battle] click card {target_item.get('fullname')} id={target_item.get('id')} @{target_item['c']}")
+    await page.mouse.click(target_item["c"][0], target_item["c"][1])
+    okd, dt, ps = await _wait_panel(page, "X5_SoulRoadDetailPanel", 8.0, log)
+    log(f"[soulroad_battle] detail open={okd} dt={dt}s panels={ps}")
+    if not okd:
+        result.update(status="no_detail", reason="点击第一关卡片未打开 X5_SoulRoadDetailPanel")
+        await _close_all(page, log)
+        return result
+    await page.wait_for_timeout(900)
+    dinfo = await page.evaluate(JS_SOULROAD_DETAIL_INFO)
+    _write_json(out_dir, "detail_info.json", dinfo)
+    vis_d = await _vis(page)
+    _write_json(out_dir, "detail_vis.json", vis_d)
+    await _shot(page, out_dir, "detail.png")
+    if not dinfo.get("ok"):
+        result.update(status="no_detail", reason=f"详情读取失败: {dinfo.get('err')}")
+        await _close_all(page, log)
+        return result
+    result["detail"] = {"title": dinfo.get("title"), "buttons": dinfo.get("buttons"),
+                        "checks": dinfo.get("checks"), "cost_texts": dinfo.get("cost_texts"),
+                        "reward_texts": dinfo.get("reward_texts")}
+    cost_any = dinfo.get("cost_texts") or []
+    result["cost"] = {"shown": bool(cost_any), "attempts": next((x for x in cost_any if "次数" in x), None),
+                      "items": cost_any}
+    # 选挑战按钮（再打一次/挑战），拒绝禁词
+    challenge_btn = None
+    for b in dinfo.get("buttons") or []:
+        lab = str(b.get("label") or "")
+        if lab in ("再打一次", "挑战", "开始挑战") and not is_blocked_text(lab):
+            challenge_btn = b; break
+    if not challenge_btn:
+        result.update(status="no_challenge_button",
+                      reason=f"详情未找到安全挑战按钮: {[b.get('label') for b in (dinfo.get('buttons') or [])]}")
+        await _close_all(page, log)
+        return result
+    result["challenge_button"] = challenge_btn
+    # 自动挑战关闭校验：若选中则点一次关闭并复核
+    auto_on = any(bool(c.get("selected")) or "checkbox_2" in str(c.get("sk")) for c in (dinfo.get("checks") or []))
+    if auto_on:
+        cb = (dinfo.get("checks") or [{}])[0]
+        if not cb.get("c"):
+            result.update(status="blocked_auto", reason="自动挑战已勾选且无法定位取消勾选，拒绝挑战")
+            await _close_all(page, log)
+            return result
+        log(f"[soulroad_battle] auto-challenge ON -> click checkbox to turn OFF @{cb['c']}")
+        await page.mouse.click(cb["c"][0], cb["c"][1])
+        await page.wait_for_timeout(500)
+        dinfo2 = await page.evaluate(JS_SOULROAD_DETAIL_INFO)
+        auto_on2 = any(bool(c.get("selected")) or "checkbox_2" in str(c.get("sk")) for c in (dinfo2.get("checks") or []))
+        result["auto_toggled_off"] = True
+        if auto_on2:
+            result.update(status="blocked_auto", reason="取消自动挑战后仍为勾选状态，拒绝挑战")
+            await _close_all(page, log)
+            return result
+    result["auto_challenge_on"] = False
+
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=(f"dry_run 只读：第{chapter_id}章第一关 {target_item.get('fullname')} 详情已打开，"
+                              f"挑战按钮={challenge_btn.get('label')}@{challenge_btn.get('c')}，自动挑战关闭，"
+                              f"未点击挑战；面板无次数/消耗文案={not bool(cost_any)}"))
+        await _close_all(page, log)
+        return result
+
+    # 只点击挑战按钮一次
+    log(f"[soulroad_battle] CLICK challenge '{challenge_btn.get('label')}' @{challenge_btn['c']}")
+    await page.mouse.click(challenge_btn["c"][0], challenge_btn["c"][1])
+    t0 = time.time()
+    flow = []
+    last_sig = None
+    last_beat = -10
+    talk_clicks = 0
+    result_seen = False
+    revive_detected = False
+    reason_code = "timeout"
+    result_texts = []
+    result_buttons = []
+    report = None
+    confirm_clicked = None
+    max_steps = max(40, int(max_wait_s / 0.5))
+    for step_i in range(max_steps):
+        await page.wait_for_timeout(450)
+        el = round(time.time() - t0, 1)
+        fs = await page.evaluate(JS_SOULROAD_FLOW)
+        ps_now = fs.get("panels") or []
+        tx = [x.get("t") for x in (fs.get("texts") or [])]
+        btns = fs.get("buttons") or []
+        rep = fs.get("report") if isinstance(fs.get("report"), dict) else None
+        if rep and rep.get("result") is not None:
+            report = rep
+        sig = (tuple(ps_now), (rep or {}).get("result"), len(btns),
+               talk_clicks if "X5_MovieScreenTalkPanel" in ps_now else 0)
+        if sig != last_sig or int(el) - last_beat >= 4:
+            changed = sig != last_sig
+            last_sig = sig
+            last_beat = int(el)
+            log(f"[soulroad_battle:{el}s] panels={ps_now} sr={json.dumps(fs.get('sr'), ensure_ascii=False)} "
+                f"map={fs.get('map')} report={rep}")
+            if btns:
+                log(f"  btns={json.dumps([(b.get('t'), b.get('c')) for b in btns], ensure_ascii=False)}")
+            if changed:
+                flow.append({"t": el, "panels": ps_now, "sr": fs.get("sr"), "map": fs.get("map"),
+                             "report": rep, "buttons": [{"t": b.get("t"), "c": b.get("c")} for b in btns],
+                             "texts": tx[:50]})
+        # 复活/付费/购买按钮 → 立即中止且不点击
+        if any(any(k in str(b.get("t") or "") for k in ("复活", "购买", "钻石", "付费", "充值")) for b in btns):
+            revive_detected = True
+            reason_code = "safety_prompt"
+            log("[soulroad_battle] 检测到复活/购买/钻石/付费按钮，立即中止，不点击")
+            break
+        # 结算面板
+        if (fs.get("sr") or {}).get("isOpenResult") or "X5_SoulRoadResultPanel" in ps_now:
+            result_seen = True
+            result_texts = tx
+            result_buttons = btns
+            log(f"[soulroad_battle] RESULT at {el}s texts={json.dumps(tx[:55], ensure_ascii=False)}")
+            await _shot(page, out_dir, "result.png")
+            xy = await _click_text_prefix(page, "确认", panel="X5_SoulRoadResultPanel", log=log)
+            if xy:
+                log(f"[soulroad_battle] click result confirm @{xy}")
+                await page.mouse.click(xy[0], xy[1])
+                confirm_clicked = xy
+                for _ in range(24):
+                    await page.wait_for_timeout(450)
+                    ps_after = await _panels(page)
+                    if "X5_SoulRoadResultPanel" not in ps_after:
+                        break
+            reason_code = "result_panel"
+            break
+        # 剧情对白：点空白推进（不点任何选项/复活/购买）
+        if "X5_MovieScreenTalkPanel" in ps_now:
+            await page.mouse.click(137, 200)
+            talk_clicks += 1
+            continue
+        # 回到斗罗列表
+        if step_i > 20 and "X5_SoulRoadPanel" in ps_now and "X5_SoulRoadDetailPanel" not in ps_now:
+            if not (fs.get("sr") or {}).get("isMovieing"):
+                reason_code = "back_to_list"
+                break
+    _write_json(out_dir, "flow.json", flow)
+    await _shot(page, out_dir, "after_battle.png")
+
+    # 收尾：若确认后仍停留在斗罗地图，使用公开 UI 退出方法回城（不消耗资源）
+    exited_fallback = False
+    if reason_code == "result_panel" and confirm_clicked:
+        await page.wait_for_timeout(1500)
+        ps_now = await _panels(page)
+        fs_now = await page.evaluate(JS_SOULROAD_FLOW)
+        if "X5_SoulRoadResultPanel" not in ps_now and "X5_MainTop" not in ps_now:
+            try:
+                await page.evaluate(r"""() => { try { com.game.soulroad.control.SoulRoadControl.ins.exitMap(); return true; } catch(e){ return String(e); } }""")
+                exited_fallback = True
+                await page.wait_for_timeout(2500)
+            except Exception:
+                pass
+    if reason_code != "safety_prompt":
+        try:
+            await _close_all(page, log)
+        except Exception:
+            pass
+    await page.wait_for_timeout(500)
+    await _shot(page, out_dir, "final.png")
+
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res1 = after.get("resources") or {}
+    bag1 = after.get("bagCounts") or {}
+    rdelta = {k: (res1.get(k) or 0) - (res0.get(k) or 0) for k in ("diamond", "gold", "coin", "level")}
+    bdelta = {k: (bag1.get(k, 0) - bag0.get(k, 0)) for k in set(bag1) | set(bag0) if bag1.get(k, 0) != bag0.get(k, 0)}
+    st1 = await page.evaluate(JS_SOULROAD_STATE)
+    _write_json(out_dir, "state_after.json", st1)
+    stages1 = st1.get("currentStages") or []
+    first_after = pick_soul_road_first_stage(stages1, chapter=chapter_id, mode=mode)
+    summary = summarize_soul_road_result(result_texts, report)
+    result.update({
+        "flow_summary": {
+            "talk_clicks": talk_clicks, "result_seen": result_seen, "confirm_clicked": confirm_clicked,
+            "exit_fallback": exited_fallback, "steps": len(flow), "reason_code": reason_code,
+            "panels_seen": sorted({p for f in flow for p in (f.get("panels") or []) if p not in ("X5_SmallChat", "X5_MainTop", "X5_MainBottom", "X5_GameMenu")}),
+        },
+        "battle_report": report,
+        "settlement": summary,
+        "result_texts": result_texts[:60],
+        "result_buttons": [{"t": b.get("t"), "c": b.get("c")} for b in result_buttons],
+        "stage_after": first_after,
+        "resource_delta": rdelta,
+        "bag_delta": bdelta,
+    })
+    if any(v for v in rdelta.values()):
+        result.update(ok=False, status="safety_violation", reason=f"检测到资源变化: {rdelta}")
+    elif revive_detected:
+        result.update(ok=False, status="safety_prompt", reason="出现复活/购买/钻石/付费按钮，已中止未点击")
+    elif result_seen:
+        rep_ok = (report or {}).get("result") == 1 or summary.get("won")
+        detail_costs = cost_any or "无"
+        result.update(ok=bool(rep_ok), status="executed" if rep_ok else "unverified",
+                      reason=(f"斗罗之路{'困难' if mode == 'hard' else '普通'}第{chapter_id}章第一关（{target_item.get('fullname')}）"
+                              f"挑战 1 次：战报 result={(report or {}).get('result')} time={(report or {}).get('time')}，"
+                              f"结算「{summary.get('title')}」重复通关无奖励={summary.get('repeated_no_reward')}，"
+                              f"剧情推进 {talk_clicks} 次，确认点击={confirm_clicked}；"
+                              f"面板显示次数/消耗={detail_costs}（无消耗要求），资源Δ={rdelta}，背包Δ={bdelta or '无'}"))
+    else:
+        result.update(ok=False, status="timeout" if reason_code == "timeout" else reason_code,
+                      reason=f"未等到结算面板（reason={reason_code}, talk_clicks={talk_clicks}, steps={len(flow)}）")
+    return result
+
+
+# ────────────────────────── 10) 世界首领（NeutralBoss）只读门禁 ──────────────────────────
+
+async def world_boss_challenge_once(page, ts, out_dir, log=print, dry_run=False):
+    """世界首领入口：主界面图标(16,196)→X5_WorldBossPage→世界首领页签(131,464)→X5_NeutralBossPage。
+
+    读取疲劳值/存活 BOSS/进入按钮；仅当 gate 免费且非 dry_run 时才考虑进入挑战。
+    当前疲劳值 2/2 已满（免费次数耗尽，进入无法造成伤害/无归属），购买1点属购买/付费，
+    因此只记录 skipped_fatigue_full，不点击任何 BOSS/进入/购买按钮。
+    """
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": "world_boss_challenge", "ok": False, "status": "init", "reason": "",
+              "dry_run": bool(dry_run), "entry": {"icon": [16, 196], "tab": [131, 464]}}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    res0 = before.get("resources") or {}
+    result["resources_before"] = res0
+    ps = await _panels(page)
+    if "X5_WorldBossPage" not in ps:
+        await page.mouse.click(16, 196)
+        ok, dt, ps = await _wait_panel(page, "X5_WorldBossPage", 12.0, log)
+        log(f"[world_boss] open select page ok={ok} dt={dt}s panels={ps}")
+        if not ok:
+            result.update(status="no_entry", reason="点击主界面世界首领图标(16,196)未打开 X5_WorldBossPage")
+            return result
+        await page.wait_for_timeout(1800)
+    await page.mouse.click(131, 464)
+    ok2, dt2, ps2 = await _wait_panel(page, "X5_NeutralBossPage", 10.0, log)
+    log(f"[world_boss] neutral tab ok={ok2} dt={dt2}s panels={ps2}")
+    if not ok2:
+        result.update(status="no_panel", reason="点击世界首领页签(131,464)未打开 X5_NeutralBossPage")
+        await _close_all(page, log)
+        return result
+    await page.wait_for_timeout(1500)
+    vis = await _vis(page)
+    _write_json(out_dir, "vis.json", vis)
+    await _shot(page, out_dir, "panel.png")
+    texts = _texts(vis)
+    buttons = _panel_buttons(vis)
+    st = await page.evaluate(JS_WORLD_BOSS_ENTRY)
+    _write_json(out_dir, "state.json", st)
+    if st.get("err"):
+        result.update(status="state_error", reason=f"世界首领状态读取失败: {st.get('err')}")
+        await _close_all(page, log)
+        return result
+    vos = st.get("vos") or []
+    alive = [b for b in vos if not b.get("isDead") and (b.get("curHp") is None or float(b.get("curHp")) > 0)]
+    alive_pick = pick_alive_world_boss(vos)
+    gate = evaluate_world_boss_gate(st.get("tired"), st.get("total"), len(alive), st.get("tiredPrice") or 70)
+    result.update({
+        "boss_state": {
+            "tired": st.get("tired"), "total": st.get("total"), "remaining": gate.get("remaining"),
+            "buy_time": st.get("buyTime"), "cur_select_map": st.get("curSelectMapId"),
+            "cur_select": next((b for b in vos if b.get("mapId") == st.get("curSelectMapId")), None),
+            "total_boss": len(vos), "alive_count": len(alive), "alive_sample": alive[:6],
+            "alive_pick": alive_pick, "cfg10563": st.get("cfg10563"), "buy_price": st.get("tiredPrice"),
+            "reset_note": next((x for x in texts if "清零" in x), None),
+            "entered_cd_end": st.get("enterCDEnd"),
+        },
+        "ui": {"texts": texts[:80], "buttons": buttons},
+        "cost": {"type": "疲劳值", "current": st.get("tired"), "max": st.get("total"),
+                 "remaining_free": gate.get("remaining"), "buy_cost": st.get("tiredPrice"),
+                 "buy_allowed": False, "diamond_cost": None},
+        "gate": gate, "free": bool(gate.get("free")),
+    })
+    _write_json(out_dir, "gate.json", {"state": st, "gate": gate, "texts": texts[:120], "buttons": buttons})
+    if not gate.get("free"):
+        result.update(ok=True, status="skipped_" + str(gate.get("status")),
+                      reason=(f"世界首领门禁未通过（未点击任何BOSS/进入/购买）：{gate.get('reason')}；"
+                              f"BOSS 共 {len(vos)} 个，存活 {len(alive)} 个，当前选中 mapId={st.get('curSelectMapId')}；"
+                              f"页面显示 {st.get('tired')}/{st.get('total')}，每日05:00清零；未消耗资源"))
+        await _close_all(page, log)
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=f"世界首领疲劳未满（剩余 {gate.get('remaining')} 次），dry_run 未点击进入/未挑战")
+        await _close_all(page, log)
+        return result
+    # 免费次数存在时：当前未实机校准选怪→进入→战斗的完整链路，按安全边界不盲点
+    result.update(ok=True, status="gated_free_selector_unverified",
+                  reason=("世界首领疲劳未满，但选怪/进入/战斗链路尚未实机校准（当前账号疲劳已满无法演练），"
+                          "按安全边界不盲点；仅记录可挑战状态与存活候选"))
+    await _close_all(page, log)
+    return result
+
+
+# ────────────────────────── 11) 绝世唐门（唐门训练页签）只读 ──────────────────────────
+
+async def tangmen_readonly_once(page, ts, out_dir, log=print):
+    """绝世唐门：主界面斗罗之路入口→唐门(train)页签→只读状态/文案/按钮，不点击页内任何按钮。"""
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": "tangmen_readonly", "ok": False, "status": "init", "reason": "", "read_only": True,
+              "entry": {"icon": [25, 492], "tab": [187, 466]}}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    res0 = before.get("resources") or {}
+    ps = await _panels(page)
+    if "X5_SoulRoadPanel" not in ps:
+        await page.mouse.click(25, 492)
+        ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", 10.0, log)
+        log(f"[tangmen] open soulroad ok={ok} dt={dt}s panels={ps}")
+        if not ok:
+            result.update(status="no_entry", reason="点击斗罗之路入口(25,492)未打开 X5_SoulRoadPanel")
+            return result
+        await page.wait_for_timeout(1500)
+    st0 = await page.evaluate(JS_SOULROAD_STATE)
+    idx0 = (st0.get("control") or {}).get("index")
+    if idx0 != 2:
+        await page.mouse.click(187, 466)
+        await page.wait_for_timeout(1800)
+    st1 = await page.evaluate(JS_SOULROAD_STATE)
+    idx1 = (st1.get("control") or {}).get("index")
+    vis = await _vis(page)
+    _write_json(out_dir, "vis.json", vis)
+    await _shot(page, out_dir, "panel.png")
+    texts = _texts(vis)
+    buttons = _panel_buttons(vis)
+    tm = await page.evaluate(JS_TANGMEN_READ)
+    _write_json(out_dir, "state.json", tm)
+    _write_json(out_dir, "ui.json", {"texts": texts, "buttons": buttons})
+    # 只记录唐门相关按钮/页签，不点击任何页内动作按钮
+    tm_buttons = [b for b in buttons if any(k in (str(b.get("nm") or "") + str(b.get("sk") or "")).lower()
+                                             for k in ("tang", "train", "tab", "item_", "tip", "arrow", "world"))]
+    result.update({
+        "tab_index_before": idx0, "tab_index": idx1, "tab_ok": idx1 == 2,
+        "ui_texts": texts[:80],
+        "buttons": buttons,
+        "tangmen_buttons": tm_buttons,
+        "state": tm,
+        "unlock_note": next((x for x in texts if "开启" in x or "精神力" in x), None),
+        "action_buttons_not_clicked": [b for b in tm_buttons if any(k in str(b.get("name") or b.get("nm") or "").lower()
+                                                                    for k in ("boss", "btn")) or b.get("txt")],
+    })
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res1 = after.get("resources") or {}
+    rdelta = {k: (res1.get(k) or 0) - (res0.get(k) or 0) for k in ("diamond", "gold", "coin", "level")}
+    result["resource_delta"] = rdelta
+    await _close_all(page, log)
+    if idx1 != 2:
+        result.update(status="tab_mismatch", reason=f"未切换到唐门/训练页签: index={idx1}")
+    elif any(v for v in rdelta.values()):
+        result.update(ok=False, status="safety_violation", reason=f"只读探测期间资源变化: {rdelta}")
+    else:
+        tm_state = (tm.get("state") or {}) if isinstance(tm, dict) else {}
+        hi = tm_state.get("highest") or {}
+        result.update(ok=True, status="read_only",
+                      reason=(f"绝世唐门（X5_SoulRoadPanel train 页签 index={idx1}）只读："
+                              f"文案含「{next((x for x in texts if '魂兽' in x), '?')}」/解锁条件「{result.get('unlock_note')}」；"
+                              f"TangMenTrainModel gateId={tm_state.get('gateId')} highest="
+                              f"{(hi.get('chapter'), hi.get('index'), hi.get('checkpoint'), hi.get('score'))}；"
+                              f"按钮 {len(buttons)} 个（仅记录，未点击页内任何按钮）；资源Δ={rdelta}"))
+    return result
+
+
 # ────────────────────────── 离线自检 ──────────────────────────
 
 def self_test():
@@ -1564,4 +2264,34 @@ def self_test():
         details.append("PASS check_growth_cost 接受钨钢强化材料")
     else:
         ok = False; details.append(f"FAIL check_growth_cost 误拒钨钢: {r5}")
+    # 11) 世界首领门禁：疲劳已满 2/2 → 非免费且禁止购买
+    g1 = evaluate_world_boss_gate(2, 2, alive_count=11, buy_cost=70)
+    if (not g1["free"]) and g1["status"] == "fatigue_full" and g1["remaining"] == 0 and g1["buy_blocked"]:
+        details.append("PASS evaluate_world_boss_gate 疲劳已满 2/2 判定非免费且禁止购买")
+    else:
+        ok = False; details.append(f"FAIL evaluate_world_boss_gate 疲劳已满判定异常: {g1}")
+    # 12) 世界首领门禁：有剩余免费次数放行；无存活 BOSS 拒绝
+    g2 = evaluate_world_boss_gate(1, 2, alive_count=3, buy_cost=70)
+    g3 = evaluate_world_boss_gate(0, 2, alive_count=0)
+    if g2["free"] and g2["remaining"] == 1 and (not g3["free"]) and g3["status"] == "no_alive_boss":
+        details.append("PASS evaluate_world_boss_gate 剩余次数放行 / 无存活 BOSS 拒绝")
+    else:
+        ok = False; details.append(f"FAIL evaluate_world_boss_gate 分支异常: {g2} / {g3}")
+    # 13) 斗罗之路结算文案：重复通关无奖励 + 通关标题
+    sr = summarize_soul_road_result(["战斗胜利", "恭喜你通关 ——", "复活神光", "重复通关无奖励", "确 认(87)", "伤害统计"],
+                                    {"result": 1})
+    if sr["won"] and sr["repeated_no_reward"] and sr["has_damage_stats"] and sr["title"] == "复活神光":
+        details.append("PASS summarize_soul_road_result 识别通关/重复无奖励/伤害统计/标题")
+    else:
+        ok = False; details.append(f"FAIL summarize_soul_road_result 解析异常: {sr}")
+    # 14) 斗罗之路第一关候选：按 checkpoint 升序且校验章节/难度
+    fs = pick_soul_road_first_stage([
+        {"id": 104521, "chapter": 45, "checkpoint": 229, "difficulty": 1},
+        {"id": 204511, "chapter": 145, "checkpoint": 228, "difficulty": 2},
+        {"id": 104511, "chapter": 45, "checkpoint": 228, "difficulty": 1},
+    ], chapter=45, mode="normal")
+    if fs and fs["id"] == 104511:
+        details.append("PASS pick_soul_road_first_stage 选出第45章普通第一关 104511")
+    else:
+        ok = False; details.append(f"FAIL pick_soul_road_first_stage 选择异常: {fs}")
     return ok, details

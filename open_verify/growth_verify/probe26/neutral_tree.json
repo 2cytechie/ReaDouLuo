@@ -1,0 +1,9597 @@
+{
+ "panel": "X5_NeutralBossPage",
+ "nodes": [
+  {
+   "p": "X5_NeutralBossPage",
+   "name": "",
+   "sk": "",
+   "uf": "X5_NeutralBossPage",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    260
+   ],
+   "lx": 0,
+   "ty": 17,
+   "r": 273,
+   "b": 502,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win",
+   "name": "win",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    260
+   ],
+   "lx": 0,
+   "ty": 17,
+   "r": 273,
+   "b": 502,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?",
+   "name": "",
+   "sk": "x5_comp/line_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    6,
+    259
+   ],
+   "lx": 4,
+   "ty": 27,
+   "r": 8,
+   "b": 491,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?",
+   "name": "",
+   "sk": "x5_comp/line_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    268,
+    259
+   ],
+   "lx": 270,
+   "ty": 491,
+   "r": 266,
+   "b": 27,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?",
+   "name": "",
+   "sk": "x5_comp/bg_6.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    246
+   ],
+   "lx": 7,
+   "ty": 43,
+   "r": 266,
+   "b": 450,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?",
+   "name": "",
+   "sk": "x5_comp/bg_21.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    228
+   ],
+   "lx": 17,
+   "ty": 70,
+   "r": 256,
+   "b": 385,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_14.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    469
+   ],
+   "lx": 2,
+   "ty": 441,
+   "r": 271,
+   "b": 496,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_13.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    69,
+    432
+   ],
+   "lx": 2,
+   "ty": 423,
+   "r": 137,
+   "b": 442,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_13.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    204,
+    432
+   ],
+   "lx": 271,
+   "ty": 423,
+   "r": 137,
+   "b": 442,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    36,
+    461
+   ],
+   "lx": 12,
+   "ty": 432,
+   "r": 59,
+   "b": 489,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/win/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_page_back2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    37,
+    464
+   ],
+   "lx": 0,
+   "ty": 425,
+   "r": 74,
+   "b": 502,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_cur.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    293
+   ],
+   "lx": 18,
+   "ty": 200,
+   "r": 255,
+   "b": 385,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/line_0084.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    135,
+    338
+   ],
+   "lx": 36,
+   "ty": 338,
+   "r": 235,
+   "b": 339,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/line_32.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    83,
+    279
+   ],
+   "lx": 56,
+   "ty": 277,
+   "r": 110,
+   "b": 281,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_floor.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    309
+   ],
+   "lx": 27,
+   "ty": 332,
+   "r": 247,
+   "b": 286,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/line_32.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    190,
+    279
+   ],
+   "lx": 217,
+   "ty": 277,
+   "r": 164,
+   "b": 281,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "魂环掉落",
+   "vis": true,
+   "c": [
+    137,
+    212
+   ],
+   "lx": 118,
+   "ty": 208,
+   "r": 156,
+   "b": 217,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "物品掉落",
+   "vis": true,
+   "c": [
+    137,
+    278
+   ],
+   "lx": 118,
+   "ty": 273,
+   "r": 156,
+   "b": 282,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/line_32.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    83,
+    213
+   ],
+   "lx": 56,
+   "ty": 211,
+   "r": 110,
+   "b": 215,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/line_32.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    190,
+    213
+   ],
+   "lx": 217,
+   "ty": 211,
+   "r": 164,
+   "b": 215,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_floor.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    246
+   ],
+   "lx": 27,
+   "ty": 269,
+   "r": 247,
+   "b": 223,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/btnEnter",
+   "name": "btnEnter",
+   "sk": "x5_comp/gamebutton_gray.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    359
+   ],
+   "lx": 108,
+   "ty": 348,
+   "r": 167,
+   "b": 371,
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){var t;pm.ins.checkMapCondition(this._mapCfg,!0)&&(S.ins.isActiveMap()?(t=oi.ins.model.getEnterCDEndTime(),0<Math.floor(t.toNumber()/1e3)-as.getServerTime()?os.ins.noticeConfig(1047032):S.ins.isNeutralBoss()?ls.showMsg(ns.getLan(10866)):oi.ins.tryToEndBoss(this._mapCfg)):os.ins.noticeConfig(1002004))}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": true,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/btnEnter/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "进 入",
+   "vis": true,
+   "c": [
+    137,
+    359
+   ],
+   "lx": 108,
+   "ty": 348,
+   "r": 167,
+   "b": 371,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    226,
+    368
+   ],
+   "lx": 210,
+   "ty": 355,
+   "r": 241,
+   "b": 381,
+   "src": [
+    "function(){oi.ins.openRewardTipsPanel()}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/neutral_m_img2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    226,
+    366
+   ],
+   "lx": 214,
+   "ty": 355,
+   "r": 237,
+   "b": 377,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/label_rewardInfo.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    225,
+    375
+   ],
+   "lx": 208,
+   "ty": 369,
+   "r": 241,
+   "b": 381,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0",
+   "name": "item0",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    64,
+    309
+   ],
+   "lx": 47,
+   "ty": 291,
+   "r": 82,
+   "b": 327,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    64,
+    309
+   ],
+   "lx": 47,
+   "ty": 291,
+   "r": 82,
+   "b": 327,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    64,
+    309
+   ],
+   "lx": 47,
+   "ty": 291,
+   "r": 82,
+   "b": 327,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_neidan_05.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    64,
+    309
+   ],
+   "lx": 49,
+   "ty": 294,
+   "r": 80,
+   "b": 324,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_up.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    73,
+    318
+   ],
+   "lx": 66,
+   "ty": 310,
+   "r": 81,
+   "b": 325,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?/itemNum1",
+   "name": "itemNum1",
+   "sk": "x5_comp/icon_item_plus.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    62,
+    299
+   ],
+   "lx": 59,
+   "ty": 296,
+   "r": 64,
+   "b": 301,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?/itemNum2",
+   "name": "itemNum2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    63,
+    294
+   ],
+   "lx": 63,
+   "ty": 294,
+   "r": 63,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?/itemNum3",
+   "name": "itemNum3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    67,
+    294
+   ],
+   "lx": 67,
+   "ty": 294,
+   "r": 67,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?/itemNum4",
+   "name": "itemNum4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    72,
+    294
+   ],
+   "lx": 72,
+   "ty": 294,
+   "r": 72,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?/itemNum5",
+   "name": "itemNum5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    76,
+    294
+   ],
+   "lx": 76,
+   "ty": 294,
+   "r": 76,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "x5_comp/rareIcon_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    59,
+    303
+   ],
+   "lx": 47,
+   "ty": 291,
+   "r": 71,
+   "b": 315,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_8.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    64,
+    325
+   ],
+   "lx": 47,
+   "ty": 321,
+   "r": 81,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    63,
+    325
+   ],
+   "lx": 53,
+   "ty": 321,
+   "r": 74,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    63,
+    325
+   ],
+   "lx": 53,
+   "ty": 321,
+   "r": 74,
+   "b": 329,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_few/comm_0044.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    73,
+    325
+   ],
+   "lx": 70,
+   "ty": 321,
+   "r": 76,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1",
+   "name": "item1",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    104,
+    309
+   ],
+   "lx": 87,
+   "ty": 291,
+   "r": 122,
+   "b": 327,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    104,
+    309
+   ],
+   "lx": 87,
+   "ty": 291,
+   "r": 122,
+   "b": 327,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    104,
+    309
+   ],
+   "lx": 87,
+   "ty": 291,
+   "r": 122,
+   "b": 327,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_wing_05.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    104,
+    309
+   ],
+   "lx": 89,
+   "ty": 294,
+   "r": 119,
+   "b": 324,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_up.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    113,
+    318
+   ],
+   "lx": 106,
+   "ty": 310,
+   "r": 120,
+   "b": 325,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?/itemNum1",
+   "name": "itemNum1",
+   "sk": "x5_comp/icon_item_plus.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    101,
+    299
+   ],
+   "lx": 99,
+   "ty": 296,
+   "r": 104,
+   "b": 301,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?/itemNum2",
+   "name": "itemNum2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    103,
+    294
+   ],
+   "lx": 103,
+   "ty": 294,
+   "r": 103,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?/itemNum3",
+   "name": "itemNum3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    107,
+    294
+   ],
+   "lx": 107,
+   "ty": 294,
+   "r": 107,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?/itemNum4",
+   "name": "itemNum4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    111,
+    294
+   ],
+   "lx": 111,
+   "ty": 294,
+   "r": 111,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?/itemNum5",
+   "name": "itemNum5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    116,
+    294
+   ],
+   "lx": 116,
+   "ty": 294,
+   "r": 116,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "x5_comp/rareIcon_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    99,
+    303
+   ],
+   "lx": 87,
+   "ty": 291,
+   "r": 110,
+   "b": 315,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_8.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    104,
+    325
+   ],
+   "lx": 87,
+   "ty": 321,
+   "r": 121,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    103,
+    325
+   ],
+   "lx": 93,
+   "ty": 321,
+   "r": 114,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    103,
+    325
+   ],
+   "lx": 93,
+   "ty": 321,
+   "r": 114,
+   "b": 329,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_few/comm_0044.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    113,
+    325
+   ],
+   "lx": 110,
+   "ty": 321,
+   "r": 116,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2",
+   "name": "item2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    144,
+    309
+   ],
+   "lx": 127,
+   "ty": 291,
+   "r": 162,
+   "b": 327,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    144,
+    309
+   ],
+   "lx": 127,
+   "ty": 291,
+   "r": 162,
+   "b": 327,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    144,
+    309
+   ],
+   "lx": 127,
+   "ty": 291,
+   "r": 162,
+   "b": 327,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_wing_06.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    144,
+    309
+   ],
+   "lx": 129,
+   "ty": 294,
+   "r": 159,
+   "b": 324,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_up.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    153,
+    318
+   ],
+   "lx": 146,
+   "ty": 310,
+   "r": 160,
+   "b": 325,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?/itemNum1",
+   "name": "itemNum1",
+   "sk": "x5_comp/icon_item_plus.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    141,
+    299
+   ],
+   "lx": 138,
+   "ty": 296,
+   "r": 144,
+   "b": 301,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?/itemNum2",
+   "name": "itemNum2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    143,
+    294
+   ],
+   "lx": 143,
+   "ty": 294,
+   "r": 143,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?/itemNum3",
+   "name": "itemNum3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    147,
+    294
+   ],
+   "lx": 147,
+   "ty": 294,
+   "r": 147,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?/itemNum4",
+   "name": "itemNum4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    151,
+    294
+   ],
+   "lx": 151,
+   "ty": 294,
+   "r": 151,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?/itemNum5",
+   "name": "itemNum5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    155,
+    294
+   ],
+   "lx": 155,
+   "ty": 294,
+   "r": 155,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "x5_comp/rareIcon_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    138,
+    303
+   ],
+   "lx": 127,
+   "ty": 291,
+   "r": 150,
+   "b": 315,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_8.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    144,
+    325
+   ],
+   "lx": 127,
+   "ty": 321,
+   "r": 161,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    143,
+    325
+   ],
+   "lx": 133,
+   "ty": 321,
+   "r": 153,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    143,
+    325
+   ],
+   "lx": 133,
+   "ty": 321,
+   "r": 153,
+   "b": 329,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_few/comm_0044.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    153,
+    325
+   ],
+   "lx": 150,
+   "ty": 321,
+   "r": 155,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3",
+   "name": "item3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    184,
+    309
+   ],
+   "lx": 166,
+   "ty": 291,
+   "r": 201,
+   "b": 327,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    184,
+    309
+   ],
+   "lx": 166,
+   "ty": 291,
+   "r": 201,
+   "b": 327,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    184,
+    309
+   ],
+   "lx": 166,
+   "ty": 291,
+   "r": 201,
+   "b": 327,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_function_025.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    184,
+    309
+   ],
+   "lx": 169,
+   "ty": 294,
+   "r": 199,
+   "b": 324,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_up.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    193,
+    318
+   ],
+   "lx": 186,
+   "ty": 310,
+   "r": 200,
+   "b": 325,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?/itemNum1",
+   "name": "itemNum1",
+   "sk": "x5_comp/icon_item_plus.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    181,
+    299
+   ],
+   "lx": 178,
+   "ty": 296,
+   "r": 184,
+   "b": 301,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?/itemNum2",
+   "name": "itemNum2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    182,
+    294
+   ],
+   "lx": 182,
+   "ty": 294,
+   "r": 182,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?/itemNum3",
+   "name": "itemNum3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    187,
+    294
+   ],
+   "lx": 187,
+   "ty": 294,
+   "r": 187,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?/itemNum4",
+   "name": "itemNum4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    191,
+    294
+   ],
+   "lx": 191,
+   "ty": 294,
+   "r": 191,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?/itemNum5",
+   "name": "itemNum5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    195,
+    294
+   ],
+   "lx": 195,
+   "ty": 294,
+   "r": 195,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "x5_comp/rareIcon_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    178,
+    303
+   ],
+   "lx": 166,
+   "ty": 291,
+   "r": 190,
+   "b": 315,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_8.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    183,
+    325
+   ],
+   "lx": 166,
+   "ty": 321,
+   "r": 200,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    183,
+    325
+   ],
+   "lx": 173,
+   "ty": 321,
+   "r": 193,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    183,
+    325
+   ],
+   "lx": 173,
+   "ty": 321,
+   "r": 193,
+   "b": 329,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_few/comm_0044.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    192,
+    325
+   ],
+   "lx": 190,
+   "ty": 321,
+   "r": 195,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4",
+   "name": "item4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    224,
+    309
+   ],
+   "lx": 206,
+   "ty": 291,
+   "r": 241,
+   "b": 327,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    224,
+    309
+   ],
+   "lx": 206,
+   "ty": 291,
+   "r": 241,
+   "b": 327,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    224,
+    309
+   ],
+   "lx": 206,
+   "ty": 291,
+   "r": 241,
+   "b": 327,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_function_027.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    224,
+    309
+   ],
+   "lx": 209,
+   "ty": 294,
+   "r": 239,
+   "b": 324,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_up.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    233,
+    318
+   ],
+   "lx": 226,
+   "ty": 310,
+   "r": 240,
+   "b": 325,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?/itemNum1",
+   "name": "itemNum1",
+   "sk": "x5_comp/icon_item_plus.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    221,
+    299
+   ],
+   "lx": 218,
+   "ty": 296,
+   "r": 224,
+   "b": 301,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?/itemNum2",
+   "name": "itemNum2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    222,
+    294
+   ],
+   "lx": 222,
+   "ty": 294,
+   "r": 222,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?/itemNum3",
+   "name": "itemNum3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    227,
+    294
+   ],
+   "lx": 227,
+   "ty": 294,
+   "r": 227,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?/itemNum4",
+   "name": "itemNum4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    231,
+    294
+   ],
+   "lx": 231,
+   "ty": 294,
+   "r": 231,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?/itemNum5",
+   "name": "itemNum5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    235,
+    294
+   ],
+   "lx": 235,
+   "ty": 294,
+   "r": 235,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "x5_comp/rareIcon_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    218,
+    303
+   ],
+   "lx": 206,
+   "ty": 291,
+   "r": 230,
+   "b": 315,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_8.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    223,
+    325
+   ],
+   "lx": 206,
+   "ty": 321,
+   "r": 240,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    223,
+    325
+   ],
+   "lx": 212,
+   "ty": 321,
+   "r": 233,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    223,
+    325
+   ],
+   "lx": 212,
+   "ty": 321,
+   "r": 233,
+   "b": 329,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_few/comm_0044.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    232,
+    325
+   ],
+   "lx": 229,
+   "ty": 321,
+   "r": 235,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5",
+   "name": "item5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    264,
+    309
+   ],
+   "lx": 246,
+   "ty": 291,
+   "r": 281,
+   "b": 327,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    264,
+    309
+   ],
+   "lx": 246,
+   "ty": 291,
+   "r": 281,
+   "b": 327,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/frame_item_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    264,
+    309
+   ],
+   "lx": 246,
+   "ty": 291,
+   "r": 281,
+   "b": 327,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_function_026.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    264,
+    309
+   ],
+   "lx": 248,
+   "ty": 294,
+   "r": 279,
+   "b": 324,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_up.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    273,
+    318
+   ],
+   "lx": 265,
+   "ty": 310,
+   "r": 280,
+   "b": 325,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?/itemNum1",
+   "name": "itemNum1",
+   "sk": "x5_comp/icon_item_plus.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    261,
+    299
+   ],
+   "lx": 258,
+   "ty": 296,
+   "r": 264,
+   "b": 301,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?/itemNum2",
+   "name": "itemNum2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    262,
+    294
+   ],
+   "lx": 262,
+   "ty": 294,
+   "r": 262,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?/itemNum3",
+   "name": "itemNum3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    266,
+    294
+   ],
+   "lx": 266,
+   "ty": 294,
+   "r": 266,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?/itemNum4",
+   "name": "itemNum4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    271,
+    294
+   ],
+   "lx": 271,
+   "ty": 294,
+   "r": 271,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?/itemNum5",
+   "name": "itemNum5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    275,
+    294
+   ],
+   "lx": 275,
+   "ty": 294,
+   "r": 275,
+   "b": 294,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "x5_comp/rareIcon_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    258,
+    303
+   ],
+   "lx": 246,
+   "ty": 291,
+   "r": 270,
+   "b": 315,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_8.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    263,
+    325
+   ],
+   "lx": 246,
+   "ty": 321,
+   "r": 280,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    263,
+    325
+   ],
+   "lx": 252,
+   "ty": 321,
+   "r": 273,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "500%",
+   "vis": false,
+   "c": [
+    263,
+    325
+   ],
+   "lx": 252,
+   "ty": 321,
+   "r": 273,
+   "b": 329,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_few/comm_0044.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    272,
+    325
+   ],
+   "lx": 269,
+   "ty": 321,
+   "r": 275,
+   "b": 329,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/scrollBar",
+   "name": "scrollBar",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    332
+   ],
+   "lx": 47,
+   "ty": 332,
+   "r": 227,
+   "b": 332,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/scrollBar/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    81,
+    332
+   ],
+   "lx": 47,
+   "ty": 332,
+   "r": 116,
+   "b": 332,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/scrollBar/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    47,
+    332
+   ],
+   "lx": 47,
+   "ty": 332,
+   "r": 47,
+   "b": 332,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/scrollBar/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    227,
+    332
+   ],
+   "lx": 227,
+   "ty": 332,
+   "r": 227,
+   "b": 332,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_comp_arrow.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    238,
+    309
+   ],
+   "lx": 229,
+   "ty": 300,
+   "r": 247,
+   "b": 318,
+   "src": [
+    "function(){GSoundManager.ins.playSound(433),this.changePage(this._pageIndex+1)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_comp_arrow.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    36,
+    309
+   ],
+   "lx": 45,
+   "ty": 300,
+   "r": 27,
+   "b": 318,
+   "src": [
+    "function(){GSoundManager.ins.playSound(433),this.changePage(this._pageIndex-1)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0",
+   "name": "item0",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    67,
+    246
+   ],
+   "lx": 47,
+   "ty": 226,
+   "r": 87,
+   "b": 266,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/bg_itembg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    68,
+    247
+   ],
+   "lx": 54,
+   "ty": 232,
+   "r": 83,
+   "b": 261,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "art/res/skill/icon1/hj_zswg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    68,
+    246
+   ],
+   "lx": 55,
+   "ty": 232,
+   "r": 82,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    59,
+    247
+   ],
+   "lx": 50,
+   "ty": 229,
+   "r": 68,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    77,
+    247
+   ],
+   "lx": 86,
+   "ty": 229,
+   "r": 68,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/frame_quality_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    68,
+    246
+   ],
+   "lx": 45,
+   "ty": 223,
+   "r": 92,
+   "b": 270,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_hhstar_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    60,
+    234
+   ],
+   "lx": 55,
+   "ty": 229,
+   "r": 65,
+   "b": 239,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/wuhun_outline_border.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    80,
+    256
+   ],
+   "lx": 73,
+   "ty": 249,
+   "r": 87,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    85,
+    258
+   ],
+   "lx": 74,
+   "ty": 253,
+   "r": 96,
+   "b": 262,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    85,
+    258
+   ],
+   "lx": 74,
+   "ty": 253,
+   "r": 96,
+   "b": 262,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/outofprint.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    60,
+    257
+   ],
+   "lx": 55,
+   "ty": 250,
+   "r": 66,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseLine.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    68,
+    248
+   ],
+   "lx": 53,
+   "ty": 232,
+   "r": 84,
+   "b": 263,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseSign.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    60,
+    260
+   ],
+   "lx": 53,
+   "ty": 251,
+   "r": 67,
+   "b": 269,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1",
+   "name": "item1",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    106,
+    246
+   ],
+   "lx": 86,
+   "ty": 226,
+   "r": 126,
+   "b": 266,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/bg_itembg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    108,
+    247
+   ],
+   "lx": 93,
+   "ty": 232,
+   "r": 122,
+   "b": 261,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "art/res/skill/icon1/hj_zrcf.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    108,
+    246
+   ],
+   "lx": 94,
+   "ty": 232,
+   "r": 121,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    99,
+    247
+   ],
+   "lx": 90,
+   "ty": 229,
+   "r": 108,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    117,
+    247
+   ],
+   "lx": 126,
+   "ty": 229,
+   "r": 108,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/frame_quality_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    108,
+    246
+   ],
+   "lx": 84,
+   "ty": 223,
+   "r": 131,
+   "b": 270,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_hhstar_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    99,
+    234
+   ],
+   "lx": 94,
+   "ty": 229,
+   "r": 105,
+   "b": 239,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/wuhun_outline_border.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    119,
+    256
+   ],
+   "lx": 112,
+   "ty": 249,
+   "r": 126,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    124,
+    258
+   ],
+   "lx": 114,
+   "ty": 253,
+   "r": 135,
+   "b": 262,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    124,
+    258
+   ],
+   "lx": 114,
+   "ty": 253,
+   "r": 135,
+   "b": 262,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/outofprint.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    99,
+    257
+   ],
+   "lx": 94,
+   "ty": 250,
+   "r": 105,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseLine.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    108,
+    248
+   ],
+   "lx": 92,
+   "ty": 232,
+   "r": 123,
+   "b": 263,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseSign.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    100,
+    260
+   ],
+   "lx": 93,
+   "ty": 251,
+   "r": 107,
+   "b": 269,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2",
+   "name": "item2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    146,
+    246
+   ],
+   "lx": 126,
+   "ty": 226,
+   "r": 165,
+   "b": 266,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/bg_itembg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    147,
+    247
+   ],
+   "lx": 132,
+   "ty": 232,
+   "r": 161,
+   "b": 261,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "art/res/skill/icon1/hj_sshs.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    147,
+    246
+   ],
+   "lx": 133,
+   "ty": 232,
+   "r": 161,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    138,
+    247
+   ],
+   "lx": 129,
+   "ty": 229,
+   "r": 147,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    156,
+    247
+   ],
+   "lx": 165,
+   "ty": 229,
+   "r": 147,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/frame_quality_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    147,
+    246
+   ],
+   "lx": 123,
+   "ty": 223,
+   "r": 170,
+   "b": 270,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_hhstar_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    139,
+    234
+   ],
+   "lx": 133,
+   "ty": 229,
+   "r": 144,
+   "b": 239,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/wuhun_outline_border.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    158,
+    256
+   ],
+   "lx": 151,
+   "ty": 249,
+   "r": 166,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    164,
+    258
+   ],
+   "lx": 153,
+   "ty": 253,
+   "r": 174,
+   "b": 262,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    164,
+    258
+   ],
+   "lx": 153,
+   "ty": 253,
+   "r": 174,
+   "b": 262,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/outofprint.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    139,
+    257
+   ],
+   "lx": 133,
+   "ty": 250,
+   "r": 144,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseLine.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    147,
+    248
+   ],
+   "lx": 132,
+   "ty": 232,
+   "r": 163,
+   "b": 263,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseSign.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    139,
+    260
+   ],
+   "lx": 132,
+   "ty": 251,
+   "r": 146,
+   "b": 269,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3",
+   "name": "item3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    185,
+    246
+   ],
+   "lx": 165,
+   "ty": 226,
+   "r": 205,
+   "b": 266,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/bg_itembg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    186,
+    247
+   ],
+   "lx": 172,
+   "ty": 232,
+   "r": 201,
+   "b": 261,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "art/res/skill/icon1/hj_yhzc.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    186,
+    246
+   ],
+   "lx": 173,
+   "ty": 232,
+   "r": 200,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    177,
+    247
+   ],
+   "lx": 168,
+   "ty": 229,
+   "r": 186,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    195,
+    247
+   ],
+   "lx": 204,
+   "ty": 229,
+   "r": 186,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/frame_quality_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    186,
+    246
+   ],
+   "lx": 163,
+   "ty": 223,
+   "r": 210,
+   "b": 270,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_hhstar_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    178,
+    234
+   ],
+   "lx": 173,
+   "ty": 229,
+   "r": 183,
+   "b": 239,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/wuhun_outline_border.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    198,
+    256
+   ],
+   "lx": 191,
+   "ty": 249,
+   "r": 205,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    203,
+    258
+   ],
+   "lx": 192,
+   "ty": 253,
+   "r": 214,
+   "b": 262,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    203,
+    258
+   ],
+   "lx": 192,
+   "ty": 253,
+   "r": 214,
+   "b": 262,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/outofprint.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    178,
+    257
+   ],
+   "lx": 173,
+   "ty": 250,
+   "r": 184,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseLine.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    186,
+    248
+   ],
+   "lx": 171,
+   "ty": 232,
+   "r": 202,
+   "b": 263,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseSign.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    178,
+    260
+   ],
+   "lx": 171,
+   "ty": 251,
+   "r": 185,
+   "b": 269,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4",
+   "name": "item4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    224,
+    246
+   ],
+   "lx": 204,
+   "ty": 226,
+   "r": 244,
+   "b": 266,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/bg_itembg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    226,
+    247
+   ],
+   "lx": 211,
+   "ty": 232,
+   "r": 240,
+   "b": 261,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "art/res/skill/icon1/13.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    226,
+    246
+   ],
+   "lx": 212,
+   "ty": 232,
+   "r": 239,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    217,
+    247
+   ],
+   "lx": 208,
+   "ty": 229,
+   "r": 226,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    235,
+    247
+   ],
+   "lx": 244,
+   "ty": 229,
+   "r": 226,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/frame_quality_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    226,
+    246
+   ],
+   "lx": 202,
+   "ty": 223,
+   "r": 249,
+   "b": 270,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_hhstar_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    217,
+    234
+   ],
+   "lx": 212,
+   "ty": 229,
+   "r": 223,
+   "b": 239,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/wuhun_outline_border.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    237,
+    256
+   ],
+   "lx": 230,
+   "ty": 249,
+   "r": 244,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    242,
+    258
+   ],
+   "lx": 232,
+   "ty": 253,
+   "r": 253,
+   "b": 262,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    242,
+    258
+   ],
+   "lx": 232,
+   "ty": 253,
+   "r": 253,
+   "b": 262,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/outofprint.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    217,
+    257
+   ],
+   "lx": 212,
+   "ty": 250,
+   "r": 223,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseLine.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    226,
+    248
+   ],
+   "lx": 210,
+   "ty": 232,
+   "r": 241,
+   "b": 263,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseSign.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    218,
+    260
+   ],
+   "lx": 211,
+   "ty": 251,
+   "r": 225,
+   "b": 269,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5",
+   "name": "item5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    264,
+    246
+   ],
+   "lx": 244,
+   "ty": 226,
+   "r": 283,
+   "b": 266,
+   "src": [
+    "function(){this._handler&&(GSoundManager.ins.playSound(29),this._handler.showTips())}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/imgBg",
+   "name": "imgBg",
+   "sk": "x5_comp/bg_itembg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    265,
+    247
+   ],
+   "lx": 250,
+   "ty": 232,
+   "r": 279,
+   "b": 261,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "art/res/skill/icon1/59.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    265,
+    246
+   ],
+   "lx": 251,
+   "ty": 232,
+   "r": 279,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    256,
+    247
+   ],
+   "lx": 247,
+   "ty": 229,
+   "r": 265,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "x5_comp/bg_quan.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    274,
+    247
+   ],
+   "lx": 283,
+   "ty": 229,
+   "r": 265,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/frame_quality_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    265,
+    246
+   ],
+   "lx": 241,
+   "ty": 223,
+   "r": 288,
+   "b": 270,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/icon_hhstar_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    257,
+    234
+   ],
+   "lx": 251,
+   "ty": 229,
+   "r": 262,
+   "b": 239,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/wuhun_outline_border.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    276,
+    256
+   ],
+   "lx": 269,
+   "ty": 249,
+   "r": 284,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    282,
+    258
+   ],
+   "lx": 271,
+   "ty": 253,
+   "r": 292,
+   "b": 262,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "xNaN",
+   "vis": false,
+   "c": [
+    282,
+    258
+   ],
+   "lx": 271,
+   "ty": 253,
+   "r": 292,
+   "b": 262,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/outofprint.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    257,
+    257
+   ],
+   "lx": 251,
+   "ty": 250,
+   "r": 262,
+   "b": 264,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseLine.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    265,
+    248
+   ],
+   "lx": 250,
+   "ty": 232,
+   "r": 281,
+   "b": 263,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_few/angelRune_fuseSign.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    257,
+    260
+   ],
+   "lx": 250,
+   "ty": 251,
+   "r": 264,
+   "b": 269,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/scrollBar",
+   "name": "scrollBar",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    272
+   ],
+   "lx": 47,
+   "ty": 272,
+   "r": 227,
+   "b": 272,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/scrollBar/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    60,
+    272
+   ],
+   "lx": 47,
+   "ty": 272,
+   "r": 73,
+   "b": 272,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/scrollBar/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    47,
+    272
+   ],
+   "lx": 47,
+   "ty": 272,
+   "r": 47,
+   "b": 272,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?/?/scrollBar/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    227,
+    272
+   ],
+   "lx": 227,
+   "ty": 272,
+   "r": 227,
+   "b": 272,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0",
+   "name": "item0",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    52
+   ],
+   "lx": 18,
+   "ty": 23,
+   "r": 255,
+   "b": 82,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    52
+   ],
+   "lx": 18,
+   "ty": 23,
+   "r": 255,
+   "b": 82,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    52
+   ],
+   "lx": 18,
+   "ty": 23,
+   "r": 255,
+   "b": 82,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    52
+   ],
+   "lx": 22,
+   "ty": 29,
+   "r": 69,
+   "b": 76,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "art/res/x5BossHead/head_boss105.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    47
+   ],
+   "lx": 24,
+   "ty": 22,
+   "r": 68,
+   "b": 73,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    31,
+    34
+   ],
+   "lx": 20,
+   "ty": 23,
+   "r": 43,
+   "b": 45,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_function_026.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    32,
+    32
+   ],
+   "lx": 24,
+   "ty": 24,
+   "r": 39,
+   "b": 39,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    34,
+    37
+   ],
+   "lx": 18,
+   "ty": 25,
+   "r": 50,
+   "b": 50,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": true,
+   "c": [
+    87,
+    70
+   ],
+   "lx": 78,
+   "ty": 65,
+   "r": 97,
+   "b": 74,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": true,
+   "c": [
+    87,
+    70
+   ],
+   "lx": 78,
+   "ty": 65,
+   "r": 97,
+   "b": 74,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": true,
+   "c": [
+    110,
+    70
+   ],
+   "lx": 104,
+   "ty": 66,
+   "r": 116,
+   "b": 73,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": true,
+   "c": [
+    110,
+    70
+   ],
+   "lx": 104,
+   "ty": 66,
+   "r": 116,
+   "b": 73,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "00:09:51",
+   "vis": true,
+   "c": [
+    46,
+    76
+   ],
+   "lx": 22,
+   "ty": 72,
+   "r": 70,
+   "b": 81,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "00:09:51",
+   "vis": true,
+   "c": [
+    46,
+    76
+   ],
+   "lx": 22,
+   "ty": 72,
+   "r": 70,
+   "b": 81,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    228,
+    65
+   ],
+   "lx": 210,
+   "ty": 53,
+   "r": 245,
+   "b": 77,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    227,
+    63
+   ],
+   "lx": 217,
+   "ty": 53,
+   "r": 237,
+   "b": 73,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    228,
+    71
+   ],
+   "lx": 211,
+   "ty": 65,
+   "r": 245,
+   "b": 77,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "art/res/x5BossName/mtls.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    94,
+    39
+   ],
+   "lx": 72,
+   "ty": 32,
+   "r": 116,
+   "b": 46,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    71
+   ],
+   "lx": 24,
+   "ty": 68,
+   "r": 66,
+   "b": 74,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    71
+   ],
+   "lx": 24,
+   "ty": 68,
+   "r": 66,
+   "b": 74,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    72
+   ],
+   "lx": 33,
+   "ty": 68,
+   "r": 57,
+   "b": 75,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    72
+   ],
+   "lx": 33,
+   "ty": 68,
+   "r": 57,
+   "b": 75,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：3400年",
+   "vis": true,
+   "c": [
+    178,
+    40
+   ],
+   "lx": 146,
+   "ty": 35,
+   "r": 209,
+   "b": 45,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：3400年",
+   "vis": true,
+   "c": [
+    178,
+    40
+   ],
+   "lx": 146,
+   "ty": 35,
+   "r": 209,
+   "b": 45,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": true,
+   "c": [
+    218,
+    39
+   ],
+   "lx": 205,
+   "ty": 35,
+   "r": 231,
+   "b": 43,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": true,
+   "c": [
+    218,
+    39
+   ],
+   "lx": 205,
+   "ty": 35,
+   "r": 231,
+   "b": 43,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item0/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    236,
+    39
+   ],
+   "lx": 228,
+   "ty": 32,
+   "r": 244,
+   "b": 46,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1",
+   "name": "item1",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    111
+   ],
+   "lx": 18,
+   "ty": 82,
+   "r": 255,
+   "b": 141,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    112
+   ],
+   "lx": 18,
+   "ty": 82,
+   "r": 255,
+   "b": 141,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    112
+   ],
+   "lx": 18,
+   "ty": 82,
+   "r": 255,
+   "b": 141,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    112
+   ],
+   "lx": 22,
+   "ty": 88,
+   "r": 69,
+   "b": 135,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "art/res/x5BossHead/head_boss106.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    107
+   ],
+   "lx": 24,
+   "ty": 81,
+   "r": 68,
+   "b": 132,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    31,
+    93
+   ],
+   "lx": 20,
+   "ty": 82,
+   "r": 43,
+   "b": 104,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_function_026.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    32,
+    91
+   ],
+   "lx": 24,
+   "ty": 83,
+   "r": 39,
+   "b": 99,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    34,
+    97
+   ],
+   "lx": 18,
+   "ty": 84,
+   "r": 50,
+   "b": 109,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": true,
+   "c": [
+    87,
+    129
+   ],
+   "lx": 78,
+   "ty": 125,
+   "r": 97,
+   "b": 133,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": true,
+   "c": [
+    87,
+    129
+   ],
+   "lx": 78,
+   "ty": 125,
+   "r": 97,
+   "b": 133,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": true,
+   "c": [
+    110,
+    129
+   ],
+   "lx": 104,
+   "ty": 125,
+   "r": 116,
+   "b": 133,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": true,
+   "c": [
+    110,
+    129
+   ],
+   "lx": 104,
+   "ty": 125,
+   "r": 116,
+   "b": 133,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "00:46:32",
+   "vis": true,
+   "c": [
+    46,
+    135
+   ],
+   "lx": 22,
+   "ty": 131,
+   "r": 70,
+   "b": 140,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "00:46:32",
+   "vis": true,
+   "c": [
+    46,
+    135
+   ],
+   "lx": 22,
+   "ty": 131,
+   "r": 70,
+   "b": 140,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    228,
+    124
+   ],
+   "lx": 210,
+   "ty": 112,
+   "r": 245,
+   "b": 136,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    227,
+    122
+   ],
+   "lx": 217,
+   "ty": 112,
+   "r": 237,
+   "b": 133,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    228,
+    130
+   ],
+   "lx": 211,
+   "ty": 125,
+   "r": 245,
+   "b": 136,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "art/res/x5BossName/gt.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    83,
+    98
+   ],
+   "lx": 72,
+   "ty": 91,
+   "r": 95,
+   "b": 105,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    130
+   ],
+   "lx": 24,
+   "ty": 127,
+   "r": 66,
+   "b": 134,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    130
+   ],
+   "lx": 24,
+   "ty": 127,
+   "r": 66,
+   "b": 133,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    131
+   ],
+   "lx": 33,
+   "ty": 127,
+   "r": 57,
+   "b": 135,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    131
+   ],
+   "lx": 33,
+   "ty": 127,
+   "r": 57,
+   "b": 135,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：3400年",
+   "vis": true,
+   "c": [
+    178,
+    99
+   ],
+   "lx": 146,
+   "ty": 94,
+   "r": 209,
+   "b": 104,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：3400年",
+   "vis": true,
+   "c": [
+    178,
+    99
+   ],
+   "lx": 146,
+   "ty": 94,
+   "r": 209,
+   "b": 104,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": true,
+   "c": [
+    218,
+    98
+   ],
+   "lx": 205,
+   "ty": 94,
+   "r": 231,
+   "b": 102,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": true,
+   "c": [
+    218,
+    98
+   ],
+   "lx": 205,
+   "ty": 94,
+   "r": 231,
+   "b": 102,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item1/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    236,
+    99
+   ],
+   "lx": 228,
+   "ty": 91,
+   "r": 244,
+   "b": 106,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2",
+   "name": "item2",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    171
+   ],
+   "lx": 18,
+   "ty": 141,
+   "r": 255,
+   "b": 200,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    171
+   ],
+   "lx": 18,
+   "ty": 141,
+   "r": 255,
+   "b": 200,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    171
+   ],
+   "lx": 18,
+   "ty": 141,
+   "r": 255,
+   "b": 200,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    171
+   ],
+   "lx": 22,
+   "ty": 147,
+   "r": 69,
+   "b": 195,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "art/res/x5BossHead/head_boss113.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    166
+   ],
+   "lx": 24,
+   "ty": 140,
+   "r": 68,
+   "b": 192,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    31,
+    152
+   ],
+   "lx": 20,
+   "ty": 142,
+   "r": 43,
+   "b": 163,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "art/res/x5_icon/i_function_026.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    32,
+    150
+   ],
+   "lx": 24,
+   "ty": 143,
+   "r": 39,
+   "b": 158,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    34,
+    156
+   ],
+   "lx": 18,
+   "ty": 143,
+   "r": 50,
+   "b": 169,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": true,
+   "c": [
+    87,
+    188
+   ],
+   "lx": 78,
+   "ty": 184,
+   "r": 97,
+   "b": 192,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": true,
+   "c": [
+    87,
+    188
+   ],
+   "lx": 78,
+   "ty": 184,
+   "r": 97,
+   "b": 192,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": true,
+   "c": [
+    110,
+    188
+   ],
+   "lx": 104,
+   "ty": 184,
+   "r": 116,
+   "b": 192,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": true,
+   "c": [
+    110,
+    188
+   ],
+   "lx": 104,
+   "ty": 184,
+   "r": 116,
+   "b": 192,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "00:11:07",
+   "vis": true,
+   "c": [
+    46,
+    195
+   ],
+   "lx": 22,
+   "ty": 190,
+   "r": 70,
+   "b": 199,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "00:11:07",
+   "vis": true,
+   "c": [
+    46,
+    195
+   ],
+   "lx": 22,
+   "ty": 190,
+   "r": 70,
+   "b": 199,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    228,
+    183
+   ],
+   "lx": 210,
+   "ty": 171,
+   "r": 245,
+   "b": 195,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    227,
+    182
+   ],
+   "lx": 217,
+   "ty": 171,
+   "r": 237,
+   "b": 192,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    228,
+    190
+   ],
+   "lx": 211,
+   "ty": 184,
+   "r": 245,
+   "b": 195,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "art/res/x5BossName/fwjgs.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    99,
+    157
+   ],
+   "lx": 72,
+   "ty": 150,
+   "r": 127,
+   "b": 164,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    190
+   ],
+   "lx": 24,
+   "ty": 186,
+   "r": 66,
+   "b": 193,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    190
+   ],
+   "lx": 24,
+   "ty": 187,
+   "r": 66,
+   "b": 192,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    190
+   ],
+   "lx": 33,
+   "ty": 187,
+   "r": 57,
+   "b": 194,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    190
+   ],
+   "lx": 33,
+   "ty": 187,
+   "r": 57,
+   "b": 194,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：3400年",
+   "vis": true,
+   "c": [
+    178,
+    158
+   ],
+   "lx": 146,
+   "ty": 153,
+   "r": 209,
+   "b": 163,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：3400年",
+   "vis": true,
+   "c": [
+    178,
+    158
+   ],
+   "lx": 146,
+   "ty": 153,
+   "r": 209,
+   "b": 163,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": true,
+   "c": [
+    218,
+    157
+   ],
+   "lx": 205,
+   "ty": 153,
+   "r": 231,
+   "b": 162,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": true,
+   "c": [
+    218,
+    157
+   ],
+   "lx": 205,
+   "ty": 153,
+   "r": 231,
+   "b": 162,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item2/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    236,
+    158
+   ],
+   "lx": 228,
+   "ty": 151,
+   "r": 244,
+   "b": 165,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": true,
+    "disabled": false,
+    "gray": false,
+    "_selected": true,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3",
+   "name": "item3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    230
+   ],
+   "lx": 18,
+   "ty": 200,
+   "r": 255,
+   "b": 259,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    230
+   ],
+   "lx": 18,
+   "ty": 200,
+   "r": 255,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    230
+   ],
+   "lx": 18,
+   "ty": 200,
+   "r": 255,
+   "b": 260,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    46,
+    230
+   ],
+   "lx": 22,
+   "ty": 206,
+   "r": 69,
+   "b": 254,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    31,
+    212
+   ],
+   "lx": 20,
+   "ty": 201,
+   "r": 43,
+   "b": 222,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_mark.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    32,
+    209
+   ],
+   "lx": 24,
+   "ty": 202,
+   "r": 39,
+   "b": 217,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    34,
+    215
+   ],
+   "lx": 18,
+   "ty": 202,
+   "r": 50,
+   "b": 228,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    247
+   ],
+   "lx": 78,
+   "ty": 243,
+   "r": 97,
+   "b": 252,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    247
+   ],
+   "lx": 78,
+   "ty": 243,
+   "r": 97,
+   "b": 252,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    247
+   ],
+   "lx": 104,
+   "ty": 244,
+   "r": 116,
+   "b": 251,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    247
+   ],
+   "lx": 104,
+   "ty": 244,
+   "r": 116,
+   "b": 251,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    248
+   ],
+   "lx": 127,
+   "ty": 243,
+   "r": 244,
+   "b": 253,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    248
+   ],
+   "lx": 127,
+   "ty": 243,
+   "r": 244,
+   "b": 253,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    254
+   ],
+   "lx": 22,
+   "ty": 249,
+   "r": 70,
+   "b": 258,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    254
+   ],
+   "lx": 22,
+   "ty": 249,
+   "r": 70,
+   "b": 258,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    242
+   ],
+   "lx": 210,
+   "ty": 230,
+   "r": 245,
+   "b": 255,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    227,
+    241
+   ],
+   "lx": 217,
+   "ty": 230,
+   "r": 237,
+   "b": 251,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    249
+   ],
+   "lx": 211,
+   "ty": 243,
+   "r": 245,
+   "b": 255,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    88,
+    216
+   ],
+   "lx": 72,
+   "ty": 209,
+   "r": 105,
+   "b": 222,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    249
+   ],
+   "lx": 24,
+   "ty": 246,
+   "r": 66,
+   "b": 252,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    249
+   ],
+   "lx": 24,
+   "ty": 246,
+   "r": 66,
+   "b": 252,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    250
+   ],
+   "lx": 33,
+   "ty": 246,
+   "r": 57,
+   "b": 253,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    250
+   ],
+   "lx": 33,
+   "ty": 246,
+   "r": 57,
+   "b": 253,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    217
+   ],
+   "lx": 146,
+   "ty": 212,
+   "r": 209,
+   "b": 222,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    217
+   ],
+   "lx": 146,
+   "ty": 212,
+   "r": 209,
+   "b": 222,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    217
+   ],
+   "lx": 205,
+   "ty": 212,
+   "r": 231,
+   "b": 221,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    217
+   ],
+   "lx": 205,
+   "ty": 212,
+   "r": 231,
+   "b": 221,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item3/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    236,
+    217
+   ],
+   "lx": 228,
+   "ty": 210,
+   "r": 244,
+   "b": 224,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4",
+   "name": "item4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    289
+   ],
+   "lx": 18,
+   "ty": 260,
+   "r": 255,
+   "b": 319,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    289
+   ],
+   "lx": 18,
+   "ty": 260,
+   "r": 255,
+   "b": 319,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    289
+   ],
+   "lx": 18,
+   "ty": 260,
+   "r": 255,
+   "b": 319,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    46,
+    289
+   ],
+   "lx": 22,
+   "ty": 266,
+   "r": 69,
+   "b": 313,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    31,
+    271
+   ],
+   "lx": 20,
+   "ty": 260,
+   "r": 43,
+   "b": 282,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_mark.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    32,
+    269
+   ],
+   "lx": 24,
+   "ty": 261,
+   "r": 39,
+   "b": 276,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    34,
+    274
+   ],
+   "lx": 18,
+   "ty": 262,
+   "r": 50,
+   "b": 287,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    307
+   ],
+   "lx": 78,
+   "ty": 302,
+   "r": 97,
+   "b": 311,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    307
+   ],
+   "lx": 78,
+   "ty": 302,
+   "r": 97,
+   "b": 311,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    307
+   ],
+   "lx": 104,
+   "ty": 303,
+   "r": 116,
+   "b": 310,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    307
+   ],
+   "lx": 104,
+   "ty": 303,
+   "r": 116,
+   "b": 310,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    307
+   ],
+   "lx": 127,
+   "ty": 302,
+   "r": 244,
+   "b": 312,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    307
+   ],
+   "lx": 127,
+   "ty": 302,
+   "r": 244,
+   "b": 312,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    313
+   ],
+   "lx": 22,
+   "ty": 309,
+   "r": 70,
+   "b": 318,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    313
+   ],
+   "lx": 22,
+   "ty": 309,
+   "r": 70,
+   "b": 318,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    302
+   ],
+   "lx": 210,
+   "ty": 290,
+   "r": 245,
+   "b": 314,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    227,
+    300
+   ],
+   "lx": 217,
+   "ty": 290,
+   "r": 237,
+   "b": 310,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    308
+   ],
+   "lx": 211,
+   "ty": 302,
+   "r": 245,
+   "b": 314,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    88,
+    275
+   ],
+   "lx": 72,
+   "ty": 269,
+   "r": 105,
+   "b": 281,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    308
+   ],
+   "lx": 24,
+   "ty": 305,
+   "r": 66,
+   "b": 311,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    308
+   ],
+   "lx": 24,
+   "ty": 305,
+   "r": 66,
+   "b": 311,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    309
+   ],
+   "lx": 33,
+   "ty": 305,
+   "r": 57,
+   "b": 312,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    309
+   ],
+   "lx": 33,
+   "ty": 305,
+   "r": 57,
+   "b": 312,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    277
+   ],
+   "lx": 146,
+   "ty": 272,
+   "r": 209,
+   "b": 282,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    277
+   ],
+   "lx": 146,
+   "ty": 272,
+   "r": 209,
+   "b": 282,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    276
+   ],
+   "lx": 205,
+   "ty": 272,
+   "r": 231,
+   "b": 280,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    276
+   ],
+   "lx": 205,
+   "ty": 272,
+   "r": 231,
+   "b": 280,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item4/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    236,
+    276
+   ],
+   "lx": 228,
+   "ty": 269,
+   "r": 244,
+   "b": 283,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5",
+   "name": "item5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    348
+   ],
+   "lx": 18,
+   "ty": 319,
+   "r": 255,
+   "b": 378,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    349
+   ],
+   "lx": 18,
+   "ty": 319,
+   "r": 255,
+   "b": 378,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    349
+   ],
+   "lx": 18,
+   "ty": 319,
+   "r": 255,
+   "b": 378,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    46,
+    349
+   ],
+   "lx": 22,
+   "ty": 325,
+   "r": 69,
+   "b": 372,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    31,
+    330
+   ],
+   "lx": 20,
+   "ty": 319,
+   "r": 43,
+   "b": 341,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_mark.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    32,
+    328
+   ],
+   "lx": 24,
+   "ty": 320,
+   "r": 39,
+   "b": 336,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    34,
+    334
+   ],
+   "lx": 18,
+   "ty": 321,
+   "r": 50,
+   "b": 346,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    366
+   ],
+   "lx": 78,
+   "ty": 362,
+   "r": 97,
+   "b": 370,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    366
+   ],
+   "lx": 78,
+   "ty": 362,
+   "r": 97,
+   "b": 370,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    366
+   ],
+   "lx": 104,
+   "ty": 362,
+   "r": 116,
+   "b": 370,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    366
+   ],
+   "lx": 104,
+   "ty": 362,
+   "r": 116,
+   "b": 370,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    367
+   ],
+   "lx": 127,
+   "ty": 362,
+   "r": 244,
+   "b": 372,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    367
+   ],
+   "lx": 127,
+   "ty": 362,
+   "r": 244,
+   "b": 372,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    372
+   ],
+   "lx": 22,
+   "ty": 368,
+   "r": 70,
+   "b": 377,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    372
+   ],
+   "lx": 22,
+   "ty": 368,
+   "r": 70,
+   "b": 377,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    361
+   ],
+   "lx": 210,
+   "ty": 349,
+   "r": 245,
+   "b": 373,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    227,
+    359
+   ],
+   "lx": 217,
+   "ty": 349,
+   "r": 237,
+   "b": 370,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    367
+   ],
+   "lx": 211,
+   "ty": 362,
+   "r": 245,
+   "b": 373,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    88,
+    334
+   ],
+   "lx": 72,
+   "ty": 328,
+   "r": 105,
+   "b": 340,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    367
+   ],
+   "lx": 24,
+   "ty": 364,
+   "r": 66,
+   "b": 371,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    367
+   ],
+   "lx": 24,
+   "ty": 364,
+   "r": 66,
+   "b": 370,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    368
+   ],
+   "lx": 33,
+   "ty": 364,
+   "r": 57,
+   "b": 372,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    368
+   ],
+   "lx": 33,
+   "ty": 364,
+   "r": 57,
+   "b": 372,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    336
+   ],
+   "lx": 146,
+   "ty": 331,
+   "r": 209,
+   "b": 341,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    336
+   ],
+   "lx": 146,
+   "ty": 331,
+   "r": 209,
+   "b": 341,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    335
+   ],
+   "lx": 205,
+   "ty": 331,
+   "r": 231,
+   "b": 339,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    335
+   ],
+   "lx": 205,
+   "ty": 331,
+   "r": 231,
+   "b": 339,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item5/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    236,
+    336
+   ],
+   "lx": 228,
+   "ty": 328,
+   "r": 244,
+   "b": 343,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6",
+   "name": "item6",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    408
+   ],
+   "lx": 18,
+   "ty": 378,
+   "r": 255,
+   "b": 437,
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.changeCellState(e,!0,0):\"mouseover\"!==t.type&&\"mouseout\"!==t.type||this._selectedIndex===i||this.changeCellState(e,\"mouseover\"===t.type,0),this.mouseHandle"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/item0",
+   "name": "item0",
+   "sk": "res/x5_unpack/unpack_worldboss_bg2.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    408
+   ],
+   "lx": 18,
+   "ty": 378,
+   "r": 255,
+   "b": 437,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/item1",
+   "name": "item1",
+   "sk": "res/x5_unpack/unpack_worldboss_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    137,
+    408
+   ],
+   "lx": 18,
+   "ty": 378,
+   "r": 255,
+   "b": 437,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/bg_item.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    46,
+    408
+   ],
+   "lx": 22,
+   "ty": 384,
+   "r": 69,
+   "b": 432,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_markBg.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    31,
+    389
+   ],
+   "lx": 20,
+   "ty": 379,
+   "r": 43,
+   "b": 400,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_worldboss3x/img_mark.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    32,
+    387
+   ],
+   "lx": 24,
+   "ty": 380,
+   "r": 39,
+   "b": 395,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "x5_tip/tipword_killed.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    34,
+    393
+   ],
+   "lx": 18,
+   "ty": 380,
+   "r": 50,
+   "b": 406,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    425
+   ],
+   "lx": 78,
+   "ty": 421,
+   "r": 97,
+   "b": 429,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "争夺：",
+   "vis": false,
+   "c": [
+    87,
+    425
+   ],
+   "lx": 78,
+   "ty": 421,
+   "r": 97,
+   "b": 429,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    425
+   ],
+   "lx": 104,
+   "ty": 421,
+   "r": 116,
+   "b": 429,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "0人",
+   "vis": false,
+   "c": [
+    110,
+    425
+   ],
+   "lx": 104,
+   "ty": 421,
+   "r": 116,
+   "b": 429,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    426
+   ],
+   "lx": 127,
+   "ty": 421,
+   "r": 244,
+   "b": 431,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "5个角色达到封号斗罗15级开启",
+   "vis": false,
+   "c": [
+    185,
+    426
+   ],
+   "lx": 127,
+   "ty": 421,
+   "r": 244,
+   "b": 431,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    432
+   ],
+   "lx": 22,
+   "ty": 427,
+   "r": 70,
+   "b": 436,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "123456",
+   "vis": false,
+   "c": [
+    46,
+    432
+   ],
+   "lx": 22,
+   "ty": 427,
+   "r": 70,
+   "b": 436,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    420
+   ],
+   "lx": 210,
+   "ty": 408,
+   "r": 245,
+   "b": 432,
+   "src": [
+    "function(t){t.stopPropagation(),oi.ins.openRecordPanel(this._mapId)}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img6.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    227,
+    419
+   ],
+   "lx": 217,
+   "ty": 408,
+   "r": 237,
+   "b": 429,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img5.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    228,
+    427
+   ],
+   "lx": 211,
+   "ty": 421,
+   "r": 245,
+   "b": 432,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "x5_neutral/neutral_m_img1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    88,
+    393
+   ],
+   "lx": 72,
+   "ty": 387,
+   "r": 105,
+   "b": 400,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    427
+   ],
+   "lx": 24,
+   "ty": 423,
+   "r": 66,
+   "b": 430,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_comp/progress_6_3.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    45,
+    427
+   ],
+   "lx": 24,
+   "ty": 424,
+   "r": 66,
+   "b": 429,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    427
+   ],
+   "lx": 33,
+   "ty": 424,
+   "r": 57,
+   "b": 431,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "70%",
+   "vis": false,
+   "c": [
+    45,
+    427
+   ],
+   "lx": 33,
+   "ty": 424,
+   "r": 57,
+   "b": 431,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    395
+   ],
+   "lx": 146,
+   "ty": 390,
+   "r": 209,
+   "b": 400,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "年份：1.2万",
+   "vis": false,
+   "c": [
+    178,
+    395
+   ],
+   "lx": 146,
+   "ty": 390,
+   "r": 209,
+   "b": 400,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    394
+   ],
+   "lx": 205,
+   "ty": 390,
+   "r": 231,
+   "b": 399,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "关注：",
+   "vis": false,
+   "c": [
+    218,
+    394
+   ],
+   "lx": 205,
+   "ty": 390,
+   "r": 231,
+   "b": 399,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/item6/?/?",
+   "name": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": false,
+   "c": [
+    236,
+    395
+   ],
+   "lx": 228,
+   "ty": 388,
+   "r": 244,
+   "b": 402,
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}",
+    "function(t){if(t.stopPropagation(),null!=this._infoVo){if(this._infoVo.attention=this.checkBox_follow.selected?1:0,this.checkBox_follow.selected){t=cs.ins.getCfgById(5004002);if(!t)return;t=t.value,t=os.ins.filterColor(t);ls.showMsg(t)}else os.ins.noticeConfig(5004003);oi.ins.protocol.neutralBossAttention(this._mapId,this.checkBox_follow.selected?1:0)}}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/scrollBar",
+   "name": "scrollBar",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    255,
+    227
+   ],
+   "lx": 255,
+   "ty": 72,
+   "r": 255,
+   "b": 383,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/scrollBar/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    255,
+    229
+   ],
+   "lx": 255,
+   "ty": 75,
+   "r": 255,
+   "b": 383,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/scrollBar/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    255,
+    72
+   ],
+   "lx": 255,
+   "ty": 72,
+   "r": 255,
+   "b": 72,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/scrollBar/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    255,
+    383
+   ],
+   "lx": 255,
+   "ty": 383,
+   "r": 255,
+   "b": 383,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?",
+   "name": "",
+   "sk": "x5_comp/btn_tipicon.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    33,
+    60
+   ],
+   "lx": 23,
+   "ty": 50,
+   "r": 43,
+   "b": 70,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM",
+    "function(){var t=os.ins.getNoticeConfig(2080012);c.ins.showDescPanel(t,ns.getLan(12498),\"#ffeea0\")}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?",
+   "name": "",
+   "sk": "x5_comp/bg_19.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    93,
+    61
+   ],
+   "lx": 75,
+   "ty": 53,
+   "r": 111,
+   "b": 68,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "2/2",
+   "vis": true,
+   "c": [
+    93,
+    62
+   ],
+   "lx": 68,
+   "ty": 56,
+   "r": 118,
+   "b": 67,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "2/2",
+   "vis": true,
+   "c": [
+    93,
+    62
+   ],
+   "lx": 68,
+   "ty": 56,
+   "r": 118,
+   "b": 67,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "每天05：00清零一次疲劳值",
+   "vis": true,
+   "c": [
+    167,
+    63
+   ],
+   "lx": 113,
+   "ty": 57,
+   "r": 221,
+   "b": 68,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "每天05：00清零一次疲劳值",
+   "vis": true,
+   "c": [
+    167,
+    63
+   ],
+   "lx": 113,
+   "ty": 57,
+   "r": 221,
+   "b": 68,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "疲劳值：",
+   "vis": true,
+   "c": [
+    58,
+    62
+   ],
+   "lx": 43,
+   "ty": 57,
+   "r": 73,
+   "b": 67,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "疲劳值：",
+   "vis": true,
+   "c": [
+    58,
+    62
+   ],
+   "lx": 43,
+   "ty": 57,
+   "r": 73,
+   "b": 67,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    420
+   ],
+   "lx": 23,
+   "ty": 411,
+   "r": 250,
+   "b": 429,
+   "src": [
+    "function(){var t=os.ins.getNoticeConfig(5003128);c.ins.showDescPanel(t,ns.getLan(10008),\"#ffeea0\")}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?",
+   "name": "",
+   "sk": "x5_comp/btn_tipicon.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    26,
+    421
+   ],
+   "lx": 18,
+   "ty": 412,
+   "r": 35,
+   "b": 429,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "目前挑战",
+   "vis": true,
+   "c": [
+    35,
+    416
+   ],
+   "lx": 35,
+   "ty": 416,
+   "r": 35,
+   "b": 416,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "1200年",
+   "vis": true,
+   "c": [
+    35,
+    416
+   ],
+   "lx": 35,
+   "ty": 416,
+   "r": 35,
+   "b": 416,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/?/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "及以上的魂兽，最终归属者发放宗门宝箱",
+   "vis": true,
+   "c": [
+    35,
+    416
+   ],
+   "lx": 35,
+   "ty": 416,
+   "r": 35,
+   "b": 416,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5",
+   "name": "5",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    61,
+    398
+   ],
+   "lx": 23,
+   "ty": 387,
+   "r": 100,
+   "b": 408,
+   "src": [
+    "function(e){e=e.currentTarget,e=parseInt(e.name);if(GSoundManager.ins.playSound(433),e!=this._curId){if(this.canClickTabHandler)if(!this.canClickTabHandler.runWith(this.getIndexById(e)))return;null!=this._updateFun&&this._updateFun.runWith([this.getIndexById(e),e]),this.refreshTab&&(this._curId=e,this.updateTab())}}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5/bgImg",
+   "name": "bgImg",
+   "sk": "x5_comp/btn_tab_bg1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    61,
+    398
+   ],
+   "lx": 23,
+   "ty": 387,
+   "r": 100,
+   "b": 408,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5/smallBox",
+   "name": "smallBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    61,
+    398
+   ],
+   "lx": 37,
+   "ty": 390,
+   "r": 85,
+   "b": 405,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5/smallBox/iconImg",
+   "name": "iconImg",
+   "sk": "art/res/tabIcon/tab_icon_5_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    46,
+    398
+   ],
+   "lx": 37,
+   "ty": 390,
+   "r": 54,
+   "b": 405,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5/smallBox/nameLab",
+   "name": "nameLab",
+   "sk": "",
+   "uf": "",
+   "txt": "丛林猛兽",
+   "vis": true,
+   "c": [
+    68,
+    398
+   ],
+   "lx": 51,
+   "ty": 393,
+   "r": 85,
+   "b": 402,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5/smallBox/nameLab/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "丛林猛兽",
+   "vis": true,
+   "c": [
+    68,
+    398
+   ],
+   "lx": 51,
+   "ty": 393,
+   "r": 85,
+   "b": 402,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/5/redTipsImg5",
+   "name": "redTipsImg5",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    95,
+    391
+   ],
+   "lx": 89,
+   "ty": 384,
+   "r": 101,
+   "b": 397,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4",
+   "name": "4",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    139,
+    398
+   ],
+   "lx": 100,
+   "ty": 387,
+   "r": 178,
+   "b": 408,
+   "src": [
+    "function(e){e=e.currentTarget,e=parseInt(e.name);if(GSoundManager.ins.playSound(433),e!=this._curId){if(this.canClickTabHandler)if(!this.canClickTabHandler.runWith(this.getIndexById(e)))return;null!=this._updateFun&&this._updateFun.runWith([this.getIndexById(e),e]),this.refreshTab&&(this._curId=e,this.updateTab())}}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4/bgImg",
+   "name": "bgImg",
+   "sk": "x5_comp/btn_tab_bg3.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    139,
+    398
+   ],
+   "lx": 100,
+   "ty": 387,
+   "r": 178,
+   "b": 408,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4/smallBox",
+   "name": "smallBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    139,
+    398
+   ],
+   "lx": 115,
+   "ty": 390,
+   "r": 163,
+   "b": 405,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4/smallBox/iconImg",
+   "name": "iconImg",
+   "sk": "art/res/tabIcon/tab_icon_4_2.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    123,
+    398
+   ],
+   "lx": 115,
+   "ty": 390,
+   "r": 131,
+   "b": 405,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4/smallBox/nameLab",
+   "name": "nameLab",
+   "sk": "",
+   "uf": "",
+   "txt": "洪荒异兽",
+   "vis": true,
+   "c": [
+    146,
+    398
+   ],
+   "lx": 129,
+   "ty": 393,
+   "r": 163,
+   "b": 402,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4/smallBox/nameLab/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "洪荒异兽",
+   "vis": true,
+   "c": [
+    146,
+    398
+   ],
+   "lx": 129,
+   "ty": 393,
+   "r": 163,
+   "b": 402,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/4/redTipsImg4",
+   "name": "redTipsImg4",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    173,
+    391
+   ],
+   "lx": 166,
+   "ty": 384,
+   "r": 179,
+   "b": 397,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3",
+   "name": "3",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    216,
+    398
+   ],
+   "lx": 178,
+   "ty": 387,
+   "r": 255,
+   "b": 408,
+   "src": [
+    "function(e){e=e.currentTarget,e=parseInt(e.name);if(GSoundManager.ins.playSound(433),e!=this._curId){if(this.canClickTabHandler)if(!this.canClickTabHandler.runWith(this.getIndexById(e)))return;null!=this._updateFun&&this._updateFun.runWith([this.getIndexById(e),e]),this.refreshTab&&(this._curId=e,this.updateTab())}}"
+   ],
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3/bgImg",
+   "name": "bgImg",
+   "sk": "x5_comp/btn_tab_bg6.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    216,
+    398
+   ],
+   "lx": 178,
+   "ty": 387,
+   "r": 255,
+   "b": 408,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3/smallBox",
+   "name": "smallBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    216,
+    398
+   ],
+   "lx": 192,
+   "ty": 390,
+   "r": 240,
+   "b": 405,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3/smallBox/iconImg",
+   "name": "iconImg",
+   "sk": "art/res/tabIcon/tab_icon_3_1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    200,
+    398
+   ],
+   "lx": 192,
+   "ty": 390,
+   "r": 209,
+   "b": 405,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3/smallBox/nameLab",
+   "name": "nameLab",
+   "sk": "",
+   "uf": "",
+   "txt": "上古神兽",
+   "vis": true,
+   "c": [
+    223,
+    398
+   ],
+   "lx": 206,
+   "ty": 393,
+   "r": 240,
+   "b": 402,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3/smallBox/nameLab/?",
+   "name": "",
+   "sk": "",
+   "uf": "",
+   "txt": "上古神兽",
+   "vis": true,
+   "c": [
+    223,
+    398
+   ],
+   "lx": 206,
+   "ty": 393,
+   "r": 240,
+   "b": 402,
+   "src": null,
+   "state": {}
+  },
+  {
+   "p": "X5_NeutralBossPage/?/3/redTipsImg3",
+   "name": "redTipsImg3",
+   "sk": "x5_comp/icon_tip.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    250,
+    391
+   ],
+   "lx": 244,
+   "ty": 384,
+   "r": 256,
+   "b": 397,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/topBox",
+   "name": "topBox",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    55
+   ],
+   "lx": 0,
+   "ty": 17,
+   "r": 273,
+   "b": 92,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/topBox/?",
+   "name": "",
+   "sk": "x5_comp/bg_7.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    41
+   ],
+   "lx": 2,
+   "ty": 23,
+   "r": 271,
+   "b": 59,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/topBox/?",
+   "name": "",
+   "sk": "x5_comp/btn_close1.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    253,
+    36
+   ],
+   "lx": 242,
+   "ty": 25,
+   "r": 264,
+   "b": 47,
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCheckMouseDown&&(this.isCheckMouseDown=!0,W.stage.on(\"mousemove\",this,this.stageMouseMove),W.stage.on(\"mouseup\",this,this.stageMouseMove)),this.isCheckM",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ],
+   "state": {
+    "selected": false,
+    "disabled": false,
+    "gray": false,
+    "_selected": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/topBox/?",
+   "name": "",
+   "sk": "x5_comp/img_lingdang_0.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    17,
+    62
+   ],
+   "lx": 9,
+   "ty": 41,
+   "r": 26,
+   "b": 83,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/topBox/titleLabel",
+   "name": "titleLabel",
+   "sk": "",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    36
+   ],
+   "lx": 42,
+   "ty": 27,
+   "r": 231,
+   "b": 46,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  },
+  {
+   "p": "X5_NeutralBossPage/topBox/?",
+   "name": "",
+   "sk": "art/res/uiTitle/x5/neutralBoss.png",
+   "uf": "",
+   "txt": "",
+   "vis": true,
+   "c": [
+    137,
+    35
+   ],
+   "lx": 110,
+   "ty": 27,
+   "r": 163,
+   "b": 43,
+   "src": null,
+   "state": {
+    "disabled": false,
+    "gray": false,
+    "_disabled": false
+   }
+  }
+ ]
+}
