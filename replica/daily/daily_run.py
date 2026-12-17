@@ -41,6 +41,10 @@ DEFAULT_SEQUENCE = [
     "artifact_enhance",
     "affinity_up",
     "talent_learn",
+    "role_up",
+    "equip_enhance",
+    "soul_road_normal",
+    "soul_road_hard",
     "resource_recover",
 ]
 
@@ -229,34 +233,56 @@ STEP_DEFS = {
             "校验天赋点 -1、对应系投入 +1、天赋列表/等级变化",
         ],
     },
-    # 可选 gated 目录项（未实机验证；不在默认序列；仅只读探测，不执行消耗）
     "role_up": {
-        "label": "角色升级（未实机验证，默认 gated；config role_up_times=0）",
-        "kind": "gated_catalog",
-        "gated": True,
-        "verified": False,
-        "in_default_sequence": False,
-        "gate_reason": "厂商说明书/配置可见（role_up_selection=[0..4]、role_up_times=0），未实机验证入口与经验丹/经验池选择；默认 gated 仅只读读取配置",
-        "intended_steps": [
-            "读取 config role_up_selection/role_up_times（缺省 0 表示不限制次数/按配置）",
-            "仅在实机校准角色面板与升级按钮后，按选择顺序使用经验丹/经验池升级 1 次",
-            "校验等级/经验变化；不得消耗钻石/购买经验",
+        "label": "角色升级 → 读等级/经验丹/经验池（优先角色经验丹；满级或神祇接管入口时只记录）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "读 UserObj 角色等级/经验、ExpPoolModel 经验池、背包经验类道具并区分角色经验丹与 VIP经验丹",
+            "优先使用角色经验丹 1 次（BatchUsePanel 设 1），校验等级/经验、属性/战力、道具 -1、坚决不碰 VIP经验丹/钻石",
+            "无角色经验丹时探测经验池入口(247,499)；若被神祇突破(X5_GodLevelStageMainPanel)接管或角色全满级则记录不点击任何突破/消费",
         ],
-        "validation_points": ["默认 gated 仅只读，不点击升级/使用", "禁止钻石/购买经验路径"],
     },
     "equip_enhance": {
-        "label": "装备强化（未实机验证，默认 gated；config equip_enhance_once=false）",
-        "kind": "gated_catalog",
-        "gated": True,
-        "verified": False,
-        "in_default_sequence": False,
-        "gate_reason": "厂商说明书/配置可见（equip_enhance_once=false 表示强化至上限而非关闭），未实机校准装备面板与强化按钮；默认 gated 仅只读读取配置",
-        "intended_steps": [
-            "读取 config equip_enhance_once 与装备强化消耗",
-            "仅在使用强化石/魂币等非钻石消耗且实机校准后，点击强化 1 次或按配置强化至上限",
-            "校验强化等级/属性与材料数量变化；严禁购买材料/钻石强化",
+        "label": "装备强化 → X5_EquipmentStrengthenPanel「强化」受控多次（≤20 次且单材料消耗≤初始一半即停）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "更多(197,500) → 必备养成(66,460) → 装备强化(27,292) → X5_EquipmentStrengthenPanel",
+            "读 EquipStrengthenModel 当前装备/强化等级与 EquipEnhanceCfgObj 下一级消耗；消耗必须全部为非钻石材料（钨钢）",
+            "每次点击「强化」前后核对等级 +1、材料减少、战力/攻击属性变化；最多 20 次，累计消耗不超过初始一半，绝不清空材料",
+            "每次循环校验钻石/金币/魂币/角色等级未变，异常即中止并记 safety_violation",
         ],
-        "validation_points": ["默认 gated 仅只读，不点击强化/购买", "确认消耗非钻石后才允许执行"],
+    },
+    "soul_road_normal": {
+        "label": "斗罗之路（普通）→ 入口(25,492) → 普通页签只读章节/关卡/条件/按钮（不发起战斗）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "read_only": True,
+        "validation_points": [
+            "主界面(25,492) 打开 X5_SoulRoadPanel；只点击普通页签(92,466) 切换，不点关卡/挑战/一键通关",
+            "读 SoulRoadModel 章节列表/当前章节/关卡与解锁条件、面板按钮与文案",
+            "记录默认页签奖励次数/剩余时间等只读信息；不发起战斗、不消耗任何资源",
+        ],
+    },
+    "soul_road_hard": {
+        "label": "斗罗之路（困难）→ 困难页签只读章节/关卡/条件/按钮（不发起战斗）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "read_only": True,
+        "validation_points": [
+            "X5_SoulRoadPanel 只点击困难页签(139,466)，若未开放则记 locked",
+            "读困难章节(101~145)/当前章节/关卡/条件/按钮；不点关卡/挑战/一键通关",
+            "只读记录，不发起战斗、不消耗任何资源",
+        ],
     },
     "resource_recover": {
         "label": "资源找回（受控，未实机验证，默认 gated）",
@@ -888,17 +914,31 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["talent_learn"] = step_talent_learn
 
-    async def step_gated_catalog(sid):
-        from .config import load_config
-        cfg = load_config() or {}
-        keys = ["role_up_selection", "role_up_times"] if sid == "role_up" else ["equip_enhance_once"]
-        return {"ok": True, "status": "gated_catalog",
-                "reason": "未实机验证：仅只读读取配置，不点击任何升级/强化/购买按钮",
-                "config": {k: cfg.get(k) for k in keys},
-                "panel": None}
+    async def step_role_up(sid):
+        from . import growth
+        return await _run_growth(sid, growth.role_up_once)
 
-    executors["role_up"] = step_gated_catalog
-    executors["equip_enhance"] = step_gated_catalog
+    executors["role_up"] = step_role_up
+
+    async def step_equip_enhance(sid):
+        from . import growth
+        return await _run_growth(sid, growth.equip_enhance_once)
+
+    executors["equip_enhance"] = step_equip_enhance
+
+    async def step_soul_road_normal(sid):
+        from . import growth
+        return await _run_growth(sid, lambda page, ts, d, log=None, dry_run=False: growth.soul_road_probe_once(
+            page, ts, d, log=log, mode="normal", dry_run=True))
+
+    executors["soul_road_normal"] = step_soul_road_normal
+
+    async def step_soul_road_hard(sid):
+        from . import growth
+        return await _run_growth(sid, lambda page, ts, d, log=None, dry_run=False: growth.soul_road_probe_once(
+            page, ts, d, log=log, mode="hard", dry_run=True))
+
+    executors["soul_road_hard"] = step_soul_road_hard
 
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
@@ -1063,7 +1103,8 @@ def self_test():
                 "sign", "mail", "active_chests", "activity_tabs",
                 "hunyin_decompose", "ring_enhance", "backpack_cleanup",
                 "equip_onekey_wear", "suit_upgrade", "suit_enhance",
-                "artifact_enhance", "affinity_up", "talent_learn", "resource_recover"]
+                "artifact_enhance", "affinity_up", "talent_learn",
+                "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard", "resource_recover"]
     check(select_steps() == expected, "默认步骤顺序与要求一致")
     check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
           "ring_enhance 已实机验证并接入默认序列")
@@ -1072,13 +1113,13 @@ def self_test():
     check(STEP_DEFS["backpack_cleanup"]["verified"] and not STEP_DEFS["backpack_cleanup"]["gated"],
           "backpack_cleanup 已实机验证并接入默认序列")
     new_growth = ["equip_onekey_wear", "suit_upgrade", "suit_enhance",
-                  "artifact_enhance", "affinity_up", "talent_learn"]
+                  "artifact_enhance", "affinity_up", "talent_learn",
+                  "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard"]
     check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
               for s in new_growth),
-          "装备/养成链 6 步已注册并接入默认序列（带前置校验）")
-    check(STEP_DEFS["role_up"]["gated"] and not STEP_DEFS["role_up"]["verified"]
-          and STEP_DEFS["equip_enhance"]["gated"] and not STEP_DEFS["equip_enhance"]["verified"],
-          "role_up / equip_enhance 仅注册为 gated 未验证目录项")
+          "装备/养成链 10 步已注册并接入默认序列（带前置校验）")
+    check(STEP_DEFS["soul_road_normal"].get("read_only") and STEP_DEFS["soul_road_hard"].get("read_only"),
+          "斗罗之路普通/困难标记为只读（不发起战斗）")
     # 2) only/skip
     check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
     check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],

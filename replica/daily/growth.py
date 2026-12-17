@@ -6,12 +6,16 @@
   - 魂导器强化（ArtifactModel；无魂导器数据时只记录不点击）
   - 魂环亲和（X5_HunHuanAffinityPanel；已满级只记录，不点击）
   - 天赋学习（X5_GeniusSkillPanel → 天赋 tips「升级」，消耗免费天赋点）
+  - 角色升级（经验丹优先/经验池入口；读等级与材料，满级或入口被神祇突破接管时只记录）
+  - 装备强化（X5_EquipmentStrengthenPanel「强化」；按单次上限 20 次且材料消耗不超过初始一半即停）
+  - 斗罗之路普通/困难（X5_SoulRoadPanel 只读：章节/关卡/条件/按钮，不点关卡、不发起战斗）
 
 安全边界（docs/13）：
   - 只读 Laya 运行时树/模型定位面板与数据；点击前校验面板、文本、坐标与消耗；
-  - 每步只执行一次动作（一键穿戴 1 次、升阶 1 次、升级 1 次）；
+  - 一键穿戴/升阶/天赋升级每步只执行一次；装备强化按 hard cap 循环逐次核对，绝不清空材料；
   - 任何含钻石/付费/购买/复活/拍卖/商城/支付/拆解/一键满级的项拒绝执行；
   - 套装升阶必须读到消耗且全部为材料（套装石/强化套装石），钻石/金币不变；
+  - 装备强化只允许非钻石材料（钨钢等），每次点击前后核对等级/材料/属性，资源变化即中止；
   - 天赋仅在天赋点>0、tip 等级未达品质上限且无禁词时点击「升级」一次；
   - 支持 dry_run（只读探测，不点击消费按钮）。
 """
@@ -106,6 +110,39 @@ def pick_talent_candidate(configs):
     return best[1] if best else None
 
 
+def classify_role_exp_items(exp_items):
+    """区分角色经验丹与 VIP经验丹/经验药水：VIP经验丹仅加 VIP 经验，不算角色升级材料。"""
+    role_pills, vip_pills, buffs = [], [], []
+    for it in exp_items or []:
+        name = str(it.get("name") or "")
+        if "经验丹" in name:
+            if "VIP" in name.upper():
+                vip_pills.append(it)
+            else:
+                role_pills.append(it)
+        else:
+            buffs.append(it)
+    return {"role_pills": role_pills, "vip_pills": vip_pills, "buffs": buffs}
+
+
+def should_continue_enhance(initial_owned, consumed, next_cost, clicks, max_steps=20):
+    """装备强化预算控制：最多 max_steps 次；单材料累计消耗不超过初始拥有量的一半。
+
+    返回 (continue, reason)。half_material_reached 表示再点一次就会用掉超过一半。
+    """
+    if clicks >= max_steps:
+        return False, "max_steps_reached"
+    if not isinstance(next_cost, (int, float)) or next_cost <= 0:
+        return False, "invalid_cost"
+    if not isinstance(initial_owned, (int, float)) or initial_owned <= 0:
+        return False, "missing_owned"
+    if initial_owned - consumed < next_cost:
+        return False, "insufficient"
+    if (consumed + next_cost) * 2 > initial_owned:
+        return False, "half_material_reached"
+    return True, "ok"
+
+
 # ────────────────────────── 运行时 JS ──────────────────────────
 
 JS_GROWTH_CORE = r"""() => { try {
@@ -195,6 +232,121 @@ JS_TAGS = r"""() => { try {
     let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const x of ch)walk(x,d+1);
   };
   walk(st,0); return {tags:out};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_ROLEUP_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const U=com.game.model.UserObj.ins; const P=U.getPlayerList()||[];
+  const out={players:[]};
+  try{ out.cfg81200=ConfigValueHelper.getInteger(81200); }catch(e){}
+  try{ out.popLevel=parseInt(ConfigCfgObj.ins.getContenById(81203)); }catch(e){}
+  try{ out.maxLevelId=PlayerCfgObj.ins.getMaxLevelId(); }catch(e){}
+  try{ const M=com.game.expPool.model.ExpPoolModel.ins; const ed=M._expData||{};
+    out.expPool={curExp:num(ed.curExp), expLimit:num(M._expLimit), hookTotalExp:num(M._hookTotalExp),
+      isFullExp:!!M._isFullExp, checkExpIsMeet:M.checkExpIsMeet?M.checkExpIsMeet():null,
+      checkCanLevelStep:M.checkCanLevelStep?M.checkCanLevelStep():null};
+  }catch(e){ out.expErr=String(e); }
+  for(let i=0;i<P.length;i++){ const p=P[i];
+    let need=null, hasExp=null, canUp=null, isMax=null, exp=null;
+    try{ exp=num(p.exp); }catch(e){}
+    try{ need=PlayerCfgObj.ins.getExpById(p.job,p.level,p.rebirthLv); }catch(e){}
+    try{ hasExp=com.game.expPool.model.ExpPoolModel.ins.isHasExp(p.personId); }catch(e){}
+    try{ canUp=p.canLevelUpExceptSoul(); }catch(e){}
+    try{ isMax=p.isMaxLevel(); }catch(e){}
+    out.players.push({idx:i, pid:String(p.personId||''), name:p._playerName||p.name||null,
+      level:num(p._level||p.level), exp:exp, needExp:need, isHasExp:hasExp,
+      canLevelUp:canUp, isMaxLevel:isMax, levelShow:p.levelShow});
+  }
+  try{ const B=com.game.bag.model.BagModel.ins, C=com.game.bag.model.BagCfgObj.ins; const counts={};
+    for(const it of (B.bagData||[])){ if(!it) continue; const id=it.itemModeId; if(id!=null) counts[id]=(counts[id]||0)+(it.num||0); }
+    const expItems=[];
+    for(const id of Object.keys(counts)){ let nm=null; try{ const c=C.getItemById(parseInt(id)); nm=c&&c.chinaname; }catch(e){}
+      if(nm && nm.indexOf('经验')>=0) expItems.push({id:parseInt(id), name:nm, num:counts[id]}); }
+    out.expItems=expItems;
+  }catch(e){ out.bagErr=String(e); }
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_EXP_POOL_UI = r"""() => { try {
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const btns=[]; const seen=new Set();
+  const walk=(n,d)=>{ if(!n||seen.has(n)||d>30) return; seen.add(n);
+    let nm='';try{nm=n.name||'';}catch(e){} let txt='';try{txt=typeof n.text==='string'?n.text.trim():'';}catch(e){}
+    let click=false;try{click=!!(n._events&&n._events.click);}catch(e){}
+    if(effVis(n) && ((nm&&/^LUBtn_\d+$/.test(nm)) || (click&&txt))){ btns.push({nm:nm, t:txt, c:pt(n), click:click}); }
+    let ch=null;try{ch=n._childs||null;}catch(e){} if(ch) for(const x of ch) walk(x,d+1);
+  };
+  walk(st,0);
+  return {buttons:btns.filter(b=>/^LUBtn_\d+$/.test(b.nm)), allTextButtons:btns.filter(b=>b.t).slice(0,60)};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_STRENGTH_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const E=com.game.equip.model.EquipStrengthenModel.ins;
+  const pid=String(E.selectedRoleId||''); const pos=E.selectedPos;
+  const curLevel=num(E.getEnhanceLevel(pid,pos));
+  let realLevel=null; try{ realLevel=num(E.getEnhanceRealLevel(pid,pos)); }catch(e){}
+  const eq=E.curEquipData||null; const itemModeId=eq?eq.itemModeId:null;
+  const B=com.game.bag.model.BagModel.ins, C=com.game.bag.model.BagCfgObj.ins;
+  const counts={}; for(const it of (B.bagData||[])){ if(!it) continue; const id=it.itemModeId; if(id!=null) counts[id]=(counts[id]||0)+(it.num||0); }
+  const U=com.game.model.UserObj.ins; const P=U.getPlayerList()||[]; const main=P[0]||{};
+  let itemCfg=null; if(itemModeId!=null){ try{ const c=C.getItemById(itemModeId); if(c) itemCfg={id:itemModeId,name:c.chinaname,equipmentType:c.equipmentType,equipSteplv:c.equipSteplv}; }catch(e){} }
+  const et=itemCfg&&itemCfg.equipmentType;
+  let cfg=null, cfgErr=null;
+  try{ const CFG=com.game.equip.model.EquipEnhanceCfgObj.ins; const r=CFG.getEnhanceItem(et, curLevel+1);
+    if(r){ const items=[]; for(const itv of (r.item||[])){ let iid=null,numv=null;
+        try{ const parts=String(itv.value).split(':'); iid=parseInt(parts[0]); numv=parseInt(parts[1]); }catch(e){}
+        let nm=null; try{ const c=C.getItemById(iid); nm=c&&c.chinaname; }catch(e){}
+        items.push({itemId:iid,itemNum:numv,name:nm,owned:counts[iid]||0}); }
+      let attr=[]; try{ attr=(r._attribute||r.attribute||[]).map(x=>({type:x.type,value:num(x.value)})); }catch(e){}
+      cfg={level:num(r.level), requireLevel:num(r.requireLevel), items:items, attr:attr}; }
+  }catch(e){ cfgErr=String(e); }
+  const pi=U._playerInfo||{}; let attr6=null; try{ const a=main._attribute; attr6=num(a&&a['6']); }catch(e){}
+  const costCounts={}; if(cfg){ for(const it of cfg.items){ costCounts[String(it.itemId)]=counts[it.itemId]||0; } }
+  let lvSum=null, lvMap=null;
+  try{ const lvmap=E.enhanceLevel||E._enhanceLevel||{}; const m=lvmap[pid]||{}; lvMap={}; lvSum=0;
+    for(const k of Object.keys(m)){ const v=num(m[k]); lvMap[k]=v; if(typeof v==='number') lvSum+=v; } }catch(e){}
+  return {ok:true, pid:pid, pos:pos, curLevel:curLevel, realLevel:realLevel, itemModeId:itemModeId, itemCfg:itemCfg,
+    cfg:cfg, cfgErr:cfgErr, fightPower:num(main._fightPower), attr6:attr6, lvSum:lvSum, lvMap:lvMap,
+    resources:{diamond:num(pi._bing),gold:num(pi._gold),coin:num(pi._coin),level:num(pi._level)},
+    costCounts:costCounts};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_SOULROAD_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const conv=(v,d)=>{ d=d||0; try{ if(v&&typeof v.toNumber==='function') return v.toNumber(); if(v==null||typeof v!=='object') return v; if(d>2) return '[obj]';
+    if(Array.isArray(v)) return v.slice(0,60).map(x=>conv(x,d+1));
+    const o={}; for(const k of Object.keys(v).slice(0,50)){ if(k==='_idx_chaptername'||k==='_idx_name'||typeof v[k]==='function') continue; try{ o[k]=conv(v[k],d+1); }catch(e){} } return o; }catch(e){ return null; } };
+  const out={};
+  try{ const C=com.game.soulroad.control.SoulRoadControl.ins;
+    out.control={index:C.index, hasPanel:!!C.panel, panelOpen:C.checkOpenPanel?C.checkOpenPanel():null};
+    if(C.panel){ const p=C.panel;
+      out.panel={_index:p._index,_pageIndex:p._pageIndex,_maxPage:p._maxPage,isNormal:p.isNormal,
+        chaptersLen:(p._chapters||[]).length, itemListLen:(p.itemList||[]).length};
+      try{ out.panel.items=(p.itemList||[]).map(it=>{ const d=it._data||it.data||null; return d?{id:d.id,chapter:d.chapter,checkpoint:d.checkpoint,name:d.name,matter:d.matter}:null; }); }catch(e){}
+    }
+  }catch(e){ out.ctrlErr=String(e); }
+  try{ const M=com.game.soulroad.model.SoulRoadModel.ins;
+    out.model={isNormal:M.isNormal, diffChaps:M.getDiffChaps?M.getDiffChaps():null,
+      autoIdx:M.getAutoSoulRoadIndex?M.getAutoSoulRoadIndex():null,
+      curNode1:conv(M.curNode1), curNode2:conv(M.curNode2),
+      lastNode1:M.lastNode1?{id:M.lastNode1.id,name:M.lastNode1.name,chapter:M.lastNode1.chapter,checkpoint:M.lastNode1.checkpoint}:null,
+      lastNode2:M.lastNode2?{id:M.lastNode2.id,name:M.lastNode2.name,chapter:M.lastNode2.chapter,checkpoint:M.lastNode2.checkpoint}:null,
+      chapterIds:(M.chapterIds||[]).map(x=>({chapter:x.chapter,status:x.status,vo:(x.soulRoadVOList||[]).map(v=>({type:v.type,param1:v.param1,param2:v.param2,progress:v.progress,total:v.total}))})),
+      finishIds:(M.finishIds||[]).slice(0,50), listIdsLen:(M.listIds||[]).length};
+    let chs=[]; try{ chs=(M.getChapters?M.getChapters():[]).map(c=>({chapter:c.chapter,name:c.chaptername,conditions:(c.condition||[]).map(x=>({type:x.type,param:x.param}))})); }catch(e){ out.chsErr=String(e); }
+    out.chapters=chs;
+    try{ const cur=M.getCurrentChapData?M.getCurrentChapData():null;
+      out.currentChapter=cur?{chapter:cur.chapter,name:cur.chaptername,
+        conditions:(cur.condition||[]).map(x=>({type:x.type,param:x.param}))}:null;
+      if(cur){ const nodes=M.getDataByChapId2?M.getDataByChapId2(cur.chapter):M.getDataByChapId(cur.chapter);
+        out.currentStages=(nodes||[]).map(n=>({id:n.id,chapter:n.chapter,checkpoint:n.checkpoint,name:n.name,fullname:n.fullname,
+          matter:n.matter,difficulty:n.difficulty,showBoss:n.showBoss,chestTaskId:n.chestTaskId,battleScore:n.battleScore,
+          hunhuanScore:n.hunhuanScore,status:M.getStatus?M.getStatus(n.id):null,mapId:n.mapId,unlock:n.unlock})); } }catch(e){ out.stageErr=String(e); }
+  }catch(e){ out.modelErr=String(e); }
+  return out;
 } catch(e){ return {err:String(e)}; } }"""
 
 
@@ -789,6 +941,534 @@ async def talent_learn_once(page, ts, out_dir, log=print, dry_run=False):
     return result
 
 
+# ────────────────────────── 6) 角色升级（经验丹优先/经验池入口） ──────────────────────────
+
+JS_BAG_COUNTS = r"""(ids) => { try {
+  const B=com.game.bag.model.BagModel.ins; const out={};
+  for(const k of (ids||[])) out[String(k)]=0;
+  for(const it of (B.bagData||[])){ if(!it) continue; const k=String(it.itemModeId); if(k in out) out[k]=(out[k]||0)+(it.num||0); }
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
+
+def _panel_buttons(vis):
+    out, seen = [], set()
+    for b in (vis or {}).get("buttons") or []:
+        key = (b.get("txt"), b.get("nm"), b.get("sk"), tuple(b.get("c") or []))
+        if not (key[0] or key[1] or key[2]) or key in seen:
+            continue
+        seen.add(key)
+        out.append({"txt": key[0], "nm": key[1], "sk": key[2], "c": list(key[3])})
+    return out
+
+
+async def role_up_once(page, ts, out_dir, log=print, dry_run=False):
+    """角色升级：读等级/经验丹/经验池；优先非 VIP 经验丹，否则探测经验池入口（神祇开启时被接管则只记录）。"""
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": "role_up", "ok": False, "status": "init", "reason": ""}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    st = await page.evaluate(JS_ROLEUP_STATE)
+    _write_json(out_dir, "roleup_state.json", st)
+    if st.get("err"):
+        result.update(status="read_error", reason=f"读取角色/经验池状态失败: {st.get('err')}")
+        return result
+    cls = classify_role_exp_items(st.get("expItems"))
+    players = st.get("players") or []
+    eligible = [p for p in players if p.get("canLevelUp") and not p.get("isMaxLevel")]
+    result["before"] = {
+        "players": players, "expPool": st.get("expPool"), "expItems": st.get("expItems"),
+        "classified": cls, "cfg81200": st.get("cfg81200"), "popLevel": st.get("popLevel"),
+        "resources": before.get("resources"), "fightPower": before.get("fightPower"), "attr": before.get("attr"),
+    }
+    log(f"[role_up] players={[(p.get('name'), p.get('level'), p.get('canLevelUp'), p.get('isMaxLevel')) for p in players]}")
+    log(f"[role_up] expItems={st.get('expItems')} eligible={[p.get('name') for p in eligible]}")
+
+    # 优先：非 VIP 经验丹且存在可升级角色
+    if cls["role_pills"] and eligible:
+        pill = cls["role_pills"][0]
+        result["route"] = "role_exp_pill"
+        result["chosen_pill"] = pill
+        if dry_run:
+            result.update(ok=True, status="dry_run", reason=f"存在角色经验丹 {pill.get('name')} 与可升级角色，dry_run 未使用")
+            return result
+        ur = await cleanup._use_item(page, "角色升级-经验丹", {"ids": [pill["id"]], "names": [pill["name"]]},
+                                     out_dir, log=log, dry_run=False)
+        _write_json(out_dir, "use_result.json", ur)
+        after = await _core(page)
+        _write_json(out_dir, "after_core.json", after)
+        pb = {p.get("pid"): p for p in players}
+        pa = {p.get("pid"): p for p in (after.get("players") or [])}
+        changed = []
+        for pid, p0 in pb.items():
+            p1 = pa.get(pid) or {}
+            if p1.get("level") != p0.get("level") or p1.get("exp") != p0.get("exp"):
+                changed.append({"pid": pid, "name": p0.get("name"), "level": [p0.get("level"), p1.get("level")],
+                                "exp": [p0.get("exp"), p1.get("exp")]})
+        rb, ra = before.get("resources") or {}, after.get("resources") or {}
+        res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin", "level")
+                     if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+        result["after"] = {"players": after.get("players"), "resources": ra, "changed": changed, "resources_delta": res_delta}
+        if any(v for v in res_delta.values()):
+            result.update(status="safety_violation", reason=f"检测到资源变化: {res_delta}")
+        elif ur.get("ok") and changed and not any(v for v in res_delta.values()):
+            result.update(ok=True, status="executed",
+                          reason=f"使用角色经验丹 1 次：等级/经验变化 {changed}，材料 -1，钻石/金币未变")
+        else:
+            result.update(status="unverified", reason=f"使用结果未达预期: use={ur.get('status')} changed={changed}")
+        await _close_all(page, log)
+        return result
+
+    # 无角色经验丹或角色均满级：只读探测经验池入口（247,499），不点击任何消费/突破/升级按钮
+    result["route"] = "exp_pool_entry"
+    ps0 = await _panels(page)
+    if any(p not in ("X5_MainTop", "X5_MainBottom", "X5_KeepOnlineRewardEffectPanel", "X5_SmallChat",
+                     "X5_GameMenu", "X5_TransJobTopPanel", "X5_FirstPayTopPanel") for p in ps0):
+        await _close_all(page, log)
+        await page.wait_for_timeout(600)
+    await page.mouse.click(247, 499)
+    await page.wait_for_timeout(2800)
+    ps1 = await _panels(page)
+    vis_entry = await _vis(page)
+    _write_json(out_dir, "entry_vis.json", vis_entry)
+    await _shot(page, out_dir, "entry.png")
+    redirect = next((p for p in ps1 if p in ("X5_GodLevelStageMainPanel", "X5_GodHeadLineMainPanel", "X5_GodLevelPanel")), None)
+    entry_texts = _texts(vis_entry)
+    result["entry"] = {"click": [247, 499], "panels": ps1, "redirect": redirect,
+                       "texts": entry_texts[:40]}
+    log(f"[role_up] exp pool entry panels={ps1} redirect={redirect}")
+    if redirect:
+        # 入口被神祇系统接管：只记录，不点击神祇突破
+        await _close_all(page, log)
+        if not eligible:
+            result.update(ok=True, status="max_level",
+                          reason=("全部角色均已满级/不可升级（canLevelUp=false, isMaxLevel=true）；"
+                                  f"背包无角色经验丹（仅 VIP经验丹 {[(x.get('name'), x.get('num')) for x in cls['vip_pills']]} 不计入，"
+                                  f"经验药水 {[(x.get('name'), x.get('num')) for x in cls['buffs']]} 为增益）；"
+                                  f"经验池入口(247,499)被神祇系统接管打开 {redirect}（神祇突破），未点击任何升级/突破"))
+        else:
+            result.update(ok=True, status="blocked_god_level",
+                          reason=(f"存在可升级角色但无角色经验丹；经验池入口(247,499)被神祇系统接管打开 {redirect}，"
+                                  "无法打开经验池升级面板；按边界未点击神祇突破/付费项"))
+        return result
+    # 未发生接管：检查是否打开经验池面板并定位 LUBtn
+    ui = await page.evaluate(JS_EXP_POOL_UI)
+    _write_json(out_dir, "exp_pool_ui.json", ui)
+    result["exp_pool_ui"] = ui
+    if not eligible:
+        await _close_all(page, log)
+        result.update(ok=True, status="max_level", reason="全部角色均已满级/不可升级，且无角色经验丹，未点击")
+        return result
+    btns = {b.get("nm"): b for b in (ui.get("buttons") or []) if b.get("nm") and b.get("c")}
+    target = None
+    for p in eligible:
+        b = btns.get(f"LUBtn_{int(p.get('idx')) + 1}")
+        if b:
+            target = (p, b)
+            break
+    if not target:
+        await _close_all(page, log)
+        result.update(ok=True, status="blocked_no_entry",
+                      reason="经验池面板未出现可用的 LUBtn 升级按钮（未校准/不可升级），按安全边界不点击")
+        return result
+    role, btn = target
+    result["chosen_role"] = {"idx": role.get("idx"), "name": role.get("name"), "pid": role.get("pid"),
+                             "level": role.get("level"), "button": btn}
+    if dry_run:
+        await _close_all(page, log)
+        result.update(ok=True, status="dry_run", reason=f"已定位 {role.get('name')} 的升级按钮，dry_run 未点击")
+        return result
+    log(f"[role_up] click LUBtn {btn.get('nm')} @{btn.get('c')} role={role.get('name')}")
+    await page.mouse.click(btn["c"][0], btn["c"][1])
+    await page.wait_for_timeout(2600)
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    await _shot(page, out_dir, "after.png")
+    pa = next((p for p in (after.get("players") or []) if str(p.get("pid")) == str(role.get("pid"))), None)
+    rb, ra = before.get("resources") or {}, after.get("resources") or {}
+    res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin", "level")
+                 if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+    lv_delta = (pa.get("level") or 0) - (role.get("level") or 0) if pa else None
+    result["after"] = {"player": pa, "resources": ra, "fightPower": after.get("fightPower"), "resources_delta": res_delta}
+    result["deltas"] = {"level": lv_delta, "resources": res_delta}
+    if any(v for v in res_delta.values()):
+        result.update(status="safety_violation", reason=f"检测到资源变化: {res_delta}")
+    elif lv_delta and lv_delta > 0:
+        result.update(ok=True, status="executed",
+                      reason=f"角色「{role.get('name')}」经验池升级成功：等级 {(role.get('level'))}→{pa.get('level')}，钻石/金币未变")
+    else:
+        result.update(status="unverified", reason=f"点击升级后面板/等级未按预期变化: level_delta={lv_delta}")
+    await _close_all(page, log)
+    return result
+
+
+# ────────────────────────── 7) 装备强化（受控上限/材料一半） ──────────────────────────
+
+async def _open_strengthen_panel(page, log=print):
+    ps = await _panels(page)
+    if "X5_EquipmentStrengthenPanel" in ps:
+        return True, ps
+    await page.mouse.click(197, 500)
+    await page.wait_for_timeout(1000)
+    await page.mouse.click(66, 460)
+    await page.wait_for_timeout(700)
+    await page.mouse.click(27, 292)
+    ok, dt, ps = await _wait_panel(page, "X5_EquipmentStrengthenPanel", 10.0, log)
+    log(f"[enhance] EquipmentStrengthenPanel ok={ok} dt={dt}s panels={ps}")
+    if ok:
+        await page.wait_for_timeout(1200)
+    return ok, ps
+
+
+async def equip_enhance_once(page, ts, out_dir, log=print, dry_run=False, max_steps=20):
+    """装备强化：按单次上限 max_steps 次且单材料累计消耗不超过初始一半即停；每次点击前后核对。"""
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": "equip_enhance", "ok": False, "status": "init", "reason": "", "max_steps": max_steps}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    ok_open, ps = await _open_strengthen_panel(page, log)
+    if not ok_open:
+        result.update(status="no_entry", reason="未打开 X5_EquipmentStrengthenPanel")
+        return result
+    st0 = await page.evaluate(JS_STRENGTH_STATE)
+    _write_json(out_dir, "strength_before.json", st0)
+    vis_b = await _vis(page)
+    _write_json(out_dir, "before_vis.json", vis_b)
+    await _shot(page, out_dir, "before.png")
+    result["before"] = {
+        "strengthen": st0,
+        "core": {"fightPower": before.get("fightPower"), "attr": before.get("attr"),
+                 "resources": before.get("resources"), "bag": before.get("bag")},
+        "panel": "X5_EquipmentStrengthenPanel",
+    }
+    if st0.get("err"):
+        result.update(status="read_error", reason=f"读取强化面板状态失败: {st0.get('err')}")
+        await _close_all(page, log)
+        return result
+    if st0.get("curLevel") is None:
+        result.update(ok=True, status="no_equip", reason="未读到当前选中装备/强化等级，未点击")
+        await _close_all(page, log)
+        return result
+    cfg0 = st0.get("cfg")
+    if not cfg0 or not cfg0.get("items"):
+        result.update(ok=True, status="already_max_or_no_cost",
+                      reason=f"未读到下一级强化配置（curLevel={st0.get('curLevel')}，可能已达上限）: {st0.get('cfgErr')}")
+        await _close_all(page, log)
+        return result
+    if cfg0.get("level") != st0.get("curLevel") + 1:
+        result.update(ok=True, status="gated_unverified",
+                      reason=f"下一级配置等级({cfg0.get('level')})与当前等级+1({st0.get('curLevel') + 1})不一致，拒绝盲点")
+        await _close_all(page, log)
+        return result
+    if cfg0.get("requireLevel") and st0.get("resources", {}).get("level") is not None:
+        if cfg0.get("requireLevel") > st0["resources"]["level"]:
+            result.update(ok=True, status="blocked_role_level",
+                          reason=f"强化需求角色等级 {cfg0.get('requireLevel')} > 当前等级 {st0['resources']['level']}")
+            await _close_all(page, log)
+            return result
+    cost_check0 = check_growth_cost(cfg0.get("items"))
+    result["cost_check"] = cost_check0
+    if not cost_check0.get("ok"):
+        result.update(status="blocked", reason=f"消耗校验未通过: {cost_check0.get('reason')}", detail=cost_check0.get("detail"))
+        await _close_all(page, log)
+        return result
+    initial_owned = {str(it.get("itemId")): it.get("owned", 0) for it in cfg0.get("items") or []}
+    result["initial_owned"] = initial_owned
+    result["focus"] = {"pid": st0.get("pid"), "pos": st0.get("pos"), "itemModeId": st0.get("itemModeId"),
+                       "itemCfg": st0.get("itemCfg"), "level": st0.get("curLevel"),
+                       "lvSum": st0.get("lvSum"), "cost": cfg0.get("items"), "next_attr": cfg0.get("attr")}
+    # dry run / 预算预判
+    cont0, why0 = True, "ok"
+    for it in cfg0.get("items") or []:
+        cont0, why0 = should_continue_enhance(initial_owned.get(str(it.get("itemId")), 0), 0,
+                                              it.get("itemNum"), 0, max_steps)
+        if not cont0:
+            break
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=f"前置校验通过（未点击强化）：curLevel={st0.get('curLevel')} cost={[(i.get('name'), i.get('itemNum')) for i in cfg0.get('items') or []]} budget={why0}")
+        await _close_all(page, log)
+        return result
+    if not cont0:
+        result.update(ok=True, status=("insufficient" if why0 == "insufficient" else "skipped_" + why0),
+                      reason=f"初始材料不满足预算规则({why0})：初始={initial_owned} 首次消耗={[(i.get('name'), i.get('itemNum')) for i in cfg0.get('items') or []]}，未点击")
+        await _close_all(page, log)
+        return result
+
+    iterations = []
+    consumed_by_id = {k: 0 for k in initial_owned}
+    clicks = 0
+    stop_reason = ""
+    ok_all = True
+    violation = None
+    st = st0
+    while True:
+        if clicks > 0:
+            st = await page.evaluate(JS_STRENGTH_STATE)
+        if st.get("err"):
+            stop_reason = "state_error"; ok_all = False; break
+        rb0, rb = st0.get("resources") or {}, st.get("resources") or {}
+        res_delta = {k: (rb.get(k) - rb0.get(k)) for k in ("diamond", "gold", "coin", "level")
+                     if isinstance(rb.get(k), (int, float)) and isinstance(rb0.get(k), (int, float))}
+        if any(v for v in res_delta.values()):
+            violation = res_delta; stop_reason = "resource_changed"; ok_all = False; break
+        cfg = st.get("cfg") or {}
+        items = cfg.get("items") or []
+        if not items:
+            stop_reason = "no_cost_config"; break
+        cc = check_growth_cost(items)
+        if not cc.get("ok"):
+            stop_reason = "blocked_cost"; result["blocked_cost_check"] = cc; ok_all = False; break
+        stop = None
+        for it in items:
+            iid = str(it.get("itemId"))
+            cont, why = should_continue_enhance(initial_owned.get(iid, it.get("owned", 0)), consumed_by_id.get(iid, 0),
+                                                it.get("itemNum"), clicks, max_steps)
+            if not cont:
+                stop = why; break
+        if stop:
+            stop_reason = stop; break
+        xy = await cleanup._click_text(page, "强化", panel="X5_EquipmentStrengthenPanel", log=log)
+        if not xy:
+            stop_reason = "no_button"; ok_all = False; break
+        lv0 = st.get("curLevel")
+        lvsum0 = st.get("lvSum")
+        fp0 = st.get("fightPower")
+        owned_before = {str(it.get("itemId")): it.get("owned") for it in items}
+        log(f"[enhance] click {clicks + 1}/{max_steps} 强化 @{xy} level={lv0} lvSum={lvsum0} "
+            f"cost={[(it.get('name'), it.get('itemNum')) for it in items]} owned={owned_before}")
+        await page.mouse.click(xy[0], xy[1])
+        # 轮询：材料减少且总强化等级(lvSum)+（或当前槽 level+）；再等战力更新（属性事件可能延迟约 1~2s）
+        st2 = None
+        t0 = time.time()
+        seen_change = False
+        while time.time() - t0 < 8.0:
+            await page.wait_for_timeout(350)
+            st2 = await page.evaluate(JS_STRENGTH_STATE)
+            if st2.get("err"):
+                break
+            cnts_now = await page.evaluate(JS_BAG_COUNTS, list(initial_owned.keys()))
+            mat_down = all((owned_before.get(iid, 0) - cnts_now.get(iid, 0)) >= (next(it2.get("itemNum") for it2 in items if str(it2.get("itemId")) == iid))
+                           for iid in initial_owned)
+            g1 = st2.get("lvSum") is not None and lvsum0 is not None and st2.get("lvSum") > lvsum0
+            g2 = st2.get("curLevel") != lv0
+            if mat_down and (g1 or g2):
+                seen_change = True
+                break
+        if not st2 or st2.get("err"):
+            stop_reason = "state_error_after_click"; ok_all = False; break
+        if not seen_change:
+            stop_reason = "level_not_changed"; ok_all = False; break
+        # 等战力更新（最多再等 2.8s，变化即停）
+        t1 = time.time()
+        while time.time() - t1 < 2.8:
+            if st2.get("fightPower") != fp0:
+                break
+            await page.wait_for_timeout(350)
+            st2 = await page.evaluate(JS_STRENGTH_STATE)
+            if st2.get("err"):
+                break
+        if st2.get("err"):
+            stop_reason = "state_error_after_click"; ok_all = False; break
+        lv1 = st2.get("curLevel")
+        lvsum1 = st2.get("lvSum")
+        after_counts = await page.evaluate(JS_BAG_COUNTS, list(initial_owned.keys()))
+        step_consumed = {}
+        for iid in initial_owned:
+            b0 = owned_before.get(iid, initial_owned[iid])
+            b1 = after_counts.get(iid, 0)
+            d = (b0 or 0) - (b1 or 0)
+            step_consumed[iid] = d
+            consumed_by_id[iid] = consumed_by_id.get(iid, 0) + d
+        step_lv_delta = (lvsum1 - lvsum0) if isinstance(lvsum1, (int, float)) and isinstance(lvsum0, (int, float)) else None
+        rec = {"n": clicks + 1, "click": xy, "level_before": lv0, "level_after": lv1,
+               "lvSum_before": lvsum0, "lvSum_after": lvsum1, "step_lv_delta": step_lv_delta,
+               "cost": [{"itemId": it.get("itemId"), "name": it.get("name"), "itemNum": it.get("itemNum")} for it in items],
+               "bag_before": owned_before, "bag_after": after_counts, "consumed_delta": step_consumed,
+               "fightPower": [fp0, st2.get("fightPower")],
+               "attr6": [st.get("attr6"), st2.get("attr6")],
+               "lvMap_after": st2.get("lvMap")}
+        iterations.append(rec)
+        clicks += 1
+        rb2 = st2.get("resources") or {}
+        rd2 = {k: (rb2.get(k) - rb0.get(k)) for k in ("diamond", "gold", "coin", "level")
+               if isinstance(rb2.get(k), (int, float)) and isinstance(rb0.get(k), (int, float))}
+        if any(v for v in rd2.values()):
+            violation = rd2; stop_reason = "resource_changed"; ok_all = False; break
+        if not isinstance(step_lv_delta, (int, float)) or step_lv_delta <= 0:
+            stop_reason = "level_not_changed"; ok_all = False; break
+        st = st2
+        ps_now = await _panels(page)
+        extra = [p for p in ps_now if p not in ("X5_EquipmentStrengthenPanel", "X5_KeepOnlineRewardEffectPanel")
+                 and not p.startswith("X5_Main") and p != "X5_SmallChat"]
+        if extra:
+            rec["extra_panels"] = extra
+            stop_reason = "extra_panel"; break
+
+    await page.wait_for_timeout(500)
+    await _shot(page, out_dir, "after.png")
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    vis_a = await _vis(page)
+    _write_json(out_dir, "after_vis.json", vis_a)
+    # 汇总材料消耗（按全部背包差异）
+    bc0, bc1 = before.get("bagCounts") or {}, after.get("bagCounts") or {}
+    consumed_all = []
+    for iid, v0 in bc0.items():
+        v1 = bc1.get(iid, 0)
+        if isinstance(v0, (int, float)) and isinstance(v1, (int, float)) and v1 < v0:
+            consumed_all.append({"itemId": int(iid), "name": (before.get("bagNames") or {}).get(iid),
+                                 "before": v0, "after": v1, "delta": v1 - v0})
+    tracked_ids = set(initial_owned.keys())
+    unexpected = [c for c in consumed_all if str(c.get("itemId")) not in tracked_ids]
+    rb, ra = before.get("resources") or {}, after.get("resources") or {}
+    res_delta_total = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin", "level")
+                       if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+    focus_after = await page.evaluate(JS_STRENGTH_STATE)
+    _write_json(out_dir, "strength_after.json", focus_after)
+    lv_after = focus_after.get("curLevel")
+    lv_before = st0.get("curLevel")
+    lv_delta = (lv_after - lv_before) if isinstance(lv_after, (int, float)) and isinstance(lv_before, (int, float)) else None
+    lvsum_before, lvsum_after = st0.get("lvSum"), focus_after.get("lvSum")
+    lvsum_delta = ((lvsum_after - lvsum_before) if isinstance(lvsum_after, (int, float)) and isinstance(lvsum_before, (int, float)) else None)
+    fp_delta = (after.get("fightPower") or 0) - (before.get("fightPower") or 0)
+    attr_changed = before.get("attr") != after.get("attr")
+    budget_ok = True
+    for iid, own0 in initial_owned.items():
+        if own0 > 0 and consumed_by_id.get(iid, 0) * 2 > own0:
+            budget_ok = False
+    result.update({
+        "clicks": clicks, "iterations": iterations, "stop_reason": stop_reason,
+        "after": {"strengthen": focus_after, "fightPower": after.get("fightPower"), "attr": after.get("attr"),
+                  "resources": after.get("resources"), "bag": after.get("bag")},
+    })
+    result["deltas"] = {
+        "resources": res_delta_total, "consumed_items": consumed_all, "unexpected_consumed": unexpected,
+        "selected_levels": [lv_before, lv_after], "selected_level_delta": lv_delta,
+        "total_enhance_levels": [lvsum_before, lvsum_after], "total_enhance_delta": lvsum_delta,
+        "fightPower_delta": fp_delta, "attr_changed": attr_changed,
+        "consumed_by_id": consumed_by_id, "initial_owned": initial_owned,
+        "remaining": {iid: (initial_owned[iid] - consumed_by_id.get(iid, 0)) for iid in initial_owned},
+    }
+    step_ok = all((it.get("step_lv_delta") or 0) > 0 for it in iterations) and len(iterations) == clicks
+    total_lv_ok = (lvsum_delta == clicks) if lvsum_delta is not None else (lv_delta == clicks)
+    if any(v for v in res_delta_total.values()):
+        result.update(status="safety_violation", reason=f"检测到资源变化: {res_delta_total}")
+    elif violation:
+        result.update(status="safety_violation", reason=f"循环中检测到资源变化: {violation}")
+    elif clicks == 0:
+        result.update(ok=True, status="skipped_" + (stop_reason or "budget"),
+                      reason=f"未点击强化：预检停止原因={stop_reason}，初始材料={initial_owned}，不清空材料")
+    elif not ok_all:
+        result.update(status="unverified", reason=f"强化循环在第 {clicks} 次后异常停止: {stop_reason}，详见 iterations")
+    elif unexpected:
+        result.update(status="unverified", reason=f"检测到非强化材料减少: {unexpected}")
+    elif step_ok and total_lv_ok and clicks > 0 and budget_ok and (fp_delta != 0 or attr_changed):
+        result.update(ok=True, status="executed",
+                      reason=(f"装备强化 {clicks} 次成功（单次上限 {max_steps}；停止={stop_reason}）：总强化等级 {lvsum_before}→{lvsum_after}（Δ{lvsum_delta}，选中槽 {lv_before}→{lv_after}），"
+                              f"战力 Δ{fp_delta:+d}，每步消耗 {[(c.get('name'), c.get('delta')) for c in consumed_all]}，"
+                              f"剩余 {result['deltas']['remaining']}（未超过初始一半，不清空材料）；钻石/金币未变"))
+    elif step_ok and total_lv_ok and clicks > 0 and budget_ok:
+        result.update(ok=True, status="executed",
+                      reason=f"装备强化 {clicks} 次成功（总等级 {lvsum_before}→{lvsum_after}，消耗 {[(c.get('name'), c.get('delta')) for c in consumed_all]}）；战力/属性未检测到变化，请复核")
+    else:
+        result.update(status="unverified", reason=f"强化次数与等级/消耗不一致: clicks={clicks} lvsum_delta={lvsum_delta} selected_lv_delta={lv_delta} budget_ok={budget_ok}")
+    await _close_all(page, log)
+    return result
+
+
+# ────────────────────────── 8) 斗罗之路（普通/困难只读） ──────────────────────────
+
+async def soul_road_probe_once(page, ts, out_dir, log=print, mode="normal", dry_run=True):
+    """斗罗之路普通/困难：打开入口与切换页签读章节/关卡/条件/按钮；绝不点击关卡或战斗按钮。"""
+    step = "soul_road_hard" if mode == "hard" else "soul_road_normal"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "mode": mode, "ok": False, "status": "init", "reason": "", "read_only": True}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    ps = await _panels(page)
+    if "X5_SoulRoadPanel" not in ps:
+        await page.mouse.click(25, 492)
+        ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", 10.0, log)
+        log(f"[soulroad:{mode}] open ok={ok} dt={dt}s panels={ps}")
+        if not ok:
+            result.update(status="no_entry", reason="点击入口(25,492)未打开 X5_SoulRoadPanel")
+            return result
+        await page.wait_for_timeout(1600)
+    # 默认页签（通常为外传）只读快照：记录奖励次数/剩余时间/一键通关等
+    init_state = await page.evaluate(JS_SOULROAD_STATE)
+    init_vis = await _vis(page)
+    _write_json(out_dir, "default_tab_state.json", init_state)
+    _write_json(out_dir, "default_tab_vis.json", init_vis)
+    init_texts = _texts(init_vis)
+    result["default_tab"] = {
+        "control_index": (init_state.get("control") or {}).get("index"),
+        "current_chapter": init_state.get("currentChapter"),
+        "texts": init_texts,
+        "times_texts": [t for t in init_texts if any(k in t for k in ("次数", "剩余时间", "轮")) or re.search(r"\d+\s*/\s*\d+", t)],
+        "buttons": [b for b in _panel_buttons(init_vis) if b.get("txt") or "gamebutton" in str(b.get("sk"))],
+    }
+    # 切换页签：普通(92,466) / 困难(139,466)
+    tab_xy = [139, 466] if mode == "hard" else [92, 466]
+    await page.mouse.click(tab_xy[0], tab_xy[1])
+    await page.wait_for_timeout(2000)
+    st = await page.evaluate(JS_SOULROAD_STATE)
+    _write_json(out_dir, "state.json", st)
+    vis = await _vis(page)
+    _write_json(out_dir, "vis.json", vis)
+    await _shot(page, out_dir, "panel.png")
+    texts = _texts(vis)
+    ctrl = st.get("control") or {}
+    model = st.get("model") or {}
+    want_index = 1 if mode == "hard" else 0
+    want_normal = (mode != "hard")
+    tab_ok = (ctrl.get("index") == want_index) and (bool(model.get("isNormal")) == want_normal)
+    buttons = _panel_buttons(vis)
+    chapters = st.get("chapters") or []
+    cur = st.get("currentChapter")
+    stages = st.get("currentStages") or []
+    chapter_vo = None
+    if cur:
+        for x in model.get("chapterIds") or []:
+            if x.get("chapter") == cur.get("chapter"):
+                chapter_vo = x
+                break
+    times_texts = [t for t in texts if any(k in t for k in ("次数", "剩余时间")) or re.search(r"\d+\s*/\s*\d+", t)]
+    cost_texts = [t for t in texts if any(k in t for k in ("消耗", "花费", "需要", "钻石", "金币", "门票", "扫荡", "券"))]
+    result.update({
+        "entry": {"click": [25, 492], "panel": "X5_SoulRoadPanel", "tab_click": tab_xy},
+        "tab_ok": tab_ok, "control_index": ctrl.get("index"), "model_is_normal": model.get("isNormal"),
+        "diff_chaps": model.get("diffChaps"),
+        "chapters_count": len(chapters),
+        "chapters": chapters,
+        "current_chapter": cur,
+        "current_chapter_vo": chapter_vo,
+        "stages_count": len(stages),
+        "stages": stages,
+        "panel_items": (st.get("panel") or {}).get("items"),
+        "ui_texts": texts,
+        "times_texts": times_texts,
+        "cost_texts": cost_texts,
+        "buttons": buttons,
+        "cost_note": "普通/困难列表页未显示货币/道具消耗文案；关卡点击进入详情（本步不点击）；静态 JS 仅见战力/魂环评分门槛与经验池满提示，未执行战斗",
+    })
+    if not tab_ok:
+        if mode == "hard" and not model.get("diffChaps"):
+            result.update(ok=True, status="locked",
+                          reason=f"困难页签未开放/未切换（diffChaps={model.get('diffChaps')}，当前 index={ctrl.get('index')}），只读记录未点击")
+        else:
+            result.update(status="unverified", reason=f"页签切换未达预期: want={want_index}/{want_normal} got={ctrl.get('index')}/{model.get('isNormal')}")
+        await _close_all(page, log)
+        return result
+    summary_times = f"默认页签奖励次数文案={result['default_tab']['times_texts']}；本页次数文案={times_texts or '无显示'}"
+    result.update(ok=True, status="read_only",
+                  reason=(f"斗罗之路{'困难' if mode == 'hard' else '普通'}只读：章节 {len(chapters)} 章，"
+                          f"当前 {cur.get('name') if cur else '?'}，关卡 {len(stages)} 关（展示格 {(st.get('panel') or {}).get('items') and len((st.get('panel') or {}).get('items') or []) or '?'}），"
+                          f"按钮 {len(buttons)} 个；{summary_times}；消耗文案={cost_texts or '未显示'}；未点击任何关卡/战斗/一键通关"))
+    await _close_all(page, log)
+    return result
+
+
 # ────────────────────────── 离线自检 ──────────────────────────
 
 def self_test():
@@ -843,4 +1523,45 @@ def self_test():
         details.append("PASS is_blocked_text 守卫一键满级/钻石/放行升阶")
     else:
         ok = False; details.append("FAIL is_blocked_text 守卫异常")
+    # 7) 经验丹分类：VIP经验丹不计入角色经验丹
+    cls = classify_role_exp_items([
+        {"id": 34, "name": "VIP经验丹", "num": 851},
+        {"id": 999, "name": "经验丹", "num": 2},
+        {"id": 107102, "name": "2倍经验药水", "num": 5},
+    ])
+    if ([x["name"] for x in cls["role_pills"]] == ["经验丹"]
+            and [x["name"] for x in cls["vip_pills"]] == ["VIP经验丹"]
+            and [x["name"] for x in cls["buffs"]] == ["2倍经验药水"]):
+        details.append("PASS classify_role_exp_items 排除 VIP经验丹/药水，仅角色经验丹计入")
+    else:
+        ok = False; details.append(f"FAIL classify_role_exp_items 分类错误: {cls}")
+    # 8) 装备强化预算：20 次上限 + 材料一半即停
+    chk = [
+        should_continue_enhance(469, 0, 16, 0, 20) == (True, "ok"),
+        should_continue_enhance(469, 224, 16, 14, 20) == (False, "half_material_reached"),
+        should_continue_enhance(469, 128, 16, 20, 20) == (False, "max_steps_reached"),
+        should_continue_enhance(10, 0, 16, 0, 20) == (False, "insufficient"),
+        should_continue_enhance(469, 224, 0, 14, 20) == (False, "invalid_cost"),
+    ]
+    if all(chk):
+        details.append("PASS should_continue_enhance 预算规则（上限/一半/不足/无效消耗）")
+    else:
+        ok = False; details.append(f"FAIL should_continue_enhance 规则异常: {chk}")
+    # 9) 强化模拟：469 个材料、每次 16，最多 14 次、剩余不少于一半（不清空）
+    owned0, cost, consumed, n = 469, 16, 0, 0
+    while True:
+        c, _ = should_continue_enhance(owned0, consumed, cost, n, 20)
+        if not c:
+            break
+        consumed += cost; n += 1
+    if n == 14 and consumed == 224 and owned0 - consumed == 245 and (owned0 - consumed) * 2 >= owned0:
+        details.append("PASS 强化预算模拟：469→14 次/消耗 224/剩余 245（≥一半，未清空）")
+    else:
+        ok = False; details.append(f"FAIL 强化预算模拟: n={n} consumed={consumed} remaining={owned0 - consumed}")
+    # 10) 钨钢材料校验通过
+    r5 = check_growth_cost([{"itemId": 108040, "itemNum": 17, "name": "钨钢", "owned": 469}])
+    if r5["ok"]:
+        details.append("PASS check_growth_cost 接受钨钢强化材料")
+    else:
+        ok = False; details.append(f"FAIL check_growth_cost 误拒钨钢: {r5}")
     return ok, details

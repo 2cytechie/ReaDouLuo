@@ -1,0 +1,44 @@
+{
+ "ok": true,
+ "pid": "36166915651016498",
+ "pos": 1,
+ "curLevel": 605,
+ "realLevel": null,
+ "itemModeId": 410108,
+ "itemCfg": {
+  "id": 410108,
+  "name": "修罗魔剑",
+  "equipmentType": "SHIELD",
+  "equipSteplv": 4
+ },
+ "cfg": {
+  "level": 606,
+  "requireLevel": 710,
+  "items": [
+   {
+    "itemId": 108040,
+    "itemNum": 16,
+    "name": "钨钢",
+    "owned": 469
+   }
+  ],
+  "attr": [
+   {
+    "type": "ATK",
+    "value": "98097"
+   }
+  ]
+ },
+ "cfgErr": null,
+ "fightPower": 92642390,
+ "attr6": 387252512,
+ "resources": {
+  "diamond": 0,
+  "gold": 25864,
+  "coin": 3038641812,
+  "level": 840
+ },
+ "costCounts": {
+  "108040": 469
+ }
+}

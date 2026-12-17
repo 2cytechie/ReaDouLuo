@@ -1,0 +1,84 @@
+{
+ "players": [
+  {
+   "idx": 0,
+   "pid": "36166915651016498",
+   "name": "魂师",
+   "level": 840,
+   "exp": 0,
+   "needExp": null,
+   "isHasExp": true,
+   "canLevelUp": false,
+   "isMaxLevel": true,
+   "levelShow": 15
+  },
+  {
+   "idx": 1,
+   "pid": "36166915651016776",
+   "name": "魂师2",
+   "level": 840,
+   "exp": 0,
+   "needExp": null,
+   "isHasExp": true,
+   "canLevelUp": false,
+   "isMaxLevel": true,
+   "levelShow": 15
+  },
+  {
+   "idx": 2,
+   "pid": "36166915651375564",
+   "name": "魂师3",
+   "level": 840,
+   "exp": 0,
+   "needExp": null,
+   "isHasExp": true,
+   "canLevelUp": false,
+   "isMaxLevel": true,
+   "levelShow": 15
+  },
+  {
+   "idx": 3,
+   "pid": "36166990814503241",
+   "name": "魂师4",
+   "level": 840,
+   "exp": 0,
+   "needExp": null,
+   "isHasExp": true,
+   "canLevelUp": false,
+   "isMaxLevel": true,
+   "levelShow": 15
+  },
+  {
+   "idx": 4,
+   "pid": "36166990814513241",
+   "name": "魂师5",
+   "level": 835,
+   "exp": 0,
+   "needExp": null,
+   "isHasExp": true,
+   "canLevelUp": false,
+   "isMaxLevel": true,
+   "levelShow": 15
+  }
+ ],
+ "expPool": {
+  "curExp": 188452926928287940,
+  "expLimit": 1291471597433000000,
+  "hookTotalExp": 100142024818,
+  "isFullExp": false,
+  "checkExpIsMeet": true,
+  "checkCanLevelStep": false
+ },
+ "expItems": [
+  {
+   "id": 34,
+   "name": "VIP经验丹",
+   "num": 851
+  },
+  {
+   "id": 107102,
+   "name": "2倍经验药水",
+   "num": 10
+  }
+ ]
+}
