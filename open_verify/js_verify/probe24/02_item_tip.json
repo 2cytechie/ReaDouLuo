@@ -1,0 +1,451 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   }
+  ],
+  "texts": [
+   {
+    "t": "02:08:31",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "02:08:31",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "购 买",
+    "c": [
+     227,
+     347
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "t": "购 买",
+    "c": [
+     227,
+     347
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "t": "易魂魔石",
+    "c": [
+     77,
+     163
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "t": "价格：",
+    "c": [
+     32,
+     345
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "t": "50荣誉",
+    "c": [
+     75,
+     345
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "t": "魂环置换的必备材料",
+    "c": [
+     32,
+     212
+    ],
+    "p": "/popLayer/////"
+   },
+   {
+    "t": "可通过魂环置换，将限定星级魂环转换为其他星级魂环，强化年份、星级不变",
+    "c": [
+     32,
+     212
+    ],
+    "p": "/popLayer/////"
+   },
+   {
+    "t": "【获得途径】",
+    "c": [
+     32,
+     212
+    ],
+    "p": "/popLayer/////"
+   },
+   {
+    "t": "荣誉兑换",
+    "c": [
+     32,
+     212
+    ],
+    "p": "/popLayer/////"
+   },
+   {
+    "t": "1",
+    "c": [
+     93,
+     321
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "t": "1",
+    "c": [
+     93,
+     321
+    ],
+    "p": "/popLayer////"
+   },
+   {
+    "t": "数量：",
+    "c": [
+     32,
+     319
+    ],
+    "p": "/popLayer///"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护胸 史莱克护胸 史莱克护腕 史莱克护额 史莱克护",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": ""
+   },
+   {
+    "t": "购 买 购 买",
+    "c": [
+     227,
+     347
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer//"
+   },
+   {
+    "t": "",
+    "c": [
+     196,
+     155
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close4.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//"
+   },
+   {
+    "t": "1 1",
+    "c": [
+     93,
+     321
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer///"
+   },
+   {
+    "t": "",
+    "c": [
+     68,
+     322
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_plus_3.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer///"
+   },
+   {
+    "t": "",
+    "c": [
+     120,
+     322
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer///"
+   }
+  ],
+  "nodes": [
+   {
+    "nm": "_birdLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     -633,
+     -839
+    ],
+    "p": "/_birdLayer"
+   },
+   {
+    "nm": "uiLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/uiLayer"
+   },
+   {
+    "nm": "popMaskLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popMaskLayer"
+   },
+   {
+    "nm": "popLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer"
+   },
+   {
+    "nm": "",
+    "sk": "x5_hook/hookBg.png",
+    "t": "",
+    "c": [
+     136,
+     384
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_hook/txt_bg.png",
+    "t": "",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "nm": "BlurMask",
+    "sk": "",
+    "t": "",
+    "c": [
+     0,
+     0
+    ],
+    "p": "/popLayer/BlurMask"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "购 买",
+    "c": [
+     227,
+     347
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_tips_1.png",
+    "t": "",
+    "c": [
+     108,
+     260
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_tips_item_3.png",
+    "t": "",
+    "c": [
+     109,
+     179
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "",
+    "sk": "res/x5_unpack/bg_tips_2.png",
+    "t": "",
+    "c": [
+     55,
+     181
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_3.png",
+    "t": "",
+    "c": [
+     50,
+     180
+    ],
+    "p": "/popLayer////imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_cast_013.png",
+    "t": "",
+    "c": [
+     50,
+     180
+    ],
+    "p": "/popLayer////"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/btn_close4.png",
+    "t": "",
+    "c": [
+     196,
+     155
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/icon_main_score.png",
+    "t": "",
+    "c": [
+     65,
+     350
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/line_5.png",
+    "t": "",
+    "c": [
+     109,
+     306
+    ],
+    "p": "/popLayer//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_19.png",
+    "t": "",
+    "c": [
+     94,
+     322
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/btn_plus_3.png",
+    "t": "",
+    "c": [
+     68,
+     322
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png",
+    "t": "",
+    "c": [
+     120,
+     322
+    ],
+    "p": "/popLayer///"
+   },
+   {
+    "nm": "effectLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/effectLayer"
+   },
+   {
+    "nm": "cueMaskLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/cueMaskLayer"
+   },
+   {
+    "nm": "cueLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/cueLayer"
+   },
+   {
+    "nm": "tipsLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/tipsLayer"
+   },
+   {
+    "nm": "forceLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/forceLayer"
+   },
+   {
+    "nm": "loadingLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/loadingLayer"
+   }
+  ]
+ }
+}

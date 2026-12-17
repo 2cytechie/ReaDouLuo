@@ -1,0 +1,196 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MallBox"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_MallBox",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_MallBox"
+   }
+  ],
+  "texts": [
+   {
+    "t": "02:05:46",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "02:05:46",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "每周一凌晨5点刷新",
+    "c": [
+     109,
+     401
+    ],
+    "p": "/popLayer/X5_MallBox///"
+   },
+   {
+    "t": "25864",
+    "c": [
+     219,
+     71
+    ],
+    "p": "/popLayer/X5_MallBox//"
+   },
+   {
+    "t": "25864",
+    "c": [
+     219,
+     71
+    ],
+    "p": "/popLayer/X5_MallBox///"
+   },
+   {
+    "t": "适度游戏  理性消费",
+    "c": [
+     137,
+     428
+    ],
+    "p": "/popLayer/X5_MallBox/"
+   },
+   {
+    "t": "适度游戏  理性消费",
+    "c": [
+     137,
+     428
+    ],
+    "p": "/popLayer/X5_MallBox//"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 熊猫宝宝 史莱克护腿 龙芝叶 史莱克护额 史莱克护胸 龙芝叶 史莱克",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": ""
+   },
+   {
+    "t": "",
+    "c": [
+     98,
+     405
+    ],
+    "nm": "",
+    "sk": "x5_comp/icon_tip_tan.png",
+    "src": "",
+    "p": "/popLayer/X5_MallBox//"
+   },
+   {
+    "t": "",
+    "c": [
+     243,
+     71
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_MallBox//"
+   },
+   {
+    "t": "",
+    "c": [
+     253,
+     36
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_MallBox/topBox/"
+   },
+   {
+    "t": "",
+    "c": [
+     86,
+     464
+    ],
+    "nm": "dailyGift",
+    "sk": "art/res/pageBtn/dailyGift.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/dailyGift"
+   },
+   {
+    "t": "",
+    "c": [
+     131,
+     464
+    ],
+    "nm": "change",
+    "sk": "art/res/pageBtn/change.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/change"
+   },
+   {
+    "t": "",
+    "c": [
+     177,
+     464
+    ],
+    "nm": "integral",
+    "sk": "art/res/pageBtn/integral.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/integral"
+   },
+   {
+    "t": "",
+    "c": [
+     222,
+     464
+    ],
+    "nm": "recharge",
+    "sk": "art/res/pageBtn/recharge.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/recharge"
+   },
+   {
+    "t": "",
+    "c": [
+     268,
+     464
+    ],
+    "nm": "MIDSHOP",
+    "sk": "art/res/pageBtn/MIDSHOP.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/MIDSHOP"
+   },
+   {
+    "t": "",
+    "c": [
+     36,
+     460
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//"
+   }
+  ]
+ }
+}

@@ -1,0 +1,427 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_AllianceBaseInfoView"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_AllianceBaseInfoView",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView"
+   }
+  ],
+  "texts": [
+   {
+    "t": "01:55:57",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "01:55:57",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "106190200",
+    "c": [
+     222,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "106190200",
+    "c": [
+     222,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "皇朝",
+    "c": [
+     106,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "皇朝",
+    "c": [
+     106,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "Lv.7",
+    "c": [
+     102,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "Lv.7",
+    "c": [
+     102,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "普通",
+    "c": [
+     212,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "普通",
+    "c": [
+     212,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "宗门任务",
+    "c": [
+     113,
+     372
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "宗门任务",
+    "c": [
+     113,
+     372
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "福地7级",
+    "c": [
+     41,
+     326
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "福地7级",
+    "c": [
+     41,
+     326
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "宗门宝库",
+    "c": [
+     234,
+     255
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "宗门宝库",
+    "c": [
+     234,
+     255
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "大厅7级",
+    "c": [
+     183,
+     171
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "大厅7级",
+    "c": [
+     183,
+     171
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "商店6级",
+    "c": [
+     174,
+     323
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "商店6级",
+    "c": [
+     174,
+     323
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "宗门心法",
+    "c": [
+     109,
+     137
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "宗门心法",
+    "c": [
+     109,
+     137
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "科技5级",
+    "c": [
+     73,
+     218
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "科技5级",
+    "c": [
+     73,
+     218
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "贡献和资金",
+    "c": [
+     147,
+     421
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "贡献和资金",
+    "c": [
+     147,
+     421
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   },
+   {
+    "t": "宗门名称：",
+    "c": [
+     53,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "宗门名称：",
+    "c": [
+     53,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "宗门等级：",
+    "c": [
+     43,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "宗门等级：",
+    "c": [
+     43,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "联赛评级：",
+    "c": [
+     177,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "联赛评级：",
+    "c": [
+     177,
+     82
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "宗门资金：",
+    "c": [
+     176,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "宗门资金：",
+    "c": [
+     176,
+     66
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView//"
+   },
+   {
+    "t": "222",
+    "c": [
+     242,
+     228
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView/"
+   },
+   {
+    "t": "新的宗门科技十分强力，快来看看吧！",
+    "c": [
+     64,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceBaseInfoView///"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 熊猫宝宝 史莱克护胸 史莱克护额 史莱克短靴 龙",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": "",
+    "data": null
+   },
+   {
+    "t": "贡献和资金 贡献和资金",
+    "c": [
+     138,
+     420
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceBaseInfoView/",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     253,
+     36
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_AllianceBaseInfoView/topBox/",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     86,
+     464
+    ],
+    "nm": "aliBase",
+    "sk": "art/res/pageBtn/aliBase.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/aliBase",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     131,
+     464
+    ],
+    "nm": "aliInfo",
+    "sk": "art/res/pageBtn/aliInfo.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/aliInfo",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     177,
+     464
+    ],
+    "nm": "aliwar",
+    "sk": "art/res/pageBtn/aliwar2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/aliwar",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     222,
+     464
+    ],
+    "nm": "allianceBoss",
+    "sk": "art/res/pageBtn/allianceBoss.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/allianceBoss",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     268,
+     464
+    ],
+    "nm": "aliList",
+    "sk": "art/res/pageBtn/aliList.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/aliList",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     36,
+     460
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//",
+    "data": null
+   }
+  ]
+ },
+ "extra": null
+}

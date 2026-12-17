@@ -1,0 +1,84 @@
+{
+ "step": "honor_exchange",
+ "ok": true,
+ "status": "dry_run",
+ "reason": "dry_run 只读：荣誉兑换 易魂魔石 价格 50荣誉（icon_main_score），余额 251615，购买按钮@[227, 347]，未点击",
+ "dry_run": true,
+ "before": {
+  "player": {
+   "gold": 25864,
+   "coin": 3038645812,
+   "bing": 0,
+   "jin": 0,
+   "integral": 251615,
+   "level": 840,
+   "vip": 9,
+   "contribution": 476900
+  },
+  "bagItemSum": 1033196
+ },
+ "tab_texts": [
+  "斗魂场可获得大量荣誉奖励"
+ ],
+ "cards_count": 15,
+ "chosen": {
+  "idx": 7,
+  "name": "易魂魔石",
+  "price": 50,
+  "limit_text": "本可购买1次",
+  "c": [
+   137,
+   311
+  ],
+  "texts": [
+   "道具名称七个字",
+   "50",
+   "易魂魔石",
+   "V1以上可以购买",
+   "1",
+   "本可购买1次"
+  ]
+ },
+ "tip": {
+  "texts": [
+   "02:25:56",
+   "02:25:56",
+   "购 买",
+   "购 买",
+   "易魂魔石",
+   "价格：",
+   "50荣誉",
+   "魂环置换的必备材料",
+   "可通过魂环置换，将限定星级魂环转换为其他星级魂环，强化年份、星级不变",
+   "【获得途径】",
+   "荣誉兑换",
+   "1",
+   "1",
+   "数量："
+  ],
+  "skins": [
+   "x5_comp/icon_main_score.png"
+  ],
+  "gate": {
+   "ok": true,
+   "status": "ok",
+   "reason": "tips 校验通过：价格 50荣誉（icon_main_score），购买按钮可见",
+   "cost_text": "50荣誉",
+   "has_score_icon": true,
+   "bad_cost": false,
+   "has_buy_button": true
+  }
+ },
+ "buy_button": {
+  "t": "购 买 购 买",
+  "txt": "购 买 购 买",
+  "c": [
+   227,
+   347
+  ],
+  "nm": "",
+  "sk": "x5_comp/gamebutton_blue.png",
+  "src": "function(e){t.prototype.onMouse.call(this,e)}",
+  "p": "/popLayer//"
+ }
+}

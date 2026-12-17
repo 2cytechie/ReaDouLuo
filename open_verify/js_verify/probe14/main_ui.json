@@ -1,0 +1,2045 @@
+{
+ "panels": [],
+ "clickables": [
+  {
+   "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 熊猫宝宝 史莱克护腿 史莱克短靴 史莱克护腿 史",
+   "c": [
+    137,
+    260
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng",
+   "p": ""
+  },
+  {
+   "t": "",
+   "c": [
+    115,
+    456
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_SmallChat//smallChatBox/panel/"
+  },
+  {
+   "t": "羽墨I凊漪 :分享了 稀有·金鲤鱼 ，快来捕捞吧！",
+   "c": [
+    99,
+    429
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "popLayer/X5_SmallChat//smallChatBox/panel///"
+  },
+  {
+   "t": "羽墨I凊漪 :分享了 稀有·金鲤鱼 ，快来捕捞吧！",
+   "c": [
+    127,
+    429
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "X5_SmallChat//smallChatBox/panel////"
+  },
+  {
+   "t": "",
+   "c": [
+    44,
+    428
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    52,
+    428
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    57,
+    428
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    62,
+    428
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    69,
+    428
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "北栀丶囍神 :分享了 稀有·金鲤鱼 ，快来捕捞吧！",
+   "c": [
+    99,
+    441
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "popLayer/X5_SmallChat//smallChatBox/panel///"
+  },
+  {
+   "t": "北栀丶囍神 :分享了 稀有·金鲤鱼 ，快来捕捞吧！",
+   "c": [
+    127,
+    441
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "X5_SmallChat//smallChatBox/panel////"
+  },
+  {
+   "t": "",
+   "c": [
+    44,
+    439
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    52,
+    439
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    59,
+    439
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    67,
+    439
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    74,
+    439
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "羽墨I凊漪 :分享了 稀有·金鲤鱼 ，快来捕捞吧！",
+   "c": [
+    99,
+    452
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "popLayer/X5_SmallChat//smallChatBox/panel///"
+  },
+  {
+   "t": "羽墨I凊漪 :分享了 稀有·金鲤鱼 ，快来捕捞吧！",
+   "c": [
+    127,
+    452
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "X5_SmallChat//smallChatBox/panel////"
+  },
+  {
+   "t": "",
+   "c": [
+    44,
+    451
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    52,
+    451
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    57,
+    451
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    62,
+    451
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "",
+   "c": [
+    69,
+    451
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "panel///////"
+  },
+  {
+   "t": "粉红娘娘 已在魂兽森林出现，魂师们快去挑战吧！ 我要去挑战",
+   "c": [
+    99,
+    468
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "popLayer/X5_SmallChat//smallChatBox/panel///"
+  },
+  {
+   "t": "粉红娘娘 已在魂兽森林出现，魂师们快去挑战吧！ 我要去挑战",
+   "c": [
+    127,
+    468
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "X5_SmallChat//smallChatBox/panel////"
+  },
+  {
+   "t": "",
+   "c": [
+    199,
+    462
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": "",
+   "c": [
+    207,
+    462
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": "",
+   "c": [
+    214,
+    462
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": "",
+   "c": [
+    32,
+    472
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": "",
+   "c": [
+    40,
+    472
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": "",
+   "c": [
+    230,
+    460
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "X5_SmallChat//smallChatBox/panel////"
+  },
+  {
+   "t": "",
+   "c": [
+    230,
+    434
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "popLayer/X5_SmallChat//smallChatBox/panel///"
+  },
+  {
+   "t": "",
+   "c": [
+    230,
+    478
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "popLayer/X5_SmallChat//smallChatBox/panel///"
+  },
+  {
+   "t": "",
+   "c": [
+    135,
+    378
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "t": "0",
+   "c": [
+    237,
+    458
+   ],
+   "nm": "box_friend",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/box_friend"
+  },
+  {
+   "t": "0 0",
+   "c": [
+    237,
+    457
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_chat_friend.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/box_friend/"
+  },
+  {
+   "t": "",
+   "c": [
+    260,
+    457
+   ],
+   "nm": "setBtn",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/setBtn"
+  },
+  {
+   "t": "",
+   "c": [
+    259,
+    457
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_chat_set.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/setBtn/"
+  },
+  {
+   "t": "",
+   "c": [
+    197,
+    500
+   ],
+   "nm": "enhance",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//enhance"
+  },
+  {
+   "t": "",
+   "c": [
+    198,
+    498
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_duanzao2.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//enhance/"
+  },
+  {
+   "t": "",
+   "c": [
+    156,
+    499
+   ],
+   "nm": "equipment",
+   "uf": "",
+   "sk": "x5_mainview/btn_renwu1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//equipment"
+  },
+  {
+   "t": "",
+   "c": [
+    116,
+    499
+   ],
+   "nm": "bag",
+   "uf": "",
+   "sk": "x5_mainview/btn_beibao1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//bag"
+  },
+  {
+   "t": "",
+   "c": [
+    75,
+    499
+   ],
+   "nm": "skill",
+   "uf": "",
+   "sk": "x5_mainview/btn_jineng1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//skill"
+  },
+  {
+   "t": "",
+   "c": [
+    247,
+    499
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/bg_top_88.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/"
+  },
+  {
+   "t": "",
+   "c": [
+    25,
+    492
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/soulRoad_gray.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/"
+  },
+  {
+   "t": "8 8",
+   "c": [
+    137,
+    342
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//"
+  },
+  {
+   "t": "",
+   "c": [
+    137,
+    341
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "art/res/buttons2/B_MAIL.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid///bg"
+  },
+  {
+   "t": "8 8",
+   "c": [
+    258,
+    418
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//"
+  },
+  {
+   "t": "",
+   "c": [
+    258,
+    417
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "art/res/buttons2/B_ALLIANCE_HELP.png",
+   "src": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid///bg"
+  },
+  {
+   "t": "",
+   "c": [
+    16,
+    129
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_comp/btn_3.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "popLayer/btnQuickFight//m_gamemenubox/X5_GameMenu///"
+  },
+  {
+   "t": "",
+   "c": [
+    225,
+    296
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    225,
+    263
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    225,
+    229
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    225,
+    196
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    225,
+    163
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    257,
+    296
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    257,
+    263
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    257,
+    229
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    257,
+    196
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    257,
+    163
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    23,
+    94
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    81,
+    196
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    81,
+    163
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    48,
+    296
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    48,
+    263
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    48,
+    229
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    48,
+    196
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    48,
+    163
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    16,
+    296
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    16,
+    263
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    16,
+    229
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    16,
+    196
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    16,
+    163
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "btnQuickFight//m_gamemenubox/X5_GameMenu////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    219,
+    30
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight//"
+  },
+  {
+   "t": "",
+   "c": [
+    219,
+    26
+   ],
+   "nm": "mapBg",
+   "uf": "",
+   "sk": "x5_mainview/bg_top_1_1.png",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///mapBg"
+  },
+  {
+   "t": "",
+   "c": [
+    260,
+    27
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight//boxCity/"
+  },
+  {
+   "t": "",
+   "c": [
+    224,
+    7
+   ],
+   "nm": "icon_diamond",
+   "uf": "",
+   "sk": "x5_comp/icon_main_diamond.png",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///icon_diamond"
+  },
+  {
+   "t": "",
+   "c": [
+    228,
+    9
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_plus_2.png",
+   "src": "",
+   "p": "/popLayer/btnQuickFight////"
+  },
+  {
+   "t": "",
+   "c": [
+    243,
+    9
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "",
+   "c": [
+    194,
+    9
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight//"
+  },
+  {
+   "t": "",
+   "c": [
+    177,
+    9
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_plus_2.png",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "",
+   "c": [
+    144,
+    9
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight//"
+  },
+  {
+   "t": "",
+   "c": [
+    127,
+    9
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_plus_2.png",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "龙虾斗罗 龙虾斗罗",
+   "c": [
+    18,
+    20
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "小白龙斗罗 小白龙斗罗",
+   "c": [
+    13,
+    58
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "女大斗罗 女大斗罗",
+   "c": [
+    39,
+    58
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "二费斗罗 二费斗罗",
+   "c": [
+    64,
+    58
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "及爱斗罗 及爱斗罗",
+   "c": [
+    89,
+    58
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "增益",
+   "c": [
+    95,
+    21
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight//"
+  },
+  {
+   "t": "增益",
+   "c": [
+    95,
+    21
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "x5_mainview/btn_gray_3.png",
+   "src": "",
+   "p": "/popLayer/btnQuickFight///"
+  },
+  {
+   "t": "",
+   "c": [
+    257,
+    55
+   ],
+   "nm": "bg",
+   "uf": "",
+   "sk": "art/res/buttons2/182411.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clic",
+   "p": "/popLayer/btnQuickFight/////bg"
+  },
+  {
+   "t": "",
+   "c": [
+    130,
+    27
+   ],
+   "nm": "",
+   "uf": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/btnQuickFight//"
+  }
+ ],
+ "texts": [
+  {
+   "t": "影53",
+   "c": [
+    161,
+    244
+   ],
+   "p": "/nameLayer/"
+  },
+  {
+   "t": "影53·魂师2",
+   "c": [
+    127,
+    190
+   ],
+   "p": "/nameLayer/"
+  },
+  {
+   "t": "影53·魂师3",
+   "c": [
+    86,
+    113
+   ],
+   "p": "/nameLayer/"
+  },
+  {
+   "t": "影53·魂师4",
+   "c": [
+    123,
+    212
+   ],
+   "p": "/nameLayer/"
+  },
+  {
+   "t": "影53·魂师5",
+   "c": [
+    68,
+    97
+   ],
+   "p": "/nameLayer/"
+  },
+  {
+   "t": "熊猫宝宝",
+   "c": [
+    86,
+    59
+   ],
+   "p": "/nameLayer/"
+  },
+  {
+   "t": "羽墨I凊漪",
+   "c": [
+    28,
+    424
+   ],
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": ":分享了",
+   "c": [
+    28,
+    424
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "稀有·金鲤鱼",
+   "c": [
+    28,
+    424
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "，快来捕捞吧！",
+   "c": [
+    28,
+    424
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "北栀丶囍神",
+   "c": [
+    28,
+    436
+   ],
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": ":分享了",
+   "c": [
+    28,
+    436
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "稀有·金鲤鱼",
+   "c": [
+    28,
+    436
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "，快来捕捞吧！",
+   "c": [
+    28,
+    436
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "羽墨I凊漪",
+   "c": [
+    28,
+    447
+   ],
+   "p": "smallChatBox/panel//////"
+  },
+  {
+   "t": ":分享了",
+   "c": [
+    28,
+    447
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "稀有·金鲤鱼",
+   "c": [
+    28,
+    447
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "，快来捕捞吧！",
+   "c": [
+    28,
+    447
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "粉红娘娘",
+   "c": [
+    28,
+    458
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "已在魂兽森林出现，魂师们快去挑战吧！",
+   "c": [
+    28,
+    458
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "我要去挑战",
+   "c": [
+    28,
+    458
+   ],
+   "p": "/smallChatBox/panel/////"
+  },
+  {
+   "t": "01:48:25",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "t": "01:48:25",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+  },
+  {
+   "t": "8",
+   "c": [
+    144,
+    334
+   ],
+   "p": "popLayer/X5_MainBottom/mainBox/boxMid////tipText"
+  },
+  {
+   "t": "8",
+   "c": [
+    144,
+    334
+   ],
+   "p": "X5_MainBottom/mainBox/boxMid////tipText/"
+  },
+  {
+   "t": "8",
+   "c": [
+    265,
+    410
+   ],
+   "p": "popLayer/X5_MainBottom/mainBox/boxMid////tipText"
+  },
+  {
+   "t": "8",
+   "c": [
+    265,
+    410
+   ],
+   "p": "X5_MainBottom/mainBox/boxMid////tipText/"
+  },
+  {
+   "t": "解锁新的宗门科技啦！",
+   "c": [
+    193,
+    465
+   ],
+   "p": "/popLayer/X5_MainBottom/////"
+  },
+  {
+   "t": "魂环年份继承功能已开启",
+   "c": [
+    71,
+    465
+   ],
+   "p": "/popLayer/X5_MainBottom/////"
+  },
+  {
+   "t": "4",
+   "c": [
+    56,
+    155
+   ],
+   "p": "/m_gamemenubox/X5_GameMenu/////tipText"
+  },
+  {
+   "t": "4",
+   "c": [
+    56,
+    155
+   ],
+   "p": "m_gamemenubox/X5_GameMenu/////tipText/"
+  },
+  {
+   "t": "2",
+   "c": [
+    24,
+    188
+   ],
+   "p": "/m_gamemenubox/X5_GameMenu/////tipText"
+  },
+  {
+   "t": "2",
+   "c": [
+    24,
+    188
+   ],
+   "p": "m_gamemenubox/X5_GameMenu/////tipText/"
+  },
+  {
+   "t": "增益",
+   "c": [
+    95,
+    21
+   ],
+   "p": "/popLayer/btnQuickFight////"
+  },
+  {
+   "t": "25864",
+   "c": [
+    248,
+    8
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/diamondNum"
+  },
+  {
+   "t": "25864",
+   "c": [
+    248,
+    8
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/diamondNum/"
+  },
+  {
+   "t": "30.3亿",
+   "c": [
+    209,
+    8
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/goldNum"
+  },
+  {
+   "t": "30.3亿",
+   "c": [
+    209,
+    8
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/goldNum/"
+  },
+  {
+   "t": "25.1万",
+   "c": [
+    149,
+    7
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/scoreNum"
+  },
+  {
+   "t": "25.1万",
+   "c": [
+    149,
+    7
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/scoreNum/"
+  },
+  {
+   "t": "01:01:56",
+   "c": [
+    83,
+    32
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "01:01:56",
+   "c": [
+    83,
+    32
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "影53",
+   "c": [
+    55,
+    21
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "影53",
+   "c": [
+    55,
+    21
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "30",
+   "c": [
+    28,
+    27
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "30",
+   "c": [
+    20,
+    59
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "30",
+   "c": [
+    46,
+    59
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "30",
+   "c": [
+    71,
+    59
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "25",
+   "c": [
+    96,
+    59
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "18天22小时",
+   "c": [
+    257,
+    71
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "18天22小时",
+   "c": [
+    257,
+    71
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "22:58:04",
+   "c": [
+    257,
+    210
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "22:58:04",
+   "c": [
+    257,
+    210
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "30天22小时",
+   "c": [
+    257,
+    309
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "30天22小时",
+   "c": [
+    257,
+    309
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "6天22小时",
+   "c": [
+    225,
+    176
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "6天22小时",
+   "c": [
+    225,
+    176
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "13天22小时",
+   "c": [
+    225,
+    243
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "13天22小时",
+   "c": [
+    225,
+    243
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "5天22小时",
+   "c": [
+    225,
+    276
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "5天22小时",
+   "c": [
+    225,
+    276
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "3天22小时",
+   "c": [
+    225,
+    309
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer/"
+  },
+  {
+   "t": "3天22小时",
+   "c": [
+    225,
+    309
+   ],
+   "p": "/popLayer/btnQuickFight/txttLayer//"
+  },
+  {
+   "t": "商城中有新的道具出售",
+   "c": [
+    14,
+    205
+   ],
+   "p": "popLayer/btnQuickFight/itemLayer/////"
+  },
+  {
+   "t": "龙脉修炼互帮互助",
+   "c": [
+    79,
+    172
+   ],
+   "p": "popLayer/btnQuickFight/itemLayer/////"
+  },
+  {
+   "t": "粉红娘娘",
+   "c": [
+    168,
+    63
+   ],
+   "p": "/tipsLayer////"
+  },
+  {
+   "t": "在魂兽森林出现，魂师们快去挑战吧！",
+   "c": [
+    168,
+    63
+   ],
+   "p": "/tipsLayer////"
+  }
+ ],
+ "named": [
+  {
+   "nm": "smallChatBox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    137,
+    453
+   ],
+   "t": "",
+   "p": "/popLayer/X5_SmallChat//smallChatBox"
+  },
+  {
+   "nm": "mainBox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    137,
+    481
+   ],
+   "t": "15.30% 15.30% 14.5% 14.5%",
+   "p": "/popLayer/X5_MainBottom/mainBox"
+  },
+  {
+   "nm": "boxMid",
+   "uf": "",
+   "sk": "",
+   "c": [
+    137,
+    498
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid"
+  },
+  {
+   "nm": "box_friend",
+   "uf": "",
+   "sk": "",
+   "c": [
+    237,
+    458
+   ],
+   "t": "0",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/box_friend"
+  },
+  {
+   "nm": "setBtn",
+   "uf": "",
+   "sk": "",
+   "c": [
+    260,
+    457
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid/setBtn"
+  },
+  {
+   "nm": "equipment",
+   "uf": "",
+   "sk": "x5_mainview/btn_renwu1.png",
+   "c": [
+    156,
+    499
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//equipment"
+  },
+  {
+   "nm": "bag",
+   "uf": "",
+   "sk": "x5_mainview/btn_beibao1.png",
+   "c": [
+    116,
+    499
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//bag"
+  },
+  {
+   "nm": "skill",
+   "uf": "",
+   "sk": "x5_mainview/btn_jineng1.png",
+   "c": [
+    75,
+    499
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid//skill"
+  },
+  {
+   "nm": "bg",
+   "uf": "",
+   "sk": "art/res/buttons2/B_ALLIANCE_HELP.png",
+   "c": [
+    258,
+    417
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxMid///bg"
+  },
+  {
+   "nm": "boxEffect",
+   "uf": "",
+   "sk": "",
+   "c": [
+    137,
+    478
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxEffect"
+  },
+  {
+   "nm": "boxEff",
+   "uf": "",
+   "sk": "",
+   "c": [
+    26,
+    499
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxEffect/boxEff"
+  },
+  {
+   "nm": "boxExpEff",
+   "uf": "",
+   "sk": "",
+   "c": [
+    250,
+    499
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxEffect/boxExpEff"
+  },
+  {
+   "nm": "lightbox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    273,
+    457
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxEffect/lightbox"
+  },
+  {
+   "nm": "achiIconBox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    97,
+    414
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxEffect/achiIconBox"
+  },
+  {
+   "nm": "weixianBox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    0,
+    457
+   ],
+   "t": "",
+   "p": "/popLayer/X5_MainBottom/mainBox/boxEffect/weixianBox"
+  },
+  {
+   "nm": "btnQuickFight",
+   "uf": "X5_MainTop",
+   "sk": "",
+   "c": [
+    137,
+    243
+   ],
+   "t": "大魂师1级任务开启 大魂师1级任务开启 25864 25864 30.3亿 30",
+   "p": "/popLayer/btnQuickFight"
+  },
+  {
+   "nm": "m_gamemenubox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    137,
+    169
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight//m_gamemenubox"
+  },
+  {
+   "nm": "m_previewbox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    0,
+    0
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight//m_previewbox"
+  },
+  {
+   "nm": "m_soulroadbox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    0,
+    0
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight//m_soulroadbox"
+  },
+  {
+   "nm": "m_transjobbox",
+   "uf": "",
+   "sk": "",
+   "c": [
+    137,
+    67
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight//m_transjobbox"
+  },
+  {
+   "nm": "boxCity",
+   "uf": "",
+   "sk": "",
+   "c": [
+    260,
+    27
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight//boxCity"
+  },
+  {
+   "nm": "box_Fight",
+   "uf": "",
+   "sk": "",
+   "c": [
+    88,
+    6
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight///box_Fight"
+  },
+  {
+   "nm": "gamebtnlight_1018",
+   "uf": "",
+   "sk": "",
+   "c": [
+    15,
+    163
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_1018"
+  },
+  {
+   "nm": "gamebtnlight_10111",
+   "uf": "",
+   "sk": "",
+   "c": [
+    47,
+    196
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_10111"
+  },
+  {
+   "nm": "gamebtnlight_10583",
+   "uf": "",
+   "sk": "",
+   "c": [
+    47,
+    229
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_10583"
+  },
+  {
+   "nm": "gamebtnlight_10700",
+   "uf": "",
+   "sk": "",
+   "c": [
+    47,
+    263
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_10700"
+  },
+  {
+   "nm": "gamebtnlight_10991",
+   "uf": "",
+   "sk": "",
+   "c": [
+    47,
+    295
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_10991"
+  },
+  {
+   "nm": "gamebtnlight_11296",
+   "uf": "",
+   "sk": "",
+   "c": [
+    80,
+    196
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_11296"
+  },
+  {
+   "nm": "gamebtnlight_10135",
+   "uf": "",
+   "sk": "",
+   "c": [
+    256,
+    196
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_10135"
+  },
+  {
+   "nm": "gamebtnlight_10507",
+   "uf": "",
+   "sk": "",
+   "c": [
+    256,
+    229
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_10507"
+  },
+  {
+   "nm": "gamebtnlight_11080",
+   "uf": "",
+   "sk": "",
+   "c": [
+    256,
+    263
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_11080"
+  },
+  {
+   "nm": "gamebtnlight_15905",
+   "uf": "",
+   "sk": "",
+   "c": [
+    256,
+    295
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_15905"
+  },
+  {
+   "nm": "gamebtnlight_12900",
+   "uf": "",
+   "sk": "",
+   "c": [
+    224,
+    163
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_12900"
+  },
+  {
+   "nm": "gamebtnlight_18586",
+   "uf": "",
+   "sk": "",
+   "c": [
+    224,
+    229
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_18586"
+  },
+  {
+   "nm": "gamebtnlight_18558",
+   "uf": "",
+   "sk": "",
+   "c": [
+    224,
+    263
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_18558"
+  },
+  {
+   "nm": "gamebtnlight_17994",
+   "uf": "",
+   "sk": "",
+   "c": [
+    224,
+    295
+   ],
+   "t": "",
+   "p": "/popLayer/btnQuickFight/effLayer/gamebtnlight_17994"
+  }
+ ]
+}

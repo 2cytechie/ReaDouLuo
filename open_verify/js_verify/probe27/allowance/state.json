@@ -1,0 +1,13 @@
+{
+ "cardInfo": {
+  "weekCardReward": 0,
+  "weekCardDay": 0,
+  "monthCardReward": 0,
+  "monthCardDay": 0,
+  "isFirst": false
+ },
+ "stateWeek": 0,
+ "stateMonth": 0,
+ "remainWeek": 0,
+ "remainMonth": 0
+}

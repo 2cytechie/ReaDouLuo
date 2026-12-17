@@ -1,0 +1,363 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_AllowancePanel"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_AllowancePanel",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_AllowancePanel"
+   }
+  ],
+  "texts": [
+   {
+    "t": "01:56:11",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "01:56:11",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "x90",
+    "c": [
+     151,
+     168
+    ],
+    "p": "/popLayer/X5_AllowancePanel/////"
+   },
+   {
+    "t": "x90",
+    "c": [
+     151,
+     168
+    ],
+    "p": "/popLayer/X5_AllowancePanel//////"
+   },
+   {
+    "t": "x3",
+    "c": [
+     197,
+     168
+    ],
+    "p": "/popLayer/X5_AllowancePanel/////"
+   },
+   {
+    "t": "x3",
+    "c": [
+     197,
+     168
+    ],
+    "p": "/popLayer/X5_AllowancePanel//////"
+   },
+   {
+    "t": "x100",
+    "c": [
+     236,
+     168
+    ],
+    "p": "/popLayer/X5_AllowancePanel/////"
+   },
+   {
+    "t": "x100",
+    "c": [
+     236,
+     168
+    ],
+    "p": "/popLayer/X5_AllowancePanel//////"
+   },
+   {
+    "t": "x100",
+    "c": [
+     149,
+     345
+    ],
+    "p": "/popLayer/X5_AllowancePanel/////"
+   },
+   {
+    "t": "x100",
+    "c": [
+     149,
+     345
+    ],
+    "p": "/popLayer/X5_AllowancePanel//////"
+   },
+   {
+    "t": "x2",
+    "c": [
+     196,
+     345
+    ],
+    "p": "/popLayer/X5_AllowancePanel/////"
+   },
+   {
+    "t": "x2",
+    "c": [
+     196,
+     345
+    ],
+    "p": "/popLayer/X5_AllowancePanel//////"
+   },
+   {
+    "t": "x100万",
+    "c": [
+     231,
+     345
+    ],
+    "p": "/popLayer/X5_AllowancePanel/////"
+   },
+   {
+    "t": "x100万",
+    "c": [
+     231,
+     345
+    ],
+    "p": "/popLayer/X5_AllowancePanel//////"
+   },
+   {
+    "t": "魂师补贴不计入首充豪礼活动",
+    "c": [
+     146,
+     420
+    ],
+    "p": "/popLayer/X5_AllowancePanel//"
+   },
+   {
+    "t": "魂师补贴不计入首充豪礼活动",
+    "c": [
+     146,
+     420
+    ],
+    "p": "/popLayer/X5_AllowancePanel///"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护胸 史莱克护额 史莱克短靴 龙芝叶 龙芝",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": "",
+    "data": null
+   },
+   {
+    "t": "x90 x90",
+    "c": [
+     146,
+     158
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "x3 x3",
+    "c": [
+     189,
+     158
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "x100 x100",
+    "c": [
+     232,
+     158
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     136,
+     199
+    ],
+    "nm": "",
+    "sk": "x5_common/btn_yellow.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "x100 x100",
+    "c": [
+     145,
+     334
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "x2 x2",
+    "c": [
+     188,
+     334
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "x100万 x100万",
+    "c": [
+     232,
+     334
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     137,
+     377
+    ],
+    "nm": "",
+    "sk": "x5_common/btn_yellow.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_AllowancePanel///",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     253,
+     36
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_AllowancePanel/topBox/",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     86,
+     464
+    ],
+    "nm": "POSEIDON_PAVILION",
+    "sk": "art/res/pageBtn/POSEIDON_PAVILION.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/POSEIDON_PAVILION",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     131,
+     464
+    ],
+    "nm": "moneyTree",
+    "sk": "art/res/pageBtn/moneyTree.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/moneyTree",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     177,
+     464
+    ],
+    "nm": "QUICK_FIGHT",
+    "sk": "art/res/pageBtn/QUICK_FIGHT.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/QUICK_FIGHT",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     222,
+     464
+    ],
+    "nm": "signIn",
+    "sk": "art/res/pageBtn/signIn.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/signIn",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     268,
+     464
+    ],
+    "nm": "SOULMASTER_NOTE1",
+    "sk": "art/res/pageBtn/SOULMASTER_NOTE1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/SOULMASTER_NOTE1",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     313,
+     464
+    ],
+    "nm": "activateCode",
+    "sk": "art/res/pageBtn/activateCode.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/activateCode",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     36,
+     460
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//",
+    "data": null
+   }
+  ]
+ },
+ "extra": null
+}

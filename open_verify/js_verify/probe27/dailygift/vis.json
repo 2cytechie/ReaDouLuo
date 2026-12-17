@@ -1,0 +1,1848 @@
+{
+ "texts": [
+  {
+   "t": "02:26:02",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "t": "02:26:02",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+  },
+  {
+   "t": "贵族兽魂礼包",
+   "c": [
+    47,
+    182
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "t": "贵族兽魂礼包",
+   "c": [
+    47,
+    182
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0//"
+  },
+  {
+   "t": " ",
+   "c": [
+    221,
+    176
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    157
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0///"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    157
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0////"
+  },
+  {
+   "t": "140",
+   "c": [
+    241,
+    158
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0///"
+  },
+  {
+   "t": "140",
+   "c": [
+    241,
+    158
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0////"
+  },
+  {
+   "t": "60",
+   "c": [
+    194,
+    176
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0///"
+  },
+  {
+   "t": "x120",
+   "c": [
+    103,
+    180
+   ],
+   "p": "X5_DailyGiftPanel///item0///item0///"
+  },
+  {
+   "t": "x120",
+   "c": [
+    103,
+    180
+   ],
+   "p": "//item0///item0////"
+  },
+  {
+   "t": "x3600",
+   "c": [
+    133,
+    180
+   ],
+   "p": "X5_DailyGiftPanel///item0///item1///"
+  },
+  {
+   "t": "x3600",
+   "c": [
+    133,
+    180
+   ],
+   "p": "//item0///item1////"
+  },
+  {
+   "t": "暗器百解礼包",
+   "c": [
+    47,
+    262
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "t": "暗器百解礼包",
+   "c": [
+    47,
+    262
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1//"
+  },
+  {
+   "t": " ",
+   "c": [
+    221,
+    256
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    237
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1///"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    237
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1////"
+  },
+  {
+   "t": "680",
+   "c": [
+    241,
+    238
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1///"
+  },
+  {
+   "t": "680",
+   "c": [
+    241,
+    238
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1////"
+  },
+  {
+   "t": "298",
+   "c": [
+    194,
+    256
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1///"
+  },
+  {
+   "t": "坐骑升级礼包Ⅰ",
+   "c": [
+    47,
+    342
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "t": "坐骑升级礼包Ⅰ",
+   "c": [
+    47,
+    342
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2//"
+  },
+  {
+   "t": " ",
+   "c": [
+    221,
+    336
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    203,
+    318
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2///"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    203,
+    318
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2////"
+  },
+  {
+   "t": "360万",
+   "c": [
+    236,
+    318
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2///"
+  },
+  {
+   "t": "360万",
+   "c": [
+    236,
+    318
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2////"
+  },
+  {
+   "t": "60万",
+   "c": [
+    194,
+    337
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2///"
+  },
+  {
+   "t": "x6",
+   "c": [
+    107,
+    340
+   ],
+   "p": "X5_DailyGiftPanel///item2///item0///"
+  },
+  {
+   "t": "x6",
+   "c": [
+    107,
+    340
+   ],
+   "p": "//item2///item0////"
+  },
+  {
+   "t": "坐骑升级豪礼Ⅰ",
+   "c": [
+    47,
+    422
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "t": "坐骑升级豪礼Ⅰ",
+   "c": [
+    47,
+    422
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3//"
+  },
+  {
+   "t": " ",
+   "c": [
+    221,
+    416
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    398
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3///"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    398
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3////"
+  },
+  {
+   "t": "300",
+   "c": [
+    241,
+    398
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3///"
+  },
+  {
+   "t": "300",
+   "c": [
+    241,
+    398
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3////"
+  },
+  {
+   "t": "60",
+   "c": [
+    194,
+    417
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3///"
+  },
+  {
+   "t": "x15",
+   "c": [
+    105,
+    420
+   ],
+   "p": "X5_DailyGiftPanel///item3///item0///"
+  },
+  {
+   "t": "x15",
+   "c": [
+    105,
+    420
+   ],
+   "p": "//item3///item0////"
+  },
+  {
+   "t": "万年兽魂福袋",
+   "c": [
+    47,
+    502
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "t": "万年兽魂福袋",
+   "c": [
+    47,
+    502
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4//"
+  },
+  {
+   "t": " ",
+   "c": [
+    221,
+    496
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    478
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4///"
+  },
+  {
+   "t": "原价：",
+   "c": [
+    207,
+    478
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4////"
+  },
+  {
+   "t": "200",
+   "c": [
+    241,
+    478
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4///"
+  },
+  {
+   "t": "200",
+   "c": [
+    241,
+    478
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4////"
+  },
+  {
+   "t": "50",
+   "c": [
+    194,
+    497
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4///"
+  },
+  {
+   "t": "x30",
+   "c": [
+    105,
+    501
+   ],
+   "p": "X5_DailyGiftPanel///item4///item0///"
+  },
+  {
+   "t": "x30",
+   "c": [
+    105,
+    501
+   ],
+   "p": "//item4///item0////"
+  },
+  {
+   "t": "x5300",
+   "c": [
+    133,
+    501
+   ],
+   "p": "X5_DailyGiftPanel///item4///item1///"
+  },
+  {
+   "t": "x5300",
+   "c": [
+    133,
+    501
+   ],
+   "p": "//item4///item1////"
+  },
+  {
+   "t": "25864",
+   "c": [
+    214,
+    63
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "t": "25864",
+   "c": [
+    214,
+    63
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///"
+  },
+  {
+   "t": "礼包每日5点随机出新礼包并重置价格",
+   "c": [
+    74,
+    411
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///"
+  },
+  {
+   "t": "适度游戏  理性消费",
+   "c": [
+    137,
+    428
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/"
+  },
+  {
+   "t": "适度游戏  理性消费",
+   "c": [
+    137,
+    428
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  }
+ ],
+ "btns": [
+  {
+   "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护额 史莱克短靴 史莱克护胸 史莱克护腕 史莱克护胸 史莱克短靴 史莱",
+   "txt": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护额 史莱克短靴 史莱克护胸 史莱克护腕 史莱克护胸 史莱克短靴 史莱",
+   "c": [
+    137,
+    260
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+   "p": ""
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    135,
+    378
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    391,
+    314
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/"
+  },
+  {
+   "t": "贵族兽魂礼包 贵族兽魂礼包 原价： 140 60",
+   "txt": "贵族兽魂礼包 贵族兽魂礼包 原价： 140 60",
+   "c": [
+    137,
+    157
+   ],
+   "nm": "item0",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0"
+  },
+  {
+   "t": "原价： 原价： 140 140 60",
+   "txt": "原价： 原价： 140 140 60",
+   "c": [
+    221,
+    176
+   ],
+   "nm": "",
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "t": "x120 兽魂选择宝箱 兽魂选择宝箱",
+   "txt": "x120 兽魂选择宝箱 兽魂选择宝箱",
+   "c": [
+    100,
+    177
+   ],
+   "nm": "item0",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0///item0"
+  },
+  {
+   "t": "x120 x120",
+   "txt": "x120 x120",
+   "c": [
+    100,
+    171
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0///item0/"
+  },
+  {
+   "t": "x3600 魂环碎片 魂环碎片",
+   "txt": "x3600 魂环碎片 魂环碎片",
+   "c": [
+    133,
+    177
+   ],
+   "nm": "item1",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0///item1"
+  },
+  {
+   "t": "x3600 x3600",
+   "txt": "x3600 x3600",
+   "c": [
+    132,
+    171
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0///item1/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    85,
+    187
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    189,
+    187
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item0//scrollBar/"
+  },
+  {
+   "t": "暗器百解礼包 暗器百解礼包 原价： 680 298",
+   "txt": "暗器百解礼包 暗器百解礼包 原价： 680 298",
+   "c": [
+    137,
+    237
+   ],
+   "nm": "item1",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item1"
+  },
+  {
+   "t": "原价： 原价： 680 680 298",
+   "txt": "原价： 原价： 680 680 298",
+   "c": [
+    221,
+    256
+   ],
+   "nm": "",
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "t": "暗器百解 暗器百解",
+   "txt": "暗器百解 暗器百解",
+   "c": [
+    100,
+    257
+   ],
+   "nm": "item0",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item1///item0"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    100,
+    251
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item1///item0/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    85,
+    268
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item1//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    189,
+    268
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item1//scrollBar/"
+  },
+  {
+   "t": "坐骑升级礼包Ⅰ 坐骑升级礼包Ⅰ 原价： 360万 60万",
+   "txt": "坐骑升级礼包Ⅰ 坐骑升级礼包Ⅰ 原价： 360万 60万",
+   "c": [
+    137,
+    317
+   ],
+   "nm": "item2",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item2"
+  },
+  {
+   "t": "原价： 原价： 360万 360万 60万",
+   "txt": "原价： 原价： 360万 360万 60万",
+   "c": [
+    221,
+    336
+   ],
+   "nm": "",
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "t": "x6 坐骑精魄 坐骑精魄",
+   "txt": "x6 坐骑精魄 坐骑精魄",
+   "c": [
+    100,
+    337
+   ],
+   "nm": "item0",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item2///item0"
+  },
+  {
+   "t": "x6 x6",
+   "txt": "x6 x6",
+   "c": [
+    100,
+    332
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item2///item0/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    85,
+    348
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item2//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    189,
+    348
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item2//scrollBar/"
+  },
+  {
+   "t": "坐骑升级豪礼Ⅰ 坐骑升级豪礼Ⅰ 原价： 300 60",
+   "txt": "坐骑升级豪礼Ⅰ 坐骑升级豪礼Ⅰ 原价： 300 60",
+   "c": [
+    137,
+    397
+   ],
+   "nm": "item3",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item3"
+  },
+  {
+   "t": "原价： 原价： 300 300 60",
+   "txt": "原价： 原价： 300 300 60",
+   "c": [
+    221,
+    416
+   ],
+   "nm": "",
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "t": "x15 坐骑精魄 坐骑精魄",
+   "txt": "x15 坐骑精魄 坐骑精魄",
+   "c": [
+    100,
+    417
+   ],
+   "nm": "item0",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item3///item0"
+  },
+  {
+   "t": "x15 x15",
+   "txt": "x15 x15",
+   "c": [
+    100,
+    412
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item3///item0/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    85,
+    428
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item3//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    189,
+    428
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item3//scrollBar/"
+  },
+  {
+   "t": "万年兽魂福袋 万年兽魂福袋 原价： 200 50",
+   "txt": "万年兽魂福袋 万年兽魂福袋 原价： 200 50",
+   "c": [
+    137,
+    477
+   ],
+   "nm": "item4",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4"
+  },
+  {
+   "t": "原价： 原价： 200 200 50",
+   "txt": "原价： 原价： 200 200 50",
+   "c": [
+    221,
+    496
+   ],
+   "nm": "",
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "t": "x30 万年兽魂 万年兽魂",
+   "txt": "x30 万年兽魂 万年兽魂",
+   "c": [
+    100,
+    497
+   ],
+   "nm": "item0",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4///item0"
+  },
+  {
+   "t": "x30 x30",
+   "txt": "x30 x30",
+   "c": [
+    100,
+    492
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4///item0/"
+  },
+  {
+   "t": "x5300 魂环碎片 魂环碎片",
+   "txt": "x5300 魂环碎片 魂环碎片",
+   "c": [
+    133,
+    497
+   ],
+   "nm": "item1",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4///item1"
+  },
+  {
+   "t": "x5300 x5300",
+   "txt": "x5300 x5300",
+   "c": [
+    132,
+    492
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4///item1/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    85,
+    508
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    189,
+    508
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel///item4//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    255,
+    160
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel//scrollBar//"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    255,
+    117
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    255,
+    402
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_DailyGiftPanel//scrollBar/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    241,
+    62
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_plus_2.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    253,
+    36
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer/X5_DailyGiftPanel/topBox/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    86,
+    464
+   ],
+   "nm": "dailyGift",
+   "sk": "art/res/pageBtn/dailyGift.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/dailyGift"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    131,
+    464
+   ],
+   "nm": "change",
+   "sk": "art/res/pageBtn/change.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/change"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    177,
+    464
+   ],
+   "nm": "integral",
+   "sk": "art/res/pageBtn/integral.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/integral"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    222,
+    464
+   ],
+   "nm": "recharge",
+   "sk": "art/res/pageBtn/recharge.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/recharge"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    268,
+    464
+   ],
+   "nm": "MIDSHOP",
+   "sk": "art/res/pageBtn/MIDSHOP.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/MIDSHOP"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    36,
+    460
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//"
+  }
+ ],
+ "skins": [
+  {
+   "sk": "x5_hook/hookBg.png",
+   "c": [
+    136,
+    384
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "sk": "x5_hook/txt_bg.png",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "sk": "x5_comp/line_1.png",
+   "c": [
+    6,
+    259
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/line_1.png",
+   "c": [
+    268,
+    259
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/bg_6.png",
+   "c": [
+    137,
+    246
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/bg_21.png",
+   "c": [
+    137,
+    239
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/bg_14.png",
+   "c": [
+    137,
+    469
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///"
+  },
+  {
+   "sk": "x5_comp/bg_13.png",
+   "c": [
+    69,
+    432
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///"
+  },
+  {
+   "sk": "x5_comp/bg_13.png",
+   "c": [
+    204,
+    432
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel////"
+  },
+  {
+   "sk": "x5_comp/btn_page_back2.png",
+   "c": [
+    37,
+    464
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///"
+  },
+  {
+   "sk": "res/x5_unpack/dailyGiftItemBg.png",
+   "c": [
+    137,
+    157
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    24,
+    118
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    248,
+    118
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "art/res/daily/dailyGift_info3.png",
+   "c": [
+    155,
+    131
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "art/res/daily/dailygifts_19_02.png",
+   "c": [
+    53,
+    153
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_nameBg.png",
+   "c": [
+    50,
+    181
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "c": [
+    221,
+    176
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0/"
+  },
+  {
+   "sk": "x5_few/few_main_diamond.png",
+   "c": [
+    223,
+    157
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_line.png",
+   "c": [
+    220,
+    158
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0//"
+  },
+  {
+   "sk": "art/res/common/icon_gold.png",
+   "c": [
+    216,
+    181
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_label.png",
+   "c": [
+    221,
+    171
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item0//"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    100,
+    171
+   ],
+   "p": "X5_DailyGiftPanel///item0///item0///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_chest_005.png",
+   "c": [
+    100,
+    171
+   ],
+   "p": "X5_DailyGiftPanel///item0///item0///"
+  },
+  {
+   "sk": "x5_comp/frame_item_2.png",
+   "c": [
+    132,
+    171
+   ],
+   "p": "X5_DailyGiftPanel///item0///item1///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_soul_001.png",
+   "c": [
+    132,
+    171
+   ],
+   "p": "X5_DailyGiftPanel///item0///item1///"
+  },
+  {
+   "sk": "res/x5_unpack/dailyGiftItemBg.png",
+   "c": [
+    137,
+    237
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    24,
+    198
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    248,
+    198
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "art/res/daily/dailyGift_info16.png",
+   "c": [
+    155,
+    211
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "art/res/daily/dailygifts_28_03.png",
+   "c": [
+    53,
+    234
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_nameBg.png",
+   "c": [
+    50,
+    261
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "c": [
+    221,
+    256
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1/"
+  },
+  {
+   "sk": "x5_few/few_main_diamond.png",
+   "c": [
+    223,
+    237
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_line.png",
+   "c": [
+    220,
+    238
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1//"
+  },
+  {
+   "sk": "art/res/common/icon_gold.png",
+   "c": [
+    213,
+    261
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_label.png",
+   "c": [
+    221,
+    251
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item1//"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    100,
+    251
+   ],
+   "p": "X5_DailyGiftPanel///item1///item0///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/gemp_aqbj.png",
+   "c": [
+    100,
+    251
+   ],
+   "p": "X5_DailyGiftPanel///item1///item0///"
+  },
+  {
+   "sk": "res/x5_unpack/dailyGiftItemBg.png",
+   "c": [
+    137,
+    318
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    24,
+    278
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    248,
+    278
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "art/res/daily/dailyGift_info27.png",
+   "c": [
+    155,
+    291
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "art/res/daily/dailygifts_74_01.png",
+   "c": [
+    53,
+    314
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_nameBg.png",
+   "c": [
+    50,
+    341
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "c": [
+    221,
+    336
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2/"
+  },
+  {
+   "sk": "x5_few/few_main_gold.png",
+   "c": [
+    219,
+    317
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_line.png",
+   "c": [
+    220,
+    318
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2//"
+  },
+  {
+   "sk": "art/res/common/icon_coin.png",
+   "c": [
+    211,
+    342
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_label.png",
+   "c": [
+    221,
+    331
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item2//"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    100,
+    332
+   ],
+   "p": "X5_DailyGiftPanel///item2///item0///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_zjch.png",
+   "c": [
+    100,
+    332
+   ],
+   "p": "X5_DailyGiftPanel///item2///item0///"
+  },
+  {
+   "sk": "res/x5_unpack/dailyGiftItemBg.png",
+   "c": [
+    137,
+    398
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    24,
+    359
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    248,
+    359
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "art/res/daily/dailyGift_info26.png",
+   "c": [
+    155,
+    372
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "art/res/daily/dailygifts_75_01.png",
+   "c": [
+    53,
+    394
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_nameBg.png",
+   "c": [
+    50,
+    422
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "c": [
+    221,
+    416
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3/"
+  },
+  {
+   "sk": "x5_few/few_main_diamond.png",
+   "c": [
+    223,
+    397
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_line.png",
+   "c": [
+    220,
+    398
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3//"
+  },
+  {
+   "sk": "art/res/common/icon_gold.png",
+   "c": [
+    216,
+    421
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_label.png",
+   "c": [
+    221,
+    411
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item3//"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    100,
+    412
+   ],
+   "p": "X5_DailyGiftPanel///item3///item0///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_zjch.png",
+   "c": [
+    100,
+    412
+   ],
+   "p": "X5_DailyGiftPanel///item3///item0///"
+  },
+  {
+   "sk": "res/x5_unpack/dailyGiftItemBg.png",
+   "c": [
+    137,
+    478
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    24,
+    439
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "x5_comp/imgHangChain.png",
+   "c": [
+    248,
+    439
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "art/res/daily/dailyGift_info18.png",
+   "c": [
+    155,
+    452
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "art/res/daily/dailygifts_32_01.png",
+   "c": [
+    53,
+    474
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_nameBg.png",
+   "c": [
+    50,
+    502
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_btn.png",
+   "c": [
+    221,
+    496
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4/"
+  },
+  {
+   "sk": "x5_few/few_main_diamond.png",
+   "c": [
+    223,
+    477
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_line.png",
+   "c": [
+    220,
+    478
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4//"
+  },
+  {
+   "sk": "art/res/common/icon_gold.png",
+   "c": [
+    216,
+    501
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4///"
+  },
+  {
+   "sk": "x5_dailyGift/dailyGift_label.png",
+   "c": [
+    221,
+    491
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel///item4//"
+  },
+  {
+   "sk": "x5_comp/frame_item_5.png",
+   "c": [
+    100,
+    492
+   ],
+   "p": "X5_DailyGiftPanel///item4///item0///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_shouhun_10.png",
+   "c": [
+    100,
+    492
+   ],
+   "p": "X5_DailyGiftPanel///item4///item0///"
+  },
+  {
+   "sk": "x5_comp/frame_item_2.png",
+   "c": [
+    132,
+    492
+   ],
+   "p": "X5_DailyGiftPanel///item4///item1///imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_soul_001.png",
+   "c": [
+    132,
+    492
+   ],
+   "p": "X5_DailyGiftPanel///item4///item1///"
+  },
+  {
+   "sk": "res/x5_unpack/bg_dailyGiftTop.png",
+   "c": [
+    137,
+    82
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/"
+  },
+  {
+   "sk": "x5_comp/bg_19.png",
+   "c": [
+    211,
+    62
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/btn_plus_2.png",
+   "c": [
+    241,
+    62
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/icon_main_diamond.png",
+   "c": [
+    187,
+    63
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "x5_comp/icon_tip_tan.png",
+   "c": [
+    64,
+    415
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel//"
+  },
+  {
+   "sk": "res/x5_unpack/shop_curtain.png",
+   "c": [
+    261,
+    109
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/"
+  },
+  {
+   "sk": "res/x5_unpack/shop_curtain.png",
+   "c": [
+    12,
+    109
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/"
+  },
+  {
+   "sk": "x5_comp/bg_7.png",
+   "c": [
+    137,
+    41
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/topBox/"
+  },
+  {
+   "sk": "x5_comp/btn_close1.png",
+   "c": [
+    253,
+    36
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/topBox/"
+  },
+  {
+   "sk": "res/x5_unpack/img_latern.png",
+   "c": [
+    29,
+    70
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/topBox/"
+  },
+  {
+   "sk": "art/res/uiTitle/x5/dailyGift.png",
+   "c": [
+    137,
+    35
+   ],
+   "p": "/popLayer/X5_DailyGiftPanel/topBox/"
+  },
+  {
+   "sk": "x5_comp/bg_16.png",
+   "c": [
+    74,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/tagLayerBg/"
+  },
+  {
+   "sk": "x5_comp/bg_16.png",
+   "c": [
+    98,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/tagLayerBg//"
+  },
+  {
+   "sk": "art/res/pageBtn/dailyGift.png",
+   "c": [
+    86,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/dailyGift"
+  },
+  {
+   "sk": "art/res/pageBtn/change.png",
+   "c": [
+    131,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/change"
+  },
+  {
+   "sk": "art/res/pageBtn/integral.png",
+   "c": [
+    177,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/integral"
+  },
+  {
+   "sk": "art/res/pageBtn/recharge.png",
+   "c": [
+    222,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/recharge"
+  },
+  {
+   "sk": "art/res/pageBtn/MIDSHOP.png",
+   "c": [
+    268,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/MIDSHOP"
+  },
+  {
+   "sk": "x5_comp/icon_tip.png",
+   "c": [
+    195,
+    450
+   ],
+   "p": "/popLayer//btnLayer/tipLayer/"
+  },
+  {
+   "sk": "x5_comp/btn_page_back1.png",
+   "c": [
+    36,
+    460
+   ],
+   "p": "/popLayer//"
+  }
+ ]
+}

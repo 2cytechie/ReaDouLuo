@@ -1,0 +1,1261 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MallBox"
+ ],
+ "texts": [
+  {
+   "t": "02:25:54",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "02:25:54",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    58,
+    129
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0"
+  },
+  {
+   "t": "500",
+   "c": [
+    64,
+    160
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?/?"
+  },
+  {
+   "t": "500",
+   "c": [
+    64,
+    160
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?/?/?"
+  },
+  {
+   "t": "月影魅舞",
+   "c": [
+    58,
+    93
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?"
+  },
+  {
+   "t": "月影魅舞",
+   "c": [
+    58,
+    93
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?/?"
+  },
+  {
+   "t": "本日限购1次(0/1)",
+   "c": [
+    24,
+    100
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    137,
+    129
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1"
+  },
+  {
+   "t": "500",
+   "c": [
+    142,
+    160
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?/?"
+  },
+  {
+   "t": "500",
+   "c": [
+    142,
+    160
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?/?/?"
+  },
+  {
+   "t": "九天之月",
+   "c": [
+    137,
+    93
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?"
+  },
+  {
+   "t": "九天之月",
+   "c": [
+    137,
+    93
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?/?"
+  },
+  {
+   "t": "本日限购1次(0/1)",
+   "c": [
+    102,
+    100
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    215,
+    129
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2"
+  },
+  {
+   "t": "1200",
+   "c": [
+    220,
+    160
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?/?"
+  },
+  {
+   "t": "1200",
+   "c": [
+    220,
+    160
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?/?/?"
+  },
+  {
+   "t": "相思断肠",
+   "c": [
+    215,
+    93
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?"
+  },
+  {
+   "t": "相思断肠",
+   "c": [
+    215,
+    93
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?/?"
+  },
+  {
+   "t": "本日限购1次(0/1)",
+   "c": [
+    180,
+    100
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    58,
+    220
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3"
+  },
+  {
+   "t": "800",
+   "c": [
+    64,
+    251
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?/?"
+  },
+  {
+   "t": "800",
+   "c": [
+    64,
+    251
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?/?/?"
+  },
+  {
+   "t": "逆天柔骨",
+   "c": [
+    58,
+    184
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?"
+  },
+  {
+   "t": "逆天柔骨",
+   "c": [
+    58,
+    184
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?/?"
+  },
+  {
+   "t": "本日限购1次(0/1)",
+   "c": [
+    24,
+    191
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    137,
+    220
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4"
+  },
+  {
+   "t": "800",
+   "c": [
+    142,
+    251
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?/?"
+  },
+  {
+   "t": "800",
+   "c": [
+    142,
+    251
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?/?/?"
+  },
+  {
+   "t": "金丝魔网",
+   "c": [
+    137,
+    184
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?"
+  },
+  {
+   "t": "金丝魔网",
+   "c": [
+    137,
+    184
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?/?"
+  },
+  {
+   "t": "本日限购1次(0/1)",
+   "c": [
+    102,
+    191
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    215,
+    220
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5"
+  },
+  {
+   "t": "1200",
+   "c": [
+    220,
+    251
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?/?"
+  },
+  {
+   "t": "1200",
+   "c": [
+    220,
+    251
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?/?/?"
+  },
+  {
+   "t": "无敌金身",
+   "c": [
+    215,
+    184
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?"
+  },
+  {
+   "t": "无敌金身",
+   "c": [
+    215,
+    184
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?/?"
+  },
+  {
+   "t": "本日限购1次(0/1)",
+   "c": [
+    180,
+    191
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    58,
+    311
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6"
+  },
+  {
+   "t": "10000",
+   "c": [
+    64,
+    342
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6/?/?/?"
+  },
+  {
+   "t": "10000",
+   "c": [
+    64,
+    342
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6/?/?/?/?"
+  },
+  {
+   "t": "深海沉银",
+   "c": [
+    58,
+    275
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6/?/?"
+  },
+  {
+   "t": "深海沉银",
+   "c": [
+    58,
+    275
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    137,
+    311
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7"
+  },
+  {
+   "t": "50",
+   "c": [
+    142,
+    342
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7/?/?/?"
+  },
+  {
+   "t": "50",
+   "c": [
+    142,
+    342
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7/?/?/?/?"
+  },
+  {
+   "t": "易魂魔石",
+   "c": [
+    137,
+    275
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7/?/?"
+  },
+  {
+   "t": "易魂魔石",
+   "c": [
+    137,
+    275
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7/?/?/?"
+  },
+  {
+   "t": "道具名称七个字",
+   "c": [
+    215,
+    311
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8"
+  },
+  {
+   "t": "14000",
+   "c": [
+    220,
+    342
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8/?/?/?"
+  },
+  {
+   "t": "14000",
+   "c": [
+    220,
+    342
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8/?/?/?/?"
+  },
+  {
+   "t": "百炼神核",
+   "c": [
+    215,
+    275
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8/?/?"
+  },
+  {
+   "t": "百炼神核",
+   "c": [
+    215,
+    275
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8/?/?/?"
+  },
+  {
+   "t": "斗魂场可获得大量荣誉奖励",
+   "c": [
+    77,
+    410
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/?"
+  },
+  {
+   "t": "点击前往",
+   "c": [
+    77,
+    410
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/?"
+  },
+  {
+   "t": "25.1万",
+   "c": [
+    219,
+    71
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?"
+  },
+  {
+   "t": "25.1万",
+   "c": [
+    219,
+    71
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/?"
+  },
+  {
+   "t": "森灵魅兔",
+   "c": [
+    73,
+    377
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?/?"
+  },
+  {
+   "t": "森灵魅兔",
+   "c": [
+    73,
+    377
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?/?/?"
+  },
+  {
+   "t": "板甲巨犀",
+   "c": [
+    143,
+    377
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?/?"
+  },
+  {
+   "t": "板甲巨犀",
+   "c": [
+    143,
+    377
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?/?/?"
+  },
+  {
+   "t": "黯翼天使",
+   "c": [
+    212,
+    377
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?/?"
+  },
+  {
+   "t": "黯翼天使",
+   "c": [
+    212,
+    377
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?/?/?"
+  },
+  {
+   "t": "情绪之神",
+   "c": [
+    73,
+    397
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?/?"
+  },
+  {
+   "t": "情绪之神",
+   "c": [
+    73,
+    397
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?/?/?"
+  },
+  {
+   "t": "双生蛛皇",
+   "c": [
+    143,
+    397
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?/?"
+  },
+  {
+   "t": "双生蛛皇",
+   "c": [
+    143,
+    397
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?/?/?"
+  },
+  {
+   "t": "昊天锤",
+   "c": [
+    212,
+    397
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?/?"
+  },
+  {
+   "t": "昊天锤",
+   "c": [
+    212,
+    397
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?/?/?"
+  },
+  {
+   "t": "适度游戏  理性消费",
+   "c": [
+    137,
+    428
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?"
+  },
+  {
+   "t": "适度游戏  理性消费",
+   "c": [
+    137,
+    428
+   ],
+   "p": "?/?/popLayer/X5_MallBox/?/?"
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlay",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?",
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.cm_onHookGainReward()"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curB"
+   ]
+  },
+  {
+   "c": [
+    58,
+    129
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    58,
+    129
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    137,
+    129
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    137,
+    129
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    215,
+    129
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    215,
+    129
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    58,
+    220
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    58,
+    220
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    137,
+    220
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    137,
+    220
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    215,
+    220
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    215,
+    220
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    58,
+    311
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item6",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    58,
+    311
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item6/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    137,
+    311
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item7",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    137,
+    311
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item7/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    215,
+    311
+   ],
+   "txt": "道具名称七个字",
+   "nm": "item8",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    215,
+    311
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item8/?",
+   "src": [
+    "function(t){if(this.showSelect(!1),sf.ins.mallId=0,C.isSupportP())if(this.dataSource&&8282==this.dataSource.itemModelId){var i=re.ins.getActivityData(10041);if(i&&0<i.baseMsg.stop-as.getServerTime()&&!this.pichas.visible"
+   ]
+  },
+  {
+   "c": [
+    183,
+    415
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/?/?",
+   "src": [
+    "function(t){if(\"click\"===t.type)for(var e=this;e;)e.event(\"link\",[this.href,t.target]),e=e.parent}"
+   ]
+  },
+  {
+   "c": [
+    192,
+    415
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/?/?",
+   "src": [
+    "function(t){if(\"click\"===t.type)for(var e=this;e;)e.event(\"link\",[this.href,t.target]),e=e.parent}"
+   ]
+  },
+  {
+   "c": [
+    200,
+    415
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/?/?",
+   "src": [
+    "function(t){if(\"click\"===t.type)for(var e=this;e;)e.event(\"link\",[this.href,t.target]),e=e.parent}"
+   ]
+  },
+  {
+   "c": [
+    209,
+    415
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/?/?",
+   "src": [
+    "function(t){if(\"click\"===t.type)for(var e=this;e;)e.event(\"link\",[this.href,t.target]),e=e.parent}"
+   ]
+  },
+  {
+   "c": [
+    68,
+    416
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tipicon.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?",
+   "src": [
+    "function(){var t;2001!=this.curType&&(t=cs.ins.getCfgById(5044503).value,c.ins.showDescPanel(t))}"
+   ]
+  },
+  {
+   "c": [
+    243,
+    71
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_plus_2.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){7==this.curType?Z.ins.openItemTips(5,null,0,-1,null,-1,!1,null,!1,null,-1,!0):Mi.ins.openRecharge()}"
+   ]
+  },
+  {
+   "c": [
+    67,
+    375
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    67,
+    377
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tab_bg4.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item0/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    136,
+    375
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    136,
+    377
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tab_bg3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item1/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    206,
+    375
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    206,
+    377
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tab_bg3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item2/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    67,
+    396
+   ],
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    67,
+    397
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tab_bg3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item3/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    136,
+    396
+   ],
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    136,
+    397
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tab_bg3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item4/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    206,
+    396
+   ],
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    206,
+    397
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_tab_bg3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?/?/item5/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    22,
+    387
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_comp_arrow_gray.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(t){if(t.currentTarget==this.leftPageBtn){if(this._curPage<=1)return;this._curPage--}else{if(this._curPage>=ri.getWuHunTabPage())return;this._curPage++}this.list.array=ri.getWuHunTabData(this._curPage,6),this.upd"
+   ]
+  },
+  {
+   "c": [
+    251,
+    387
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_comp_arrow.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(t){if(t.currentTarget==this.leftPageBtn){if(this._curPage<=1)return;this._curPage--}else{if(this._curPage>=ri.getWuHunTabPage())return;this._curPage++}this.list.array=ri.getWuHunTabData(this._curPage,6),this.upd"
+   ]
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_MallBox/topBox/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ]
+  },
+  {
+   "c": [
+    86,
+    464
+   ],
+   "txt": "",
+   "nm": "dailyGift",
+   "sk": "art/res/pageBtn/dailyGift.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/dailyGift",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    131,
+    464
+   ],
+   "txt": "",
+   "nm": "change",
+   "sk": "art/res/pageBtn/change.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/change",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    177,
+    464
+   ],
+   "txt": "",
+   "nm": "integral",
+   "sk": "art/res/pageBtn/integral.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/integral",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    222,
+    464
+   ],
+   "txt": "",
+   "nm": "recharge",
+   "sk": "art/res/pageBtn/recharge.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/recharge",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    268,
+    464
+   ],
+   "txt": "",
+   "nm": "MIDSHOP",
+   "sk": "art/res/pageBtn/MIDSHOP.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/MIDSHOP",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    36,
+    460
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){this.win&&this._isCanClick&&(110<e.target.mouseY||((e=this.manager.getDataByName(TagBarManager.ins.sortTagData(this.win.tagBar)[this.win.tagIndex]))&&null!=e.close?Laya.__typeof(e.close,Handler)?e.close.run()"
+   ]
+  }
+ ]
+}

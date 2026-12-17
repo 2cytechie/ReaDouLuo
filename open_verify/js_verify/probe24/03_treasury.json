@@ -1,0 +1,1210 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_AllianceTreasuryView"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_AllianceTreasuryView",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView"
+   }
+  ],
+  "texts": [
+   {
+    "t": "02:08:40",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "02:08:40",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "宗门宝库",
+    "c": [
+     137,
+     90
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//titleLabel"
+   },
+   {
+    "t": "宗门宝库",
+    "c": [
+     137,
+     90
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//titleLabel/"
+   },
+   {
+    "t": "规则说明",
+    "c": [
+     59,
+     391
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   },
+   {
+    "t": "规则说明",
+    "c": [
+     59,
+     391
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////"
+   },
+   {
+    "t": "一键领取",
+    "c": [
+     137,
+     411
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "一键领取",
+    "c": [
+     137,
+     411
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   },
+   {
+    "t": "宝箱数量：",
+    "c": [
+     126,
+     117
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "宝箱数量：",
+    "c": [
+     126,
+     117
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   },
+   {
+    "t": "245/300",
+    "c": [
+     173,
+     117
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "245/300",
+    "c": [
+     173,
+     117
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   },
+   {
+    "t": "首领·嗜血狼盗宝箱",
+    "c": [
+     105,
+     144
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0//"
+   },
+   {
+    "t": "22:26:03",
+    "c": [
+     137,
+     159
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0//"
+   },
+   {
+    "t": "倒计时:",
+    "c": [
+     91,
+     159
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0//"
+   },
+   {
+    "t": "首领·曼陀罗蛇宝箱",
+    "c": [
+     105,
+     194
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1//"
+   },
+   {
+    "t": "22:28:12",
+    "c": [
+     137,
+     209
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1//"
+   },
+   {
+    "t": "倒计时:",
+    "c": [
+     91,
+     209
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1//"
+   },
+   {
+    "t": "首领·凤尾鸡冠蛇宝箱",
+    "c": [
+     105,
+     243
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2//"
+   },
+   {
+    "t": "22:30:21",
+    "c": [
+     137,
+     258
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2//"
+   },
+   {
+    "t": "倒计时:",
+    "c": [
+     91,
+     258
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2//"
+   },
+   {
+    "t": "首领·凤尾鸡冠蛇宝箱",
+    "c": [
+     105,
+     292
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3//"
+   },
+   {
+    "t": "22:42:58",
+    "c": [
+     137,
+     307
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3//"
+   },
+   {
+    "t": "倒计时:",
+    "c": [
+     91,
+     307
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3//"
+   },
+   {
+    "t": "首领·鬼藤宝箱",
+    "c": [
+     105,
+     341
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4//"
+   },
+   {
+    "t": "22:29:07",
+    "c": [
+     137,
+     357
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4//"
+   },
+   {
+    "t": "倒计时:",
+    "c": [
+     91,
+     357
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4//"
+   },
+   {
+    "t": "首领·粉红娘娘宝箱",
+    "c": [
+     105,
+     391
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5/"
+   },
+   {
+    "t": "领 取",
+    "c": [
+     209,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5//"
+   },
+   {
+    "t": "22:29:58",
+    "c": [
+     137,
+     406
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5//"
+   },
+   {
+    "t": "倒计时:",
+    "c": [
+     91,
+     406
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5//"
+   },
+   {
+    "t": "宗门宝箱",
+    "c": [
+     89,
+     372
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "宗门宝箱",
+    "c": [
+     89,
+     372
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   },
+   {
+    "t": "宗门馈赠",
+    "c": [
+     204,
+     373
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "宗门馈赠",
+    "c": [
+     204,
+     373
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护胸 史莱克护胸 史莱克护腕 史莱克护额 史莱克护",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": ""
+   },
+   {
+    "t": "",
+    "c": [
+     245,
+     89
+    ],
+    "nm": "closeBtn",
+    "sk": "x5_comp/btn_close3.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_AllianceTreasuryView//closeBtn"
+   },
+   {
+    "t": "规则说明 规则说明",
+    "c": [
+     50,
+     391
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "一键领取 一键领取",
+    "c": [
+     137,
+     411
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "t": "首领·嗜血狼盗宝箱 领 取 领 取 清 除 清 除 19：37：28 22:26:03 倒计时:",
+    "c": [
+     136,
+     151
+    ],
+    "nm": "item0",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView////item0"
+   },
+   {
+    "t": "领 取 领 取",
+    "c": [
+     209,
+     151
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView////item0/"
+   },
+   {
+    "t": "首领·曼陀罗蛇宝箱 领 取 领 取 清 除 清 除 19：37：28 22:28:12 倒计时:",
+    "c": [
+     136,
+     200
+    ],
+    "nm": "item1",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView////item1"
+   },
+   {
+    "t": "领 取 领 取",
+    "c": [
+     209,
+     200
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView////item1/"
+   },
+   {
+    "t": "首领·凤尾鸡冠蛇宝箱 领 取 领 取 清 除 清 除 19：37：28 22:30:21 倒计时:",
+    "c": [
+     136,
+     250
+    ],
+    "nm": "item2",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView////item2"
+   },
+   {
+    "t": "领 取 领 取",
+    "c": [
+     209,
+     250
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView////item2/"
+   },
+   {
+    "t": "首领·凤尾鸡冠蛇宝箱 领 取 领 取 清 除 清 除 19：37：28 22:42:58 倒计时:",
+    "c": [
+     136,
+     299
+    ],
+    "nm": "item3",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView////item3"
+   },
+   {
+    "t": "领 取 领 取",
+    "c": [
+     209,
+     299
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView////item3/"
+   },
+   {
+    "t": "首领·鬼藤宝箱 领 取 领 取 清 除 清 除 19：37：28 22:29:07 倒计时:",
+    "c": [
+     136,
+     348
+    ],
+    "nm": "item4",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView////item4"
+   },
+   {
+    "t": "领 取 领 取",
+    "c": [
+     209,
+     348
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView////item4/"
+   },
+   {
+    "t": "首领·粉红娘娘宝箱 领 取 领 取 清 除 清 除 19：37：28 22:29:58 倒计时:",
+    "c": [
+     136,
+     398
+    ],
+    "nm": "item5",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView////item5"
+   },
+   {
+    "t": "领 取 领 取",
+    "c": [
+     209,
+     398
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_AllianceTreasuryView////item5/"
+   },
+   {
+    "t": "宗门宝箱 宗门宝箱",
+    "c": [
+     81,
+     372
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView/"
+   },
+   {
+    "t": "",
+    "c": [
+     81,
+     373
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_tab_bg2.png",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView//selected/"
+   },
+   {
+    "t": "宗门馈赠 宗门馈赠",
+    "c": [
+     193,
+     372
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView/"
+   },
+   {
+    "t": "",
+    "c": [
+     194,
+     373
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_tab_bg5.png",
+    "src": "",
+    "p": "/popLayer/X5_AllianceTreasuryView//normal/"
+   }
+  ],
+  "nodes": [
+   {
+    "nm": "_birdLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     -450,
+     -813
+    ],
+    "p": "/_birdLayer"
+   },
+   {
+    "nm": "uiLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/uiLayer"
+   },
+   {
+    "nm": "popMaskLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popMaskLayer"
+   },
+   {
+    "nm": "popLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer"
+   },
+   {
+    "nm": "",
+    "sk": "x5_hook/hookBg.png",
+    "t": "",
+    "c": [
+     136,
+     384
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_hook/txt_bg.png",
+    "t": "",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "nm": "BlurMask",
+    "sk": "",
+    "t": "",
+    "c": [
+     0,
+     0
+    ],
+    "p": "/popLayer/BlurMask"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_23.png",
+    "t": "",
+    "c": [
+     137,
+     258
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "nm": "beAlert",
+    "sk": "x5_comp/bg_21.png",
+    "t": "",
+    "c": [
+     137,
+     232
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//beAlert"
+   },
+   {
+    "nm": "titleLabel",
+    "sk": "",
+    "t": "宗门宝库",
+    "c": [
+     137,
+     90
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//titleLabel"
+   },
+   {
+    "nm": "closeBtn",
+    "sk": "x5_comp/btn_close3.png",
+    "t": "",
+    "c": [
+     245,
+     89
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//closeBtn"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/word_clickReturn.png",
+    "t": "",
+    "c": [
+     137,
+     457
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_94.png",
+    "t": "",
+    "c": [
+     136,
+     117
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/btn_tipicon.png",
+    "t": "",
+    "c": [
+     33,
+     391
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "一键领取",
+    "c": [
+     137,
+     411
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//"
+   },
+   {
+    "nm": "item0",
+    "sk": "",
+    "t": "",
+    "c": [
+     136,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_33.png",
+    "t": "",
+    "c": [
+     136,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0/"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_4.png",
+    "t": "",
+    "c": [
+     50,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0///imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_chest_gold.png",
+    "t": "",
+    "c": [
+     50,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "领 取",
+    "c": [
+     209,
+     151
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item0/"
+   },
+   {
+    "nm": "item1",
+    "sk": "",
+    "t": "",
+    "c": [
+     136,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_33.png",
+    "t": "",
+    "c": [
+     136,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1/"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_4.png",
+    "t": "",
+    "c": [
+     50,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1///imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_chest_gold.png",
+    "t": "",
+    "c": [
+     50,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "领 取",
+    "c": [
+     209,
+     200
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item1/"
+   },
+   {
+    "nm": "item2",
+    "sk": "",
+    "t": "",
+    "c": [
+     136,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_33.png",
+    "t": "",
+    "c": [
+     136,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2/"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_4.png",
+    "t": "",
+    "c": [
+     50,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2///imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_chest_gold.png",
+    "t": "",
+    "c": [
+     50,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "领 取",
+    "c": [
+     209,
+     250
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item2/"
+   },
+   {
+    "nm": "item3",
+    "sk": "",
+    "t": "",
+    "c": [
+     136,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_33.png",
+    "t": "",
+    "c": [
+     136,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3/"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_4.png",
+    "t": "",
+    "c": [
+     50,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3///imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_chest_gold.png",
+    "t": "",
+    "c": [
+     50,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "领 取",
+    "c": [
+     209,
+     299
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item3/"
+   },
+   {
+    "nm": "item4",
+    "sk": "",
+    "t": "",
+    "c": [
+     136,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_33.png",
+    "t": "",
+    "c": [
+     136,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4/"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_3.png",
+    "t": "",
+    "c": [
+     50,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4///imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_chest_gold.png",
+    "t": "",
+    "c": [
+     50,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "领 取",
+    "c": [
+     209,
+     348
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item4/"
+   },
+   {
+    "nm": "item5",
+    "sk": "",
+    "t": "",
+    "c": [
+     136,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/bg_33.png",
+    "t": "",
+    "c": [
+     136,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5/"
+   },
+   {
+    "nm": "imgBg",
+    "sk": "x5_comp/frame_item_3.png",
+    "t": "",
+    "c": [
+     50,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5///imgBg"
+   },
+   {
+    "nm": "",
+    "sk": "art/res/x5_icon/i_chest_gold.png",
+    "t": "",
+    "c": [
+     50,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5///"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "t": "领 取",
+    "c": [
+     209,
+     398
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView////item5/"
+   },
+   {
+    "nm": "scrollBar",
+    "sk": "",
+    "t": "",
+    "c": [
+     248,
+     243
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView///scrollBar"
+   },
+   {
+    "nm": "selected",
+    "sk": "",
+    "t": "",
+    "c": [
+     81,
+     372
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//selected"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/btn_tab_bg2.png",
+    "t": "",
+    "c": [
+     81,
+     373
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//selected/"
+   },
+   {
+    "nm": "",
+    "sk": "x5_allieswanted/treasure_score_light_2.png",
+    "t": "",
+    "c": [
+     57,
+     373
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//selected/"
+   },
+   {
+    "nm": "normal",
+    "sk": "",
+    "t": "",
+    "c": [
+     174,
+     372
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//normal"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/btn_tab_bg5.png",
+    "t": "",
+    "c": [
+     194,
+     373
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//normal/"
+   },
+   {
+    "nm": "",
+    "sk": "x5_allieswanted/treasure_score_dark_1.png",
+    "t": "",
+    "c": [
+     170,
+     373
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView//normal/"
+   },
+   {
+    "nm": "",
+    "sk": "x5_comp/icon_tip.png",
+    "t": "",
+    "c": [
+     133,
+     364
+    ],
+    "p": "/popLayer/X5_AllianceTreasuryView/"
+   },
+   {
+    "nm": "effectLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/effectLayer"
+   },
+   {
+    "nm": "cueMaskLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/cueMaskLayer"
+   },
+   {
+    "nm": "cueLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/cueLayer"
+   },
+   {
+    "nm": "tipsLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/tipsLayer"
+   },
+   {
+    "nm": "forceLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/forceLayer"
+   },
+   {
+    "nm": "loadingLayer",
+    "sk": "",
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/loadingLayer"
+   }
+  ]
+ }
+}

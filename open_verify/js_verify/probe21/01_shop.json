@@ -1,0 +1,650 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_Shop"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_Shop",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_Shop"
+   }
+  ],
+  "texts": [
+   {
+    "t": "02:02:21",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "02:02:21",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "0",
+    "c": [
+     99,
+     419
+    ],
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "0",
+    "c": [
+     99,
+     419
+    ],
+    "p": "/popLayer/X5_Shop///"
+   },
+   {
+    "t": "刷 新",
+    "c": [
+     156,
+     408
+    ],
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "刷 新",
+    "c": [
+     156,
+     408
+    ],
+    "p": "/popLayer/X5_Shop///"
+   },
+   {
+    "t": "自动购买",
+    "c": [
+     39,
+     373
+    ],
+    "p": "/popLayer/X5_Shop/"
+   },
+   {
+    "t": "自动购买",
+    "c": [
+     39,
+     373
+    ],
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "勾选后可单击购买",
+    "c": [
+     210,
+     372
+    ],
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "勾选后可单击购买",
+    "c": [
+     210,
+     372
+    ],
+    "p": "/popLayer/X5_Shop///"
+   },
+   {
+    "t": "25864",
+    "c": [
+     225,
+     63
+    ],
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "25864",
+    "c": [
+     225,
+     63
+    ],
+    "p": "/popLayer/X5_Shop///"
+   },
+   {
+    "t": "30.3亿",
+    "c": [
+     159,
+     63
+    ],
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "30.3亿",
+    "c": [
+     159,
+     63
+    ],
+    "p": "/popLayer/X5_Shop///"
+   },
+   {
+    "t": "39万",
+    "c": [
+     103,
+     189
+    ],
+    "p": "/popLayer/X5_Shop///item0///"
+   },
+   {
+    "t": "39万",
+    "c": [
+     103,
+     189
+    ],
+    "p": "/popLayer/X5_Shop///item0////"
+   },
+   {
+    "t": "海神防具宝箱",
+    "c": [
+     78,
+     155
+    ],
+    "p": "/popLayer/X5_Shop///item0//"
+   },
+   {
+    "t": "海神防具宝箱",
+    "c": [
+     78,
+     155
+    ],
+    "p": "/popLayer/X5_Shop///item0///"
+   },
+   {
+    "t": "0/0",
+    "c": [
+     35,
+     204
+    ],
+    "p": "/popLayer/X5_Shop///item0///"
+   },
+   {
+    "t": "39万",
+    "c": [
+     221,
+     189
+    ],
+    "p": "/popLayer/X5_Shop///item1///"
+   },
+   {
+    "t": "39万",
+    "c": [
+     221,
+     189
+    ],
+    "p": "/popLayer/X5_Shop///item1////"
+   },
+   {
+    "t": "海神防具宝箱",
+    "c": [
+     196,
+     155
+    ],
+    "p": "/popLayer/X5_Shop///item1//"
+   },
+   {
+    "t": "海神防具宝箱",
+    "c": [
+     196,
+     155
+    ],
+    "p": "/popLayer/X5_Shop///item1///"
+   },
+   {
+    "t": "0/0",
+    "c": [
+     154,
+     204
+    ],
+    "p": "/popLayer/X5_Shop///item1///"
+   },
+   {
+    "t": "39万",
+    "c": [
+     103,
+     261
+    ],
+    "p": "/popLayer/X5_Shop///item2///"
+   },
+   {
+    "t": "39万",
+    "c": [
+     103,
+     261
+    ],
+    "p": "/popLayer/X5_Shop///item2////"
+   },
+   {
+    "t": "海神防具宝箱",
+    "c": [
+     78,
+     228
+    ],
+    "p": "/popLayer/X5_Shop///item2//"
+   },
+   {
+    "t": "海神防具宝箱",
+    "c": [
+     78,
+     228
+    ],
+    "p": "/popLayer/X5_Shop///item2///"
+   },
+   {
+    "t": "0/0",
+    "c": [
+     35,
+     276
+    ],
+    "p": "/popLayer/X5_Shop///item2///"
+   },
+   {
+    "t": "45万",
+    "c": [
+     221,
+     261
+    ],
+    "p": "/popLayer/X5_Shop///item3///"
+   },
+   {
+    "t": "45万",
+    "c": [
+     221,
+     261
+    ],
+    "p": "/popLayer/X5_Shop///item3////"
+   },
+   {
+    "t": "1.5倍经验药水",
+    "c": [
+     196,
+     228
+    ],
+    "p": "/popLayer/X5_Shop///item3//"
+   },
+   {
+    "t": "1.5倍经验药水",
+    "c": [
+     196,
+     228
+    ],
+    "p": "/popLayer/X5_Shop///item3///"
+   },
+   {
+    "t": "0/0",
+    "c": [
+     154,
+     276
+    ],
+    "p": "/popLayer/X5_Shop///item3///"
+   },
+   {
+    "t": "10",
+    "c": [
+     103,
+     333
+    ],
+    "p": "/popLayer/X5_Shop///item4///"
+   },
+   {
+    "t": "10",
+    "c": [
+     103,
+     333
+    ],
+    "p": "/popLayer/X5_Shop///item4////"
+   },
+   {
+    "t": "唐门佳酿",
+    "c": [
+     78,
+     300
+    ],
+    "p": "/popLayer/X5_Shop///item4//"
+   },
+   {
+    "t": "唐门佳酿",
+    "c": [
+     78,
+     300
+    ],
+    "p": "/popLayer/X5_Shop///item4///"
+   },
+   {
+    "t": "0/0",
+    "c": [
+     35,
+     348
+    ],
+    "p": "/popLayer/X5_Shop///item4///"
+   },
+   {
+    "t": "96万",
+    "c": [
+     221,
+     333
+    ],
+    "p": "/popLayer/X5_Shop///item5///"
+   },
+   {
+    "t": "96万",
+    "c": [
+     221,
+     333
+    ],
+    "p": "/popLayer/X5_Shop///item5////"
+   },
+   {
+    "t": "x20",
+    "c": [
+     168,
+     343
+    ],
+    "p": "/popLayer/X5_Shop///item5//"
+   },
+   {
+    "t": "x20",
+    "c": [
+     168,
+     343
+    ],
+    "p": "/popLayer/X5_Shop///item5///"
+   },
+   {
+    "t": "魔晶",
+    "c": [
+     196,
+     300
+    ],
+    "p": "/popLayer/X5_Shop///item5//"
+   },
+   {
+    "t": "魔晶",
+    "c": [
+     196,
+     300
+    ],
+    "p": "/popLayer/X5_Shop///item5///"
+   },
+   {
+    "t": "0/0",
+    "c": [
+     154,
+     348
+    ],
+    "p": "/popLayer/X5_Shop///item5///"
+   },
+   {
+    "t": "玄渊い无名",
+    "c": [
+     236,
+     15
+    ],
+    "p": "/tipsLayer////"
+   },
+   {
+    "t": "成功击杀黑暗之神，获得",
+    "c": [
+     236,
+     15
+    ],
+    "p": "/tipsLayer////"
+   },
+   {
+    "t": "神界归属大奖",
+    "c": [
+     236,
+     15
+    ],
+    "p": "/tipsLayer////"
+   },
+   {
+    "t": "！",
+    "c": [
+     236,
+     15
+    ],
+    "p": "/tipsLayer////"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 熊猫宝宝 史莱克短靴 史莱克护额 龙芝叶 史莱克护额 史莱克短靴 史",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": ""
+   },
+   {
+    "t": "刷 新 刷 新",
+    "c": [
+     156,
+     408
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "自动购买 自动购买",
+    "c": [
+     39,
+     373
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_Shop/"
+   },
+   {
+    "t": "勾选后可单击购买 勾选后可单击购买",
+    "c": [
+     196,
+     376
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop/"
+   },
+   {
+    "t": "",
+    "c": [
+     162,
+     372
+    ],
+    "nm": "",
+    "sk": "x5_comp/checkbox_1.png",
+    "src": "",
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "",
+    "c": [
+     249,
+     62
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "",
+    "c": [
+     183,
+     62
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_Shop//"
+   },
+   {
+    "t": "39万 x9 x9 海神防具宝箱 海神防具宝箱 1 1 0/0",
+    "c": [
+     77,
+     181
+    ],
+    "nm": "item0",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop///item0"
+   },
+   {
+    "t": "39万 x9 x9 海神防具宝箱 海神防具宝箱 1 1 0/0",
+    "c": [
+     195,
+     181
+    ],
+    "nm": "item1",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop///item1"
+   },
+   {
+    "t": "39万 x9 x9 海神防具宝箱 海神防具宝箱 1 1 0/0",
+    "c": [
+     77,
+     253
+    ],
+    "nm": "item2",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop///item2"
+   },
+   {
+    "t": "45万 x9 x9 1.5倍经验药水 1.5倍经验药水 1 1 0/0",
+    "c": [
+     195,
+     253
+    ],
+    "nm": "item3",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop///item3"
+   },
+   {
+    "t": "10 x9 x9 唐门佳酿 唐门佳酿 1 1 0/0",
+    "c": [
+     77,
+     325
+    ],
+    "nm": "item4",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop///item4"
+   },
+   {
+    "t": "96万 x20 x20 魔晶 魔晶 1 1 0/0",
+    "c": [
+     195,
+     325
+    ],
+    "nm": "item5",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_Shop///item5"
+   },
+   {
+    "t": "",
+    "c": [
+     253,
+     36
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_Shop/topBox/"
+   },
+   {
+    "t": "",
+    "c": [
+     55,
+     464
+    ],
+    "nm": "shop1",
+    "sk": "art/res/pageBtn/shop1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/shop1"
+   },
+   {
+    "t": "",
+    "c": [
+     101,
+     464
+    ],
+    "nm": "shop2",
+    "sk": "art/res/pageBtn/shop2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/shop2"
+   },
+   {
+    "t": "",
+    "c": [
+     146,
+     464
+    ],
+    "nm": "shop3",
+    "sk": "art/res/pageBtn/shop3.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/shop3"
+   },
+   {
+    "t": "",
+    "c": [
+     192,
+     464
+    ],
+    "nm": "shop4",
+    "sk": "art/res/pageBtn/shop4.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/shop4"
+   },
+   {
+    "t": "",
+    "c": [
+     237,
+     464
+    ],
+    "nm": "shop5",
+    "sk": "art/res/pageBtn/shop5.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/shop5"
+   },
+   {
+    "t": "",
+    "c": [
+     36,
+     460
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//"
+   }
+  ]
+ }
+}

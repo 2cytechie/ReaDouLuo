@@ -1,0 +1,828 @@
+{
+ "texts": [
+  {
+   "t": "02:25:59",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "t": "02:25:59",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+  },
+  {
+   "t": "x90",
+   "c": [
+    151,
+    168
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "t": "x90",
+   "c": [
+    151,
+    168
+   ],
+   "p": "/popLayer/X5_AllowancePanel//////"
+  },
+  {
+   "t": "x3",
+   "c": [
+    197,
+    168
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "t": "x3",
+   "c": [
+    197,
+    168
+   ],
+   "p": "/popLayer/X5_AllowancePanel//////"
+  },
+  {
+   "t": "x100",
+   "c": [
+    236,
+    168
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "t": "x100",
+   "c": [
+    236,
+    168
+   ],
+   "p": "/popLayer/X5_AllowancePanel//////"
+  },
+  {
+   "t": "x100",
+   "c": [
+    149,
+    345
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "t": "x100",
+   "c": [
+    149,
+    345
+   ],
+   "p": "/popLayer/X5_AllowancePanel//////"
+  },
+  {
+   "t": "x2",
+   "c": [
+    196,
+    345
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "t": "x2",
+   "c": [
+    196,
+    345
+   ],
+   "p": "/popLayer/X5_AllowancePanel//////"
+  },
+  {
+   "t": "x100万",
+   "c": [
+    231,
+    345
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "t": "x100万",
+   "c": [
+    231,
+    345
+   ],
+   "p": "/popLayer/X5_AllowancePanel//////"
+  },
+  {
+   "t": "魂师补贴不计入首充豪礼活动",
+   "c": [
+    146,
+    420
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "t": "魂师补贴不计入首充豪礼活动",
+   "c": [
+    146,
+    420
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  }
+ ],
+ "btns": [
+  {
+   "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护额 史莱克短靴 史莱克护胸 史莱克护腕 史莱克护胸 史莱克短靴 史莱",
+   "txt": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护额 史莱克短靴 史莱克护胸 史莱克护腕 史莱克护胸 史莱克短靴 史莱",
+   "c": [
+    137,
+    260
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+   "p": ""
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    135,
+    378
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    391,
+    314
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/"
+  },
+  {
+   "t": "x90 x90",
+   "txt": "x90 x90",
+   "c": [
+    146,
+    158
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "x3 x3",
+   "txt": "x3 x3",
+   "c": [
+    189,
+    158
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "x100 x100",
+   "txt": "x100 x100",
+   "c": [
+    232,
+    158
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    136,
+    199
+   ],
+   "nm": "",
+   "sk": "x5_common/btn_yellow.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "x100 x100",
+   "txt": "x100 x100",
+   "c": [
+    145,
+    334
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "x2 x2",
+   "txt": "x2 x2",
+   "c": [
+    188,
+    334
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "x100万 x100万",
+   "txt": "x100万 x100万",
+   "c": [
+    232,
+    334
+   ],
+   "nm": "",
+   "sk": "",
+   "src": "",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    137,
+    377
+   ],
+   "nm": "",
+   "sk": "x5_common/btn_yellow.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    253,
+    36
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer/X5_AllowancePanel/topBox/"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    86,
+    464
+   ],
+   "nm": "POSEIDON_PAVILION",
+   "sk": "art/res/pageBtn/POSEIDON_PAVILION.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/POSEIDON_PAVILION"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    131,
+    464
+   ],
+   "nm": "moneyTree",
+   "sk": "art/res/pageBtn/moneyTree.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/moneyTree"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    177,
+    464
+   ],
+   "nm": "QUICK_FIGHT",
+   "sk": "art/res/pageBtn/QUICK_FIGHT.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/QUICK_FIGHT"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    222,
+    464
+   ],
+   "nm": "signIn",
+   "sk": "art/res/pageBtn/signIn.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/signIn"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    268,
+    464
+   ],
+   "nm": "SOULMASTER_NOTE1",
+   "sk": "art/res/pageBtn/SOULMASTER_NOTE1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/SOULMASTER_NOTE1"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    313,
+    464
+   ],
+   "nm": "activateCode",
+   "sk": "art/res/pageBtn/activateCode.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//btnLayer/tagLayer/activateCode"
+  },
+  {
+   "t": "",
+   "txt": "",
+   "c": [
+    36,
+    460
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+   "p": "/popLayer//"
+  }
+ ],
+ "skins": [
+  {
+   "sk": "x5_hook/hookBg.png",
+   "c": [
+    136,
+    384
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "sk": "x5_hook/txt_bg.png",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+  },
+  {
+   "sk": "x5_comp/line_1.png",
+   "c": [
+    5,
+    259
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_comp/line_1.png",
+   "c": [
+    268,
+    259
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_comp/bg_6.png",
+   "c": [
+    137,
+    246
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_comp/bg_14.png",
+   "c": [
+    137,
+    469
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_comp/bg_13.png",
+   "c": [
+    69,
+    432
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_comp/bg_13.png",
+   "c": [
+    204,
+    432
+   ],
+   "p": "/popLayer/X5_AllowancePanel////"
+  },
+  {
+   "sk": "x5_comp/btn_page_back2.png",
+   "c": [
+    37,
+    464
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_month.jpg",
+   "c": [
+    137,
+    140
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_bg2.png",
+   "c": [
+    137,
+    77
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/bg1.png",
+   "c": [
+    137,
+    285
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/img_bg.png",
+   "c": [
+    13,
+    110
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/img_bg.png",
+   "c": [
+    260,
+    110
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_week.jpg",
+   "c": [
+    137,
+    317
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_tips1.png",
+   "c": [
+    136,
+    64
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/bg1.png",
+   "c": [
+    185,
+    127
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_tips3.png",
+   "c": [
+    143,
+    99
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/num_0.png",
+   "c": [
+    150,
+    128
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/num_3.png",
+   "c": [
+    143,
+    128
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/tip.png",
+   "c": [
+    195,
+    128
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_month.png",
+   "c": [
+    60,
+    139
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    146,
+    158
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_diamond.png",
+   "c": [
+    146,
+    158
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    189,
+    158
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_cast_004.png",
+   "c": [
+    189,
+    158
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    232,
+    158
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_honor.png",
+   "c": [
+    232,
+    158
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "sk": "x5_allowance/vip_4.png",
+   "c": [
+    227,
+    153
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_common/btn_yellow.png",
+   "c": [
+    136,
+    199
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_allowance/45_tips.png",
+   "c": [
+    136,
+    199
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_tips2.png",
+   "c": [
+    137,
+    240
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/bg1.png",
+   "c": [
+    191,
+    303
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_tips4.png",
+   "c": [
+    142,
+    276
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/num_7.png",
+   "c": [
+    152,
+    303
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_allowance/tip.png",
+   "c": [
+    195,
+    303
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "res/x5_unpack/allowance_week.png",
+   "c": [
+    73,
+    321
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    145,
+    334
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_diamond.png",
+   "c": [
+    145,
+    334
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    188,
+    334
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_cast_004.png",
+   "c": [
+    188,
+    334
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "sk": "x5_comp/frame_item_3.png",
+   "c": [
+    232,
+    334
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////imgBg"
+  },
+  {
+   "sk": "art/res/x5_icon/i_coin.png",
+   "c": [
+    232,
+    334
+   ],
+   "p": "/popLayer/X5_AllowancePanel/////"
+  },
+  {
+   "sk": "x5_allowance/vip_4.png",
+   "c": [
+    226,
+    329
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_common/btn_yellow.png",
+   "c": [
+    137,
+    377
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_allowance/18_tips.png",
+   "c": [
+    137,
+    376
+   ],
+   "p": "/popLayer/X5_AllowancePanel///"
+  },
+  {
+   "sk": "x5_comp/icon_tip_tan.png",
+   "c": [
+    79,
+    420
+   ],
+   "p": "/popLayer/X5_AllowancePanel//"
+  },
+  {
+   "sk": "x5_comp/bg_7.png",
+   "c": [
+    137,
+    41
+   ],
+   "p": "/popLayer/X5_AllowancePanel/topBox/"
+  },
+  {
+   "sk": "x5_comp/btn_close1.png",
+   "c": [
+    253,
+    36
+   ],
+   "p": "/popLayer/X5_AllowancePanel/topBox/"
+  },
+  {
+   "sk": "res/x5_unpack/img_latern.png",
+   "c": [
+    29,
+    70
+   ],
+   "p": "/popLayer/X5_AllowancePanel/topBox/"
+  },
+  {
+   "sk": "art/res/uiTitle/x5/allowance.png",
+   "c": [
+    137,
+    35
+   ],
+   "p": "/popLayer/X5_AllowancePanel/topBox/"
+  },
+  {
+   "sk": "art/res/pageBtn/POSEIDON_PAVILION.png",
+   "c": [
+    86,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/POSEIDON_PAVILION"
+  },
+  {
+   "sk": "art/res/pageBtn/moneyTree.png",
+   "c": [
+    131,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/moneyTree"
+  },
+  {
+   "sk": "art/res/pageBtn/QUICK_FIGHT.png",
+   "c": [
+    177,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/QUICK_FIGHT"
+  },
+  {
+   "sk": "art/res/pageBtn/signIn.png",
+   "c": [
+    222,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/signIn"
+  },
+  {
+   "sk": "art/res/pageBtn/SOULMASTER_NOTE1.png",
+   "c": [
+    268,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/SOULMASTER_NOTE1"
+  },
+  {
+   "sk": "art/res/pageBtn/activateCode.png",
+   "c": [
+    313,
+    464
+   ],
+   "p": "/popLayer//btnLayer/tagLayer/activateCode"
+  },
+  {
+   "sk": "x5_comp/btn_page_back1.png",
+   "c": [
+    36,
+    460
+   ],
+   "p": "/popLayer//"
+  }
+ ]
+}

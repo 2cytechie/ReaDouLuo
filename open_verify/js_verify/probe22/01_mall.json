@@ -1,0 +1,531 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_MallBox"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_MallBox",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_MallBox"
+   }
+  ],
+  "texts": [
+   {
+    "t": "02:04:22",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "02:04:22",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "道具名称七个字",
+    "c": [
+     58,
+     129
+    ],
+    "p": "/popLayer/X5_MallBox///item0"
+   },
+   {
+    "t": "8",
+    "c": [
+     64,
+     160
+    ],
+    "p": "/popLayer/X5_MallBox///item0///"
+   },
+   {
+    "t": "8",
+    "c": [
+     64,
+     160
+    ],
+    "p": "/popLayer/X5_MallBox///item0////"
+   },
+   {
+    "t": "30万魂币",
+    "c": [
+     58,
+     93
+    ],
+    "p": "/popLayer/X5_MallBox///item0//"
+   },
+   {
+    "t": "30万魂币",
+    "c": [
+     58,
+     93
+    ],
+    "p": "/popLayer/X5_MallBox///item0///"
+   },
+   {
+    "t": "15/15",
+    "c": [
+     43,
+     135
+    ],
+    "p": "/popLayer/X5_MallBox///item0///"
+   },
+   {
+    "t": "道具名称七个字",
+    "c": [
+     137,
+     129
+    ],
+    "p": "/popLayer/X5_MallBox///item1"
+   },
+   {
+    "t": "60",
+    "c": [
+     142,
+     160
+    ],
+    "p": "/popLayer/X5_MallBox///item1///"
+   },
+   {
+    "t": "60",
+    "c": [
+     142,
+     160
+    ],
+    "p": "/popLayer/X5_MallBox///item1////"
+   },
+   {
+    "t": "驯兽石",
+    "c": [
+     137,
+     93
+    ],
+    "p": "/popLayer/X5_MallBox///item1//"
+   },
+   {
+    "t": "驯兽石",
+    "c": [
+     137,
+     93
+    ],
+    "p": "/popLayer/X5_MallBox///item1///"
+   },
+   {
+    "t": "15/15",
+    "c": [
+     121,
+     135
+    ],
+    "p": "/popLayer/X5_MallBox///item1///"
+   },
+   {
+    "t": "道具名称七个字",
+    "c": [
+     215,
+     129
+    ],
+    "p": "/popLayer/X5_MallBox///item2"
+   },
+   {
+    "t": "90",
+    "c": [
+     220,
+     160
+    ],
+    "p": "/popLayer/X5_MallBox///item2///"
+   },
+   {
+    "t": "90",
+    "c": [
+     220,
+     160
+    ],
+    "p": "/popLayer/X5_MallBox///item2////"
+   },
+   {
+    "t": "高阶攻击魂石",
+    "c": [
+     215,
+     93
+    ],
+    "p": "/popLayer/X5_MallBox///item2//"
+   },
+   {
+    "t": "高阶攻击魂石",
+    "c": [
+     215,
+     93
+    ],
+    "p": "/popLayer/X5_MallBox///item2///"
+   },
+   {
+    "t": "12/12",
+    "c": [
+     200,
+     135
+    ],
+    "p": "/popLayer/X5_MallBox///item2///"
+   },
+   {
+    "t": "道具名称七个字",
+    "c": [
+     58,
+     220
+    ],
+    "p": "/popLayer/X5_MallBox///item3"
+   },
+   {
+    "t": "36",
+    "c": [
+     64,
+     251
+    ],
+    "p": "/popLayer/X5_MallBox///item3///"
+   },
+   {
+    "t": "36",
+    "c": [
+     64,
+     251
+    ],
+    "p": "/popLayer/X5_MallBox///item3////"
+   },
+   {
+    "t": "高阶生命魂石",
+    "c": [
+     58,
+     184
+    ],
+    "p": "/popLayer/X5_MallBox///item3//"
+   },
+   {
+    "t": "高阶生命魂石",
+    "c": [
+     58,
+     184
+    ],
+    "p": "/popLayer/X5_MallBox///item3///"
+   },
+   {
+    "t": "24/24",
+    "c": [
+     43,
+     226
+    ],
+    "p": "/popLayer/X5_MallBox///item3///"
+   },
+   {
+    "t": "道具名称七个字",
+    "c": [
+     137,
+     220
+    ],
+    "p": "/popLayer/X5_MallBox///item4"
+   },
+   {
+    "t": "120",
+    "c": [
+     142,
+     251
+    ],
+    "p": "/popLayer/X5_MallBox///item4///"
+   },
+   {
+    "t": "120",
+    "c": [
+     142,
+     251
+    ],
+    "p": "/popLayer/X5_MallBox///item4////"
+   },
+   {
+    "t": "500荣誉",
+    "c": [
+     137,
+     184
+    ],
+    "p": "/popLayer/X5_MallBox///item4//"
+   },
+   {
+    "t": "500荣誉",
+    "c": [
+     137,
+     184
+    ],
+    "p": "/popLayer/X5_MallBox///item4///"
+   },
+   {
+    "t": "8/8",
+    "c": [
+     121,
+     226
+    ],
+    "p": "/popLayer/X5_MallBox///item4///"
+   },
+   {
+    "t": "道具名称七个字",
+    "c": [
+     215,
+     220
+    ],
+    "p": "/popLayer/X5_MallBox///item5"
+   },
+   {
+    "t": "8",
+    "c": [
+     220,
+     251
+    ],
+    "p": "/popLayer/X5_MallBox///item5///"
+   },
+   {
+    "t": "8",
+    "c": [
+     220,
+     251
+    ],
+    "p": "/popLayer/X5_MallBox///item5////"
+   },
+   {
+    "t": "强化套装石·防",
+    "c": [
+     215,
+     184
+    ],
+    "p": "/popLayer/X5_MallBox///item5//"
+   },
+   {
+    "t": "强化套装石·防",
+    "c": [
+     215,
+     184
+    ],
+    "p": "/popLayer/X5_MallBox///item5///"
+   },
+   {
+    "t": "80/80",
+    "c": [
+     200,
+     226
+    ],
+    "p": "/popLayer/X5_MallBox///item5///"
+   },
+   {
+    "t": "25864",
+    "c": [
+     219,
+     71
+    ],
+    "p": "/popLayer/X5_MallBox//"
+   },
+   {
+    "t": "25864",
+    "c": [
+     219,
+     71
+    ],
+    "p": "/popLayer/X5_MallBox///"
+   },
+   {
+    "t": "适度游戏  理性消费",
+    "c": [
+     137,
+     428
+    ],
+    "p": "/popLayer/X5_MallBox/"
+   },
+   {
+    "t": "适度游戏  理性消费",
+    "c": [
+     137,
+     428
+    ],
+    "p": "/popLayer/X5_MallBox//"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 熊猫宝宝 史莱克短靴 史莱克护腕 史莱克护胸 龙芝叶 史莱克短靴 史",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": ""
+   },
+   {
+    "t": "道具名称七个字 8 30万魂币 30万魂币 V1以上可以购买 V1以上可以购买 1 1 15/15 本可购买1次",
+    "c": [
+     58,
+     129
+    ],
+    "nm": "item0",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_MallBox///item0"
+   },
+   {
+    "t": "道具名称七个字 60 驯兽石 驯兽石 V1以上可以购买 V1以上可以购买 1 1 15/15 本可购买1次",
+    "c": [
+     137,
+     129
+    ],
+    "nm": "item1",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_MallBox///item1"
+   },
+   {
+    "t": "道具名称七个字 90 高阶攻击魂石 高阶攻击魂石 V1以上可以购买 V1以上可以购买 1 1 12/12 本可购买1次",
+    "c": [
+     215,
+     129
+    ],
+    "nm": "item2",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_MallBox///item2"
+   },
+   {
+    "t": "道具名称七个字 36 高阶生命魂石 高阶生命魂石 V1以上可以购买 V1以上可以购买 1 1 24/24 本可购买1次",
+    "c": [
+     58,
+     220
+    ],
+    "nm": "item3",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_MallBox///item3"
+   },
+   {
+    "t": "道具名称七个字 120 500荣誉 500荣誉 V1以上可以购买 V1以上可以购买 1 1 8/8 本可购买1次",
+    "c": [
+     137,
+     220
+    ],
+    "nm": "item4",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_MallBox///item4"
+   },
+   {
+    "t": "道具名称七个字 8 强化套装石·防 强化套装石·防 V1以上可以购买 V1以上可以购买 1 1 80/80 本可购买1次",
+    "c": [
+     215,
+     220
+    ],
+    "nm": "item5",
+    "sk": "",
+    "src": "",
+    "p": "/popLayer/X5_MallBox///item5"
+   },
+   {
+    "t": "",
+    "c": [
+     243,
+     71
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_plus_2.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_MallBox//"
+   },
+   {
+    "t": "",
+    "c": [
+     253,
+     36
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_MallBox/topBox/"
+   },
+   {
+    "t": "",
+    "c": [
+     86,
+     464
+    ],
+    "nm": "dailyGift",
+    "sk": "art/res/pageBtn/dailyGift.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/dailyGift"
+   },
+   {
+    "t": "",
+    "c": [
+     131,
+     464
+    ],
+    "nm": "change",
+    "sk": "art/res/pageBtn/change.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/change"
+   },
+   {
+    "t": "",
+    "c": [
+     177,
+     464
+    ],
+    "nm": "integral",
+    "sk": "art/res/pageBtn/integral.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/integral"
+   },
+   {
+    "t": "",
+    "c": [
+     222,
+     464
+    ],
+    "nm": "recharge",
+    "sk": "art/res/pageBtn/recharge.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/recharge"
+   },
+   {
+    "t": "",
+    "c": [
+     268,
+     464
+    ],
+    "nm": "MIDSHOP",
+    "sk": "art/res/pageBtn/MIDSHOP.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/MIDSHOP"
+   },
+   {
+    "t": "",
+    "c": [
+     36,
+     460
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//"
+   }
+  ]
+ }
+}

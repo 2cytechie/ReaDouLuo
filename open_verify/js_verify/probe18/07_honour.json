@@ -1,0 +1,395 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_Honour"
+ ],
+ "detail": {
+  "panels": [
+   {
+    "uf": "X5_KeepOnlineRewardEffectPanel",
+    "c": [
+     137,
+     243
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel"
+   },
+   {
+    "uf": "X5_Honour",
+    "c": [
+     137,
+     260
+    ],
+    "p": "/popLayer/X5_Honour"
+   }
+  ],
+  "texts": [
+   {
+    "t": "01:56:21",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel//"
+   },
+   {
+    "t": "01:56:21",
+    "c": [
+     134,
+     390
+    ],
+    "p": "/popLayer/X5_KeepOnlineRewardEffectPanel///"
+   },
+   {
+    "t": "尚未获得封号",
+    "c": [
+     79,
+     196
+    ],
+    "p": "/popLayer/X5_Honour//"
+   },
+   {
+    "t": "尚未获得封号",
+    "c": [
+     79,
+     196
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "下一封号",
+    "c": [
+     195,
+     90
+    ],
+    "p": "/popLayer/X5_Honour//"
+   },
+   {
+    "t": "下一封号",
+    "c": [
+     195,
+     90
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "生　命：",
+    "c": [
+     172,
+     179
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "生　命：",
+    "c": [
+     172,
+     179
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "+4500",
+    "c": [
+     216,
+     179
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "+4500",
+    "c": [
+     216,
+     179
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "攻　击：",
+    "c": [
+     172,
+     196
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "攻　击：",
+    "c": [
+     172,
+     196
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "+200",
+    "c": [
+     214,
+     196
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "+200",
+    "c": [
+     214,
+     196
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "防　御：",
+    "c": [
+     172,
+     212
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "防　御：",
+    "c": [
+     172,
+     212
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "+100",
+    "c": [
+     214,
+     212
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "+100",
+    "c": [
+     214,
+     212
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "进阶条件",
+    "c": [
+     137,
+     277
+    ],
+    "p": "/popLayer/X5_Honour//"
+   },
+   {
+    "t": "进阶条件",
+    "c": [
+     137,
+     277
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "斗罗之路通关：",
+    "c": [
+     77,
+     319
+    ],
+    "p": "/popLayer/X5_Honour///"
+   },
+   {
+    "t": "斗罗之路通关：",
+    "c": [
+     77,
+     319
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "htmlText",
+    "c": [
+     109,
+     314
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "(当前通过:困难)",
+    "c": [
+     59,
+     342
+    ],
+    "p": "/popLayer/X5_Honour////"
+   },
+   {
+    "t": "进 阶",
+    "c": [
+     137,
+     410
+    ],
+    "p": "/popLayer/X5_Honour/"
+   },
+   {
+    "t": "进 阶",
+    "c": [
+     137,
+     410
+    ],
+    "p": "/popLayer/X5_Honour//"
+   }
+  ],
+  "btns": [
+   {
+    "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 熊猫宝宝 VIP6·入魔魂师[8.2万年] VI",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "src": "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapCont",
+    "p": "",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     214,
+     319
+    ],
+    "nm": "",
+    "sk": "x5_common/icon_battle.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_Honour///",
+    "data": null
+   },
+   {
+    "t": "进 阶 进 阶",
+    "c": [
+     137,
+     410
+    ],
+    "nm": "",
+    "sk": "x5_comp/gamebutton_blue.png",
+    "src": "function(e){t.prototype.onMouse.call(this,e)}",
+    "p": "/popLayer/X5_Honour/",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     214,
+     407
+    ],
+    "nm": "",
+    "sk": "x5_honour/icon_allAttr.png",
+    "src": "",
+    "p": "/popLayer/X5_Honour/",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     253,
+     36
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_close1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer/X5_Honour/topBox/",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     86,
+     464
+    ],
+    "nm": "bagEquip",
+    "sk": "art/res/pageBtn/dailyGift.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/bagEquip",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     131,
+     464
+    ],
+    "nm": "soulBone",
+    "sk": "art/res/pageBtn/change.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/soulBone",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     177,
+     464
+    ],
+    "nm": "GodGeniusView",
+    "sk": "art/res/pageBtn/integral.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/GodGeniusView",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     222,
+     464
+    ],
+    "nm": "domain",
+    "sk": "art/res/pageBtn/recharge.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/domain",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     268,
+     464
+    ],
+    "nm": "honoursoul",
+    "sk": "art/res/pageBtn/MIDSHOP.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/honoursoul",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     313,
+     464
+    ],
+    "nm": "cigar",
+    "sk": "",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/cigar",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     359,
+     464
+    ],
+    "nm": "fashion",
+    "sk": "",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//btnLayer/tagLayer/fashion",
+    "data": null
+   },
+   {
+    "t": "",
+    "c": [
+     36,
+     460
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_page_back1.png",
+    "src": "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._",
+    "p": "/popLayer//",
+    "data": null
+   }
+  ]
+ },
+ "extra": null
+}

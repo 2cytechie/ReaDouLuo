@@ -556,6 +556,393 @@ def summarize_divpvp_state(state):
     return summary
 
 
+# ────────────────────────── 荣誉兑换 / 魂师补贴 / 每日礼包 / 宗门宝箱 纯逻辑 ──────────────────────────
+
+def _parse_price_text(s):
+    t = re.sub(r"\s+", "", str(s or ""))
+    m = re.match(r"^(\d+(?:\.\d+)?)(万)?$", t)
+    if not m:
+        return None
+    v = float(m.group(1)) * (10000 if m.group(2) else 1)
+    return int(v)
+
+
+def evaluate_honor_exchange(price, cost_text="", balance=0, limit_text=None):
+    """荣誉兑换门禁：仅荣誉点/材料可兑换；拒绝钻石/RMB/付费；校验限购与余额。"""
+    try:
+        price = int(price)
+        balance = int(balance)
+    except Exception:
+        return {"ok": False, "status": "state_error", "price": None, "balance": balance,
+                "free": True, "reason": "荣誉兑换价格/荣誉积分不可读"}
+    ct = str(cost_text or "")
+    base = {"price": price, "balance": balance, "cost_text": ct, "free": True}
+    if any(w in ct for w in ("钻石", "元", "付费", "充值", "人民币")):
+        return dict(base, ok=False, status="blocked_cost",
+                    reason=f"兑换消耗含钻石/付费/RMB，拒绝执行: {ct}")
+    if not any(k in ct for k in ("荣誉", "积分", "材料")):
+        return dict(base, ok=False, status="blocked_cost",
+                    reason=f"未读到荣誉点/材料消耗文案，拒绝执行: {ct or '空'}")
+    if limit_text:
+        m = re.search(r"\((\d+)\s*/\s*(\d+)\)", str(limit_text))
+        if m and int(m.group(2)) > 0 and int(m.group(1)) >= int(m.group(2)):
+            return dict(base, ok=False, status="limit_reached",
+                        reason=f"限购已满: {limit_text}")
+    if price <= 0:
+        return dict(base, ok=False, status="state_error", reason=f"兑换价格异常: {price}")
+    if balance < price:
+        return dict(base, ok=False, status="insufficient",
+                    reason=f"荣誉积分不足: 余额 {balance} < 价格 {price}")
+    return dict(base, ok=True, status="ok",
+                reason=f"兑换消耗 {price} 荣誉积分（非钻石/付费），余额 {balance} 足够")
+
+
+def pick_honor_exchange_item(cards, balance):
+    """从积分商店（荣誉兑换）卡片文本中选最便宜且可兑换项（限购未满/余额足够）。"""
+    cand = []
+    for c in cards or []:
+        texts = []
+        for t in c.get("texts") or []:
+            s = str(t or "").strip()
+            if s and s not in texts:
+                texts.append(s)
+        name, price, limit_text = None, None, None
+        for s in texts:
+            if "限购" in s or "可购买" in s or "已售" in s:
+                limit_text = s
+                continue
+            p = _parse_price_text(s)
+            if p is not None:
+                if price is None or p > price:
+                    price = p
+                continue
+            if "道具名称" in s or "七个字" in s:
+                continue
+            if s in ("荣誉", "积分", "点击前往", "斗魂场可获得大量荣誉奖励"):
+                continue
+            if name is None:
+                name = s
+        if not name or price is None or price <= 0:
+            continue
+        gate = evaluate_honor_exchange(price, f"{price}荣誉", balance, limit_text)
+        if not gate.get("ok"):
+            continue
+        cand.append({"idx": c.get("idx"), "name": name, "price": price,
+                     "limit_text": limit_text, "c": c.get("c"), "texts": texts})
+    cand.sort(key=lambda x: (x["price"], x["idx"] if isinstance(x.get("idx"), int) else 999))
+    return cand[0] if cand else None
+
+
+def evaluate_honor_tip(tip_texts, tip_skins, item_name, price, balance):
+    """校验购买 tips：价格必须为荣誉积分（icon_main_score），无钻石/RMB，且按钮为购买。"""
+    dedup = []
+    for t in tip_texts or []:
+        s = str(t or "").strip()
+        if s and s not in dedup:
+            dedup.append(s)
+    joined = " ".join(dedup)
+    skins = [str(s or "") for s in (tip_skins or [])]
+    has_score = any("icon_main_score" in s for s in skins)
+    try:
+        price = int(price)
+        balance = int(balance)
+    except Exception:
+        return {"ok": False, "reason": "价格/余额不可读"}
+    cost_ok = bool(re.search(rf"{price}\s*荣誉", joined))
+    bad_cost = bool(re.search(r"价格[：:][^。]{0,20}(?:钻石|元|人民币|付费)", joined)) or any(
+        re.search(r"(?:^|\s)\d+\s*(?:钻石|元|人民币)", s) for s in dedup)
+    has_buy = any("购买" in re.sub(r"\s+", "", s) for s in dedup)
+    has_name = any(str(item_name or "") in s for s in dedup)
+    price_shown = any(s == f"{price}荣誉" for s in dedup) or bool(re.search(rf"{price}\s*荣誉", joined))
+    problems = []
+    if not cost_ok or not price_shown:
+        problems.append(f"未读到「{price}荣誉」消耗文案")
+    if not has_score:
+        problems.append("未看到荣誉积分图标 x5_comp/icon_main_score.png")
+    if bad_cost:
+        problems.append("价格含钻石/RMB/付费")
+    if not has_buy:
+        problems.append("未找到购买按钮")
+    if not has_name:
+        problems.append(f"tips 未显示目标道具「{item_name}」")
+    if balance < price:
+        problems.append(f"荣誉积分不足({balance}<{price})")
+    ok = not problems
+    return {"ok": ok, "status": "ok" if ok else "blocked_tip",
+            "reason": (f"tips 校验通过：价格 {price}荣誉（icon_main_score），购买按钮可见"
+                       if ok else "; ".join(problems)),
+            "cost_text": f"{price}荣誉", "has_score_icon": has_score,
+            "bad_cost": bad_cost, "has_buy_button": has_buy}
+
+
+def summarize_honor_exchange_result(before, after, price, item_name=None):
+    """校验荣誉兑换 1 次：荣誉积分 -price、目标道具 +1、钻石/魂币等资源 Δ0。"""
+    bp = (before or {}).get("player") or {}
+    ap = (after or {}).get("player") or {}
+
+    def d(k):
+        v0, v1 = bp.get(k), ap.get(k)
+        if v0 is None or v1 is None:
+            return None
+        return v1 - v0
+
+    d_int, d_gold, d_coin, d_bing, d_jin = (d(k) for k in ("integral", "gold", "coin", "bing", "jin"))
+    b0 = ((before or {}).get("bag") or {}).get("counts") or {}
+    b1 = ((after or {}).get("bag") or {}).get("counts") or {}
+    n0 = ((before or {}).get("bag") or {}).get("names") or {}
+    n1 = ((after or {}).get("bag") or {}).get("names") or {}
+    bag_delta = {}
+    for k in set(b0) | set(b1):
+        dv = (b1.get(k, 0) or 0) - (b0.get(k, 0) or 0)
+        if dv:
+            bag_delta[str(k)] = {"delta": dv, "name": n1.get(k) or n0.get(k)}
+    problems, safety = [], []
+    if d_int is None:
+        problems.append("荣誉积分不可读")
+    elif d_int != -int(price):
+        problems.append(f"荣誉积分Δ={d_int}（预期 -{int(price)}）")
+    for k, dv in (("gold", d_gold), ("coin", d_coin), ("bing", d_bing), ("jin", d_jin)):
+        if dv is None:
+            problems.append(f"{k}不可读")
+        elif dv < 0:
+            safety.append(f"{k}减少 {dv}")
+        elif dv > 0:
+            problems.append(f"{k}异常增加 +{dv}")
+    item_gain = 0
+    other_gain = []
+    for k, v in bag_delta.items():
+        if item_name and v.get("name") == item_name and v.get("delta", 0) > 0:
+            item_gain += v["delta"]
+        elif v.get("delta", 0) > 0:
+            other_gain.append((v.get("name") or k, v["delta"]))
+    if item_name and item_gain < 1:
+        problems.append(f"背包未见兑换道具「{item_name}」+1（bag_delta={bag_delta}）")
+    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    ok = status == "executed"
+    reason = ("; ".join(problems + safety) if (problems or safety)
+              else (f"荣誉兑换 1 次：消耗 {int(price)} 荣誉积分，余额Δ={d_int}，"
+                    f"获得「{item_name}」x{item_gain}，钻石(gold)/魂币/珈蓝冰/虚空琉金 Δ0"))
+    return {"ok": ok, "status": status, "reason": reason,
+            "integral_delta": d_int, "gold_delta": d_gold, "coin_delta": d_coin,
+            "bing_delta": d_bing, "jin_delta": d_jin,
+            "bag_delta": bag_delta, "item_gain": item_gain, "other_gain": other_gain,
+            "problems": problems + safety}
+
+
+def evaluate_allowance_state(card_info, state_week, state_month):
+    """魂师补贴（周卡/月卡）状态门禁：state 0=未购买(付费入口) 1=可领 2=已领。"""
+    ci = dict(card_info or {})
+    if not ci:
+        return {"ok": False, "status": "state_error", "free": False, "claimable": [],
+                "reason": "魂师补贴状态不可读"}
+    try:
+        sw, sm = int(state_week), int(state_month)
+    except Exception:
+        return {"ok": False, "status": "state_error", "free": False, "claimable": [],
+                "reason": "魂师补贴周卡/月卡状态不可读"}
+    claimable = []
+    if sw == 1:
+        claimable.append("week")
+    if sm == 1:
+        claimable.append("month")
+    base = {"state_week": sw, "state_month": sm,
+            "weekCardReward": ci.get("weekCardReward"), "weekCardDay": ci.get("weekCardDay"),
+            "monthCardReward": ci.get("monthCardReward"), "monthCardDay": ci.get("monthCardDay"),
+            "claimable": claimable, "buy_blocked": True}
+    if claimable:
+        return dict(base, ok=True, free=True, status="can_claim",
+                    reason=f"魂师补贴存在可领取奖励: {claimable}（状态1=未领取）；仅点领取键，不碰购买/付费")
+    if sw == 0 and sm == 0:
+        return dict(base, ok=True, free=False, status="gated_paid",
+                    reason=("魂师补贴未激活：周卡/月卡状态均为 0（weekCardReward=0/monthCardReward=0，"
+                            "weekCardDay=0/monthCardDay=0），面板仅显示「45元购买」「18元购买」付费入口；"
+                            "无免费可领取奖励，按安全边界不点击购买，本轮免费领取 0 次"))
+    if sw == 2 and sm == 2:
+        return dict(base, ok=True, free=False, status="already_claimed",
+                    reason="魂师补贴周卡/月卡今日奖励均已领取（状态2），无需再领")
+    return dict(base, ok=True, free=False, status="gated_paid",
+                reason=f"魂师补贴无可领取奖励（week={sw}/month={sm}）；未购买/已领取项不点击购买")
+
+
+def evaluate_daily_gift(items):
+    """每日礼包价格判定：字段 gold=钻石（icon few_main_diamond），coin=魂币；购买制则 gated 不买。"""
+    clean, diamond_items, coin_items, free_items = [], [], [], []
+    for it in items or []:
+        try:
+            gold = int(it.get("gold") or 0)
+            og = int(it.get("originalGold") or 0)
+            coin = int(it.get("coin") or 0)
+            oc = int(it.get("originalCoin") or 0)
+        except Exception:
+            continue
+        name = str(it.get("name") or f"#{it.get('id')}")
+        entry = {"id": it.get("id"), "name": name, "type": it.get("type"),
+                 "gold": gold, "originalGold": og, "coin": coin, "originalCoin": oc,
+                 "maxNum": it.get("maxNum"), "bought": it.get("bought")}
+        if gold > 0:
+            entry.update(currency="钻石(gold)", price=gold, price_text=f"{gold}钻石（原价{og}）")
+            diamond_items.append(entry)
+        elif coin > 0:
+            entry.update(currency="魂币(coin)", price=coin, price_text=f"{coin}魂币（原价{oc}）")
+            coin_items.append(entry)
+        elif og == 0 and oc == 0:
+            entry.update(currency="免费", price=0, price_text="免费")
+            free_items.append(entry)
+        else:
+            entry.update(currency="未识别", price=0, price_text=f"gold={gold}/{og},coin={coin}/{oc}")
+        clean.append(entry)
+    if not clean:
+        return {"ok": False, "status": "state_error", "gated": True, "free": False,
+                "items": [], "diamond_items": [], "coin_items": [], "free_items": [],
+                "reason": "每日礼包配置不可读"}
+    free_claim = bool(free_items) and not diamond_items and not coin_items
+    if free_claim:
+        return {"ok": True, "status": "can_claim_free", "gated": False, "free": True,
+                "items": clean, "diamond_items": [], "coin_items": [], "free_items": free_items,
+                "reason": f"每日礼包存在 {len(free_items)} 项免费礼包可领取"}
+    parts = []
+    if diamond_items:
+        parts.append("钻石价 " + "/".join(f"{x['name']}:{x['price']}" for x in diamond_items[:14]))
+    if coin_items:
+        parts.append("魂币价 " + "/".join(f"{x['name']}:{x['price']}" for x in coin_items[:6]))
+    reason = (f"每日礼包 {len(clean)} 项均为付费购买（无免费领取入口，无「领取」按钮）："
+              + "；".join(parts)
+              + "。按安全边界（禁止购买/消耗钻石）标记 gated，不点击任何购买按钮")
+    return {"ok": True, "status": "gated", "gated": True, "free": False,
+            "items": clean, "diamond_items": diamond_items, "coin_items": coin_items,
+            "free_items": [], "reason": reason}
+
+
+def evaluate_treasury_claim(state):
+    """宗门宝箱（宗门宝库→宝箱）门禁：挑首个 status==1 的待领取宝箱，免费领取。"""
+    s = state or {}
+    items = s.get("items") or []
+    can = s.get("canGetNum")
+    target = None
+    for it in items:
+        try:
+            if int(it.get("status") or 0) == 1:
+                target = it
+                break
+        except Exception:
+            continue
+    if target is None:
+        return {"ok": False, "free": True, "status": "no_claimable", "target": None,
+                "canGetNum": can, "reason": "宗门宝库没有状态为可领取(1)的宝箱"}
+    if can is not None:
+        try:
+            if int(can) <= 0:
+                return {"ok": False, "free": True, "status": "no_claimable", "target": target,
+                        "canGetNum": can, "reason": "宗门宝库可领取数量为 0"}
+        except Exception:
+            pass
+    return {"ok": True, "free": True, "status": "claimable", "target": target,
+            "canGetNum": can,
+            "reason": (f"宗门宝箱可免费领取：{target.get('boxName') or target.get('itemName')} "
+                       f"(key={target.get('key')}, status=1)，无钻石/货币消耗")}
+
+
+def summarize_treasury_claim_result(before, after, target_key=None):
+    """校验宗门宝箱领取 1 个：status 1→2/可领数-1、奖励入账、核心资源不减少。"""
+    bp = (before or {}).get("player") or {}
+    ap = (after or {}).get("player") or {}
+    btr = (before or {}).get("treasury") or {}
+    atr = (after or {}).get("treasury") or {}
+
+    def d(k):
+        v0, v1 = bp.get(k), ap.get(k)
+        if v0 is None or v1 is None:
+            return None
+        return v1 - v0
+
+    d_gold, d_coin, d_int, d_bing, d_jin = (d(k) for k in ("gold", "coin", "integral", "bing", "jin"))
+
+    def find(tr, key):
+        for it in (tr.get("items") or []):
+            if key is not None and str(it.get("key")) == str(key):
+                return it
+        return None
+
+    b_items = btr.get("items") or []
+    a_items = atr.get("items") or []
+    if target_key is None:
+        a_map = {str(it.get("key")): it for it in a_items}
+        for it in b_items:
+            try:
+                if int(it.get("status") or 0) != 1:
+                    continue
+                k = str(it.get("key"))
+                aft = a_map.get(k)
+                if aft is None or int(aft.get("status") or 0) != 1:
+                    target_key = k
+                    break
+            except Exception:
+                continue
+    b_t, a_t = find(btr, target_key), find(atr, target_key)
+    problems, safety = [], []
+    if target_key is None:
+        problems.append("未找到状态 1→2 的宝箱条目")
+    if b_t is None:
+        problems.append(f"领前未找到宝箱 key={target_key}")
+    elif int(b_t.get("status") or 0) != 1:
+        problems.append(f"领前宝箱状态非 1: {b_t.get('status')}")
+    if a_t is not None and int(a_t.get("status") or 0) == 1:
+        problems.append(f"领后宝箱仍为未领取(status=1): key={target_key}")
+    bcan, acan = btr.get("canGetNum"), atr.get("canGetNum")
+    if isinstance(bcan, (int, float)) and isinstance(acan, (int, float)):
+        if acan != bcan - 1:
+            problems.append(f"可领取数Δ={acan - bcan}（预期 -1）")
+    for k, dv in (("gold", d_gold), ("coin", d_coin), ("integral", d_int),
+                  ("bing", d_bing), ("jin", d_jin)):
+        if dv is None:
+            problems.append(f"{k}不可读")
+        elif dv < 0:
+            safety.append(f"{k}减少 {dv}")
+    reward = (a_t or {}).get("item") if a_t is not None else None
+    reward_mode = reward_num = None
+    gain_ok, gain_desc = False, ""
+    if reward:
+        try:
+            reward_mode = int(reward.get("itemModeId") or reward.get("modelId") or 0)
+            reward_num = int(reward.get("num") or 0)
+        except Exception:
+            reward_mode = reward_num = None
+    if reward_mode in (1, 2, 23, 24) and reward_num:
+        key_map = {1: ("gold", d_gold), 2: ("coin", d_coin), 23: ("bing", d_bing), 24: ("jin", d_jin)}
+        ck, dv = key_map[reward_mode]
+        gain_ok = isinstance(dv, (int, float)) and dv >= reward_num
+        gain_desc = f"货币 {ck} Δ={dv}（预期≥{reward_num}）"
+    elif reward_mode:
+        b0 = ((before or {}).get("bag") or {}).get("counts") or {}
+        b1 = ((after or {}).get("bag") or {}).get("counts") or {}
+        n0 = ((before or {}).get("bag") or {}).get("names") or {}
+        n1 = ((after or {}).get("bag") or {}).get("names") or {}
+        dv = (b1.get(str(reward_mode), 0) or 0) - (b0.get(str(reward_mode), 0) or 0)
+        gain_ok = dv >= (reward_num or 1)
+        gain_desc = f"道具 {n1.get(str(reward_mode)) or n0.get(str(reward_mode)) or reward_mode} Δ={dv}（预期≥{reward_num}）"
+    else:
+        # 若领后条目被移除，退化为检查任一资源/背包正增长
+        b0 = ((before or {}).get("bag") or {}).get("counts") or {}
+        b1 = ((after or {}).get("bag") or {}).get("counts") or {}
+        bag_up = any((b1.get(k, 0) or 0) - (b0.get(k, 0) or 0) > 0 for k in set(b0) | set(b1))
+        gain_ok = bag_up or any(isinstance(x, (int, float)) and x > 0 for x in (d_gold, d_coin, d_int, d_bing, d_jin))
+        gain_desc = f"宝箱奖励(条目已移除) bag_up={bag_up}"
+    if not gain_ok:
+        problems.append(f"未检测到宝箱奖励入账（{gain_desc or '奖励不可读'}）")
+    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    ok = status == "executed"
+    reason = ("; ".join(problems + safety) if (problems or safety)
+              else (f"宗门宝箱领取 1 个：key={target_key} status 1→2，可领取数 {bcan}→{acan}，"
+                    f"奖励入账({gain_desc})，钻石(gold)/魂币/荣誉积分等无扣减"))
+    return {"ok": ok, "status": status, "reason": reason,
+            "target_key": str(target_key) if target_key is not None else None,
+            "can_get_before": bcan, "can_get_after": acan,
+            "gold_delta": d_gold, "coin_delta": d_coin, "integral_delta": d_int,
+            "bing_delta": d_bing, "jin_delta": d_jin,
+            "reward": reward, "reward_check": gain_desc,
+            "problems": problems + safety}
+
+
 # ────────────────────────── 运行时 JS ──────────────────────────
 
 JS_GROWTH_CORE = r"""() => { try {
@@ -3384,6 +3771,590 @@ async def divpvp_readonly_once(page, ts, out_dir, log=print, dry_run=True):
     return result
 
 
+# ────────────────────────── 荣誉兑换 / 魂师补贴 / 每日礼包 / 宗门宝箱 ──────────────────────────
+
+JS_MISC_SNAP = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const cv=(v,d)=>{ d=d||0; try{ if(v&&typeof v.toNumber==='function') return v.toNumber(); if(v==null||typeof v!=='object') return v; if(d>2) return '[obj]'; if(Array.isArray(v)) return v.slice(0,40).map(x=>cv(x,d+1)); const o={}; for(const k of Object.keys(v).slice(0,40)){ if(typeof v[k]==='function') continue; try{ o[k]=cv(v[k],d+1); }catch(e){} } return o; }catch(e){ return null; } };
+  const p=com.game.model.UserObj.ins.playerInfo;
+  const B=com.game.bag.model.BagModel.ins, C=com.game.bag.model.BagCfgObj.ins;
+  const counts={}, names={};
+  for(const it of (B.bagData||[])){ if(!it)continue; const id=it.itemModeId; if(id==null)continue; counts[id]=(counts[id]||0)+(it.num||0); }
+  for(const id of Object.keys(counts)){ try{ const c=C.getItemById(parseInt(id)); if(c) names[id]=c.chinaname; }catch(e){} }
+  const out={player:{gold:num(p.gold),coin:num(p.coin),bing:num(p.bing),jin:num(p.jin),integral:num(p.playerIntegral),level:num(p.level),vip:num(p.vipInfo&&p.vipInfo.tmpVipLv),contribution:num(p.contribution)},
+    bag:{total:(B.bagData||[]).length,itemSum:Object.values(counts).reduce((a,b)=>a+b,0),counts:counts,names:names,totalNum:B.totalBagNum}};
+  try{ const A=com.game.AllianceMall.model.AllianceMallModel.ins;
+    const arr=(A.allianceTreasuryInfo||[]).map(it=>{ const k=it[0], v=it[1]; let item=null; try{ let ii=v.itemInfo; if(Array.isArray(ii)) item=cv(ii[0]); else if(ii&&typeof ii==='object'){ const ks=Object.keys(ii); if(ks.length) item=cv(ii[ks[0]]); } }catch(e){}
+      let nm=null,bn=null; try{const c=C.getItemById(v.itemModelId); bn=c?c.chinaname:null;}catch(e){} try{const c=C.getItemById(item&&(item.itemModeId||item.modelId)); nm=c?c.chinaname:null;}catch(e){}
+      return {key:String(k),status:v.status,itemModelId:v.itemModelId,boxName:bn,item:item,itemName:nm};
+    });
+    out.treasury={canGetNum: A.getTreasuryCanGetNum?A.getTreasuryCanGetNum():null, count:arr.length, items:arr.slice(0,400)};
+  }catch(e){ out.treasuryErr=String(e); }
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_HONOR_CARDS = r"""() => { try {
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&n.label)s=String(n.label);return s;}catch(e){return '';}};
+  const pathOf=n=>{let p=[];let a=n;while(a&&a!==st&&p.length<10){let q='';try{q=a.name||a._uiFileName||'';}catch(e){};p.unshift(q);a=a.parent;}return p.join('/');};
+  const out=[], seen=new Set();
+  const collect=(n,d,arr)=>{ if(!n||d>4)return; const t=txt(n); if(t)arr.push(t); let ch=null; try{ch=n._childs||null;}catch(e){}; if(ch) for(const c of ch) collect(c,d+1,arr); };
+  const w=(n,d)=>{ if(!n||seen.has(n)||d>28)return; seen.add(n);
+    let nm=''; try{nm=n.name||'';}catch(e){}
+    if(/^item\d+$/.test(nm) && effVis(n) && pathOf(n).indexOf('X5_MallBox')>=0){
+      const arr=[]; collect(n,0,arr);
+      let c=null; try{ const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); c=[Math.round(q.x*sx),Math.round(q.y*sy)]; }catch(e){}
+      let data=null; try{ if(n._data && typeof n._data==='object'){ data={}; for(const k of Object.keys(n._data)){ const v=n._data[k]; if(typeof v!=='object' && typeof v!=='function') data[k]=v; } } }catch(e){}
+      out.push({idx:parseInt(nm.slice(4)), texts:arr, c:c, data:data});
+    }
+    let ch=null; try{ch=n._childs||null;}catch(e){}; if(ch) for(const x of ch) w(x,d+1);
+  };
+  w(st,0);
+  return {items:out};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_FIND_SKINS = r"""(arg) => { try {
+  const pat=new RegExp(arg.pattern||'.','i');
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const out=[], seen=new Set();
+  const w=(n,d)=>{ if(!n||seen.has(n)||d>28)return; seen.add(n); if(!effVis(n))return;
+    let sk=''; try{sk=n.skin||'';}catch(e){}
+    if(sk && pat.test(sk)) out.push({sk:sk,c:pt(n)});
+    let ch=null; try{ch=n._childs||null;}catch(e){}; if(ch) for(const x of ch) w(x,d+1);
+  };
+  w(st,0); return {skins:out};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_MISC_VIS = r"""() => { try {
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&n.label)s=String(n.label);return s;}catch(e){return '';}};
+  const pathOf=n=>{let p=[];let a=n;while(a&&a!==st&&p.length<10){let q='';try{q=a.name||a._uiFileName||'';}catch(e){};p.unshift(q);a=a.parent;}return p.join('/');};
+  const sub=(n,d)=>{ if(!n||d>3) return ''; let s=txt(n); let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch) s+=' '+sub(c,d+1); return s.replace(/\s+/g,' ').trim(); };
+  const texts=[], btns=[], skins=[], seen=new Set();
+  const w=(n,d)=>{ if(!n||seen.has(n)||d>28)return; seen.add(n);
+    if(!effVis(n))return;
+    let nm='',sk='',uf='';try{nm=n.name||'';}catch(e){};try{sk=n.skin||'';}catch(e){};try{uf=n._uiFileName||'';}catch(e){}
+    const stx=txt(n);
+    if(stx && stx.length<=90) texts.push({t:stx,c:pt(n),p:pathOf(n)});
+    if(sk) skins.push({sk:sk,c:pt(n),p:pathOf(n)});
+    let click=false;try{click=!!(n._events&&n._events.click);}catch(e){}
+    if(click){
+      let src='';try{const ev=n._events.click; src=String((ev&&ev[0]&&ev[0].method)||'').slice(0,100);}catch(e){}
+      const stxt=sub(n,0).slice(0,80);
+      btns.push({t:stxt,txt:stxt,c:pt(n),nm:nm,sk:sk,src:src,p:pathOf(n)});
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const x of ch)w(x,d+1);
+  };
+  w(st,0);
+  return {texts:texts, btns:btns, skins:skins};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_ALLOWANCE_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const A=com.game.monthCard.model.AllowanceModel.ins;
+  const ci=A.cardInfo||{};
+  return {cardInfo:{weekCardReward:num(ci.weekCardReward),weekCardDay:num(ci.weekCardDay),monthCardReward:num(ci.monthCardReward),monthCardDay:num(ci.monthCardDay),isFirst:!!ci.isFirst},
+    stateWeek:num(A.getState(1)), stateMonth:num(A.getState(2)),
+    remainWeek:num(A.getRemainDays(1)), remainMonth:num(A.getRemainDays(2))};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_DAILYGIFT_STATE = r"""() => { try {
+  const D=com.game.dailyGift.model.DailyGiftManager.ins;
+  const C=com.game.dailyGift.model.DailyGiftsCfgObj.ins;
+  const msg=D._msg||{}; const rec=msg.dailyBuyRecord||{};
+  const items=[];
+  for(const id of (D.curItemList||[])){
+    const c=C.getCfg(id); if(!c) continue;
+    let nm=''; try{ nm=String(c.name||''); }catch(e){}
+    if(!nm){ try{ nm=String(c._name||''); }catch(e){} }
+    if(!nm){ try{ nm=String(CfgManager.getStr(c._idx_name)||''); }catch(e){} }
+    let ty=0,gold=0,og=0,coin=0,oc=0,mx=0;
+    try{ ty=Number(c.type||0); }catch(e){}
+    try{ gold=Number(c.gold||0); }catch(e){}
+    try{ og=Number(c.originalGold||0); }catch(e){}
+    try{ coin=Number(c.coin||0); }catch(e){}
+    try{ oc=Number(c.originalCoin||0); }catch(e){}
+    try{ mx=Number(c.maxNum||0); }catch(e){}
+    items.push({id:id,name:nm,type:ty,gold:gold,originalGold:og,coin:coin,originalCoin:oc,maxNum:mx,bought:Number(rec[String(ty)]||0)});
+  }
+  return {items:items, isFirst:!!msg.isFirst, dailyBuyRecord:rec, gifts:msg.gifts||[], curItemList:D.curItemList||[]};
+} catch(e){ return {err:String(e)}; } }"""
+
+
+async def _misc_vis(page):
+    """专用可见树扫描（递归子文本，不按宽度过滤按钮；用于 tips/商城/宝库等按钮定位）。"""
+    try:
+        return await page.evaluate(JS_MISC_VIS)
+    except Exception:
+        return {"texts": [], "btns": [], "skins": []}
+
+
+async def _close_to_main(page, log=print, max_loops=8):
+    """关闭 tips/商城等面板回到主界面（只点关闭按钮，不盲点内容区；含未注册面板的 ItemTips）。"""
+    ignored = {"X5_KeepOnlineRewardEffectPanel", "X5_SmallChat", "X5_MainTop", "X5_MainBottom",
+               "X5_GameMenu", "X5_TransJobTopPanel", "X5_FirstPayTopPanel"}
+    close_skins = ("x5_comp/btn_close1.png", "x5_comp/btn_close3.png",
+                   "x5_comp/btn_close4.png", "x5_comp/btn_page_back1.png")
+    priority = {"x5_comp/btn_close4.png": 0, "x5_comp/btn_close3.png": 1,
+                "x5_comp/btn_close1.png": 2, "x5_comp/btn_page_back1.png": 3}
+    for _ in range(max_loops):
+        ps = await _panels(page)
+        extra = [p for p in ps if p not in ignored]
+        mv = await _misc_vis(page)
+        cbs = [b for b in (mv.get("btns") or [])
+               if (b.get("sk") or "") in close_skins and b.get("c")]
+        if not extra and not cbs:
+            return True
+        if cbs:
+            cbs.sort(key=lambda b: priority.get(b.get("sk"), 9))
+            b = cbs[0]
+            await page.mouse.click(b["c"][0], b["c"][1])
+            log(f"[close_to_main] click {b.get('sk')} @{b.get('c')} panels={ps}")
+            await page.wait_for_timeout(750)
+            continue
+        await _close_all(page, log)
+        await page.wait_for_timeout(400)
+        break
+    await _close_all(page, log)
+    await page.wait_for_timeout(400)
+    ps = await _panels(page)
+    return not [p for p in ps if p not in ignored]
+
+
+async def honor_exchange_once(page, ts, out_dir, log=print, dry_run=False):
+    """荣誉兑换（商城→积分商店）：读荣誉价→免费兑换 1 次→校验荣誉积分/背包/资源。"""
+    step = "honor_exchange"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    before = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "before_core.json", before)
+    pl0 = before.get("player") or {}
+    bal0 = int(pl0.get("integral") or 0)
+    result["before"] = {"player": pl0, "bagItemSum": (before.get("bag") or {}).get("itemSum")}
+    try:
+        await page.evaluate("() => { try { com.game.mall.control.MallControl.ins.openFromTabIndex(0); } catch(e){} }")
+    except Exception:
+        pass
+    ok, dt, ps = await _wait_panel(page, "X5_MallBox", 8.0, log)
+    log(f"[honor] X5_MallBox open={ok} dt={dt}s panels={ps}")
+    if not ok:
+        result.update(status="no_entry", reason="未能打开 X5_MallBox（商城/积分商店入口）")
+        return result
+    await page.wait_for_timeout(1200)
+    await page.mouse.click(177, 464)  # tagLayer/integral（积分商店=荣誉兑换）
+    await page.wait_for_timeout(1800)
+    vis = await _vis(page)
+    _write_json(out_dir, "integral_vis.json", vis)
+    await _shot(page, out_dir, "integral.png")
+    texts = _texts(vis)
+    result["tab_texts"] = [t for t in texts if any(k in t for k in ("荣誉", "斗魂场", "积分"))][:12]
+    if not any("斗魂场可获得大量荣誉奖励" in t or "荣誉兑换" in t or "荣誉" in t for t in texts):
+        result.update(status="no_tab", reason="点击积分商店页签(177,464)后未读到荣誉/积分商店文案")
+        await _close_to_main(page, log)
+        return result
+    cards = await page.evaluate(JS_HONOR_CARDS)
+    _write_json(out_dir, "cards.json", cards)
+    card_items = cards.get("items") or []
+    result["cards_count"] = len(card_items)
+    chosen = pick_honor_exchange_item(card_items, bal0)
+    result["chosen"] = chosen
+    if not chosen or not chosen.get("c"):
+        result.update(ok=True, status="skipped_no_item",
+                      reason=f"荣誉积分 {bal0} 下未找到可兑换项（cards={len(card_items)}）")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    log(f"[honor] choose {chosen.get('name')} price={chosen.get('price')}荣誉 @{chosen.get('c')} balance={bal0}")
+    await page.mouse.click(chosen["c"][0], chosen["c"][1])
+    await page.wait_for_timeout(1500)
+    vis_tip = await _misc_vis(page)
+    _write_json(out_dir, "tip_vis.json", vis_tip)
+    await _shot(page, out_dir, "tip.png")
+    tip_texts = [x.get("t") for x in (vis_tip.get("texts") or [])]
+    tip_skins = [x.get("sk") for x in (vis_tip.get("skins") or [])]
+    tip_gate = evaluate_honor_tip(tip_texts, tip_skins, chosen["name"], chosen["price"], bal0)
+    result["tip"] = {"texts": tip_texts[:40], "skins": [s for s in tip_skins if any(k in s for k in ("score", "diamond", "gold"))][:10], "gate": tip_gate}
+    if not tip_gate.get("ok"):
+        result.update(ok=False, status="blocked_tip", reason=tip_gate.get("reason", "tips 校验未通过"))
+        log(f"[honor] tip gate failed: {tip_gate}")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    buy_btn = None
+    for b in (vis_tip.get("btns") or []):
+        stxt = re.sub(r"\s+", "", str(b.get("t") or ""))
+        if "购买" in stxt and not any(w in stxt for w in ("取消", "钻石", "充值", "付费", "元")):
+            if not buy_btn or "gamebutton_blue" in str(b.get("sk") or ""):
+                buy_btn = b
+    result["buy_button"] = buy_btn
+    if not buy_btn or not buy_btn.get("c"):
+        result.update(ok=False, status="no_buy_button",
+                      reason=f"tips 未找到安全购买按钮: {[b.get('t') for b in (vis_tip.get('btns') or [])][:10]}")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=(f"dry_run 只读：荣誉兑换 {chosen['name']} 价格 {chosen['price']}荣誉"
+                              f"（icon_main_score），余额 {bal0}，购买按钮@{buy_btn['c']}，未点击"))
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    log(f"[honor] CLICK 购买 @{buy_btn['c']} item={chosen['name']} cost={chosen['price']}荣誉")
+    await page.mouse.click(buy_btn["c"][0], buy_btn["c"][1])
+    await page.wait_for_timeout(1800)
+    vis_after = await _misc_vis(page)
+    _write_json(out_dir, "after_vis.json", vis_after)
+    await _shot(page, out_dir, "after_buy.png")
+    after_texts = [x.get("t") for x in (vis_after.get("texts") or [])]
+    after = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "after_core.json", after)
+    sm = summarize_honor_exchange_result(before, after, chosen["price"], chosen["name"])
+    hints = [t for t in after_texts if any(k in t for k in ("消耗", "成功", "荣誉", "上限", "不足", "失败", "售罄"))][:10]
+    result.update({
+        "after_player": after.get("player"), "hint_texts": hints,
+        "summary": sm, "resource_delta": {"integral": sm.get("integral_delta"),
+                                          "gold": sm.get("gold_delta"), "coin": sm.get("coin_delta"),
+                                          "bing": sm.get("bing_delta"), "jin": sm.get("jin_delta")},
+        "bag_delta": sm.get("bag_delta"),
+    })
+    if sm.get("status") == "verify_failed" and sm.get("integral_delta") == 0 and not sm.get("item_gain") \
+            and any(k in "".join(hints) for k in ("上限", "售罄", "不足", "失败")):
+        result.update(ok=True, status="skipped_limit",
+                      reason=f"购买未成功（{';'.join(hints[:3])}），未消耗荣誉积分与钻石；{sm.get('reason')}")
+    else:
+        result.update(ok=sm.get("ok"), status=sm.get("status"), reason=sm.get("reason"))
+    await _close_to_main(page, log)
+    _write_json(out_dir, "result.json", result)
+    return result
+
+
+async def allowance_subsidy_once(page, ts, out_dir, log=print, dry_run=False):
+    """魂师补贴（周卡/月卡）：读状态与按钮，免费可领时领取 1 次；未激活付费入口仅记录 gated。"""
+    step = "allowance_subsidy"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    before = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "before_core.json", before)
+    res0 = before.get("player") or {}
+    result["before"] = {"player": res0}
+    ps = await _panels(page)
+    if "X5_AllowancePanel" not in ps:
+        try:
+            await page.evaluate("() => { try { com.game.monthCard.control.AllowanceControl.ins.open(); } catch(e){} }")
+        except Exception:
+            pass
+        ok, dt, ps = await _wait_panel(page, "X5_AllowancePanel", 8.0, log)
+        log(f"[allowance] X5_AllowancePanel open={ok} dt={dt}s panels={ps}")
+        if not ok:
+            result.update(status="no_entry", reason="未能打开 X5_AllowancePanel（魂师补贴）")
+            return result
+    await page.wait_for_timeout(1200)
+    st = await page.evaluate(JS_ALLOWANCE_STATE)
+    _write_json(out_dir, "state.json", st)
+    if st.get("err"):
+        result.update(status="state_error", reason=f"魂师补贴状态读取失败: {st.get('err')}")
+        return result
+    gate = evaluate_allowance_state(st.get("cardInfo"), st.get("stateWeek"), st.get("stateMonth"))
+    vis = await _misc_vis(page)
+    _write_json(out_dir, "vis.json", vis)
+    await _shot(page, out_dir, "allowance.png")
+    skins = [x.get("sk") for x in (vis.get("skins") or []) if "allowance" in str(x.get("sk") or "")]
+    texts = [x.get("t") for x in (vis.get("texts") or [])]
+    result.update({
+        "state": st, "gate": gate,
+        "raw_buttons": [{"t": b.get("t"), "nm": b.get("nm"), "sk": b.get("sk"), "c": b.get("c")} for b in (vis.get("btns") or [])][:20],
+        "button_skins": skins[:20],
+        "panel_texts": [t for t in texts if any(k in t for k in ("魂师补贴", "周卡", "月卡", "元", "领取", "购买"))][:20],
+    })
+    log(f"[allowance] state week={st.get('stateWeek')}/month={st.get('stateMonth')} card={st.get('cardInfo')} "
+        f"skins={skins[:8]} gate={gate.get('status')}")
+    if gate.get("status") == "gated_paid" and any("45_tips" in s for s in skins) and any("18_tips" in s for s in skins):
+        result["buy_button_labels"] = ["45元购买(周卡 45_tips.png @(136,199))", "18元购买(月卡 18_tips.png @(137,376))"]
+    if gate.get("status") in ("gated_paid", "already_claimed", "state_error"):
+        after = await page.evaluate(JS_MISC_SNAP)
+        _write_json(out_dir, "after_core.json", after)
+        res1 = after.get("player") or {}
+        delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0) for k in ("gold", "coin", "bing", "jin", "integral", "level")}
+        ok = bool(gate.get("ok"))
+        result.update(ok=ok, status=gate.get("status"), reason=gate.get("reason"),
+                      buy_clicked=False, claim_clicked=False, resource_delta=delta)
+        if any(v for v in delta.values()):
+            result.update(ok=False, status="safety_violation", reason=f"读取魂师补贴期间资源变化: {delta}")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    # can_claim：找 btnGetWeek/btnGetMonth 领取按钮（仅按名字定位，拒绝购买/付费）
+    want = [("btnGetWeek" if x == "week" else "btnGetMonth") for x in gate.get("claimable") or []]
+    get_btn = None
+    for b in (vis.get("btns") or []):
+        nm = str(b.get("nm") or "")
+        p = str(b.get("p") or "")
+        txtn = re.sub(r"\s+", "", str(b.get("t") or ""))
+        if nm in want or (any(w in p for w in want) and "领取" in txtn):
+            if not any(w in (nm + txtn) for w in ("Buy", "购买", "钻石", "付费", "充值", "一键")):
+                get_btn = b
+                break
+    result["claim_button"] = get_btn
+    if not get_btn or not get_btn.get("c"):
+        result.update(ok=False, status="no_claim_button",
+                      reason=f"状态可领 {want} 但未定位到领取按钮（仅定位到购买按钮不点）: {[b.get('nm') for b in (vis.get('btns') or [])][:12]}")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=f"dry_run 只读：魂师补贴可领 {want}，按钮@{get_btn.get('c')}，未点击")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    log(f"[allowance] CLICK 领取 {get_btn.get('nm')} @{get_btn.get('c')}")
+    await page.mouse.click(get_btn["c"][0], get_btn["c"][1])
+    await page.wait_for_timeout(1800)
+    st1 = await page.evaluate(JS_ALLOWANCE_STATE)
+    after = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "after_state.json", st1)
+    _write_json(out_dir, "after_core.json", after)
+    vis_after = await _misc_vis(page)
+    _write_json(out_dir, "after_vis.json", vis_after)
+    await _shot(page, out_dir, "after_claim.png")
+    res1 = after.get("player") or {}
+    delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0) for k in ("gold", "coin", "bing", "jin", "integral", "level")}
+    gate1 = evaluate_allowance_state(st1.get("cardInfo"), st1.get("stateWeek"), st1.get("stateMonth"))
+    claimed_ok = True
+    if "week" in (gate.get("claimable") or []) and int(st1.get("stateWeek") or 0) != 2:
+        claimed_ok = False
+    if "month" in (gate.get("claimable") or []) and int(st1.get("stateMonth") or 0) != 2:
+        claimed_ok = False
+    safety = any(v < 0 for v in delta.values())
+    result.update({"after_state": st1, "after_gate": gate1, "resource_delta": delta,
+                   "claim_clicked": True, "buy_clicked": False,
+                   "hint_texts": [x.get("t") for x in (vis_after.get("texts") or [])
+                                  if any(k in str(x.get("t") or "") for k in ("获得", "领取", "成功"))][:10]})
+    if safety:
+        result.update(ok=False, status="safety_violation", reason=f"魂师补贴领取后资源减少: {delta}")
+    elif claimed_ok:
+        result.update(ok=True, status="executed", claim_note=(f"魂师补贴免费领取 1 次：{gate.get('claimable')} → 状态2，"
+                                                               f"资源Δ={delta}；未点购买/付费"))
+        result["reason"] = result["claim_note"]
+    else:
+        result.update(ok=False, status="verify_failed",
+                      reason=f"领取后状态未变为2: week={st1.get('stateWeek')}/month={st1.get('stateMonth')}")
+    await _close_to_main(page, log)
+    _write_json(out_dir, "result.json", result)
+    return result
+
+
+async def daily_gift_readonly_once(page, ts, out_dir, log=print, dry_run=True):
+    """每日礼包：读价格/币种；仅购买制（钻石/魂币）→ 标记 gated 不点击、记录原因。"""
+    step = "daily_gift"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "",
+              "dry_run": bool(dry_run), "read_only": True, "gated": True}
+    before = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "before_core.json", before)
+    res0 = before.get("player") or {}
+    result["before"] = {"player": res0}
+    ps = await _panels(page)
+    if "X5_DailyGiftPanel" not in ps:
+        try:
+            await page.evaluate("() => { try { com.game.dailyGift.DailyGiftControl.ins.openPanel(); } catch(e){} }")
+        except Exception:
+            pass
+        ok, dt, ps = await _wait_panel(page, "X5_DailyGiftPanel", 8.0, log)
+        log(f"[dailygift] X5_DailyGiftPanel open={ok} dt={dt}s panels={ps}")
+        if not ok:
+            result.update(status="no_entry", reason="未能打开 X5_DailyGiftPanel（每日礼包）")
+            return result
+    await page.wait_for_timeout(1200)
+    st = await page.evaluate(JS_DAILYGIFT_STATE)
+    _write_json(out_dir, "state.json", st)
+    if st.get("err"):
+        result.update(status="state_error", reason=f"每日礼包配置读取失败: {st.get('err')}")
+        await _close_to_main(page, log)
+        return result
+    gate = evaluate_daily_gift(st.get("items"))
+    vis = await _misc_vis(page)
+    _write_json(out_dir, "vis.json", vis)
+    await _shot(page, out_dir, "dailygift.png")
+    texts = [x.get("t") for x in (vis.get("texts") or [])]
+    price_skins = [x.get("sk") for x in (vis.get("skins") or [])
+                   if any(k in str(x.get("sk") or "") for k in ("dailyGift", "few_main_diamond", "few_main_gold"))]
+    result.update({
+        "state": st, "gate": gate,
+        "price_lines": [f"{x.get('name')}:{x.get('price_text')}" for x in gate.get("items") or []],
+        "diamond_items": [{"name": x.get("name"), "price": x.get("price"), "original": x.get("originalGold")}
+                          for x in gate.get("diamond_items") or []],
+        "coin_items": [{"name": x.get("name"), "price": x.get("price"), "original": x.get("originalCoin")}
+                       for x in gate.get("coin_items") or []],
+        "panel_texts": [t for t in texts if any(k in t for k in ("原价", "每日", "刷新", "钻石", "万", "购买"))][:30],
+        "price_skins": price_skins[:12],
+        "buy_clicked": False,
+    })
+    after = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "after_core.json", after)
+    res1 = after.get("player") or {}
+    delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0) for k in ("gold", "coin", "bing", "jin", "integral", "level")}
+    result["resource_delta"] = delta
+    if any(v for v in delta.values()):
+        result.update(ok=False, status="safety_violation", reason=f"读取每日礼包期间资源变化: {delta}")
+    elif not gate.get("ok"):
+        result.update(ok=False, status=gate.get("status", "state_error"), reason=gate.get("reason"))
+    elif gate.get("gated"):
+        result.update(ok=True, status="gated", gated=True,
+                      reason=gate.get("reason"))
+    elif gate.get("free"):
+        result.update(ok=True, status="skipped_free_unverified",
+                      reason=(gate.get("reason") or "存在免费礼包") + "；领取按钮未校准，不盲点，资源Δ0")
+    else:
+        result.update(ok=True, status="read_only", reason=gate.get("reason") or "只读")
+    log(f"[dailygift] status={result.get('status')} items={len(gate.get('items') or [])} "
+        f"diamond={len(gate.get('diamond_items') or [])} coin={len(gate.get('coin_items') or [])} delta={delta}")
+    log(f"[dailygift] reason={result.get('reason')}")
+    await _close_to_main(page, log)
+    _write_json(out_dir, "result.json", result)
+    return result
+
+
+async def alliance_treasury_box_once(page, ts, out_dir, log=print, dry_run=False):
+    """宗门宝箱（更多→宗门→宗门宝库→宗门宝箱）：读可领状态→免费领取 1 个宝箱→校验。"""
+    step = "alliance_treasury_box"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    before = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "before_core.json", before)
+    res0 = before.get("player") or {}
+    result["before"] = {"player": res0}
+    # 更多 → 宗门
+    base_ok = False
+    for attempt in range(2):
+        await page.mouse.click(197, 500)
+        await page.wait_for_timeout(1400)
+        await page.mouse.click(133, 296)
+        await page.wait_for_timeout(1700)
+        base_ok, dt, ps = await _wait_panel(page, "X5_AllianceBaseInfoView", 6.0, log)
+        log(f"[treasury] attempt{attempt} 更多→宗门 X5_AllianceBaseInfoView open={base_ok} dt={dt}s panels={ps}")
+        if base_ok:
+            break
+        await _close_to_main(page, log)
+        await page.wait_for_timeout(500)
+    if not base_ok:
+        result.update(status="no_entry", reason="更多→宗门(133,296) 未打开 X5_AllianceBaseInfoView")
+        _write_json(out_dir, "result.json", result)
+        return result
+    await page.wait_for_timeout(1000)
+    await page.mouse.click(234, 255)  # 宗门宝库
+    await page.wait_for_timeout(1600)
+    tr_ok, dt2, ps2 = await _wait_panel(page, "X5_AllianceTreasuryView", 7.0, log)
+    log(f"[treasury] 宗门宝库 X5_AllianceTreasuryView open={tr_ok} dt={dt2}s panels={ps2}")
+    if not tr_ok:
+        result.update(status="no_treasury", reason="点击宗门宝库(234,255)未打开 X5_AllianceTreasuryView")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    await page.wait_for_timeout(1200)
+    vis = await _misc_vis(page)
+    texts = [x.get("t") for x in (vis.get("texts") or [])]
+    if not (any("宗门宝箱" in t for t in texts) and any("宝箱数量" in t for t in texts)):
+        await page.mouse.click(81, 372)  # 宗门宝箱 tab
+        await page.wait_for_timeout(1400)
+        vis = await _misc_vis(page)
+        texts = [x.get("t") for x in (vis.get("texts") or [])]
+    _write_json(out_dir, "treasury_vis.json", vis)
+    await _shot(page, out_dir, "treasury.png")
+    result["panel_texts"] = [t for t in texts if any(k in t for k in ("宗门宝箱", "宝箱数量", "一键", "领取", "倒计时", "/300"))][:15]
+    result["onekey_present_not_clicked"] = any("一键领取" in t for t in texts)
+    if not any("宗门宝箱" in t for t in texts) or not any("宝箱数量" in t for t in texts):
+        result.update(status="not_box_tab", reason="未定位到宗门宝箱页签（缺「宗门宝箱/宝箱数量」文案）")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    state_before = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "before_treasury.json", state_before)
+    tr0 = state_before.get("treasury") or {}
+    gate = evaluate_treasury_claim(tr0)
+    result["gate"] = gate
+    result["treasury_before"] = {"canGetNum": tr0.get("canGetNum"), "count": tr0.get("count")}
+    log(f"[treasury] canGet={tr0.get('canGetNum')} count={tr0.get('count')} gate={gate.get('status')} "
+        f"target={json.dumps(gate.get('target'), ensure_ascii=False)[:240]}")
+    if not gate.get("ok"):
+        after = await page.evaluate(JS_MISC_SNAP)
+        _write_json(out_dir, "after_treasury.json", after)
+        result.update(ok=True, status="skipped_no_claimable", reason=gate.get("reason"))
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    target = gate["target"]
+    result["target"] = target
+    tr_items = tr0.get("items") or []
+    target_index = next((i for i, x in enumerate(tr_items) if str(x.get("key")) == str(target.get("key"))), 0)
+    # 定位领取按钮（限定宝库 itemN 行内 gamebutton_blue，排除一键领取）
+    claim_btn = None
+    for b in (vis.get("btns") or []):
+        p = str(b.get("p") or "")
+        ttxt = str(b.get("t") or "")
+        txtn = re.sub(r"\s+", "", ttxt)
+        if txtn and set(txtn) <= {"领", "取"} and "一键" not in ttxt \
+                and "AllianceTreasuryView" in p and f"item{target_index}" in p \
+                and str(b.get("sk") or "") == "x5_comp/gamebutton_blue.png":
+            claim_btn = b
+            break
+    if not claim_btn:
+        for b in (vis.get("btns") or []):
+            p = str(b.get("p") or "")
+            ttxt = str(b.get("t") or "")
+            txtn = re.sub(r"\s+", "", ttxt)
+            if txtn and set(txtn) <= {"领", "取"} and "一键" not in ttxt \
+                    and "AllianceTreasuryView" in p and "item" in p \
+                    and str(b.get("sk") or "") == "x5_comp/gamebutton_blue.png":
+                claim_btn = b
+                break
+    result["claim_button"] = claim_btn
+    if not claim_btn or not claim_btn.get("c"):
+        result.update(ok=False, status="no_claim_button",
+                      reason=f"未定位到宝箱领取按钮（item{target_index}）；拒绝点击一键领取/其他按钮")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=(f"dry_run 只读：宗门宝箱 {target.get('boxName')}(key={target.get('key')}) 状态1，"
+                              f"可领数 {tr0.get('canGetNum')}，领取按钮@{claim_btn['c']}，未点击"))
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    log(f"[treasury] CLICK 领取 @{claim_btn['c']} box={target.get('boxName')} key={target.get('key')}")
+    await page.mouse.click(claim_btn["c"][0], claim_btn["c"][1])
+    await page.wait_for_timeout(1800)
+    vis_after = await _misc_vis(page)
+    _write_json(out_dir, "after_vis.json", vis_after)
+    await _shot(page, out_dir, "after_claim.png")
+    after_texts = [x.get("t") for x in (vis_after.get("texts") or [])]
+    after = await page.evaluate(JS_MISC_SNAP)
+    _write_json(out_dir, "after_treasury.json", after)
+    tr1 = after.get("treasury") or {}
+    sm = summarize_treasury_claim_result(state_before, after, target_key=None)
+    hints = [t for t in after_texts if any(k in t for k in ("领取成功", "获得", "已领取")) or (target.get("boxName") and target["boxName"] in t)][:10]
+    result.update({
+        "treasury_after": {"canGetNum": tr1.get("canGetNum"), "count": tr1.get("count")},
+        "hint_texts": hints, "summary": sm,
+        "resource_delta": {"gold": sm.get("gold_delta"), "coin": sm.get("coin_delta"),
+                           "integral": sm.get("integral_delta"), "bing": sm.get("bing_delta"),
+                           "jin": sm.get("jin_delta")},
+        "reward": sm.get("reward"),
+        "onekey_present_not_clicked": True,
+    })
+    result.update(ok=sm.get("ok"), status=sm.get("status"), reason=sm.get("reason"))
+    await _close_to_main(page, log)
+    _write_json(out_dir, "result.json", result)
+    return result
+
+
 # ────────────────────────── 离线自检 ──────────────────────────
 
 def self_test():
@@ -3604,4 +4575,84 @@ def self_test():
         details.append("PASS summarize_divpvp_state 只读状态（不参战/不买复活/资源Δ0）")
     else:
         ok = False; details.append(f"FAIL summarize_divpvp_state 异常: {dv}")
+
+    # 24) 荣誉兑换：门禁拒绝钻石/余额不足/限购满；选最便宜项；结算校验积分-50/背包+1/资源Δ0，钻石减少判 safety_violation
+    hg1 = evaluate_honor_exchange(50, "50荣誉", 251665)
+    hg2 = evaluate_honor_exchange(10, "10钻石", 251665)
+    hg3 = evaluate_honor_exchange(50, "50荣誉", 20)
+    hg4 = evaluate_honor_exchange(500, "500荣誉", 251665, "本日限购1次(1/1)")
+    hchosen = pick_honor_exchange_item([
+        {"idx": 0, "texts": ["道具名称七个字", "500", "500", "月影魅舞", "月影魅舞", "本日限购1次(0/1)"], "c": [58, 129]},
+        {"idx": 7, "texts": ["道具名称七个字", "50", "50", "易魂魔石", "易魂魔石"], "c": [137, 311]},
+    ], 251665)
+    htip_bad = evaluate_honor_tip(["购 买", "易魂魔石", "价格：", "50钻石", "易魂魔石"], ["x5_comp/icon_main_diamond.png"], "易魂魔石", 50, 251665)
+    hbefore = {"player": {"integral": 251665, "gold": 25864, "coin": 3038641812, "bing": 0, "jin": 0},
+               "bag": {"counts": {"8000100": 3}, "names": {"8000100": "易魂魔石"}}}
+    hafter = {"player": {"integral": 251615, "gold": 25864, "coin": 3038641812, "bing": 0, "jin": 0},
+              "bag": {"counts": {"8000100": 4}, "names": {"8000100": "易魂魔石"}}}
+    hsm = summarize_honor_exchange_result(hbefore, hafter, 50, "易魂魔石")
+    hbad = summarize_honor_exchange_result(hbefore, dict(hafter, player=dict(hafter["player"], gold=25764, integral=251615)), 50, "易魂魔石")
+    if (hg1["ok"] and hg1["free"] and (not hg2["ok"]) and hg2["status"] == "blocked_cost"
+            and (not hg3["ok"]) and hg3["status"] == "insufficient"
+            and (not hg4["ok"]) and hg4["status"] == "limit_reached"
+            and hchosen and hchosen["name"] == "易魂魔石" and hchosen["price"] == 50
+            and (not htip_bad["ok"]) and hsm["ok"] and hsm["status"] == "executed"
+            and hsm["integral_delta"] == -50 and hsm["item_gain"] == 1
+            and (not hbad["ok"]) and hbad["status"] == "safety_violation"):
+        details.append("PASS 荣誉兑换：荣誉价放行/拒钻石与余额不足/限购满/选最便宜50荣誉易魂魔石/结算校验与钻石减少safety_violation")
+    else:
+        ok = False; details.append(f"FAIL 荣誉兑换逻辑异常: hg1={hg1} hg2={hg2} hchosen={hchosen} tip_bad={htip_bad} hsm={hsm} hbad={hbad}")
+
+    # 25) 魂师补贴：未激活(0/0)→gated_paid 不点购买；可领(1/0)→can_claim；已领(2/2)→already_claimed
+    ag1 = evaluate_allowance_state({"weekCardReward": 0, "weekCardDay": 0, "monthCardReward": 0, "monthCardDay": 0}, 0, 0)
+    ag2 = evaluate_allowance_state({"weekCardReward": 1, "weekCardDay": 1, "monthCardReward": 0, "monthCardDay": 0}, 1, 0)
+    ag3 = evaluate_allowance_state({"weekCardReward": 0, "weekCardDay": 7, "monthCardReward": 0, "monthCardDay": 7}, 2, 2)
+    if (ag1["ok"] and (not ag1["free"]) and ag1["status"] == "gated_paid" and ag1["buy_blocked"]
+            and "45元购买" in ag1["reason"] and "18元购买" in ag1["reason"]
+            and ag2["ok"] and ag2["free"] and ag2["status"] == "can_claim" and ag2["claimable"] == ["week"]
+            and ag3["ok"] and (not ag3["free"]) and ag3["status"] == "already_claimed"):
+        details.append("PASS 魂师补贴：未激活0/0→gated_paid(45元/18元购买不点)/可领1→can_claim/已领2/2→already_claimed")
+    else:
+        ok = False; details.append(f"FAIL 魂师补贴状态逻辑异常: {ag1} / {ag2} / {ag3}")
+
+    # 26) 每日礼包：钻石(gold)/魂币(coin)价格识别；购买制→gated 不买；reason 列价格与原因
+    dg_items = [
+        {"id": 174, "name": "贵族兽魂礼包", "type": 65, "gold": 60, "originalGold": 140, "coin": 0, "originalCoin": 0, "maxNum": 4},
+        {"id": 138, "name": "暗器百解礼包", "type": 51, "gold": 298, "originalGold": 680, "coin": 0, "originalCoin": 0, "maxNum": 1},
+        {"id": 300, "name": "坐骑升级礼包Ⅰ", "type": 80, "gold": 0, "originalGold": 0, "coin": 600000, "originalCoin": 3600000, "maxNum": 3},
+    ]
+    dg = evaluate_daily_gift(dg_items)
+    dg_free = evaluate_daily_gift([{"id": 1, "name": "免费礼包", "type": 1, "gold": 0, "originalGold": 0, "coin": 0, "originalCoin": 0}])
+    if (dg["ok"] and dg["gated"] and (not dg["free"]) and dg["status"] == "gated"
+            and len(dg["diamond_items"]) == 2 and len(dg["coin_items"]) == 1
+            and "钻石价" in dg["reason"] and "60" in dg["reason"] and "298" in dg["reason"]
+            and dg_free["ok"] and dg_free["free"] and dg_free["status"] == "can_claim_free"):
+        details.append("PASS 每日礼包：钻石价2项+魂币价1项→gated 不买并记录价格原因；免费礼包识别 can_claim_free")
+    else:
+        ok = False; details.append(f"FAIL 每日礼包判定异常: {dg} / {dg_free}")
+
+    # 27) 宗门宝箱：选首个 status=1；领取校验 status 1→2/可领数-1/魂币+4000/资源无扣减；资源减少 safety_violation
+    tstate = {"canGetNum": 258, "items": [
+        {"key": "71", "status": 1, "itemModelId": 113311, "boxName": "首领·嗜血狼盗宝箱", "item": {"itemModeId": 113311, "num": 1}},
+        {"key": "72", "status": 1, "itemModelId": 113326, "boxName": "首领·曼陀罗蛇宝箱", "item": {"itemModeId": 113326, "num": 1}},
+    ]}
+    tg = evaluate_treasury_claim(tstate)
+    tb = {"player": {"gold": 25864, "coin": 3038641812, "integral": 251615, "bing": 0, "jin": 0},
+          "treasury": tstate, "bag": {"counts": {}, "names": {}}}
+    ta = {"player": {"gold": 25864, "coin": 3038645812, "integral": 251615, "bing": 0, "jin": 0},
+          "treasury": {"canGetNum": 257, "items": [
+              {"key": "71", "status": 2, "itemModelId": 113311, "boxName": "首领·嗜血狼盗宝箱", "item": {"itemModeId": 2, "num": 4000}},
+              {"key": "72", "status": 1, "itemModelId": 113326, "boxName": "首领·曼陀罗蛇宝箱", "item": {"itemModeId": 113326, "num": 1}},
+          ]}, "bag": {"counts": {}, "names": {}}}
+    tsm = summarize_treasury_claim_result(tb, ta, target_key="71")
+    tsm2 = summarize_treasury_claim_result(tb, ta, target_key=None)
+    tbad = summarize_treasury_claim_result(tb, dict(ta, player=dict(ta["player"], gold=25854)), target_key="71")
+    if (tg["ok"] and tg["free"] and tg["target"]["key"] == "71"
+            and tsm["ok"] and tsm["status"] == "executed"
+            and tsm2["ok"] and tsm2["target_key"] == "71"
+            and tsm["coin_delta"] == 4000 and tsm["can_get_after"] == 257
+            and (not tbad["ok"]) and tbad["status"] == "safety_violation"):
+        details.append("PASS 宗门宝箱：选首个status=1/领取校验status1→2+可领数-1+魂币+4000/资源减少safety_violation")
+    else:
+        ok = False; details.append(f"FAIL 宗门宝箱逻辑异常: tg={tg} tsm={tsm} tbad={tbad}")
     return ok, details

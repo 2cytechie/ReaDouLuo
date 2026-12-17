@@ -52,6 +52,10 @@ DEFAULT_SEQUENCE = [
     "soultrial",
     "kfboss",
     "divpvp",
+    "honor_exchange",
+    "allowance_subsidy",
+    "daily_gift",
+    "alliance_treasury_box",
     "resource_recover",
 ]
 
@@ -383,6 +387,59 @@ STEP_DEFS = {
             "只读 DivinityPvpControl._model：checkInGame/curTotalState/curCityInfo/selfInfo/extraInfo/城市与玩家计数",
             "记录 self(cityId/status/countryId)、extra(reliveTimes/todayBuyTimes/weekFreeUsed)、usePoolTimes/useOutOfBattleTimes/useTeleportTimes",
             "不点击任何入口/参战/移动/复活/购买按钮，不发送协议；资源Δ0，fought=False、bought_relive=False、revive_blocked=True",
+        ],
+    },
+    "honor_exchange": {
+        "label": "荣誉兑换（商城→积分商店）→ 读荣誉价 → 免费兑换 1 次并校验（不碰钻石/付费）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "MallControl.openFromTabIndex(0) 打开 X5_MallBox → 点积分商店页签(177,464)，读「斗魂场可获得大量荣誉奖励」与卡片价格",
+            "pick_honor_exchange_item 选最便宜且限购未满/余额足够的项（荣誉积分 playerIntegral 支付，非钻石/元/付费）",
+            "点商品卡 → tips 校验：价格文案「{price}荣誉」、图标 x5_comp/icon_main_score.png、购买按钮可见且无钻石/RMB/取消",
+            "仅点购买 1 次；校验荣誉积分 -price、背包目标道具 +1、钻石(gold)/魂币/珈蓝冰/虚空琉金 Δ0；钻石减少判 safety_violation",
+        ],
+    },
+    "allowance_subsidy": {
+        "label": "魂师补贴（周卡/月卡）→ 读状态与按钮 → 免费可领时领取 1 次；未激活付费入口仅记录 gated",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "AllowanceControl.open() → X5_AllowancePanel；读 AllowanceModel.cardInfo 与 getState(1/2)（0 未购/1 可领/2 已领）",
+            "evaluate_allowance_state：0/0 仅显示「45元购买」「18元购买」(45_tips/18_tips.png) 付费入口 → gated_paid，不点击",
+            "状态=1 时仅按 btnGetWeek/btnGetMonth 定位领取键并点 1 次（拒绝购买/钻石/付费/充值）；校验状态→2 且资源不减",
+            "状态=2 记 already_claimed；全程记录按钮皮肤与文本，不动购买/付费",
+        ],
+    },
+    "daily_gift": {
+        "label": "每日礼包 → 读价格（钻石/魂币）→ 仅购买制则标记 gated 不买并记录原因（只读）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "read_only": True,
+        "validation_points": [
+            "DailyGiftControl.openPanel() → X5_DailyGiftPanel；读 DailyGiftManager._msg/curItemList 与 DailyGiftsCfgObj 价格字段",
+            "evaluate_daily_gift：gold 字段=钻石(icon few_main_diamond)，coin 字段=魂币(icon few_main_gold)；逐项列出价格与原价",
+            "全部为购买制（无免费领取入口/无领取按钮）→ status=gated，记录钻石价/魂币价与不购买原因",
+            "不点击任何购买按钮、不发购买协议；前后资源(gold/coin/bing/jin/荣誉积分/等级) Δ0，若变化判 safety_violation",
+        ],
+    },
+    "alliance_treasury_box": {
+        "label": "宗门宝箱（更多→宗门→宗门宝库→宗门宝箱）→ 读状态/可领数 → 免费领取 1 个宝箱并校验",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "主界面更多(197,500) → 宗门(133,296) → X5_AllianceBaseInfoView → 宗门宝库(234,255) → X5_AllianceTreasuryView",
+            "校验「宗门宝箱」「宝箱数量」页签文案；读 AllianceMallModel.allianceTreasuryInfo（key/status/itemInfo/itemModelId/endTime）与 getTreasuryCanGetNum",
+            "evaluate_treasury_claim 选首个 status==1 宝箱；仅点该行 itemN 内 gamebutton_blue「领取」1 次（绝不点一键领取）",
+            "校验 status 1→2、可领取数 -1、奖励入账（魂币/道具按 itemModeId 核对）、钻石(gold)/魂币/荣誉积分等无扣减；资源减少判 safety_violation",
         ],
     },
     "resource_recover": {
@@ -1085,6 +1142,30 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["divpvp"] = step_divpvp
 
+    async def step_honor_exchange(sid):
+        from . import growth
+        return await _run_growth(sid, growth.honor_exchange_once)
+
+    executors["honor_exchange"] = step_honor_exchange
+
+    async def step_allowance_subsidy(sid):
+        from . import growth
+        return await _run_growth(sid, growth.allowance_subsidy_once)
+
+    executors["allowance_subsidy"] = step_allowance_subsidy
+
+    async def step_daily_gift(sid):
+        from . import growth
+        return await _run_growth(sid, growth.daily_gift_readonly_once)
+
+    executors["daily_gift"] = step_daily_gift
+
+    async def step_alliance_treasury_box(sid):
+        from . import growth
+        return await _run_growth(sid, growth.alliance_treasury_box_once)
+
+    executors["alliance_treasury_box"] = step_alliance_treasury_box
+
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
         d = Path(out_dir) / sid
@@ -1251,7 +1332,9 @@ def self_test():
                 "artifact_enhance", "affinity_up", "talent_learn",
                 "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard",
                 "soul_road_battle", "world_boss_challenge", "tangmen_readonly",
-                "soulpray", "soultrial", "kfboss", "divpvp", "resource_recover"]
+                "soulpray", "soultrial", "kfboss", "divpvp",
+                "honor_exchange", "allowance_subsidy", "daily_gift", "alliance_treasury_box",
+                "resource_recover"]
     check(select_steps() == expected, "默认步骤顺序与要求一致")
     check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
           "ring_enhance 已实机验证并接入默认序列")
@@ -1263,10 +1346,11 @@ def self_test():
                   "artifact_enhance", "affinity_up", "talent_learn",
                   "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard",
                   "soul_road_battle", "world_boss_challenge", "tangmen_readonly",
-                  "soulpray", "soultrial", "kfboss", "divpvp"]
+                  "soulpray", "soultrial", "kfboss", "divpvp",
+                  "honor_exchange", "allowance_subsidy", "daily_gift", "alliance_treasury_box"]
     check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
               for s in new_growth),
-          "装备/养成链与 JS 任务 17 步已注册并接入默认序列（带前置校验）")
+          "装备/养成链与 JS 任务 21 步已注册并接入默认序列（带前置校验）")
     check(STEP_DEFS["soul_road_normal"].get("read_only") and STEP_DEFS["soul_road_hard"].get("read_only"),
           "斗罗之路普通/困难标记为只读（不发起战斗）")
     check(not STEP_DEFS["soul_road_battle"].get("read_only") and STEP_DEFS["tangmen_readonly"].get("read_only"),
@@ -1279,6 +1363,13 @@ def self_test():
     check(STEP_DEFS["divpvp"].get("read_only") and STEP_DEFS["divpvp"]["in_default_sequence"]
           and not STEP_DEFS["soulpray"].get("read_only"),
           "神界PVP 仅只读接入；神魂祈愿非只读（执行 1 次免费祈愿）")
+    check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
+              for s in ("honor_exchange", "allowance_subsidy", "daily_gift", "alliance_treasury_box")),
+          "荣誉兑换/魂师补贴/每日礼包/宗门宝箱 4 步已实机验证并接入默认序列")
+    check(STEP_DEFS["daily_gift"].get("read_only") and not STEP_DEFS["honor_exchange"].get("read_only")
+          and not STEP_DEFS["alliance_treasury_box"].get("read_only")
+          and not STEP_DEFS["allowance_subsidy"].get("read_only"),
+          "每日礼包只读（gated 不买）；荣誉兑换/宗门宝箱/魂师补贴非只读（免费可领时 1 次）")
     # 2) only/skip
     check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
     check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],

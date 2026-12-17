@@ -1,0 +1,193 @@
+{
+ "items": [
+  {
+   "id": 193,
+   "name": "神禁兽魂福袋",
+   "type": 74,
+   "gold": 120,
+   "originalGold": 200,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 3,
+   "bought": 0
+  },
+  {
+   "id": 132,
+   "name": "魂石礼包",
+   "type": 49,
+   "gold": 60,
+   "originalGold": 180,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 4,
+   "bought": 0
+  },
+  {
+   "id": 167,
+   "name": "魂币礼包",
+   "type": 63,
+   "gold": 60,
+   "originalGold": 140,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 2,
+   "bought": 0
+  },
+  {
+   "id": 138,
+   "name": "暗器百解礼包",
+   "type": 51,
+   "gold": 298,
+   "originalGold": 680,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 1,
+   "bought": 0
+  },
+  {
+   "id": 139,
+   "name": "红玉礼包",
+   "type": 52,
+   "gold": 18,
+   "originalGold": 30,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 2,
+   "bought": 0
+  },
+  {
+   "id": 203,
+   "name": "威望宝箱",
+   "type": 71,
+   "gold": 68,
+   "originalGold": 110,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 3,
+   "bought": 0
+  },
+  {
+   "id": 300,
+   "name": "坐骑升级礼包Ⅰ",
+   "type": 80,
+   "gold": 0,
+   "originalGold": 0,
+   "coin": 600000,
+   "originalCoin": 3600000,
+   "maxNum": 3,
+   "bought": 0
+  },
+  {
+   "id": 141,
+   "name": "荣誉礼包",
+   "type": 53,
+   "gold": 60,
+   "originalGold": 100,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 2,
+   "bought": 0
+  },
+  {
+   "id": 174,
+   "name": "贵族兽魂礼包",
+   "type": 65,
+   "gold": 60,
+   "originalGold": 140,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 4,
+   "bought": 1
+  },
+  {
+   "id": 303,
+   "name": "坐骑升级豪礼Ⅰ",
+   "type": 81,
+   "gold": 60,
+   "originalGold": 300,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 6,
+   "bought": 0
+  },
+  {
+   "id": 242,
+   "name": "威望·纹章Ⅰ",
+   "type": 88,
+   "gold": 68,
+   "originalGold": 110,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 3,
+   "bought": 0
+  },
+  {
+   "id": 187,
+   "name": "锻造礼包",
+   "type": 70,
+   "gold": 0,
+   "originalGold": 0,
+   "coin": 3000000,
+   "originalCoin": 4500000,
+   "maxNum": 4,
+   "bought": 4
+  },
+  {
+   "id": 190,
+   "name": "万年兽魂福袋",
+   "type": 68,
+   "gold": 50,
+   "originalGold": 200,
+   "coin": 0,
+   "originalCoin": 0,
+   "maxNum": 3,
+   "bought": 0
+  }
+ ],
+ "isFirst": false,
+ "dailyBuyRecord": {
+  "49": 0,
+  "51": 0,
+  "52": 0,
+  "53": 0,
+  "63": 0,
+  "65": 1,
+  "68": 0,
+  "70": 4,
+  "71": 0,
+  "74": 0,
+  "80": 0,
+  "81": 0,
+  "88": 0
+ },
+ "gifts": [
+  193,
+  132,
+  167,
+  138,
+  139,
+  203,
+  300,
+  141,
+  174,
+  303,
+  242,
+  187,
+  190
+ ],
+ "curItemList": [
+  193,
+  132,
+  167,
+  138,
+  139,
+  203,
+  300,
+  141,
+  174,
+  303,
+  242,
+  187,
+  190
+ ]
+}

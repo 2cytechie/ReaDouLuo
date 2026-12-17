@@ -1,0 +1,323 @@
+{
+ "msg": {
+  "dailyBuyRecord": {
+   "49": 0,
+   "51": 0,
+   "52": 0,
+   "53": 0,
+   "63": 0,
+   "65": 1,
+   "68": 0,
+   "70": 4,
+   "71": 0,
+   "74": 0,
+   "80": 0,
+   "81": 0,
+   "88": 0
+  },
+  "gifts": [
+   193,
+   132,
+   167,
+   138,
+   139,
+   203,
+   300,
+   141,
+   174,
+   303,
+   242,
+   187,
+   190
+  ],
+  "isFirst": false,
+  "buf": null
+ },
+ "curItemList": [
+  193,
+  132,
+  167,
+  138,
+  139,
+  203,
+  300,
+  141,
+  174,
+  303,
+  242,
+  187,
+  190
+ ],
+ "cfgs": {
+  "132": {
+   "id": 132,
+   "_idx_name": 32923,
+   "_idx_giftsIcon": 32906,
+   "_idx_giftsWords": 32907,
+   "type": 49,
+   "index": 1,
+   "originalGold": 180,
+   "gold": 60,
+   "_idx_reward": 32908,
+   "_idx_show": 32909,
+   "maxNum": 4,
+   "index1": 61,
+   "_idx_levelLimit": 399
+  },
+  "138": {
+   "id": 138,
+   "_idx_name": 33020,
+   "_idx_giftsIcon": 33021,
+   "_idx_giftsWords": 33022,
+   "type": 51,
+   "index": 1,
+   "isEnd": 1,
+   "originalGold": 680,
+   "gold": 298,
+   "_idx_reward": 33023,
+   "_idx_show": 33024,
+   "maxNum": 1,
+   "index1": 3,
+   "esotericaId": 3,
+   "_idx_levelLimit": 399,
+   "_name": "暗器百解礼包",
+   "_giftsIcon": "dailygifts_28_03",
+   "_giftsWords": "dailyGift_info16",
+   "_reward": [
+    {
+     "type": "Item",
+     "value": "131082:1"
+    }
+   ],
+   "_show": [
+    108024
+   ]
+  },
+  "139": {
+   "id": 139,
+   "_idx_name": 32933,
+   "_idx_giftsIcon": 32934,
+   "_idx_giftsWords": 32935,
+   "type": 52,
+   "index": 1,
+   "originalGold": 30,
+   "gold": 18,
+   "_idx_reward": 32936,
+   "_idx_show": 32937,
+   "maxNum": 2,
+   "index1": 58,
+   "_idx_levelLimit": 399
+  },
+  "141": {
+   "id": 141,
+   "_idx_name": 32886,
+   "_idx_giftsIcon": 32887,
+   "_idx_giftsWords": 32888,
+   "type": 53,
+   "index": 1,
+   "originalGold": 100,
+   "gold": 60,
+   "_idx_reward": 32889,
+   "_idx_show": 9372,
+   "maxNum": 2,
+   "index1": 60,
+   "_idx_levelLimit": 399
+  },
+  "167": {
+   "id": 167,
+   "_idx_name": 33039,
+   "_idx_giftsIcon": 33040,
+   "_idx_giftsWords": 33041,
+   "type": 63,
+   "index": 1,
+   "originalGold": 140,
+   "gold": 60,
+   "_idx_reward": 33042,
+   "_idx_show": 2734,
+   "maxNum": 2,
+   "index1": 63,
+   "_idx_levelLimit": 399
+  },
+  "174": {
+   "id": 174,
+   "_idx_name": 32981,
+   "_idx_giftsIcon": 32898,
+   "_idx_giftsWords": 32895,
+   "type": 65,
+   "index": 2,
+   "originalGold": 140,
+   "gold": 60,
+   "_idx_reward": 33053,
+   "_idx_show": 33052,
+   "maxNum": 4,
+   "index1": 2,
+   "_idx_levelLimit": 399,
+   "_name": "贵族兽魂礼包",
+   "_giftsIcon": "dailygifts_19_02",
+   "_giftsWords": "dailyGift_info3",
+   "_reward": [
+    {
+     "type": "Item",
+     "value": "131104:1"
+    }
+   ],
+   "_show": [
+    132029
+   ]
+  },
+  "187": {
+   "id": 187,
+   "_idx_name": 33056,
+   "_idx_giftsIcon": 33064,
+   "_idx_giftsWords": 33058,
+   "type": 70,
+   "index": 4,
+   "isEnd": 1,
+   "originalCoin": 4500000,
+   "coin": 3000000,
+   "_idx_reward": 33068,
+   "_idx_show": 33066,
+   "maxNum": 4,
+   "index1": 1,
+   "_idx_levelLimit": 399
+  },
+  "190": {
+   "id": 190,
+   "_idx_name": 33069,
+   "_idx_giftsIcon": 33070,
+   "_idx_giftsWords": 33071,
+   "type": 68,
+   "index": 1,
+   "originalGold": 200,
+   "gold": 50,
+   "_idx_reward": 33072,
+   "_idx_show": 33073,
+   "level": 650,
+   "showLevel": 630,
+   "maxNum": 3,
+   "index1": 53,
+   "_idx_levelLimit": 399,
+   "_name": "万年兽魂福袋",
+   "_giftsIcon": "dailygifts_32_01",
+   "_giftsWords": "dailyGift_info18",
+   "_reward": [
+    {
+     "type": "Item",
+     "value": "131107:1"
+    }
+   ],
+   "_show": [
+    509
+   ]
+  },
+  "193": {
+   "id": 193,
+   "_idx_name": 33080,
+   "_idx_giftsIcon": 33081,
+   "_idx_giftsWords": 33082,
+   "type": 74,
+   "index": 1,
+   "originalGold": 200,
+   "gold": 120,
+   "_idx_reward": 33083,
+   "_idx_show": 25649,
+   "level": 950,
+   "showLevel": 931,
+   "maxNum": 3,
+   "index1": 52,
+   "_idx_levelLimit": 399
+  },
+  "203": {
+   "id": 203,
+   "_idx_name": 33090,
+   "_idx_giftsIcon": 33091,
+   "_idx_giftsWords": 33092,
+   "type": 71,
+   "index": 1,
+   "originalGold": 110,
+   "gold": 68,
+   "_idx_reward": 33093,
+   "_idx_show": 33094,
+   "level": 621,
+   "showLevel": 621,
+   "maxNum": 3,
+   "index1": 54,
+   "_idx_levelLimit": 399,
+   "buttonId": 10581
+  },
+  "242": {
+   "id": 242,
+   "_idx_name": 33199,
+   "_idx_giftsIcon": 33200,
+   "_idx_giftsWords": 33201,
+   "type": 88,
+   "index": 1,
+   "originalGold": 110,
+   "gold": 68,
+   "_idx_reward": 33202,
+   "_idx_show": 33114,
+   "level": 621,
+   "showLevel": 621,
+   "maxNum": 3,
+   "index1": 55,
+   "_idx_levelLimit": 399,
+   "buttonId": 10581
+  },
+  "300": {
+   "id": 300,
+   "_idx_name": 33207,
+   "_idx_giftsIcon": 33208,
+   "_idx_giftsWords": 33209,
+   "type": 80,
+   "index": 1,
+   "originalCoin": 3600000,
+   "coin": 600000,
+   "_idx_reward": 33210,
+   "_idx_show": 33060,
+   "maxNum": 3,
+   "index1": 8,
+   "_idx_levelLimit": 399,
+   "buttonId": 10960,
+   "_name": "坐骑升级礼包Ⅰ",
+   "_giftsIcon": "dailygifts_74_01",
+   "_giftsWords": "dailyGift_info27",
+   "_reward": [
+    {
+     "type": "Item",
+     "value": "1001610:1"
+    }
+   ],
+   "_show": [
+    108030
+   ]
+  },
+  "303": {
+   "id": 303,
+   "_idx_name": 33215,
+   "_idx_giftsIcon": 33216,
+   "_idx_giftsWords": 33217,
+   "type": 81,
+   "index": 1,
+   "originalGold": 300,
+   "gold": 60,
+   "_idx_reward": 33218,
+   "_idx_show": 33060,
+   "maxNum": 6,
+   "index1": 8,
+   "_idx_levelLimit": 399,
+   "buttonId": 10960,
+   "_name": "坐骑升级豪礼Ⅰ",
+   "_giftsIcon": "dailygifts_75_01",
+   "_giftsWords": "dailyGift_info26",
+   "_reward": [
+    {
+     "type": "Item",
+     "value": "1001613:1"
+    }
+   ],
+   "_show": [
+    108030
+   ]
+  }
+ }
+}

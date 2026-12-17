@@ -1,0 +1,101 @@
+{
+ "step": "alliance_treasury_box",
+ "ok": true,
+ "status": "dry_run",
+ "reason": "dry_run 只读：宗门宝箱 首领·曼陀罗蛇宝箱(key=72) 状态1，可领数 271，领取按钮@[209, 151]，未点击",
+ "dry_run": true,
+ "before": {
+  "player": {
+   "gold": 25864,
+   "coin": 3038645812,
+   "bing": 0,
+   "jin": 0,
+   "integral": 251615,
+   "level": 840,
+   "vip": 9,
+   "contribution": 476900
+  }
+ },
+ "panel_texts": [
+  "一键领取",
+  "一键领取",
+  "宝箱数量：",
+  "宝箱数量：",
+  "271/300",
+  "271/300",
+  "倒计时:",
+  "倒计时:",
+  "倒计时:",
+  "倒计时:",
+  "倒计时:",
+  "倒计时:",
+  "宗门宝箱",
+  "宗门宝箱"
+ ],
+ "onekey_present_not_clicked": true,
+ "gate": {
+  "ok": true,
+  "free": true,
+  "status": "claimable",
+  "target": {
+   "key": "72",
+   "status": 1,
+   "itemModelId": 113326,
+   "boxName": "首领·曼陀罗蛇宝箱",
+   "item": {
+    "onlyId": 36167000392208220,
+    "itemModeId": 113326,
+    "num": 1,
+    "state": 0,
+    "present": 0,
+    "deprecatedTime": 0,
+    "_isNew": false,
+    "trade": 0,
+    "createTime": 0,
+    "activityGain": 0,
+    "isSelfCreate": false,
+    "buf": null
+   },
+   "itemName": "首领·曼陀罗蛇宝箱"
+  },
+  "canGetNum": 271,
+  "reason": "宗门宝箱可免费领取：首领·曼陀罗蛇宝箱 (key=72, status=1)，无钻石/货币消耗"
+ },
+ "treasury_before": {
+  "canGetNum": 271,
+  "count": 271
+ },
+ "target": {
+  "key": "72",
+  "status": 1,
+  "itemModelId": 113326,
+  "boxName": "首领·曼陀罗蛇宝箱",
+  "item": {
+   "onlyId": 36167000392208220,
+   "itemModeId": 113326,
+   "num": 1,
+   "state": 0,
+   "present": 0,
+   "deprecatedTime": 0,
+   "_isNew": false,
+   "trade": 0,
+   "createTime": 0,
+   "activityGain": 0,
+   "isSelfCreate": false,
+   "buf": null
+  },
+  "itemName": "首领·曼陀罗蛇宝箱"
+ },
+ "claim_button": {
+  "t": "领 取 领 取",
+  "txt": "领 取 领 取",
+  "c": [
+   209,
+   151
+  ],
+  "nm": "",
+  "sk": "x5_comp/gamebutton_blue.png",
+  "src": "function(e){t.prototype.onMouse.call(this,e)}",
+  "p": "/popLayer/X5_AllianceTreasuryView////item0/"
+ }
+}

@@ -1,0 +1,2955 @@
+{
+ "subsidy": {
+  "canRewardNum": 0,
+  "rewardTimes": null,
+  "rewardRecord": null,
+  "curRewardLong": null,
+  "hasOpenWarn": false,
+  "goldId": null,
+  "mallShop": null
+ },
+ "subsidyCfg": {
+  "props": [
+   "_shopMap"
+  ],
+  "shop11097": [],
+  "shop11096": [],
+  "shop11095": [],
+  "mallMap": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
+   "31"
+  ]
+ },
+ "dailyGift": {
+  "msg": {
+   "dailyBuyRecord": {
+    "49": 0,
+    "51": 0,
+    "52": 0,
+    "53": 0,
+    "63": 0,
+    "65": 1,
+    "68": 0,
+    "70": 4,
+    "71": 0,
+    "74": 0,
+    "80": 0,
+    "81": 0,
+    "88": 0
+   },
+   "gifts": [
+    193,
+    132,
+    167,
+    138,
+    139,
+    203,
+    300,
+    141,
+    174,
+    303,
+    242,
+    187,
+    190
+   ],
+   "isFirst": false,
+   "buf": null
+  },
+  "curItemList": [
+   193,
+   132,
+   167,
+   138,
+   139,
+   203,
+   300,
+   141,
+   174,
+   303,
+   242,
+   187,
+   190
+  ],
+  "dailyRed": false,
+  "allCfg": [
+   {
+    "id": 1,
+    "_idx_name": 32881,
+    "_idx_giftsIcon": 32882,
+    "_idx_giftsWords": 32883,
+    "type": 4,
+    "index": 1,
+    "originalGold": 100,
+    "gold": 60,
+    "_idx_reward": 32884,
+    "_idx_show": 32885,
+    "maxNum": 2,
+    "index1": 111,
+    "_idx_levelLimit": 399
+   },
+   {
+    "id": 3,
+    "_idx_name": 32886,
+    "_idx_giftsIcon": 32887,
+    "_idx_giftsWords": 32888,
+    "type": 2,
+    "index": 1,
+    "originalGold": 100,
+    "gold": 60,
+    "_idx_reward": 32889,
+    "_idx_show": 9372,
+    "maxNum": 2,
+    "index1": 110,
+    "_idx_levelLimit": 399
+   },
+   {
+    "id": 4,
+    "_idx_name": 32890,
+    "_idx_giftsIcon": 32891,
+    "_idx_giftsWords": 32888,
+    "type": 2,
+    "index": 2,
+    "isEnd": 1,
+    "originalGold": 230,
+    "gold": 120,
+    "_idx_reward": 32892,
+    "_idx_show": 9372,
+    "maxNum": 2,
+    "index1": 110,
+    "_idx_levelLimit": 399
+   },
+   {
+    "id": 5,
+    "_idx_name": 32893,
+    "_idx_giftsIcon": 32894,
+    "_idx_giftsWords": 32895,
+    "type": 3,
+    "index": 1,
+    "originalGold": 15,
+    "_idx_reward": 32896,
+    "_idx_show": 25640,
+    "maxNum": 4,
+    "index1": 2,
+    "_idx_levelLimit": 399
+   },
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]",
+   "[obj]"
+  ]
+ },
+ "alliance": {
+  "info": {
+   "allianceId": 36166762105944740,
+   "allianceName": "皇朝",
+   "level": 7,
+   "skillLearnLevel": 5,
+   "position": 4,
+   "totalFightCapacity": 1482267833,
+   "notice": "。",
+   "leaderName": "晚迟沫沫",
+   "members": [
+    {
+     "nickName": "辰メ沐馨妤",
+     "profession": 1,
+     "level": 7147,
+     "position": 2,
+     "fightCapacity": 2266447553,
+     "loginOutTime": 0,
+     "rank": 1,
+     "contribution": 1124947,
+     "hisContribution": 1560060,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "北栀丶寒晗",
+     "profession": 1,
+     "level": 7715,
+     "position": 3,
+     "fightCapacity": 1741261900,
+     "loginOutTime": 0,
+     "rank": 2,
+     "contribution": 8639746,
+     "hisContribution": 8997580,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ卿暮槿",
+     "profession": 1,
+     "level": 7522,
+     "position": 4,
+     "fightCapacity": 1691404846,
+     "loginOutTime": 0,
+     "rank": 3,
+     "contribution": 11606213,
+     "hisContribution": 8513510,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "武静竹",
+     "profession": 1,
+     "level": 7561,
+     "position": 4,
+     "fightCapacity": 2159204504,
+     "loginOutTime": 0,
+     "rank": 4,
+     "contribution": 5077796,
+     "hisContribution": 8485360,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ梦易桃",
+     "profession": 1,
+     "level": 7780,
+     "position": 4,
+     "fightCapacity": 1243444313,
+     "loginOutTime": 0,
+     "rank": 5,
+     "contribution": 8335445,
+     "hisContribution": 6594470,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ沐旼炡",
+     "profession": 1,
+     "level": 7619,
+     "position": 4,
+     "fightCapacity": 1700306192,
+     "loginOutTime": 0,
+     "rank": 6,
+     "contribution": 6385666,
+     "hisContribution": 5079840,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "无聊玩玩",
+     "profession": 1,
+     "level": 4814,
+     "position": 4,
+     "fightCapacity": 245883723,
+     "loginOutTime": 0,
+     "rank": 7,
+     "contribution": 2817162,
+     "hisContribution": 5042670,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影53",
+     "profession": 1,
+     "level": 4195,
+     "position": 4,
+     "fightCapacity": 187702074,
+     "loginOutTime": 0,
+     "rank": 8,
+     "contribution": 476900,
+     "hisContribution": 3166460,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩521",
+     "profession": 1,
+     "level": 3455,
+     "position": 4,
+     "fightCapacity": 87541759,
+     "loginOutTime": 0,
+     "rank": 9,
+     "contribution": 1013220,
+     "hisContribution": 2653060,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "龙猪双雄",
+     "profession": 1,
+     "level": 3348,
+     "position": 4,
+     "fightCapacity": 80227054,
+     "loginOutTime": 0,
+     "rank": 10,
+     "contribution": 924330,
+     "hisContribution": 2476520,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "谷粱承悦",
+     "profession": 1,
+     "level": 3346,
+     "position": 4,
+     "fightCapacity": 85724517,
+     "loginOutTime": 0,
+     "rank": 11,
+     "contribution": 901730,
+     "hisContribution": 2465360,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩421",
+     "profession": 1,
+     "level": 3363,
+     "position": 4,
+     "fightCapacity": 86040483,
+     "loginOutTime": 0,
+     "rank": 12,
+     "contribution": 978320,
+     "hisContribution": 2319330,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩12",
+     "profession": 1,
+     "level": 3373,
+     "position": 4,
+     "fightCapacity": 84123982,
+     "loginOutTime": 0,
+     "rank": 13,
+     "contribution": 653966,
+     "hisContribution": 2252410,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩210",
+     "profession": 1,
+     "level": 3452,
+     "position": 4,
+     "fightCapacity": 78079179,
+     "loginOutTime": 0,
+     "rank": 14,
+     "contribution": 593460,
+     "hisContribution": 2039830,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟沫沫",
+     "profession": 1,
+     "level": 8564,
+     "position": 1,
+     "fightCapacity": 5595081414,
+     "loginOutTime": 1797524263,
+     "rank": 15,
+     "contribution": 12076312,
+     "hisContribution": 35297280,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟剑魂",
+     "profession": 1,
+     "level": 8031,
+     "position": 2,
+     "fightCapacity": 4503648918,
+     "loginOutTime": 1797525546,
+     "rank": 16,
+     "contribution": 13184661,
+     "hisContribution": 33959280,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "多多",
+     "profession": 1,
+     "level": 7067,
+     "position": 3,
+     "fightCapacity": 2288014535,
+     "loginOutTime": 1797524548,
+     "rank": 17,
+     "contribution": 4309346,
+     "hisContribution": 13110800,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟落幕",
+     "profession": 1,
+     "level": 7119,
+     "position": 3,
+     "fightCapacity": 2187654554,
+     "loginOutTime": 1785300620,
+     "rank": 18,
+     "contribution": 2278111,
+     "hisContribution": 7429440,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟长生",
+     "profession": 1,
+     "level": 6801,
+     "position": 4,
+     "fightCapacity": 1722137336,
+     "loginOutTime": 1797526095,
+     "rank": 19,
+     "contribution": 5013888,
+     "hisContribution": 25480570,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟笑白",
+     "profession": 1,
+     "level": 6899,
+     "position": 4,
+     "fightCapacity": 1742773309,
+     "loginOutTime": 1797526310,
+     "rank": 20,
+     "contribution": 4475827,
+     "hisContribution": 25370880,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟飞双",
+     "profession": 1,
+     "level": 4950,
+     "position": 4,
+     "fightCapacity": 595365842,
+     "loginOutTime": 1797512330,
+     "rank": 21,
+     "contribution": 4800021,
+     "hisContribution": 16515950,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "欧阳天涯",
+     "profession": 1,
+     "level": 5063,
+     "position": 4,
+     "fightCapacity": 709180051,
+     "loginOutTime": 1797525842,
+     "rank": 22,
+     "contribution": 1057804,
+     "hisContribution": 14748478,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "龙神",
+     "profession": 1,
+     "level": 4832,
+     "position": 4,
+     "fightCapacity": 779364342,
+     "loginOutTime": 1797524289,
+     "rank": 23,
+     "contribution": 3037,
+     "hisContribution": 9129880,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "北栀丶冠军",
+     "profession": 1,
+     "level": 6402,
+     "position": 4,
+     "fightCapacity": 1596461952,
+     "loginOutTime": 1797525646,
+     "rank": 24,
+     "contribution": 8585403,
+     "hisContribution": 7857070,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "小语",
+     "profession": 1,
+     "level": 6943,
+     "position": 4,
+     "fightCapacity": 1367738298,
+     "loginOutTime": 1797523765,
+     "rank": 25,
+     "contribution": 6412925,
+     "hisContribution": 7728880,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "羽墨I凊漪",
+     "profession": 1,
+     "level": 6501,
+     "position": 4,
+     "fightCapacity": 937571939,
+     "loginOutTime": 1797525646,
+     "rank": 26,
+     "contribution": 7492835,
+     "hisContribution": 7487760,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "北栀丶囍神",
+     "profession": 1,
+     "level": 6979,
+     "position": 4,
+     "fightCapacity": 1326249161,
+     "loginOutTime": 1797525646,
+     "rank": 27,
+     "contribution": 9089436,
+     "hisContribution": 7388180,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "梦玉",
+     "profession": 1,
+     "level": 4806,
+     "position": 4,
+     "fightCapacity": 211584748,
+     "loginOutTime": 1797520602,
+     "rank": 28,
+     "contribution": 2343230,
+     "hisContribution": 7230300,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "离殇灬乐乐",
+     "profession": 1,
+     "level": 5632,
+     "position": 4,
+     "fightCapacity": 814141639,
+     "loginOutTime": 1797525646,
+     "rank": 29,
+     "contribution": 8759150,
+     "hisContribution": 6997460,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "燕未勒",
+     "profession": 1,
+     "level": 5584,
+     "position": 4,
+     "fightCapacity": 1136179776,
+     "loginOutTime": 1797507304,
+     "rank": 30,
+     "contribution": 414134,
+     "hisContribution": 6330810,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ沐卿婉",
+     "profession": 1,
+     "level": 7458,
+     "position": 4,
+     "fightCapacity": 1256834352,
+     "loginOutTime": 1797525646,
+     "rank": 31,
+     "contribution": 10227921,
+     "hisContribution": 5952790,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "常念",
+     "profession": 1,
+     "level": 7153,
+     "position": 4,
+     "fightCapacity": 2946633463,
+     "loginOutTime": 1796141552,
+     "rank": 32,
+     "contribution": 1363570,
+     "hisContribution": 4882830,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟星辰",
+     "profession": 1,
+     "level": 5828,
+     "position": 4,
+     "fightCapacity": 861481757,
+     "loginOutTime": 1797513987,
+     "rank": 33,
+     "contribution": 8960144,
+     "hisContribution": 4414750,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "朕独暧冰",
+     "profession": 1,
+     "level": 5377,
+     "position": 4,
+     "fightCapacity": 870913092,
+     "loginOutTime": 1797512922,
+     "rank": 34,
+     "contribution": 2768985,
+     "hisContribution": 4187470,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "古修罗魔神",
+     "profession": 1,
+     "level": 5194,
+     "position": 4,
+     "fightCapacity": 910032941,
+     "loginOutTime": 1797516291,
+     "rank": 35,
+     "contribution": 1690361,
+     "hisContribution": 4009290,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "顾千帆",
+     "profession": 1,
+     "level": 4940,
+     "position": 4,
+     "fightCapacity": 599824919,
+     "loginOutTime": 1797517806,
+     "rank": 36,
+     "contribution": 1928901,
+     "hisContribution": 3503100,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "琳琳是我儿",
+     "profession": 1,
+     "level": 4119,
+     "position": 4,
+     "fightCapacity": 191620300,
+     "loginOutTime": 1797521548,
+     "rank": 37,
+     "contribution": 406016,
+     "hisContribution": 3066840,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影44",
+     "profession": 1,
+     "level": 3588,
+     "position": 4,
+     "fightCapacity": 126901722,
+     "loginOutTime": 1797521549,
+     "rank": 38,
+     "contribution": 268756,
+     "hisContribution": 3015800,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "青主",
+     "profession": 1,
+     "level": 3913,
+     "position": 4,
+     "fightCapacity": 161105466,
+     "loginOutTime": 1797521547,
+     "rank": 39,
+     "contribution": 742326,
+     "hisContribution": 3000130,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影132",
+     "profession": 1,
+     "level": 4094,
+     "position": 4,
+     "fightCapacity": 174036173,
+     "loginOutTime": 1797521548,
+     "rank": 40,
+     "contribution": 662686,
+     "hisContribution": 2995390,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影432",
+     "profession": 1,
+     "level": 4124,
+     "position": 4,
+     "fightCapacity": 163661039,
+     "loginOutTime": 1797521545,
+     "rank": 41,
+     "contribution": 638396,
+     "hisContribution": 2950370,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影54",
+     "profession": 1,
+     "level": 3587,
+     "position": 4,
+     "fightCapacity": 153845420,
+     "loginOutTime": 1797521549,
+     "rank": 42,
+     "contribution": 423131,
+     "hisContribution": 2946420,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影33",
+     "profession": 1,
+     "level": 3986,
+     "position": 4,
+     "fightCapacity": 169759541,
+     "loginOutTime": 1797521546,
+     "rank": 43,
+     "contribution": 506556,
+     "hisContribution": 2929220,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "白甜",
+     "profession": 1,
+     "level": 5555,
+     "position": 4,
+     "fightCapacity": 671393651,
+     "loginOutTime": 1797524936,
+     "rank": 44,
+     "contribution": 2828870,
+     "hisContribution": 2916130,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影2421",
+     "profession": 1,
+     "level": 3595,
+     "position": 4,
+     "fightCapacity": 133452685,
+     "loginOutTime": 1797521549,
+     "rank": 45,
+     "contribution": 421996,
+     "hisContribution": 2903020,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影342",
+     "profession": 1,
+     "level": 3595,
+     "position": 4,
+     "fightCapacity": 132684945,
+     "loginOutTime": 1797521550,
+     "rank": 46,
+     "contribution": 142186,
+     "hisContribution": 2894310,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "光明神",
+     "profession": 1,
+     "level": 4495,
+     "position": 4,
+     "fightCapacity": 301306680,
+     "loginOutTime": 1797517542,
+     "rank": 47,
+     "contribution": 1423877,
+     "hisContribution": 2885130,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影410",
+     "profession": 1,
+     "level": 3588,
+     "position": 4,
+     "fightCapacity": 117452866,
+     "loginOutTime": 1797521551,
+     "rank": 48,
+     "contribution": 358281,
+     "hisContribution": 2877010,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影143",
+     "profession": 1,
+     "level": 3595,
+     "position": 4,
+     "fightCapacity": 130012143,
+     "loginOutTime": 1797521551,
+     "rank": 49,
+     "contribution": 192841,
+     "hisContribution": 2843760,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影35",
+     "profession": 1,
+     "level": 3338,
+     "position": 4,
+     "fightCapacity": 90963699,
+     "loginOutTime": 1797526024,
+     "rank": 50,
+     "contribution": 2395736,
+     "hisContribution": 2677950,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩335",
+     "profession": 1,
+     "level": 3361,
+     "position": 4,
+     "fightCapacity": 92472188,
+     "loginOutTime": 1797525362,
+     "rank": 51,
+     "contribution": 731260,
+     "hisContribution": 2655920,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩53",
+     "profession": 1,
+     "level": 3489,
+     "position": 4,
+     "fightCapacity": 92622770,
+     "loginOutTime": 1797525362,
+     "rank": 52,
+     "contribution": 759170,
+     "hisContribution": 2655130,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ大情种",
+     "profession": 1,
+     "level": 5792,
+     "position": 4,
+     "fightCapacity": 828047924,
+     "loginOutTime": 1797525173,
+     "rank": 53,
+     "contribution": 1958195,
+     "hisContribution": 2654090,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "火神",
+     "profession": 1,
+     "level": 4677,
+     "position": 4,
+     "fightCapacity": 461231613,
+     "loginOutTime": 1797504508,
+     "rank": 54,
+     "contribution": 195293,
+     "hisContribution": 2612290,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影523",
+     "profession": 1,
+     "level": 3500,
+     "position": 4,
+     "fightCapacity": 91684421,
+     "loginOutTime": 1797526025,
+     "rank": 55,
+     "contribution": 2311520,
+     "hisContribution": 2604810,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ沐曦琪",
+     "profession": 1,
+     "level": 7415,
+     "position": 4,
+     "fightCapacity": 1243803577,
+     "loginOutTime": 1797525645,
+     "rank": 56,
+     "contribution": 14340427,
+     "hisContribution": 2585510,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "HLM箐甍",
+     "profession": 1,
+     "level": 3553,
+     "position": 4,
+     "fightCapacity": 94117111,
+     "loginOutTime": 1797525363,
+     "rank": 57,
+     "contribution": 686575,
+     "hisContribution": 2528050,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影55",
+     "profession": 1,
+     "level": 3426,
+     "position": 4,
+     "fightCapacity": 86261376,
+     "loginOutTime": 1797526024,
+     "rank": 58,
+     "contribution": 2244430,
+     "hisContribution": 2498390,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩435",
+     "profession": 1,
+     "level": 3405,
+     "position": 4,
+     "fightCapacity": 92393270,
+     "loginOutTime": 1797525362,
+     "rank": 59,
+     "contribution": 876170,
+     "hisContribution": 2445730,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "王煊1",
+     "profession": 1,
+     "level": 3337,
+     "position": 4,
+     "fightCapacity": 85146911,
+     "loginOutTime": 1797526024,
+     "rank": 60,
+     "contribution": 2048261,
+     "hisContribution": 2414270,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩51",
+     "profession": 1,
+     "level": 3357,
+     "position": 4,
+     "fightCapacity": 107313236,
+     "loginOutTime": 1797525950,
+     "rank": 61,
+     "contribution": 800551,
+     "hisContribution": 2366590,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩231",
+     "profession": 1,
+     "level": 3368,
+     "position": 4,
+     "fightCapacity": 94504965,
+     "loginOutTime": 1797525362,
+     "rank": 62,
+     "contribution": 286941,
+     "hisContribution": 2358170,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩211",
+     "profession": 1,
+     "level": 3371,
+     "position": 4,
+     "fightCapacity": 102761941,
+     "loginOutTime": 1797525952,
+     "rank": 63,
+     "contribution": 992591,
+     "hisContribution": 2320630,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影45",
+     "profession": 1,
+     "level": 3347,
+     "position": 4,
+     "fightCapacity": 109762253,
+     "loginOutTime": 1797526024,
+     "rank": 64,
+     "contribution": 2046551,
+     "hisContribution": 2285150,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩13",
+     "profession": 1,
+     "level": 3373,
+     "position": 4,
+     "fightCapacity": 90064320,
+     "loginOutTime": 1797525362,
+     "rank": 65,
+     "contribution": 290120,
+     "hisContribution": 2247570,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩317",
+     "profession": 1,
+     "level": 3349,
+     "position": 4,
+     "fightCapacity": 103427395,
+     "loginOutTime": 1797525951,
+     "rank": 66,
+     "contribution": 851065,
+     "hisContribution": 2167860,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩1",
+     "profession": 1,
+     "level": 3500,
+     "position": 4,
+     "fightCapacity": 106414388,
+     "loginOutTime": 1797525952,
+     "rank": 67,
+     "contribution": 751981,
+     "hisContribution": 2160950,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩417",
+     "profession": 1,
+     "level": 3367,
+     "position": 4,
+     "fightCapacity": 110533844,
+     "loginOutTime": 1797525950,
+     "rank": 68,
+     "contribution": 859401,
+     "hisContribution": 2138960,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "影15111",
+     "profession": 1,
+     "level": 3335,
+     "position": 4,
+     "fightCapacity": 82401369,
+     "loginOutTime": 1797526025,
+     "rank": 69,
+     "contribution": 1995206,
+     "hisContribution": 2126010,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "珩11",
+     "profession": 1,
+     "level": 3352,
+     "position": 4,
+     "fightCapacity": 105794905,
+     "loginOutTime": 1797525952,
+     "rank": 70,
+     "contribution": 681966,
+     "hisContribution": 2019820,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "布尔什维",
+     "profession": 1,
+     "level": 5650,
+     "position": 4,
+     "fightCapacity": 1362437687,
+     "loginOutTime": 1797453434,
+     "rank": 71,
+     "contribution": 16262,
+     "hisContribution": 1855420,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "辰メ沐曦妤",
+     "profession": 1,
+     "level": 7527,
+     "position": 4,
+     "fightCapacity": 853762156,
+     "loginOutTime": 1796736082,
+     "rank": 72,
+     "contribution": 4611176,
+     "hisContribution": 1555490,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "晚迟墨羽",
+     "profession": 1,
+     "level": 7091,
+     "position": 4,
+     "fightCapacity": 1539403390,
+     "loginOutTime": 1797517261,
+     "rank": 73,
+     "contribution": 1668274,
+     "hisContribution": 1192020,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "80岁老兵",
+     "profession": 1,
+     "level": 4378,
+     "position": 4,
+     "fightCapacity": 582385404,
+     "loginOutTime": 1797489708,
+     "rank": 74,
+     "contribution": 61400,
+     "hisContribution": 599290,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "顽固",
+     "profession": 1,
+     "level": 4551,
+     "position": 4,
+     "fightCapacity": 483460052,
+     "loginOutTime": 1797489318,
+     "rank": 75,
+     "contribution": 294756,
+     "hisContribution": 569410,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "公冶书南",
+     "profession": 1,
+     "level": 1850,
+     "position": 4,
+     "fightCapacity": 12511066,
+     "loginOutTime": 1797489903,
+     "rank": 76,
+     "contribution": 9685,
+     "hisContribution": 8960,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "景言",
+     "profession": 1,
+     "level": 3403,
+     "position": 4,
+     "fightCapacity": 146130422,
+     "loginOutTime": 1797518398,
+     "rank": 77,
+     "contribution": 244823,
+     "hisContribution": 3050,
+     "canGain": false,
+     "buf": null
+    },
+    {
+     "nickName": "羽墨丨清鸾",
+     "profession": 1,
+     "level": 5600,
+     "position": 4,
+     "fightCapacity": 889019628,
+     "loginOutTime": 1797517846,
+     "rank": 78,
+     "contribution": 1582441,
+     "hisContribution": 0,
+     "canGain": false,
+     "buf": null
+    }
+   ],
+   "permitFightCapacity": 0,
+   "memberNum": 78,
+   "deputyName": "晚迟剑魂",
+   "index": 55,
+   "rank": 1,
+   "countryId": 0,
+   "allianceExp": 106190200,
+   "donationNum": 0,
+   "donationCoinTime": 5,
+   "todayExp": 0,
+   "allianceMallLevel": 6,
+   "allianceHallLevel": 1,
+   "warLevel": 3,
+   "allianceClubLevel": 7,
+   "newbieAlliance": 0,
+   "avgLevel": 0
+  },
+  "hasAlliance": true,
+  "props": [
+   "openServerDay",
+   "_allPlayerData",
+   "_applyList",
+   "_isFirstLoad",
+   "_allianceInfo",
+   "_targetPlayers",
+   "_curSoulSkillData",
+   "_stateBean",
+   "_applySettingFight",
+   "_applySettingAuto",
+   "ifSendChangeNotice",
+   "noticeCD",
+   "_countCD",
+   "curSelectSkilltype",
+   "firtOpenSkillObj",
+   "_rewardInfos",
+   "_exchangeObj",
+   "_beInviteList",
+   "_hasNewApply",
+   "_loadWarReport",
+   "_events"
+  ],
+  "self": "皇朝"
+ },
+ "allianceMall": {
+  "props": [
+   "mallList",
+   "allianceId",
+   "allianceLevel",
+   "m_saveMaxLevel",
+   "allianceTreasuryInfo",
+   "saveList",
+   "treasuryScoreRedPoint",
+   "treasuryScore",
+   "treasuryScoreEntries"
+  ],
+  "treasury": [
+   [
+    "0",
+    {
+     "itemInfo": {
+      "0": "[obj]"
+     },
+     "endTime": 1797606819459,
+     "status": 1,
+     "itemModelId": 113170,
+     "buf": null
+    }
+   ],
+   [
+    "1",
+    {
+     "itemInfo": {
+      "1": "[obj]"
+     },
+     "endTime": 1797606834818,
+     "status": 1,
+     "itemModelId": 113177,
+     "buf": null
+    }
+   ],
+   [
+    "2",
+    {
+     "itemInfo": {
+      "2": "[obj]"
+     },
+     "endTime": 1797606834819,
+     "status": 1,
+     "itemModelId": 113177,
+     "buf": null
+    }
+   ],
+   [
+    "3",
+    {
+     "itemInfo": {
+      "3": "[obj]"
+     },
+     "endTime": 1797606877567,
+     "status": 1,
+     "itemModelId": 102912,
+     "buf": null
+    }
+   ],
+   [
+    "4",
+    {
+     "itemInfo": {
+      "4": "[obj]"
+     },
+     "endTime": 1797606877567,
+     "status": 1,
+     "itemModelId": 102912,
+     "buf": null
+    }
+   ],
+   [
+    "5",
+    {
+     "itemInfo": {
+      "5": "[obj]"
+     },
+     "endTime": 1797606962252,
+     "status": 1,
+     "itemModelId": 113150,
+     "buf": null
+    }
+   ],
+   [
+    "6",
+    {
+     "itemInfo": {
+      "6": "[obj]"
+     },
+     "endTime": 1797606962255,
+     "status": 1,
+     "itemModelId": 113150,
+     "buf": null
+    }
+   ],
+   [
+    "7",
+    {
+     "itemInfo": {
+      "7": "[obj]"
+     },
+     "endTime": 1797606975066,
+     "status": 1,
+     "itemModelId": 102914,
+     "buf": null
+    }
+   ],
+   [
+    "8",
+    {
+     "itemInfo": {
+      "8": "[obj]"
+     },
+     "endTime": 1797606975067,
+     "status": 1,
+     "itemModelId": 102914,
+     "buf": null
+    }
+   ],
+   [
+    "9",
+    {
+     "itemInfo": {
+      "9": "[obj]"
+     },
+     "endTime": 1797606987137,
+     "status": 1,
+     "itemModelId": 102944,
+     "buf": null
+    }
+   ],
+   [
+    "10",
+    {
+     "itemInfo": {
+      "10": "[obj]"
+     },
+     "endTime": 1797606987137,
+     "status": 1,
+     "itemModelId": 102945,
+     "buf": null
+    }
+   ],
+   [
+    "11",
+    {
+     "itemInfo": {
+      "11": "[obj]"
+     },
+     "endTime": 1797607262677,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "12",
+    {
+     "itemInfo": {
+      "12": "[obj]"
+     },
+     "endTime": 1797607262678,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "13",
+    {
+     "itemInfo": {
+      "13": "[obj]"
+     },
+     "endTime": 1797607262679,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "14",
+    {
+     "itemInfo": {
+      "14": "[obj]"
+     },
+     "endTime": 1797607262680,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "15",
+    {
+     "itemInfo": {
+      "15": "[obj]"
+     },
+     "endTime": 1797607262681,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "16",
+    {
+     "itemInfo": {
+      "16": "[obj]"
+     },
+     "endTime": 1797607262684,
+     "status": 1,
+     "itemModelId": 102911,
+     "buf": null
+    }
+   ],
+   [
+    "17",
+    {
+     "itemInfo": {
+      "17": "[obj]"
+     },
+     "endTime": 1797607281314,
+     "status": 1,
+     "itemModelId": 102912,
+     "buf": null
+    }
+   ],
+   [
+    "18",
+    {
+     "itemInfo": {
+      "18": "[obj]"
+     },
+     "endTime": 1797607281315,
+     "status": 1,
+     "itemModelId": 102912,
+     "buf": null
+    }
+   ],
+   [
+    "19",
+    {
+     "itemInfo": {
+      "19": "[obj]"
+     },
+     "endTime": 1797607281316,
+     "status": 1,
+     "itemModelId": 102912,
+     "buf": null
+    }
+   ],
+   [
+    "20",
+    {
+     "itemInfo": {
+      "20": "[obj]"
+     },
+     "endTime": 1797607281316,
+     "status": 1,
+     "itemModelId": 102912,
+     "buf": null
+    }
+   ],
+   [
+    "21",
+    {
+     "itemInfo": {
+      "21": "[obj]"
+     },
+     "endTime": 1797607291508,
+     "status": 1,
+     "itemModelId": 102916,
+     "buf": null
+    }
+   ],
+   [
+    "22",
+    {
+     "itemInfo": {
+      "22": "[obj]"
+     },
+     "endTime": 1797607291509,
+     "status": 1,
+     "itemModelId": 102916,
+     "buf": null
+    }
+   ],
+   [
+    "23",
+    {
+     "itemInfo": {
+      "23": "[obj]"
+     },
+     "endTime": 1797607309594,
+     "status": 1,
+     "itemModelId": 113174,
+     "buf": null
+    }
+   ],
+   [
+    "24",
+    {
+     "itemInfo": {
+      "24": "[obj]"
+     },
+     "endTime": 1797607309595,
+     "status": 1,
+     "itemModelId": 113174,
+     "buf": null
+    }
+   ],
+   [
+    "25",
+    {
+     "itemInfo": {
+      "25": "[obj]"
+     },
+     "endTime": 1797607309596,
+     "status": 1,
+     "itemModelId": 113174,
+     "buf": null
+    }
+   ],
+   [
+    "26",
+    {
+     "itemInfo": {
+      "26": "[obj]"
+     },
+     "endTime": 1797607363182,
+     "status": 1,
+     "itemModelId": 113172,
+     "buf": null
+    }
+   ],
+   [
+    "27",
+    {
+     "itemInfo": {
+      "27": "[obj]"
+     },
+     "endTime": 1797607363183,
+     "status": 1,
+     "itemModelId": 113172,
+     "buf": null
+    }
+   ],
+   [
+    "28",
+    {
+     "itemInfo": {
+      "28": "[obj]"
+     },
+     "endTime": 1797607363184,
+     "status": 1,
+     "itemModelId": 113173,
+     "buf": null
+    }
+   ],
+   [
+    "29",
+    {
+     "itemInfo": {
+      "29": "[obj]"
+     },
+     "endTime": 1797607482407,
+     "status": 1,
+     "itemModelId": 102948,
+     "buf": null
+    }
+   ],
+   [
+    "30",
+    {
+     "itemInfo": {
+      "30": "[obj]"
+     },
+     "endTime": 1797607482408,
+     "status": 1,
+     "itemModelId": 102949,
+     "buf": null
+    }
+   ],
+   [
+    "31",
+    {
+     "itemInfo": {
+      "31": "[obj]"
+     },
+     "endTime": 1797607482409,
+     "status": 1,
+     "itemModelId": 102949,
+     "buf": null
+    }
+   ],
+   [
+    "32",
+    {
+     "itemInfo": {
+      "32": "[obj]"
+     },
+     "endTime": 1797607519972,
+     "status": 1,
+     "itemModelId": 113191,
+     "buf": null
+    }
+   ],
+   [
+    "33",
+    {
+     "itemInfo": {
+      "33": "[obj]"
+     },
+     "endTime": 1797607519973,
+     "status": 1,
+     "itemModelId": 113190,
+     "buf": null
+    }
+   ],
+   [
+    "34",
+    {
+     "itemInfo": {
+      "34": "[obj]"
+     },
+     "endTime": 1797607519974,
+     "status": 1,
+     "itemModelId": 113190,
+     "buf": null
+    }
+   ],
+   [
+    "35",
+    {
+     "itemInfo": {
+      "35": "[obj]"
+     },
+     "endTime": 1797607831360,
+     "status": 1,
+     "itemModelId": 113172,
+     "buf": null
+    }
+   ],
+   [
+    "36",
+    {
+     "itemInfo": {
+      "36": "[obj]"
+     },
+     "endTime": 1797607831361,
+     "status": 1,
+     "itemModelId": 113173,
+     "buf": null
+    }
+   ],
+   [
+    "37",
+    {
+     "itemInfo": {
+      "37": "[obj]"
+     },
+     "endTime": 1797607831361,
+     "status": 1,
+     "itemModelId": 113173,
+     "buf": null
+    }
+   ],
+   [
+    "38",
+    {
+     "itemInfo": {
+      "38": "[obj]"
+     },
+     "endTime": 1797607831363,
+     "status": 1,
+     "itemModelId": 113172,
+     "buf": null
+    }
+   ],
+   [
+    "39",
+    {
+     "itemInfo": {
+      "39": "[obj]"
+     },
+     "endTime": 1797607831363,
+     "status": 1,
+     "itemModelId": 113173,
+     "buf": null
+    }
+   ],
+   [
+    "40",
+    {
+     "itemInfo": {
+      "40": "[obj]"
+     },
+     "endTime": 1797607831364,
+     "status": 1,
+     "itemModelId": 113172,
+     "buf": null
+    }
+   ],
+   [
+    "41",
+    {
+     "itemInfo": {
+      "41": "[obj]"
+     },
+     "endTime": 1797608022976,
+     "status": 1,
+     "itemModelId": 113146,
+     "buf": null
+    }
+   ],
+   [
+    "42",
+    {
+     "itemInfo": {
+      "42": "[obj]"
+     },
+     "endTime": 1797608022976,
+     "status": 1,
+     "itemModelId": 113146,
+     "buf": null
+    }
+   ],
+   [
+    "43",
+    {
+     "itemInfo": {
+      "43": "[obj]"
+     },
+     "endTime": 1797608022977,
+     "status": 1,
+     "itemModelId": 113146,
+     "buf": null
+    }
+   ],
+   [
+    "44",
+    {
+     "itemInfo": {
+      "44": "[obj]"
+     },
+     "endTime": 1797608026910,
+     "status": 1,
+     "itemModelId": 113188,
+     "buf": null
+    }
+   ],
+   [
+    "45",
+    {
+     "itemInfo": {
+      "45": "[obj]"
+     },
+     "endTime": 1797608026911,
+     "status": 1,
+     "itemModelId": 113189,
+     "buf": null
+    }
+   ],
+   [
+    "46",
+    {
+     "itemInfo": {
+      "46": "[obj]"
+     },
+     "endTime": 1797608026912,
+     "status": 1,
+     "itemModelId": 113188,
+     "buf": null
+    }
+   ],
+   [
+    "47",
+    {
+     "itemInfo": {
+      "47": "[obj]"
+     },
+     "endTime": 1797608026913,
+     "status": 1,
+     "itemModelId": 113189,
+     "buf": null
+    }
+   ],
+   [
+    "48",
+    {
+     "itemInfo": {
+      "48": "[obj]"
+     },
+     "endTime": 1797608026914,
+     "status": 1,
+     "itemModelId": 113188,
+     "buf": null
+    }
+   ],
+   [
+    "49",
+    {
+     "itemInfo": {
+      "49": "[obj]"
+     },
+     "endTime": 1797608026915,
+     "status": 1,
+     "itemModelId": 113188,
+     "buf": null
+    }
+   ],
+   [
+    "50",
+    {
+     "itemInfo": {
+      "50": "[obj]"
+     },
+     "endTime": 1797608029554,
+     "status": 1,
+     "itemModelId": 113136,
+     "buf": null
+    }
+   ],
+   [
+    "51",
+    {
+     "itemInfo": {
+      "51": "[obj]"
+     },
+     "endTime": 1797608029555,
+     "status": 1,
+     "itemModelId": 113136,
+     "buf": null
+    }
+   ],
+   [
+    "52",
+    {
+     "itemInfo": {
+      "52": "[obj]"
+     },
+     "endTime": 1797608029555,
+     "status": 1,
+     "itemModelId": 113136,
+     "buf": null
+    }
+   ],
+   [
+    "53",
+    {
+     "itemInfo": {
+      "53": "[obj]"
+     },
+     "endTime": 1797608351606,
+     "status": 1,
+     "itemModelId": 113165,
+     "buf": null
+    }
+   ],
+   [
+    "54",
+    {
+     "itemInfo": {
+      "54": "[obj]"
+     },
+     "endTime": 1797608351607,
+     "status": 1,
+     "itemModelId": 113165,
+     "buf": null
+    }
+   ],
+   [
+    "55",
+    {
+     "itemInfo": {
+      "55": "[obj]"
+     },
+     "endTime": 1797608351608,
+     "status": 1,
+     "itemModelId": 113164,
+     "buf": null
+    }
+   ],
+   [
+    "56",
+    {
+     "itemInfo": {
+      "56": "[obj]"
+     },
+     "endTime": 1797608434953,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "57",
+    {
+     "itemInfo": {
+      "57": "[obj]"
+     },
+     "endTime": 1797608434953,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "58",
+    {
+     "itemInfo": {
+      "58": "[obj]"
+     },
+     "endTime": 1797608434955,
+     "status": 1,
+     "itemModelId": 102910,
+     "buf": null
+    }
+   ],
+   [
+    "59",
+    {
+     "itemInfo": {
+      "59": "[obj]"
+     },
+     "endTime": 1797608498931,
+     "status": 1,
+     "itemModelId": 113166,
+     "buf": null
+    }
+   ],
+   [
+    "60",
+    {
+     "itemInfo": {
+      "60": "[obj]"
+     },
+     "endTime": 1797608498932,
+     "status": 1,
+     "itemModelId": 113167,
+     "buf": null
+    }
+   ],
+   [
+    "61",
+    {
+     "itemInfo": {
+      "61": "[obj]"
+     },
+     "endTime": 1797608498933,
+     "status": 1,
+     "itemModelId": 113166,
+     "buf": null
+    }
+   ],
+   [
+    "62",
+    {
+     "itemInfo": {
+      "62": "[obj]"
+     },
+     "endTime": 1797608535650,
+     "status": 1,
+     "itemModelId": 113174,
+     "buf": null
+    }
+   ],
+   [
+    "63",
+    {
+     "itemInfo": {
+      "63": "[obj]"
+     },
+     "endTime": 1797608535650,
+     "status": 1,
+     "itemModelId": 113174,
+     "buf": null
+    }
+   ],
+   [
+    "64",
+    {
+     "itemInfo": {
+      "64": "[obj]"
+     },
+     "endTime": 1797608535651,
+     "status": 1,
+     "itemModelId": 113174,
+     "buf": null
+    }
+   ],
+   [
+    "65",
+    {
+     "itemInfo": {
+      "65": "[obj]"
+     },
+     "endTime": 1797608557696,
+     "status": 1,
+     "itemModelId": 113168,
+     "buf": null
+    }
+   ],
+   [
+    "66",
+    {
+     "itemInfo": {
+      "66": "[obj]"
+     },
+     "endTime": 1797608557696,
+     "status": 1,
+     "itemModelId": 113169,
+     "buf": null
+    }
+   ],
+   [
+    "67",
+    {
+     "itemInfo": {
+      "67": "[obj]"
+     },
+     "endTime": 1797608557696,
+     "status": 1,
+     "itemModelId": 113168,
+     "buf": null
+    }
+   ],
+   [
+    "68",
+    {
+     "itemInfo": {
+      "68": "[obj]"
+     },
+     "endTime": 1797608614926,
+     "status": 1,
+     "itemModelId": 113190,
+     "buf": null
+    }
+   ],
+   [
+    "69",
+    {
+     "itemInfo": {
+      "69": "[obj]"
+     },
+     "endTime": 1797608614928,
+     "status": 1,
+     "itemModelId": 113190,
+     "buf": null
+    }
+   ],
+   [
+    "70",
+    {
+     "itemInfo": {
+      "70": "[obj]"
+     },
+     "endTime": 1797608614929,
+     "status": 1,
+     "itemModelId": 113190,
+     "buf": null
+    }
+   ],
+   [
+    "71",
+    {
+     "itemInfo": {
+      "71": "[obj]"
+     },
+     "endTime": 1797608893821,
+     "status": 1,
+     "itemModelId": 113311,
+     "buf": null
+    }
+   ],
+   [
+    "72",
+    {
+     "itemInfo": {
+      "72": "[obj]"
+     },
+     "endTime": 1797609023164,
+     "status": 1,
+     "itemModelId": 113326,
+     "buf": null
+    }
+   ],
+   [
+    "73",
+    {
+     "itemInfo": {
+      "73": "[obj]"
+     },
+     "endTime": 1797609078153,
+     "status": 1,
+     "itemModelId": 113328,
+     "buf": null
+    }
+   ],
+   [
+    "74",
+    {
+     "itemInfo": {
+      "74": "[obj]"
+     },
+     "endTime": 1797609128656,
+     "status": 1,
+     "itemModelId": 113316,
+     "buf": null
+    }
+   ],
+   [
+    "75",
+    {
+     "itemInfo": {
+      "75": "[obj]"
+     },
+     "endTime": 1797609151671,
+     "status": 1,
+     "itemModelId": 113332,
+     "buf": null
+    }
+   ],
+   [
+    "76",
+    {
+     "itemInfo": {
+      "76": "[obj]"
+     },
+     "endTime": 1797609184104,
+     "status": 1,
+     "itemModelId": 113322,
+     "buf": null
+    }
+   ],
+   [
+    "77",
+    {
+     "itemInfo": {
+      "77": "[obj]"
+     },
+     "endTime": 1797609559608,
+     "status": 1,
+     "itemModelId": 113346,
+     "buf": null
+    }
+   ],
+   [
+    "78",
+    {
+     "itemInfo": {
+      "78": "[obj]"
+     },
+     "endTime": 1797609564932,
+     "status": 1,
+     "itemModelId": 113343,
+     "buf": null
+    }
+   ],
+   [
+    "79",
+    {
+     "itemInfo": {
+      "79": "[obj]"
+     },
+     "endTime": 1797609567682,
+     "status": 1,
+     "itemModelId": 113340,
+     "buf": null
+    }
+   ]
+  ],
+  "data": null,
+  "treasuryScore": 0
+ },
+ "honour": {
+  "info": {
+   "honourId": 0,
+   "soulInfo": {
+    "1": 9,
+    "2": 315,
+    "3": 18,
+    "4": 19,
+    "5": 2,
+    "6": 5,
+    "7": 4,
+    "12": 1,
+    "13": 7,
+    "14": 29,
+    "15": 66,
+    "16": 4,
+    "18": 17,
+    "19": 5,
+    "23": 75,
+    "24": 80,
+    "26": 7,
+    "27": 20,
+    "30": 7,
+    "35": 29,
+    "37": 2,
+    "38": 100,
+    "41": 1,
+    "42": 4,
+    "43": 6,
+    "44": 5,
+    "45": 10,
+    "46": 19,
+    "47": 5,
+    "48": 1,
+    "50": 4,
+    "51": 2
+   },
+   "fightNum": 9940922,
+   "soulRoadId": 204553,
+   "buf": null
+  },
+  "props": [
+   "_info",
+   "powerDic",
+   "watchInfo"
+  ]
+ },
+ "res": {
+  "diamond": 0,
+  "gold": 25864,
+  "coin": 3038641812,
+  "level": 840,
+  "allianceId": 36166762105944740
+ },
+ "bagCounts": {
+  "34": 851,
+  "86": 2536,
+  "106": 1396,
+  "310": 2,
+  "311": 2,
+  "312": 2,
+  "313": 2,
+  "501": 63905,
+  "502": 24546,
+  "503": 31165,
+  "504": 21599,
+  "505": 13769,
+  "506": 63620,
+  "507": 5741,
+  "508": 10021,
+  "509": 46,
+  "520": 39,
+  "521": 2,
+  "551": 2,
+  "1200": 18,
+  "10107": 1,
+  "10202": 3,
+  "10302": 1,
+  "10502": 4,
+  "10602": 3,
+  "60102": 15,
+  "90201": 1,
+  "99609": 42,
+  "100379": 1,
+  "100804": 1,
+  "101764": 1,
+  "101798": 1,
+  "102220": 209,
+  "102221": 66,
+  "102222": 20,
+  "102223": 17,
+  "102252": 2,
+  "102257": 468,
+  "102259": 474,
+  "102260": 4,
+  "102261": 842,
+  "102262": 254,
+  "102264": 4,
+  "107102": 10,
+  "107322": 10,
+  "107324": 11,
+  "107326": 4,
+  "107327": 2,
+  "107337": 27,
+  "108030": 10177,
+  "108031": 12261,
+  "108036": 16,
+  "108040": 245,
+  "108046": 381,
+  "108101": 15,
+  "109216": 3,
+  "109217": 6,
+  "109220": 1,
+  "109221": 2,
+  "109230": 2,
+  "109231": 1,
+  "109250": 16,
+  "109255": 13,
+  "109256": 36,
+  "109260": 6,
+  "109261": 53,
+  "109262": 1,
+  "109651": 5,
+  "109668": 10,
+  "109669": 15,
+  "110202": 1,
+  "110302": 1,
+  "110402": 1,
+  "110602": 2,
+  "111124": 5,
+  "111135": 1,
+  "111153": 14,
+  "112003": 28,
+  "119996": 1,
+  "120000": 17339,
+  "120031": 183,
+  "120032": 239,
+  "120033": 32,
+  "131103": 71,
+  "132124": 2,
+  "132135": 2,
+  "132200": 1,
+  "132206": 1,
+  "132254": 2,
+  "133100": 9,
+  "135002": 366,
+  "135005": 72,
+  "135007": 168,
+  "150001": 6,
+  "150002": 367,
+  "150003": 113,
+  "150011": 6,
+  "150012": 392,
+  "150013": 12,
+  "150022": 3,
+  "150023": 8,
+  "151001": 42322,
+  "151002": 6504,
+  "152003": 3,
+  "160005": 94,
+  "210202": 1,
+  "210302": 4,
+  "210402": 3,
+  "210501": 1,
+  "210502": 1,
+  "210602": 2,
+  "310202": 2,
+  "310302": 1,
+  "310502": 2,
+  "310602": 1,
+  "610105": 1,
+  "701113": 2,
+  "701114": 7,
+  "710002": 324,
+  "720001": 2,
+  "863501": 10,
+  "870003": 8,
+  "873500": 1442,
+  "873501": 240,
+  "892310": 90,
+  "900002": 500,
+  "970210": 2,
+  "985368": 1,
+  "985369": 2,
+  "985398": 1,
+  "985403": 1,
+  "999291": 3,
+  "999295": 1910,
+  "999299": 3,
+  "999303": 1,
+  "999769": 1,
+  "999770": 1,
+  "999994": 1,
+  "1000423": 4,
+  "1001600": 7889,
+  "1001710": 4720,
+  "1002210": 2,
+  "1003644": 1,
+  "1006761": 2,
+  "1006803": 3,
+  "1006804": 26768,
+  "1006805": 10087,
+  "1006815": 15,
+  "1006849": 220,
+  "1009001": 564321,
+  "1009002": 139,
+  "1009003": 3,
+  "1010228": 1,
+  "1011713": 16,
+  "1011723": 1,
+  "1011935": 1,
+  "1013107": 15200,
+  "1015306": 10,
+  "1015307": 9,
+  "1015308": 19,
+  "1015401": 670,
+  "1015402": 20,
+  "1015405": 1,
+  "1015406": 1,
+  "1015407": 2,
+  "1015408": 1,
+  "1016303": 2,
+  "1020700": 1,
+  "1022999": 29160,
+  "1023001": 2,
+  "1023002": 1,
+  "1023023": 1,
+  "1024025": 1600,
+  "1024027": 900,
+  "1024150": 4,
+  "1030653": 75,
+  "1032008": 24,
+  "1032009": 98,
+  "1032231": 1,
+  "1032653": 1,
+  "1035281": 2,
+  "1035704": 1,
+  "1036013": 1,
+  "1037732": 1,
+  "1037834": 3,
+  "1038830": 61,
+  "1040010": 600,
+  "1046350": 6,
+  "1048199": 3,
+  "1052433": 20,
+  "1057135": 4,
+  "1057536": 4,
+  "1057630": 29380,
+  "1058239": 2,
+  "1058570": 5,
+  "1058824": 1,
+  "1058825": 1,
+  "1060108": 297,
+  "1060125": 4,
+  "1060126": 1,
+  "1061357": 1364,
+  "1061395": 2,
+  "1061478": 1,
+  "1061481": 2,
+  "1061531": 300,
+  "1061532": 45,
+  "1061534": 4,
+  "6200014": 1,
+  "8000100": 1114
+ },
+ "bagNames": {
+  "34": "VIP经验丹",
+  "86": "绑定钻石",
+  "106": "双十一限定钻石",
+  "310": "淬火石·盔",
+  "311": "淬火石·手",
+  "312": "淬火石·腿",
+  "313": "淬火石·靴",
+  "501": "百年兽魂",
+  "502": "三百年兽魂",
+  "503": "五百年兽魂",
+  "504": "七百年兽魂",
+  "505": "千年兽魂",
+  "506": "三千年兽魂",
+  "507": "五千年兽魂",
+  "508": "七千年兽魂",
+  "509": "万年兽魂",
+  "520": "百炼神核",
+  "521": "神环凝珠",
+  "551": "魂兽内丹",
+  "1200": "通用武魂丹",
+  "10107": "海神三叉戟",
+  "10202": "史莱克护胸",
+  "10302": "史莱克护额",
+  "10502": "史莱克护腿",
+  "10602": "史莱克短靴",
+  "60102": "海神防具宝箱",
+  "90201": "秘银指环(珍稀)",
+  "99609": "冰火手令",
+  "100379": "魂印珈蓝冰选择宝箱",
+  "100804": "魂环升星礼包",
+  "101764": "学海无涯",
+  "101798": "月照广寒",
+  "102220": "武器材料宝箱",
+  "102221": "武器铸造宝箱",
+  "102222": "利器材料宝箱",
+  "102223": "神兵材料宝箱",
+  "102252": "地狱水晶",
+  "102257": "审判之杖",
+  "102259": "神圣戟首",
+  "102260": "海神之泪",
+  "102261": "屠戮之刃",
+  "102262": "血腥之握",
+  "102264": "修罗之血",
+  "107102": "2倍经验药水",
+  "107322": "2倍神魂药水",
+  "107324": "3倍神魂药水",
+  "107326": "5倍神魂药水",
+  "107327": "10倍神魂药水",
+  "107337": "海神岛神魂丹",
+  "108030": "魔晶",
+  "108031": "罕见魔晶",
+  "108036": "坐骑精通石",
+  "108040": "钨钢",
+  "108046": "红玉",
+  "108101": "龙芝叶",
+  "109216": "1000贡献",
+  "109217": "2500贡献",
+  "109220": "30万魂币",
+  "109221": "90万魂币",
+  "109230": "晨曦之花",
+  "109231": "体力药剂",
+  "109250": "2千魂环碎片",
+  "109255": "3千魂环碎片",
+  "109256": "5千魂环碎片",
+  "109260": "六千魂环碎片",
+  "109261": "1千魂环碎片",
+  "109262": "200魂环碎片",
+  "109651": "普通骰子",
+  "109668": "心法大礼包",
+  "109669": "心法大礼包",
+  "110202": "史莱克护胸",
+  "110302": "史莱克护额",
+  "110402": "史莱克护腕",
+  "110602": "史莱克短靴",
+  "111124": "热狗肠(永久)",
+  "111135": "糯米肠(永久)",
+  "111153": "脆骨肠(永久)",
+  "112003": "3级矿石",
+  "119996": "香肠2选1套餐",
+  "120000": "套装石·防",
+  "120031": "套装石·饰",
+  "120032": "强化套装石·防",
+  "120033": "强化套装石·饰",
+  "131103": "兽魂礼包",
+  "132124": "万能碎片礼盒",
+  "132135": "魂灵仙草箱",
+  "132200": "万能碎片礼盒",
+  "132206": "沉银淬火礼包",
+  "132254": "魂核神弩礼包",
+  "133100": "首饰套装礼包",
+  "135002": "2级兽魂选择宝箱",
+  "135005": "5级兽魂选择宝箱",
+  "135007": "7级兽魂选择宝箱",
+  "150001": "初阶生命魂石",
+  "150002": "中阶生命魂石",
+  "150003": "高阶生命魂石",
+  "150011": "初阶攻击魂石",
+  "150012": "中阶攻击魂石",
+  "150013": "高阶攻击魂石",
+  "150022": "中阶致命魂石",
+  "150023": "高阶致命魂石",
+  "151001": "初阶海神石",
+  "151002": "中阶海神石",
+  "152003": "沧海之粟",
+  "160005": "神界令牌",
+  "210202": "史莱克护胸",
+  "210302": "史莱克护额",
+  "210402": "史莱克护腕",
+  "210501": "轻铁护腿",
+  "210502": "史莱克护腿",
+  "210602": "史莱克短靴",
+  "310202": "史莱克护胸",
+  "310302": "史莱克护额",
+  "310502": "史莱克护腿",
+  "310602": "史莱克短靴",
+  "610105": "幽冥战马碎片",
+  "701113": "玄冥之晶",
+  "701114": "蝶舞之晶",
+  "710002": "神匠令牌",
+  "720001": "宗门馈赠宝箱",
+  "863501": "金刚钻",
+  "870003": "红色魂灵宝箱",
+  "873500": "魂灵契约",
+  "873501": "高级魂灵契约",
+  "892310": "红色万能碎片",
+  "900002": "魂师积分",
+  "970210": "藏宝图",
+  "985368": "龙王·觉醒",
+  "985369": "龙王·升星",
+  "985398": "暗之本源",
+  "985403": "升龙之魄",
+  "999291": "传承之心·恨",
+  "999295": "残留记忆·恨",
+  "999299": "完整记忆·恨",
+  "999303": "永恒记忆·恨",
+  "999769": "谋定六方",
+  "999770": "雄踞一方",
+  "999994": "3倍药水自选箱",
+  "1000423": "魂核龙魂圣纹",
+  "1001600": "坐骑精魄",
+  "1001710": "七圣渊试炼币",
+  "1002210": "蘑菇烟熏宝箱",
+  "1003644": "魂灵法阵仙草",
+  "1006761": "高级内丹香肠",
+  "1006803": "森林锦囊",
+  "1006804": "混元仙草",
+  "1006805": "墨玉神竹",
+  "1006815": "龙脉灵壤",
+  "1006849": "中枢强化宝箱",
+  "1009001": "魂晶",
+  "1009002": "魂卡招募令",
+  "1009003": "时空之陨",
+  "1010228": "龙息魂铸圣训",
+  "1011713": "闪耀星辰币",
+  "1011723": "星辰币香肠宝箱",
+  "1011935": "星辰币香肠",
+  "1013107": "中枢神圣币",
+  "1015306": "红尘庇护精魄",
+  "1015307": "审判之剑微光",
+  "1015308": "魂石精华星辰",
+  "1015401": "活跃礼袋",
+  "1015402": "活跃礼盒",
+  "1015405": "28天累签豪礼",
+  "1015406": "7天累签大礼",
+  "1015407": "14天累签大礼",
+  "1015408": "21天累签大礼",
+  "1016303": "荣誉微光自选",
+  "1020700": "双元素领域香肠",
+  "1022999": "方晶碎片",
+  "1023001": "精良灵气",
+  "1023002": "珍稀灵气",
+  "1023023": "超能灵气",
+  "1024025": "魅兔纪念币",
+  "1024027": "嫦娥纪念币",
+  "1024150": "荣誉微光自选",
+  "1030653": "特性丹钨钢",
+  "1032008": "魂卡契约宝箱",
+  "1032009": "神悟祈愿试炼",
+  "1032231": "贡献微光方晶",
+  "1032653": "升级神悟自选",
+  "1035281": "强化材料礼包",
+  "1035704": "坐骑热狗礼包",
+  "1036013": "套装石自选箱",
+  "1037732": "至尊香肠礼包",
+  "1037834": "龙王香肠自选",
+  "1038830": "幸运宝箱",
+  "1040010": "蕴神液",
+  "1046350": "甜蜜券",
+  "1048199": "凶兽香肠宝箱",
+  "1052433": "中枢强化宝箱",
+  "1057135": "内丹香肠箱",
+  "1057536": "雪茄选择宝箱",
+  "1057630": "魅兔徽章",
+  "1058239": "异变魂环礼包",
+  "1058570": "幸运爆竹",
+  "1058824": "龙王试炼礼包Ⅰ",
+  "1058825": "龙王试炼礼包Ⅱ",
+  "1060108": "材料宝箱",
+  "1060125": "纹章随机匣",
+  "1060126": "纹章随机箱",
+  "1061357": "抵扣秘券",
+  "1061395": "内丹觉醒香肠",
+  "1061478": "听雪至宝",
+  "1061481": "香肠自选宝箱",
+  "1061531": "雪结晶",
+  "1061532": "掷雪券",
+  "1061534": "镀银雪球",
+  "6200014": "套装石礼包",
+  "8000100": "易魂魔石"
+ },
+ "kwItems": [
+  {
+   "id": 106,
+   "c": {
+    "name": "双十一限定钻石",
+    "desc": "<font color='#3da42c'>可在百亿补贴商城中购买各种珍稀道具</font><br><br><font color='#a7892c'>【获得途"
+   }
+  },
+  {
+   "id": 11096,
+   "c": null
+  },
+  {
+   "id": 11095,
+   "c": null
+  },
+  {
+   "id": 1061307,
+   "c": {
+    "name": "神魂残片",
+    "desc": "<font color='#e4af0e'>用于</font><font color='#3da42c'>神魂强化</font><font color='#e4"
+   }
+  },
+  {
+   "id": 120031,
+   "c": {
+    "name": "套装石·饰",
+    "desc": "<font color='#929aa1'>升阶首饰套装的必要材料</font><br><br><font color='#a7892c'>【获得途径】</fo"
+   }
+  }
+ ]
+}

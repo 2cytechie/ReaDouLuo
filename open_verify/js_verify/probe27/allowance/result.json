@@ -1,0 +1,259 @@
+{
+ "step": "allowance_subsidy",
+ "ok": true,
+ "status": "gated_paid",
+ "reason": "魂师补贴未激活：周卡/月卡状态均为 0（weekCardReward=0/monthCardReward=0，weekCardDay=0/monthCardDay=0），面板仅显示「45元购买」「18元购买」付费入口；无免费可领取奖励，按安全边界不点击购买，本轮免费领取 0 次",
+ "dry_run": false,
+ "before": {
+  "player": {
+   "gold": 25864,
+   "coin": 3038645812,
+   "bing": 0,
+   "jin": 0,
+   "integral": 251615,
+   "level": 840,
+   "vip": 9,
+   "contribution": 476900
+  }
+ },
+ "state": {
+  "cardInfo": {
+   "weekCardReward": 0,
+   "weekCardDay": 0,
+   "monthCardReward": 0,
+   "monthCardDay": 0,
+   "isFirst": false
+  },
+  "stateWeek": 0,
+  "stateMonth": 0,
+  "remainWeek": 0,
+  "remainMonth": 0
+ },
+ "gate": {
+  "state_week": 0,
+  "state_month": 0,
+  "weekCardReward": 0,
+  "weekCardDay": 0,
+  "monthCardReward": 0,
+  "monthCardDay": 0,
+  "claimable": [],
+  "buy_blocked": true,
+  "ok": true,
+  "free": false,
+  "status": "gated_paid",
+  "reason": "魂师补贴未激活：周卡/月卡状态均为 0（weekCardReward=0/monthCardReward=0，weekCardDay=0/monthCardDay=0），面板仅显示「45元购买」「18元购买」付费入口；无免费可领取奖励，按安全边界不点击购买，本轮免费领取 0 次"
+ },
+ "raw_buttons": [
+  {
+   "t": "影53 影53·魂师2 影53·魂师3 影53·魂师4 影53·魂师5 史莱克护额 史莱克护额 史莱克短靴 史莱克护胸 史莱克护腕 史莱克护胸 史莱克短靴 史莱",
+   "nm": "",
+   "sk": "",
+   "c": [
+    137,
+    260
+   ]
+  },
+  {
+   "t": "",
+   "nm": "",
+   "sk": "",
+   "c": [
+    135,
+    378
+   ]
+  },
+  {
+   "t": "",
+   "nm": "",
+   "sk": "",
+   "c": [
+    391,
+    314
+   ]
+  },
+  {
+   "t": "x90 x90",
+   "nm": "",
+   "sk": "",
+   "c": [
+    146,
+    158
+   ]
+  },
+  {
+   "t": "x3 x3",
+   "nm": "",
+   "sk": "",
+   "c": [
+    189,
+    158
+   ]
+  },
+  {
+   "t": "x100 x100",
+   "nm": "",
+   "sk": "",
+   "c": [
+    232,
+    158
+   ]
+  },
+  {
+   "t": "",
+   "nm": "",
+   "sk": "x5_common/btn_yellow.png",
+   "c": [
+    136,
+    199
+   ]
+  },
+  {
+   "t": "x100 x100",
+   "nm": "",
+   "sk": "",
+   "c": [
+    145,
+    334
+   ]
+  },
+  {
+   "t": "x2 x2",
+   "nm": "",
+   "sk": "",
+   "c": [
+    188,
+    334
+   ]
+  },
+  {
+   "t": "x100万 x100万",
+   "nm": "",
+   "sk": "",
+   "c": [
+    232,
+    334
+   ]
+  },
+  {
+   "t": "",
+   "nm": "",
+   "sk": "x5_common/btn_yellow.png",
+   "c": [
+    137,
+    377
+   ]
+  },
+  {
+   "t": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "c": [
+    253,
+    36
+   ]
+  },
+  {
+   "t": "",
+   "nm": "POSEIDON_PAVILION",
+   "sk": "art/res/pageBtn/POSEIDON_PAVILION.png",
+   "c": [
+    86,
+    464
+   ]
+  },
+  {
+   "t": "",
+   "nm": "moneyTree",
+   "sk": "art/res/pageBtn/moneyTree.png",
+   "c": [
+    131,
+    464
+   ]
+  },
+  {
+   "t": "",
+   "nm": "QUICK_FIGHT",
+   "sk": "art/res/pageBtn/QUICK_FIGHT.png",
+   "c": [
+    177,
+    464
+   ]
+  },
+  {
+   "t": "",
+   "nm": "signIn",
+   "sk": "art/res/pageBtn/signIn.png",
+   "c": [
+    222,
+    464
+   ]
+  },
+  {
+   "t": "",
+   "nm": "SOULMASTER_NOTE1",
+   "sk": "art/res/pageBtn/SOULMASTER_NOTE1.png",
+   "c": [
+    268,
+    464
+   ]
+  },
+  {
+   "t": "",
+   "nm": "activateCode",
+   "sk": "art/res/pageBtn/activateCode.png",
+   "c": [
+    313,
+    464
+   ]
+  },
+  {
+   "t": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "c": [
+    36,
+    460
+   ]
+  }
+ ],
+ "button_skins": [
+  "res/x5_unpack/allowance_month.jpg",
+  "res/x5_unpack/allowance_bg2.png",
+  "x5_allowance/bg1.png",
+  "x5_allowance/img_bg.png",
+  "x5_allowance/img_bg.png",
+  "res/x5_unpack/allowance_week.jpg",
+  "res/x5_unpack/allowance_tips1.png",
+  "x5_allowance/bg1.png",
+  "res/x5_unpack/allowance_tips3.png",
+  "x5_allowance/num_0.png",
+  "x5_allowance/num_3.png",
+  "x5_allowance/tip.png",
+  "res/x5_unpack/allowance_month.png",
+  "x5_allowance/vip_4.png",
+  "x5_allowance/45_tips.png",
+  "res/x5_unpack/allowance_tips2.png",
+  "x5_allowance/bg1.png",
+  "res/x5_unpack/allowance_tips4.png",
+  "x5_allowance/num_7.png",
+  "x5_allowance/tip.png"
+ ],
+ "panel_texts": [
+  "魂师补贴不计入首充豪礼活动",
+  "魂师补贴不计入首充豪礼活动"
+ ],
+ "buy_button_labels": [
+  "45元购买(周卡 45_tips.png @(136,199))",
+  "18元购买(月卡 18_tips.png @(137,376))"
+ ],
+ "buy_clicked": false,
+ "claim_clicked": false,
+ "resource_delta": {
+  "gold": 0,
+  "coin": 0,
+  "bing": 0,
+  "jin": 0,
+  "integral": 0,
+  "level": 0
+ }
+}
