@@ -1,0 +1,972 @@
+{
+ "source": "file_kt2.tmb0rjpsad_base_library.zip",
+ "zip_size": 1332263,
+ "file_count": 155,
+ "total_uncompressed": 1314343,
+ "pyc_magic": {
+  "3531": 155
+ },
+ "top_level": [
+  "_collections_abc.pyc",
+  "_weakrefset.pyc",
+  "abc.pyc",
+  "codecs.pyc",
+  "collections",
+  "copyreg.pyc",
+  "encodings",
+  "enum.pyc",
+  "functools.pyc",
+  "genericpath.pyc",
+  "heapq.pyc",
+  "io.pyc",
+  "keyword.pyc",
+  "linecache.pyc",
+  "locale.pyc",
+  "ntpath.pyc",
+  "operator.pyc",
+  "os.pyc",
+  "posixpath.pyc",
+  "re",
+  "reprlib.pyc",
+  "sre_compile.pyc",
+  "sre_constants.pyc",
+  "sre_parse.pyc",
+  "stat.pyc",
+  "traceback.pyc",
+  "types.pyc",
+  "warnings.pyc",
+  "weakref.pyc"
+ ],
+ "entries": [
+  {
+   "name": "collections/abc.pyc",
+   "size": 229,
+   "magic": 3531,
+   "sha256": "e25276e703d0c9f6"
+  },
+  {
+   "name": "collections/__init__.pyc",
+   "size": 73583,
+   "magic": 3531,
+   "sha256": "9117b6652c9f580c"
+  },
+  {
+   "name": "_weakrefset.pyc",
+   "size": 11846,
+   "magic": 3531,
+   "sha256": "8da0cc7e8766f257"
+  },
+  {
+   "name": "enum.pyc",
+   "size": 79582,
+   "magic": 3531,
+   "sha256": "0903bba4bedb2e77"
+  },
+  {
+   "name": "keyword.pyc",
+   "size": 1021,
+   "magic": 3531,
+   "sha256": "893002ef3193d462"
+  },
+  {
+   "name": "sre_constants.pyc",
+   "size": 608,
+   "magic": 3531,
+   "sha256": "b3dc0a8a8b9e9b5d"
+  },
+  {
+   "name": "traceback.pyc",
+   "size": 51552,
+   "magic": 3531,
+   "sha256": "e0727421919e66f4"
+  },
+  {
+   "name": "codecs.pyc",
+   "size": 42596,
+   "magic": 3531,
+   "sha256": "ef476af26f2079cc"
+  },
+  {
+   "name": "sre_parse.pyc",
+   "size": 601,
+   "magic": 3531,
+   "sha256": "f7676740e9d13bc7"
+  },
+  {
+   "name": "genericpath.pyc",
+   "size": 6186,
+   "magic": 3531,
+   "sha256": "e22feb45b108c3be"
+  },
+  {
+   "name": "copyreg.pyc",
+   "size": 7401,
+   "magic": 3531,
+   "sha256": "7e7553ef100d4517"
+  },
+  {
+   "name": "posixpath.pyc",
+   "size": 18017,
+   "magic": 3531,
+   "sha256": "b1b434254595557a"
+  },
+  {
+   "name": "reprlib.pyc",
+   "size": 9998,
+   "magic": 3531,
+   "sha256": "645a89b21c7730bd"
+  },
+  {
+   "name": "sre_compile.pyc",
+   "size": 605,
+   "magic": 3531,
+   "sha256": "bc2bb2eb5abc386b"
+  },
+  {
+   "name": "io.pyc",
+   "size": 4119,
+   "magic": 3531,
+   "sha256": "4ee3afced57c011b"
+  },
+  {
+   "name": "os.pyc",
+   "size": 43560,
+   "magic": 3531,
+   "sha256": "761d63c20aaca2da"
+  },
+  {
+   "name": "functools.pyc",
+   "size": 40731,
+   "magic": 3531,
+   "sha256": "517b8a65045f3495"
+  },
+  {
+   "name": "linecache.pyc",
+   "size": 6418,
+   "magic": 3531,
+   "sha256": "fe6f5672bb8862ed"
+  },
+  {
+   "name": "locale.pyc",
+   "size": 59525,
+   "magic": 3531,
+   "sha256": "839c9d37d2081106"
+  },
+  {
+   "name": "encodings/zlib_codec.pyc",
+   "size": 4265,
+   "magic": 3531,
+   "sha256": "7da81731a01376be"
+  },
+  {
+   "name": "encodings/uu_codec.pyc",
+   "size": 4620,
+   "magic": 3531,
+   "sha256": "4de696ccd3be6170"
+  },
+  {
+   "name": "encodings/utf_8_sig.pyc",
+   "size": 6764,
+   "magic": 3531,
+   "sha256": "a67910872d47c9f8"
+  },
+  {
+   "name": "encodings/utf_8.pyc",
+   "size": 2127,
+   "magic": 3531,
+   "sha256": "0e681439526166ae"
+  },
+  {
+   "name": "encodings/utf_7.pyc",
+   "size": 2068,
+   "magic": 3531,
+   "sha256": "7476124311cee8a4"
+  },
+  {
+   "name": "encodings/utf_32_le.pyc",
+   "size": 2040,
+   "magic": 3531,
+   "sha256": "6db5c7ebd5ff371a"
+  },
+  {
+   "name": "encodings/utf_32_be.pyc",
+   "size": 2040,
+   "magic": 3531,
+   "sha256": "111de1e80134fbe3"
+  },
+  {
+   "name": "encodings/utf_32.pyc",
+   "size": 7668,
+   "magic": 3531,
+   "sha256": "0ac0a7dd1918e52b"
+  },
+  {
+   "name": "encodings/utf_16_le.pyc",
+   "size": 2147,
+   "magic": 3531,
+   "sha256": "8a0d323fd5ac2943"
+  },
+  {
+   "name": "encodings/utf_16_be.pyc",
+   "size": 2147,
+   "magic": 3531,
+   "sha256": "1ab1af66ace9adfa"
+  },
+  {
+   "name": "encodings/utf_16.pyc",
+   "size": 7775,
+   "magic": 3531,
+   "sha256": "819ab6191efc6f94"
+  },
+  {
+   "name": "encodings/unicode_escape.pyc",
+   "size": 2542,
+   "magic": 3531,
+   "sha256": "97cdbe9da851ed02"
+  },
+  {
+   "name": "encodings/undefined.pyc",
+   "size": 2535,
+   "magic": 3531,
+   "sha256": "d97ea147fcaec217"
+  },
+  {
+   "name": "encodings/tis_620.pyc",
+   "size": 3201,
+   "magic": 3531,
+   "sha256": "f42da3c34990b6ad"
+  },
+  {
+   "name": "encodings/shift_jisx0213.pyc",
+   "size": 1991,
+   "magic": 3531,
+   "sha256": "96b08ba55df1c616"
+  },
+  {
+   "name": "encodings/shift_jis_2004.pyc",
+   "size": 1991,
+   "magic": 3531,
+   "sha256": "251fc84905e704ca"
+  },
+  {
+   "name": "encodings/shift_jis.pyc",
+   "size": 1980,
+   "magic": 3531,
+   "sha256": "c974e2c87b74c7ba"
+  },
+  {
+   "name": "encodings/rot_13.pyc",
+   "size": 4400,
+   "magic": 3531,
+   "sha256": "3e1b9dbe3711b0f3"
+  },
+  {
+   "name": "encodings/raw_unicode_escape.pyc",
+   "size": 2562,
+   "magic": 3531,
+   "sha256": "7ebdb45c3c8f3808"
+  },
+  {
+   "name": "encodings/quopri_codec.pyc",
+   "size": 3171,
+   "magic": 3531,
+   "sha256": "422dabbac344a9c4"
+  },
+  {
+   "name": "encodings/punycode.pyc",
+   "size": 9440,
+   "magic": 3531,
+   "sha256": "76ab102dfe73365b"
+  },
+  {
+   "name": "encodings/ptcp154.pyc",
+   "size": 3233,
+   "magic": 3531,
+   "sha256": "759c519e1d971838"
+  },
+  {
+   "name": "encodings/palmos.pyc",
+   "size": 3139,
+   "magic": 3531,
+   "sha256": "e316693481d6528f"
+  },
+  {
+   "name": "encodings/oem.pyc",
+   "size": 1884,
+   "magic": 3531,
+   "sha256": "38547969184a2712"
+  },
+  {
+   "name": "encodings/mbcs.pyc",
+   "size": 2071,
+   "magic": 3531,
+   "sha256": "310db38fcd805eb4"
+  },
+  {
+   "name": "encodings/mac_turkish.pyc",
+   "size": 3152,
+   "magic": 3531,
+   "sha256": "b1e37adc1d0af0fe"
+  },
+  {
+   "name": "encodings/mac_romanian.pyc",
+   "size": 3159,
+   "magic": 3531,
+   "sha256": "07cbdd4f1aca1e2e"
+  },
+  {
+   "name": "encodings/mac_roman.pyc",
+   "size": 3149,
+   "magic": 3531,
+   "sha256": "fdf7c1c5518f6954"
+  },
+  {
+   "name": "encodings/mac_latin2.pyc",
+   "size": 3292,
+   "magic": 3531,
+   "sha256": "03d61c47f904e8ee"
+  },
+  {
+   "name": "encodings/mac_iceland.pyc",
+   "size": 3151,
+   "magic": 3531,
+   "sha256": "6124e7f6e302b38d"
+  },
+  {
+   "name": "encodings/mac_greek.pyc",
+   "size": 3132,
+   "magic": 3531,
+   "sha256": "5c79087e926b086b"
+  },
+  {
+   "name": "encodings/mac_farsi.pyc",
+   "size": 3092,
+   "magic": 3531,
+   "sha256": "88201c764c8ffde9"
+  },
+  {
+   "name": "encodings/mac_cyrillic.pyc",
+   "size": 3148,
+   "magic": 3531,
+   "sha256": "0abdec5649c4e917"
+  },
+  {
+   "name": "encodings/mac_croatian.pyc",
+   "size": 3158,
+   "magic": 3531,
+   "sha256": "eb8ca5aee099479c"
+  },
+  {
+   "name": "encodings/mac_arabic.pyc",
+   "size": 13175,
+   "magic": 3531,
+   "sha256": "b153ac7393ebe9d4"
+  },
+  {
+   "name": "encodings/latin_1.pyc",
+   "size": 2522,
+   "magic": 3531,
+   "sha256": "ec0286ff0e9c7a5e"
+  },
+  {
+   "name": "encodings/kz1048.pyc",
+   "size": 3126,
+   "magic": 3531,
+   "sha256": "3ee5c0832a0a2603"
+  },
+  {
+   "name": "encodings/koi8_u.pyc",
+   "size": 3149,
+   "magic": 3531,
+   "sha256": "f20b1138557ffe32"
+  },
+  {
+   "name": "encodings/koi8_t.pyc",
+   "size": 3074,
+   "magic": 3531,
+   "sha256": "28ca72dd9e167003"
+  },
+  {
+   "name": "encodings/koi8_r.pyc",
+   "size": 3163,
+   "magic": 3531,
+   "sha256": "f9d03243f5bcaa6e"
+  },
+  {
+   "name": "encodings/johab.pyc",
+   "size": 1972,
+   "magic": 3531,
+   "sha256": "006af034c3917b6c"
+  },
+  {
+   "name": "encodings/iso8859_9.pyc",
+   "size": 3111,
+   "magic": 3531,
+   "sha256": "a10d2009ff1c47b8"
+  },
+  {
+   "name": "encodings/iso8859_8.pyc",
+   "size": 3150,
+   "magic": 3531,
+   "sha256": "1c57b6d150c45b78"
+  },
+  {
+   "name": "encodings/iso8859_7.pyc",
+   "size": 3119,
+   "magic": 3531,
+   "sha256": "69f1ab893b3cce06"
+  },
+  {
+   "name": "encodings/iso8859_6.pyc",
+   "size": 3156,
+   "magic": 3531,
+   "sha256": "62329aac3e9b3fa5"
+  },
+  {
+   "name": "encodings/iso8859_5.pyc",
+   "size": 3112,
+   "magic": 3531,
+   "sha256": "3aeab29ba7640eed"
+  },
+  {
+   "name": "encodings/iso8859_4.pyc",
+   "size": 3111,
+   "magic": 3531,
+   "sha256": "45c61e3812ce1889"
+  },
+  {
+   "name": "encodings/iso8859_3.pyc",
+   "size": 3118,
+   "magic": 3531,
+   "sha256": "741ee0693aa98193"
+  },
+  {
+   "name": "encodings/iso8859_2.pyc",
+   "size": 3111,
+   "magic": 3531,
+   "sha256": "66bd0babecc7d777"
+  },
+  {
+   "name": "encodings/iso8859_16.pyc",
+   "size": 3118,
+   "magic": 3531,
+   "sha256": "2458db665c40031c"
+  },
+  {
+   "name": "encodings/iso8859_15.pyc",
+   "size": 3116,
+   "magic": 3531,
+   "sha256": "9bf8ef55da14c9ed"
+  },
+  {
+   "name": "encodings/iso8859_14.pyc",
+   "size": 3137,
+   "magic": 3531,
+   "sha256": "884b2ca6f46098a6"
+  },
+  {
+   "name": "encodings/iso8859_13.pyc",
+   "size": 3119,
+   "magic": 3531,
+   "sha256": "e64a882f4baafce0"
+  },
+  {
+   "name": "encodings/iso8859_11.pyc",
+   "size": 3210,
+   "magic": 3531,
+   "sha256": "ba1273bd6ef802a8"
+  },
+  {
+   "name": "encodings/iso8859_10.pyc",
+   "size": 3116,
+   "magic": 3531,
+   "sha256": "ac38f46125221a9c"
+  },
+  {
+   "name": "encodings/iso8859_1.pyc",
+   "size": 3111,
+   "magic": 3531,
+   "sha256": "52028ce1df5f1046"
+  },
+  {
+   "name": "encodings/iso2022_kr.pyc",
+   "size": 1987,
+   "magic": 3531,
+   "sha256": "36d4df397b9ebb91"
+  },
+  {
+   "name": "encodings/iso2022_jp_ext.pyc",
+   "size": 1996,
+   "magic": 3531,
+   "sha256": "98eda3e84d29f720"
+  },
+  {
+   "name": "encodings/iso2022_jp_3.pyc",
+   "size": 1991,
+   "magic": 3531,
+   "sha256": "45cc4b402ecf5fcb"
+  },
+  {
+   "name": "encodings/iso2022_jp_2004.pyc",
+   "size": 1998,
+   "magic": 3531,
+   "sha256": "feb853e9a133414f"
+  },
+  {
+   "name": "encodings/iso2022_jp_2.pyc",
+   "size": 1991,
+   "magic": 3531,
+   "sha256": "a4e5e2d42b4de6e7"
+  },
+  {
+   "name": "encodings/iso2022_jp_1.pyc",
+   "size": 1991,
+   "magic": 3531,
+   "sha256": "f86f09526af341c5"
+  },
+  {
+   "name": "encodings/iso2022_jp.pyc",
+   "size": 1987,
+   "magic": 3531,
+   "sha256": "319431cbf984f191"
+  },
+  {
+   "name": "encodings/idna.pyc",
+   "size": 9938,
+   "magic": 3531,
+   "sha256": "ca85e2eb975cf55a"
+  },
+  {
+   "name": "encodings/hz.pyc",
+   "size": 1966,
+   "magic": 3531,
+   "sha256": "8fdec193d4b7f95a"
+  },
+  {
+   "name": "encodings/hp_roman8.pyc",
+   "size": 3313,
+   "magic": 3531,
+   "sha256": "b95b377a0296a393"
+  },
+  {
+   "name": "encodings/hex_codec.pyc",
+   "size": 2982,
+   "magic": 3531,
+   "sha256": "5cae682522c7ecb6"
+  },
+  {
+   "name": "encodings/gbk.pyc",
+   "size": 1968,
+   "magic": 3531,
+   "sha256": "94f4afefeac9609c"
+  },
+  {
+   "name": "encodings/gb2312.pyc",
+   "size": 1974,
+   "magic": 3531,
+   "sha256": "4d56834666f0d6ca"
+  },
+  {
+   "name": "encodings/gb18030.pyc",
+   "size": 1976,
+   "magic": 3531,
+   "sha256": "a0a91b1f71e15ce3"
+  },
+  {
+   "name": "encodings/euc_kr.pyc",
+   "size": 1974,
+   "magic": 3531,
+   "sha256": "ac96a9489943d41e"
+  },
+  {
+   "name": "encodings/euc_jp.pyc",
+   "size": 1974,
+   "magic": 3531,
+   "sha256": "750d6d9b565aedf5"
+  },
+  {
+   "name": "encodings/euc_jisx0213.pyc",
+   "size": 1986,
+   "magic": 3531,
+   "sha256": "2696fb5c9ca2b964"
+  },
+  {
+   "name": "encodings/euc_jis_2004.pyc",
+   "size": 1986,
+   "magic": 3531,
+   "sha256": "ae6b477b6c224ca1"
+  },
+  {
+   "name": "encodings/cp950.pyc",
+   "size": 1972,
+   "magic": 3531,
+   "sha256": "e576c17ad1c35666"
+  },
+  {
+   "name": "encodings/cp949.pyc",
+   "size": 1972,
+   "magic": 3531,
+   "sha256": "d74f446c9c983d2c"
+  },
+  {
+   "name": "encodings/cp932.pyc",
+   "size": 1972,
+   "magic": 3531,
+   "sha256": "4c9d1ac6a11ed1ee"
+  },
+  {
+   "name": "encodings/cp875.pyc",
+   "size": 3109,
+   "magic": 3531,
+   "sha256": "1da56232cbe8ba26"
+  },
+  {
+   "name": "encodings/cp874.pyc",
+   "size": 3240,
+   "magic": 3531,
+   "sha256": "877b741e370b30d7"
+  },
+  {
+   "name": "encodings/cp869.pyc",
+   "size": 13228,
+   "magic": 3531,
+   "sha256": "e2aa58f515c16482"
+  },
+  {
+   "name": "encodings/cp866.pyc",
+   "size": 13698,
+   "magic": 3531,
+   "sha256": "e4d2f1607cfd3032"
+  },
+  {
+   "name": "encodings/cp865.pyc",
+   "size": 13285,
+   "magic": 3531,
+   "sha256": "247c623bacb6ee3f"
+  },
+  {
+   "name": "encodings/cp864.pyc",
+   "size": 13326,
+   "magic": 3531,
+   "sha256": "c71ddefc67bb024f"
+  },
+  {
+   "name": "encodings/cp863.pyc",
+   "size": 13281,
+   "magic": 3531,
+   "sha256": "a83371cacc16cd55"
+  },
+  {
+   "name": "encodings/cp862.pyc",
+   "size": 13518,
+   "magic": 3531,
+   "sha256": "3036910e1367b669"
+  },
+  {
+   "name": "encodings/cp861.pyc",
+   "size": 13285,
+   "magic": 3531,
+   "sha256": "37cc6078a6751e13"
+  },
+  {
+   "name": "encodings/cp860.pyc",
+   "size": 13260,
+   "magic": 3531,
+   "sha256": "a0964bfeef2df82e"
+  },
+  {
+   "name": "encodings/cp858.pyc",
+   "size": 12840,
+   "magic": 3531,
+   "sha256": "5c1d4c2436a8cbb9"
+  },
+  {
+   "name": "encodings/cp857.pyc",
+   "size": 12671,
+   "magic": 3531,
+   "sha256": "38affcceffbcf2b7"
+  },
+  {
+   "name": "encodings/cp856.pyc",
+   "size": 3174,
+   "magic": 3531,
+   "sha256": "70f0c2fd002f5b12"
+  },
+  {
+   "name": "encodings/cp855.pyc",
+   "size": 13658,
+   "magic": 3531,
+   "sha256": "07f9f99444b4c381"
+  },
+  {
+   "name": "encodings/cp852.pyc",
+   "size": 13345,
+   "magic": 3531,
+   "sha256": "e1656ef2e299d532"
+  },
+  {
+   "name": "encodings/cp850.pyc",
+   "size": 12870,
+   "magic": 3531,
+   "sha256": "9afd0c069be0c613"
+  },
+  {
+   "name": "encodings/cp775.pyc",
+   "size": 13329,
+   "magic": 3531,
+   "sha256": "051c7c8e27dfdc42"
+  },
+  {
+   "name": "encodings/cp737.pyc",
+   "size": 13691,
+   "magic": 3531,
+   "sha256": "7efc41fcee18d1bc"
+  },
+  {
+   "name": "encodings/cp720.pyc",
+   "size": 3209,
+   "magic": 3531,
+   "sha256": "f64b1166984c56a9"
+  },
+  {
+   "name": "encodings/cp500.pyc",
+   "size": 3112,
+   "magic": 3531,
+   "sha256": "1d0cec20c2fe2b76"
+  },
+  {
+   "name": "encodings/cp437.pyc",
+   "size": 13289,
+   "magic": 3531,
+   "sha256": "a3b786f751c804ee"
+  },
+  {
+   "name": "encodings/cp424.pyc",
+   "size": 3142,
+   "magic": 3531,
+   "sha256": "c7a4edf15d57bc8a"
+  },
+  {
+   "name": "encodings/cp273.pyc",
+   "size": 3098,
+   "magic": 3531,
+   "sha256": "11de497494d9ea02"
+  },
+  {
+   "name": "encodings/cp1258.pyc",
+   "size": 3144,
+   "magic": 3531,
+   "sha256": "3623fb84977903cb"
+  },
+  {
+   "name": "encodings/cp1257.pyc",
+   "size": 3146,
+   "magic": 3531,
+   "sha256": "0c434187f9777e34"
+  },
+  {
+   "name": "encodings/cp1256.pyc",
+   "size": 3138,
+   "magic": 3531,
+   "sha256": "3d608dbf2fc476a0"
+  },
+  {
+   "name": "encodings/cp1255.pyc",
+   "size": 3160,
+   "magic": 3531,
+   "sha256": "3d334dc383e1f0ac"
+  },
+  {
+   "name": "encodings/cp1254.pyc",
+   "size": 3141,
+   "magic": 3531,
+   "sha256": "7659096bb520c5a9"
+  },
+  {
+   "name": "encodings/cp1253.pyc",
+   "size": 3152,
+   "magic": 3531,
+   "sha256": "2c67ee7eb2e0c15f"
+  },
+  {
+   "name": "encodings/cp1252.pyc",
+   "size": 3139,
+   "magic": 3531,
+   "sha256": "45a2eb0fb2d3ad7b"
+  },
+  {
+   "name": "encodings/cp1251.pyc",
+   "size": 3136,
+   "magic": 3531,
+   "sha256": "797aa00ea282f44f"
+  },
+  {
+   "name": "encodings/cp1250.pyc",
+   "size": 3139,
+   "magic": 3531,
+   "sha256": "a9b9dad9402d1c17"
+  },
+  {
+   "name": "encodings/cp1140.pyc",
+   "size": 3102,
+   "magic": 3531,
+   "sha256": "caabd5aa57dd7ef8"
+  },
+  {
+   "name": "encodings/cp1125.pyc",
+   "size": 13656,
+   "magic": 3531,
+   "sha256": "7eb4cbdf5de0ee35"
+  },
+  {
+   "name": "encodings/cp1026.pyc",
+   "size": 3116,
+   "magic": 3531,
+   "sha256": "3653fe41ab79c923"
+  },
+  {
+   "name": "encodings/cp1006.pyc",
+   "size": 3188,
+   "magic": 3531,
+   "sha256": "1bc3b478d0ba194c"
+  },
+  {
+   "name": "encodings/cp037.pyc",
+   "size": 3112,
+   "magic": 3531,
+   "sha256": "a5b1f487f242f999"
+  },
+  {
+   "name": "encodings/charmap.pyc",
+   "size": 3885,
+   "magic": 3531,
+   "sha256": "dd18974947edd81c"
+  },
+  {
+   "name": "encodings/bz2_codec.pyc",
+   "size": 4334,
+   "magic": 3531,
+   "sha256": "ac2be17bbb17d836"
+  },
+  {
+   "name": "encodings/big5hkscs.pyc",
+   "size": 1980,
+   "magic": 3531,
+   "sha256": "3576f7607c4223e4"
+  },
+  {
+   "name": "encodings/big5.pyc",
+   "size": 1970,
+   "magic": 3531,
+   "sha256": "e66fbec313ca10fe"
+  },
+  {
+   "name": "encodings/base64_codec.pyc",
+   "size": 2995,
+   "magic": 3531,
+   "sha256": "e9e7302f05637d1f"
+  },
+  {
+   "name": "encodings/ascii.pyc",
+   "size": 2510,
+   "magic": 3531,
+   "sha256": "fc045fbc7d7e0676"
+  },
+  {
+   "name": "encodings/aliases.pyc",
+   "size": 12388,
+   "magic": 3531,
+   "sha256": "96c505db5024b3c1"
+  },
+  {
+   "name": "encodings/__init__.pyc",
+   "size": 5770,
+   "magic": 3531,
+   "sha256": "58d0b80bda8252ff"
+  },
+  {
+   "name": "warnings.pyc",
+   "size": 23736,
+   "magic": 3531,
+   "sha256": "16a261ab13a66cb2"
+  },
+  {
+   "name": "abc.pyc",
+   "size": 8057,
+   "magic": 3531,
+   "sha256": "c801b1a323227716"
+  },
+  {
+   "name": "ntpath.pyc",
+   "size": 27101,
+   "magic": 3531,
+   "sha256": "e0f09d7ddd1db2fd"
+  },
+  {
+   "name": "stat.pyc",
+   "size": 5233,
+   "magic": 3531,
+   "sha256": "9f7c3e09bfa38a47"
+  },
+  {
+   "name": "types.pyc",
+   "size": 14897,
+   "magic": 3531,
+   "sha256": "275c414b7308914f"
+  },
+  {
+   "name": "_collections_abc.pyc",
+   "size": 46260,
+   "magic": 3531,
+   "sha256": "77cfa6faa540f3ce"
+  },
+  {
+   "name": "weakref.pyc",
+   "size": 31421,
+   "magic": 3531,
+   "sha256": "f5ec3f5d9fff972c"
+  },
+  {
+   "name": "re/_parser.pyc",
+   "size": 41994,
+   "magic": 3531,
+   "sha256": "630ef36cf0424154"
+  },
+  {
+   "name": "re/_constants.pyc",
+   "size": 5274,
+   "magic": 3531,
+   "sha256": "997151fa63c181eb"
+  },
+  {
+   "name": "re/_compiler.pyc",
+   "size": 26478,
+   "magic": 3531,
+   "sha256": "9ffc630ce9aaa76a"
+  },
+  {
+   "name": "re/_casefix.pyc",
+   "size": 1796,
+   "magic": 3531,
+   "sha256": "6f2f632ac3bc34b3"
+  },
+  {
+   "name": "re/__init__.pyc",
+   "size": 17983,
+   "magic": 3531,
+   "sha256": "5472a3cce3b1f1bd"
+  },
+  {
+   "name": "operator.pyc",
+   "size": 17642,
+   "magic": 3531,
+   "sha256": "ecd91537e6978847"
+  },
+  {
+   "name": "heapq.pyc",
+   "size": 18110,
+   "magic": 3531,
+   "sha256": "446ae5058a9ae2e3"
+  }
+ ]
+}

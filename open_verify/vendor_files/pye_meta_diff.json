@@ -1,0 +1,1170 @@
+{
+ "file_meta": {
+  "login_manager.customer_pre_update_20261021_1536": {
+   "source_file": "file_t-gnh9y8-svvd7_login_manager_customer_pre_update_20261021_1536.pye",
+   "source_size": 457124,
+   "source_sha256": "251a317afddbb1f62f18a4000b757e9c59baa094bd188f62c8d2ecdcaddd080f",
+   "code_objects": 416,
+   "functions": 416
+  },
+  "login_manager.pre_v14_20261022_2308": {
+   "source_file": "file_5dhislw-j8_k8t_login_manager_pre_v14_20261022_2308.pye",
+   "source_size": 457138,
+   "source_sha256": "85c425b026c9fd5514dcbc72a4acf41682f704c780b3bf1b3468d427859ab8c5",
+   "code_objects": 416,
+   "functions": 416
+  },
+  "login_manager.pre_v15_20261022_2311": {
+   "source_file": "file_ck35-0_.-q-9fb_login_manager_pre_v15_20261022_2311.pye",
+   "source_size": 485002,
+   "source_sha256": "47de647ce4b99d797633a18920a0fae3007ffff8a83f783bb09a8ad48580c739",
+   "code_objects": 439,
+   "functions": 439
+  },
+  "login_manager.pre_v16_20261022_2315": {
+   "source_file": "file_si4ycg0iv-0g-._login_manager_pre_v16_20261022_2315.pye",
+   "source_size": 485012,
+   "source_sha256": "b206e62d8efe12d1a7beb29eaf8cd43d77c7ebf3a96412c63ff6d57bace7cf78",
+   "code_objects": 439,
+   "functions": 439
+  },
+  "login_manager.pre_v17_20261023_0316": {
+   "source_file": "file_jtn1d-v943j6d6_login_manager_pre_v17_20261023_0316.pye",
+   "source_size": 487513,
+   "source_sha256": "6b9ea0f12dd8d1507d5664996c9b888ba81b85baad93bae3782b8e62a5d0da7e",
+   "code_objects": 444,
+   "functions": 444
+  },
+  "login_manager.pre_v18_20261023_0336": {
+   "source_file": "file_z66hl0fw41f448_login_manager_pre_v18_20261023_0336.pye",
+   "source_size": 504029,
+   "source_sha256": "e602ec3e09e4465663ebb4487e989effd2095c1f3ca0b98e44164b93868594f2",
+   "code_objects": 454,
+   "functions": 454
+  },
+  "login_manager": {
+   "source_file": "file_elzk2.i63og1.j_login_manager.pye",
+   "source_size": 623514,
+   "source_sha256": "5ae63f9f151fa3f2824fb7953205233da0fe933de3b35d429368de29e4b07a47",
+   "code_objects": 540,
+   "functions": 540
+  }
+ },
+ "pairs": [
+  {
+   "from": "login_manager.customer_pre_update_20261021_1536",
+   "to": "login_manager.pre_v14_20261022_2308",
+   "added": [],
+   "removed": [],
+   "changed": [
+    {
+     "key": "<module>#0",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 3558,
+     "code_len_new": 3558,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    },
+    {
+     "key": "<module>#1",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 134,
+     "code_len_new": 134,
+     "doc_changed": true,
+     "strings_added": [
+      "XL2k25#Lic@Guard!9f3a7b1e5c8d2046",
+      "XLData"
+     ],
+     "strings_removed": [
+      "ADL2k26#Lic@Launcher!7c1f4a9d3b6e0851",
+      "ADLData"
+     ],
+     "names_added": [],
+     "names_removed": []
+    },
+    {
+     "key": "<module>>_adl_log#0",
+     "line_old": 28,
+     "line_new": 30,
+     "code_len_old": 582,
+     "code_len_new": 574,
+     "doc_changed": false,
+     "strings_added": [
+      "ADLData"
+     ],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": [
+      "ADL_LIC_DIR"
+     ]
+    },
+    {
+     "key": "<module>>_adl_hw_id#0",
+     "line_old": 50,
+     "line_new": 53,
+     "code_len_old": 744,
+     "code_len_new": 738,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [
+      "ADL|"
+     ],
+     "names_added": [],
+     "names_removed": []
+    }
+   ]
+  },
+  {
+   "from": "login_manager.pre_v14_20261022_2308",
+   "to": "login_manager.pre_v15_20261022_2311",
+   "added": [
+    {
+     "key": "<module>#5",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_log#0",
+     "line": 13,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_pubkey#0",
+     "line": 28,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_pubkey>rd#0",
+     "line": 32,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_eu#0",
+     "line": 50,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_rsasign#0",
+     "line": 61,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_rsasign><genexpr>#0",
+     "line": 65,
+     "doc": "="
+    },
+    {
+     "key": "<module>>_v14_sign37#0",
+     "line": 89,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_sign37><genexpr>#0",
+     "line": 91,
+     "doc": "="
+    },
+    {
+     "key": "<module>>_v14_ext#0",
+     "line": 95,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_finish#0",
+     "line": 103,
+     "doc": "JWT -> 37 token/time/sign。"
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token#0",
+     "line": 158,
+     "doc": "猪猪游-黄金极速服 纯协议（火SDK sdk.zhuzyou.com）。"
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token>_log#0",
+     "line": 160,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token>js_enc#0",
+     "line": 184,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token>build_url#0",
+     "line": 187,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token>build_url><genexpr>#0",
+     "line": 203,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token>build_url><genexpr>#1",
+     "line": 204,
+     "doc": "="
+    },
+    {
+     "key": "<module>>proto_zzy_gold_token>build_url><genexpr>#2",
+     "line": 210,
+     "doc": "="
+    },
+    {
+     "key": "<module>>proto_xf_gold_token#0",
+     "line": 293,
+     "doc": "旋风玩-黄金极速服 纯协议。"
+    },
+    {
+     "key": "<module>>proto_xf_gold_token>_log#0",
+     "line": 295,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_worker#0",
+     "line": 442,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_worker><lambda>#0",
+     "line": 476,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v14_worker><lambda>#1",
+     "line": 481,
+     "doc": ""
+    }
+   ],
+   "removed": [],
+   "changed": [
+    {
+     "key": "<module>#0",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 3558,
+     "code_len_new": 3588,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    }
+   ]
+  },
+  {
+   "from": "login_manager.pre_v15_20261022_2311",
+   "to": "login_manager.pre_v16_20261022_2315",
+   "added": [],
+   "removed": [],
+   "changed": [
+    {
+     "key": "<module>#0",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 3588,
+     "code_len_new": 3588,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    },
+    {
+     "key": "<module>#2",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 1078,
+     "code_len_new": 1078,
+     "doc_changed": true,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    }
+   ]
+  },
+  {
+   "from": "login_manager.pre_v16_20261022_2315",
+   "to": "login_manager.pre_v17_20261023_0316",
+   "added": [
+    {
+     "key": "<module>#6",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v16_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v16_reorder#0",
+     "line": 19,
+     "doc": "非协议版在前（按名），协议版在后（按名）。"
+    },
+    {
+     "key": "<module>>_v16_reorder><genexpr>#0",
+     "line": 21,
+     "doc": "proto"
+    },
+    {
+     "key": "<module>>_v16_reorder><genexpr>#1",
+     "line": 22,
+     "doc": "proto"
+    }
+   ],
+   "removed": [],
+   "changed": [
+    {
+     "key": "<module>#0",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 3588,
+     "code_len_new": 3618,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    }
+   ]
+  },
+  {
+   "from": "login_manager.pre_v17_20261023_0316",
+   "to": "login_manager.pre_v18_20261023_0336",
+   "added": [
+    {
+     "key": "<module>#7",
+     "line": 1,
+     "doc": "畅玩-青春极速服-协议版"
+    },
+    {
+     "key": "<module>>_v17_log#0",
+     "line": 17,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v17_ext#0",
+     "line": 32,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_cwjisu_token#0",
+     "line": 40,
+     "doc": "畅玩-青春极速服 纯协议登录（gid=7&ag=4），支持小号序号。"
+    },
+    {
+     "key": "<module>>proto_cwjisu_token>_log#0",
+     "line": 42,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v17_worker#0",
+     "line": 253,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v17_worker><lambda>#0",
+     "line": 285,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v17_reorder#0",
+     "line": 307,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v17_reorder><genexpr>#0",
+     "line": 308,
+     "doc": "proto"
+    },
+    {
+     "key": "<module>>_v17_reorder><genexpr>#1",
+     "line": 309,
+     "doc": "proto"
+    }
+   ],
+   "removed": [],
+   "changed": [
+    {
+     "key": "<module>#0",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 3618,
+     "code_len_new": 3648,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    }
+   ]
+  },
+  {
+   "from": "login_manager.pre_v18_20261023_0336",
+   "to": "login_manager",
+   "added": [
+    {
+     "key": "<module>>_xl3_log#0",
+     "line": 38,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_hw_id#0",
+     "line": 61,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_hw_id>_wmic#0",
+     "line": 82,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_sign#0",
+     "line": 185,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_expire_dt#0",
+     "line": 193,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_parse_code#0",
+     "line": 202,
+     "doc": "校验授权码，返回 (ok, expire_yyyymmdd, reason)。"
+    },
+    {
+     "key": "<module>>_xl3_parse_code><genexpr>#0",
+     "line": 205,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_hours_left#0",
+     "line": 233,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_lic_path#0",
+     "line": 251,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_lic_mask#0",
+     "line": 265,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_lic_read#0",
+     "line": 275,
+     "doc": "读授权文件并校验 CRC。返回授权码字符串，失败返回空。"
+    },
+    {
+     "key": "<module>>_xl3_lic_write#0",
+     "line": 301,
+     "doc": "写授权文件：CRC32 + 混淆 + seed 头；与日常格式完全一致。"
+    },
+    {
+     "key": "<module>>_xl3_check_license#0",
+     "line": 343,
+     "doc": "读取并校验日常的 lic.core。返回 (ok, exp, reason)。"
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog#0",
+     "line": 365,
+     "doc": "_Xl3ActivationDialog"
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog>__init__#0",
+     "line": 366,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog>_xl3_build#0",
+     "line": 382,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog>_xl3_build>_copy_mid#0",
+     "line": 471,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog>_xl3_build>_do_login#0",
+     "line": 479,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog>_xl3_apply#0",
+     "line": 502,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_Xl3ActivationDialog>exec#0",
+     "line": 511,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_remain_text#0",
+     "line": 525,
+     "doc": "返回 (文本, 颜色)。"
+    },
+    {
+     "key": "<module>>_xl3_attach_remain#0",
+     "line": 539,
+     "doc": "在主窗口顶栏「平台：」左侧插入剩余授权时间标签，并启动 60 秒复查。"
+    },
+    {
+     "key": "<module>>_xl3_attach_remain>_refresh#0",
+     "line": 585,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_install#0",
+     "line": 640,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_xl3_install>_build_ui_hide_tags#0",
+     "line": 648,
+     "doc": "构建界面前临时清空 username / expire_date，\n            使「用户名」「到期」两个标签不创建；构建后恢复，\n            随后插入剩余授权时间标签。"
+    },
+    {
+     "key": "<module>#8",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v18_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v18_key#0",
+     "line": 37,
+     "doc": "平台名 -> 拼音排序键。中文按拼音，数字/英文原样。"
+    },
+    {
+     "key": "<module>>_v18_sort#0",
+     "line": 50,
+     "doc": "普通平台保持原有相对顺序；协议版按拼音排序后置底。"
+    },
+    {
+     "key": "<module>>_v18_sort><genexpr>#0",
+     "line": 53,
+     "doc": "proto"
+    },
+    {
+     "key": "<module>>_v18_sort><lambda>#0",
+     "line": 54,
+     "doc": ""
+    },
+    {
+     "key": "<module>#9",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v19_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v19_full_utoken#0",
+     "line": 18,
+     "doc": "small_login 之后，重新 GET 登录页，从 h5sdk iframe src 取完整 u_token。\n\n    浏览器实际用的就是它：1200 字符，能让 SDK 解析出真实 platform_open_id\n    （形如 1062_156714_221732）。cookie 里那个 76 字符的只是短"
+    },
+    {
+     "key": "<module>>_v19_full_utoken>_log#0",
+     "line": 28,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_xf_gold_token#1",
+     "line": 63,
+     "doc": "v19 包装：先跑原逻辑；若它拿到的 u_token 是短的（JWT 会是匿名），改用完整 token。"
+    },
+    {
+     "key": "<module>>proto_xf_gold_token>_log#1",
+     "line": 73,
+     "doc": ""
+    },
+    {
+     "key": "<module>#10",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v20_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v20_needs_small_index#0",
+     "line": 22,
+     "doc": "当前平台是否需要填写小号序号。\n\n    优先按 PLATFORMS[name]['proto'] 判断；\n    若 PLATFORMS 里查不到（极端情况），退化为平台名匹配。\n    "
+    },
+    {
+     "key": "<module>>_v20_refresh_small_column#0",
+     "line": 50,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v20_append_account_row#0",
+     "line": 71,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v20_convert_placeholder_to_real#0",
+     "line": 95,
+     "doc": ""
+    },
+    {
+     "key": "<module>#11",
+     "line": 1,
+     "doc": "28-昊天服-协议版"
+    },
+    {
+     "key": "<module>>_v21_log#0",
+     "line": 11,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_28hao_token#0",
+     "line": 26,
+     "doc": "28-昊天服 纯协议上号。\n\n    链路：28折登录 -> 小号列表 -> 小号进入页 -> 600uu initApi/loginApi\n          -> 600uu login -> ggxx gameHomeUrl -> 37 入口 URL\n    成功返回 {'link': <37 入口 URL>, "
+    },
+    {
+     "key": "<module>>proto_28hao_token>_log#0",
+     "line": 40,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v21_worker#0",
+     "line": 226,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v21_worker><lambda>#0",
+     "line": 260,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v21_build#0",
+     "line": 285,
+     "doc": ""
+    },
+    {
+     "key": "<module>#12",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v23_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v23_plat_gidpid#0",
+     "line": 18,
+     "doc": "当前平台配置里的 (gid, pid)；查不到返回 (None, None)。"
+    },
+    {
+     "key": "<module>>_v23_on_one_done#0",
+     "line": 34,
+     "doc": "拼接链接前，把 gid_edit/pid_edit 校正为平台配置值。\n\n        只对协议版的「37 链接」生效；其它平台保持原行为（用户可能手填 gid）。\n        "
+    },
+    {
+     "key": "<module>>_v23_showEvent#0",
+     "line": 85,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v23_on_platform_changed#0",
+     "line": 114,
+     "doc": ""
+    },
+    {
+     "key": "<module>#13",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v24_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v24_should_fix#0",
+     "line": 22,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v24_apply#0",
+     "line": 31,
+     "doc": "把 gid/pid 校正为平台配置值。"
+    },
+    {
+     "key": "<module>>_v24_on_one_done#0",
+     "line": 59,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v24_on_platform_changed#0",
+     "line": 70,
+     "doc": ""
+    },
+    {
+     "key": "<module>#14",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v25_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v25_is_zhe28_platform#0",
+     "line": 39,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v25_current_groups#0",
+     "line": 58,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v25_current_group#0",
+     "line": 71,
+     "doc": ""
+    },
+    {
+     "key": "<module>#15",
+     "line": 1,
+     "doc": "七里-天使极速服-协议版"
+    },
+    {
+     "key": "<module>>_v26_log#0",
+     "line": 15,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_xtime#0",
+     "line": 51,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_mul#0",
+     "line": 58,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_expand_key#0",
+     "line": 68,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_enc_block#0",
+     "line": 80,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_aes_encrypt#0",
+     "line": 98,
+     "doc": "AES-128-CBC + ZeroPadding，返回 Base64（只含 ciphertext）。"
+    },
+    {
+     "key": "<module>>_v26_aes_encrypt><genexpr>#0",
+     "line": 106,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_rsasign#0",
+     "line": 112,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_ext#0",
+     "line": 116,
+     "doc": ""
+    },
+    {
+     "key": "<module>>proto_7li_ts_token#0",
+     "line": 124,
+     "doc": "七里-天使极速服 纯协议。成功返回 {'token','time','sign'}。"
+    },
+    {
+     "key": "<module>>proto_7li_ts_token>_log#0",
+     "line": 135,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_worker#0",
+     "line": 313,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v26_worker><lambda>#0",
+     "line": 345,
+     "doc": ""
+    },
+    {
+     "key": "<module>#16",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v27_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v27_is_zhe28_platform#0",
+     "line": 52,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v27_current_groups#0",
+     "line": 71,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v27_current_group#0",
+     "line": 84,
+     "doc": ""
+    },
+    {
+     "key": "<module>#17",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v28_log#0",
+     "line": 3,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v28_key#0",
+     "line": 71,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v28_sort#0",
+     "line": 87,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_v28_sort><lambda>#0",
+     "line": 99,
+     "doc": ""
+    },
+    {
+     "key": "<module>><genexpr>#0",
+     "line": 107,
+     "doc": "proto"
+    },
+    {
+     "key": "<module>><genexpr>#1",
+     "line": 111,
+     "doc": "proto"
+    },
+    {
+     "key": "<module>#18",
+     "line": 1,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_log#0",
+     "line": 5,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_http#0",
+     "line": 33,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_aes_enc#0",
+     "line": 52,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_sign#0",
+     "line": 61,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_sign><genexpr>#0",
+     "line": 63,
+     "doc": "="
+    },
+    {
+     "key": "<module>>_hy_qc_sign#0",
+     "line": 67,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_qc_sign>_ints#0",
+     "line": 73,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_qc_sign>_pkcs1#0",
+     "line": 110,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_sign37#0",
+     "line": 163,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_sign37><genexpr>#0",
+     "line": 165,
+     "doc": "="
+    },
+    {
+     "key": "<module>>proto_huiyou_token#0",
+     "line": 169,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_load#0",
+     "line": 312,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_worker#0",
+     "line": 337,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_worker><lambda>#0",
+     "line": 364,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_hy_build#0",
+     "line": 389,
+     "doc": ""
+    }
+   ],
+   "removed": [
+    {
+     "key": "<module>>_adl_log#0",
+     "line": 30,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_hw_id#0",
+     "line": 53,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_lic_path#0",
+     "line": 85,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_sign#0",
+     "line": 96,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_expire_dt#0",
+     "line": 103,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_parse_code#0",
+     "line": 111,
+     "doc": "校验授权码，返回 (ok, expire_yyyymmdd, reason)。"
+    },
+    {
+     "key": "<module>>_adl_parse_code><genexpr>#0",
+     "line": 114,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_hours_left#0",
+     "line": 136,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_load_code#0",
+     "line": 149,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_save_code#0",
+     "line": 161,
+     "doc": "写入授权码：清属性 -> 删旧 -> 临时文件原子替换 -> 标记只读。"
+    },
+    {
+     "key": "<module>>_adl_check_license#0",
+     "line": 194,
+     "doc": "读取并校验本机授权，返回 (ok, expire_yyyymmdd, reason)。"
+    },
+    {
+     "key": "<module>>_AdlActivationDialog#0",
+     "line": 205,
+     "doc": "_AdlActivationDialog"
+    },
+    {
+     "key": "<module>>_AdlActivationDialog>__init__#0",
+     "line": 206,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_AdlActivationDialog>_adl_build#0",
+     "line": 222,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_AdlActivationDialog>_adl_build>_copy_mid#0",
+     "line": 310,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_AdlActivationDialog>_adl_build>_do_login#0",
+     "line": 318,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_AdlActivationDialog>_adl_apply#0",
+     "line": 340,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_AdlActivationDialog>exec#0",
+     "line": 349,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_remain_text#0",
+     "line": 363,
+     "doc": "返回 (文本, 颜色)。"
+    },
+    {
+     "key": "<module>>_adl_attach_remain#0",
+     "line": 378,
+     "doc": "在主窗口顶栏「平台：」左侧插入剩余授权时间标签，并启动 60 秒刷新。"
+    },
+    {
+     "key": "<module>>_adl_attach_remain>_refresh#0",
+     "line": 420,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_install#0",
+     "line": 444,
+     "doc": ""
+    },
+    {
+     "key": "<module>>_adl_install>_build_ui_hide_tags#0",
+     "line": 449,
+     "doc": "构建界面前临时清空 username / expire_date，\n            使「👤 用户名」「到期：xxx」两个标签的条件分支不成立（等效删除）；\n            构建完成后立即恢复，不影响后续依赖 username 同步器按钮显示判据的全局状态。\n            随后在顶栏「平台：」左"
+    }
+   ],
+   "changed": [
+    {
+     "key": "<module>#0",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 3648,
+     "code_len_new": 3978,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    },
+    {
+     "key": "<module>#1",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 134,
+     "code_len_new": 166,
+     "doc_changed": true,
+     "strings_added": [
+      "",
+      "XC3",
+      "<redacted vendor secret>",
+      "_Xl3ActivationDialog",
+      "v",
+      "未检查"
+     ],
+     "strings_removed": [
+      "XL2k25#Lic@Guard!9f3a7b1e5c8d2046",
+      "XLData",
+      "_AdlActivationDialog"
+     ],
+     "names_added": [
+      "XL3_APP_NAME",
+      "XL3_SECRET",
+      "XL3_STATE",
+      "XL3_TAG",
+      "_XL3_HW_CACHE",
+      "_Xl3ActivationDialog",
+      "_xl3_attach_remain",
+      "_xl3_check_license",
+      "_xl3_expire_dt",
+      "_xl3_hours_left",
+      "_xl3_hw_id",
+      "_xl3_install",
+      "_xl3_lic_mask",
+      "_xl3_lic_path",
+      "_xl3_lic_read",
+      "_xl3_lic_write",
+      "_xl3_log",
+      "_xl3_parse_code",
+      "_xl3_remain_text",
+      "_xl3_sign"
+     ],
+     "names_removed": [
+      "ADL_APP_NAME",
+      "ADL_LIC_DIR",
+      "ADL_SECRET",
+      "_AdlActivationDialog",
+      "_adl_attach_remain",
+      "_adl_check_license",
+      "_adl_expire_dt",
+      "_adl_hours_left",
+      "_adl_hw_id",
+      "_adl_install",
+      "_adl_lic_path",
+      "_adl_load_code",
+      "_adl_log",
+      "_adl_parse_code",
+      "_adl_remain_text",
+      "_adl_save_code",
+      "_adl_sign"
+     ]
+    },
+    {
+     "key": "<module>#7",
+     "line_old": 1,
+     "line_new": 1,
+     "code_len_old": 458,
+     "code_len_new": 458,
+     "doc_changed": false,
+     "strings_added": [],
+     "strings_removed": [],
+     "names_added": [],
+     "names_removed": []
+    }
+   ]
+  }
+ ],
+ "capture_worker_identical": {
+  "source_sha256_equal": true,
+  "decoded_sha256_equal": true,
+  "source_size": 795551,
+  "code_objects": 222
+ }
+}

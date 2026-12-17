@@ -1,0 +1,636 @@
+{
+ "summary": {
+  "vendor_file": "file_vnr1.vfjav6juk_fallback_coords.json",
+  "vendor_bytes": 2,
+  "vendor_raw": "{}",
+  "vendor_entry_count": 0,
+  "vendor_schema": "empty JSON object",
+  "replica_coord_rows": 50,
+  "matched": 0,
+  "delta": 0,
+  "vendor_missing": 50,
+  "no_action_coord_rows": 2,
+  "extra_in_vendor": []
+ },
+ "rows": [
+  {
+   "table": "COORDS",
+   "key": "活动福利",
+   "replica": [
+    256,
+    166
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "拟态领取",
+   "replica": [
+    135,
+    377
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "活跃礼盒关闭",
+   "replica": [
+    187,
+    430
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "武魂",
+   "replica": [
+    76,
+    503
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "背包",
+   "replica": [
+    115,
+    499
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "更多",
+   "replica": [
+    196,
+    500
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "猎魂森林",
+   "replica": [
+    14,
+    195
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "斗魂场",
+   "replica": [
+    16,
+    295
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "奖励弹窗X",
+   "replica": [
+    170,
+    263
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "奖励弹窗_使用",
+   "replica": [
+    135,
+    336
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "活动_返回",
+   "replica": [
+    31,
+    460
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "活动_摇钱树",
+   "replica": [
+    129,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "活动_特训",
+   "replica": [
+    179,
+    468
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "活动_签到",
+   "replica": [
+    222,
+    465
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "活动_关闭",
+   "replica": [
+    254,
+    35
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "任务入口",
+   "replica": [
+    16,
+    150
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "任务_返回",
+   "replica": [
+    31,
+    460
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "任务_每日必做",
+   "replica": [
+    85,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "任务_限时活动",
+   "replica": [
+    132,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "任务_资源找回",
+   "replica": [
+    176,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "找回_返回",
+   "replica": [
+    31,
+    460
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "重登录_确定",
+   "replica": [
+    136,
+    292
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "COORDS",
+   "key": "面板关闭",
+   "replica": [
+    254,
+    35
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "ACTIVITY_TABS",
+   "key": "摇钱树",
+   "replica": [
+    129,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "ACTIVITY_TABS",
+   "key": "特训",
+   "replica": [
+    179,
+    468
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "ACTIVITY_TABS",
+   "key": "签到",
+   "replica": [
+    222,
+    465
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TABS",
+   "key": "每日必做",
+   "replica": [
+    85,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TABS",
+   "key": "限时活动",
+   "replica": [
+    132,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TABS",
+   "key": "资源找回",
+   "replica": [
+    176,
+    467
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no01_魂兽森林",
+   "replica": [
+    207,
+    146
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no02_特训",
+   "replica": [
+    207,
+    197
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no03_每日登录",
+   "replica": [
+    207,
+    249
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no04_学院试炼",
+   "replica": [
+    207,
+    146
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no05_杀戮之都",
+   "replica": [
+    207,
+    197
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no06_神魂试炼",
+   "replica": [
+    207,
+    249
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no07_斗魂场",
+   "replica": [
+    207,
+    146
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no08_景阳山脉",
+   "replica": [
+    207,
+    197
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no09_神界大陆",
+   "replica": [
+    207,
+    249
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no10_绝世唐门",
+   "replica": [
+    207,
+    146
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no11_祈愿",
+   "replica": [
+    207,
+    197
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no12_购买魂卡招募礼包",
+   "replica": [
+    207,
+    249
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no13_购买每日礼包",
+   "replica": [
+    207,
+    146
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no14_每日强化",
+   "replica": [
+    207,
+    197
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no15_海神九考",
+   "replica": [
+    207,
+    249
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no16_魂环分解",
+   "replica": [
+    207,
+    146
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no17_世界首领",
+   "replica": [
+    207,
+    197
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no18_魂环强化",
+   "replica": [
+    207,
+    249
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no19_猎魂塔",
+   "replica": [
+    207,
+    300
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no20_挑战斗罗之路",
+   "replica": [
+    207,
+    352
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES.action_xy",
+   "key": "no21_每日消耗200钻",
+   "replica": [
+    207,
+    276
+   ],
+   "vendor": null,
+   "status": "vendor_missing",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES",
+   "key": "no22_宇宙星域",
+   "replica": null,
+   "vendor": null,
+   "status": "no_action_coord",
+   "delta_dx": null,
+   "delta_dy": null
+  },
+  {
+   "table": "DAYTASK_TASK_ENTRIES",
+   "key": "no23_神界中枢(图标文字待核对)",
+   "replica": null,
+   "vendor": null,
+   "status": "no_action_coord",
+   "delta_dx": null,
+   "delta_dy": null
+  }
+ ],
+ "note": "fallback_coords.json is 2 bytes '{}' with zero coordinate entries; every replica entry is therefore 'missing in vendor file' (no coordinate deltas computable)."
+}

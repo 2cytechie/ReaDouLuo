@@ -32,6 +32,9 @@ DEFAULT_SEQUENCE = [
     "mail",
     "active_chests",
     "activity_tabs",
+    "hunyin_decompose",
+    "ring_enhance",
+    "backpack_cleanup",
     "resource_recover",
 ]
 
@@ -109,6 +112,72 @@ STEP_DEFS = {
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
+    },
+    "hunyin_decompose": {
+        "label": "魂印分解 → 分解 1 个低价值重复魂印（1 级，产出魂印经验）",
+        "kind": "cleanup",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "更多 → 魂印入口 → 魂印背包 → 分解 → X5_DemonPowerResolvePanel",
+            "选 1 级且同种数量>=2、经验产出最低的魂印；取消其他默认勾选，只保留 1 个",
+            "确认分解后校验魂印背包数量 -1、目标种类数量 -1、魂印经验增加、钻石/金币未变",
+        ],
+    },
+    "ring_enhance": {
+        "label": "魂环强化 → 强化 1 次（校验消耗为魂环碎片/魂币/材料，非钻石）",
+        "kind": "cleanup",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "武魂 → 魂环强化 → X5_HunHuanStrengthenPanel",
+            "读 curStrengthenHunHuan 与 HunHuanStrengthenCfg 消耗：魂环碎片(29)/万年兽魂(509) 等，非钻石",
+            "点击强化 1 次后校验年份/属性提升、材料按量减少、钻石/金币未变",
+        ],
+    },
+    "backpack_cleanup": {
+        "label": "背包清理 → config 20 项受控单步（部分项实机验证；出售/使用/开箱/入库；钻石项拒绝）",
+        "kind": "cleanup",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "读 config backpack_cleanup_checked 逐项定位；20钻石使用等禁词项直接拒绝",
+            "出售装备空列表记录 no_items；出售道具先勾选低价值项并核对预计获得，再一键出售",
+            "使用/开箱先核对数量并设为 1，再核对道具数量 -1 与产物/货币变化；入库核对背包数量 -1",
+            "异常/无法定位项记录 absent 或中止，不盲点",
+        ],
+    },
+    # 可选 gated 目录项（未实机验证；不在默认序列；仅只读探测，不执行消耗）
+    "role_up": {
+        "label": "角色升级（未实机验证，默认 gated；config role_up_times=0）",
+        "kind": "gated_catalog",
+        "gated": True,
+        "verified": False,
+        "in_default_sequence": False,
+        "gate_reason": "厂商说明书/配置可见（role_up_selection=[0..4]、role_up_times=0），未实机验证入口与经验丹/经验池选择；默认 gated 仅只读读取配置",
+        "intended_steps": [
+            "读取 config role_up_selection/role_up_times（缺省 0 表示不限制次数/按配置）",
+            "仅在实机校准角色面板与升级按钮后，按选择顺序使用经验丹/经验池升级 1 次",
+            "校验等级/经验变化；不得消耗钻石/购买经验",
+        ],
+        "validation_points": ["默认 gated 仅只读，不点击升级/使用", "禁止钻石/购买经验路径"],
+    },
+    "equip_enhance": {
+        "label": "装备强化（未实机验证，默认 gated；config equip_enhance_once=false）",
+        "kind": "gated_catalog",
+        "gated": True,
+        "verified": False,
+        "in_default_sequence": False,
+        "gate_reason": "厂商说明书/配置可见（equip_enhance_once=false 表示强化至上限而非关闭），未实机校准装备面板与强化按钮；默认 gated 仅只读读取配置",
+        "intended_steps": [
+            "读取 config equip_enhance_once 与装备强化消耗",
+            "仅在使用强化石/魂币等非钻石消耗且实机校准后，点击强化 1 次或按配置强化至上限",
+            "校验强化等级/属性与材料数量变化；严禁购买材料/钻石强化",
+        ],
+        "validation_points": ["默认 gated 仅只读，不点击强化/购买", "确认消耗非钻石后才允许执行"],
     },
     "resource_recover": {
         "label": "资源找回（受控，未实机验证，默认 gated）",
@@ -639,6 +708,64 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["activity_tabs"] = step_activity_tabs
 
+    def _map_cleanup(r):
+        st = r.get("status")
+        ok = bool(r.get("ok"))
+        if ok and st == "executed":
+            status = "success"
+        elif ok:
+            status = st or "skipped"
+        else:
+            status = "failed"
+        return {"ok": ok, "status": status,
+                "reason": r.get("reason", ""), "detail": r}
+
+    async def step_hunyin_decompose(sid):
+        from . import cleanup
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        r = await cleanup.hunyin_decompose_once(page, ts, d, log=log, dry_run=False)
+        out = _map_cleanup(r)
+        return out
+
+    executors["hunyin_decompose"] = step_hunyin_decompose
+
+    async def step_ring_enhance(sid):
+        from . import cleanup
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        r = await cleanup.ring_enhance_once(page, ts, d, log=log, dry_run=False)
+        return _map_cleanup(r)
+
+    executors["ring_enhance"] = step_ring_enhance
+
+    async def step_backpack_cleanup(sid):
+        from . import cleanup
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        r = await cleanup.backpack_cleanup(page, ts, d, log=log, dry_run=False)
+        ok = bool(r.get("other", 0) == 0 and not any(not x.get("ok") for x in r.get("results", [])))
+        return {"ok": ok, "status": "success" if ok else "partial_failed",
+                "reason": f"executed={r.get('executed')} absent={r.get('absent')} blocked={r.get('blocked')} no_items={r.get('no_items')} other={r.get('other')}",
+                "detail": r}
+
+    executors["backpack_cleanup"] = step_backpack_cleanup
+
+    async def step_gated_catalog(sid):
+        from .config import load_config
+        cfg = load_config() or {}
+        keys = ["role_up_selection", "role_up_times"] if sid == "role_up" else ["equip_enhance_once"]
+        return {"ok": True, "status": "gated_catalog",
+                "reason": "未实机验证：仅只读读取配置，不点击任何升级/强化/购买按钮",
+                "config": {k: cfg.get(k) for k in keys},
+                "panel": None}
+
+    executors["role_up"] = step_gated_catalog
+    executors["equip_enhance"] = step_gated_catalog
+
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
         d = Path(out_dir) / sid
@@ -799,8 +926,18 @@ def self_test():
 
     # 1) 默认顺序
     expected = ["entry", "clear_popups", "daily_login", "hunshou", "texun", "worldboss",
-                "sign", "mail", "active_chests", "activity_tabs", "resource_recover"]
+                "sign", "mail", "active_chests", "activity_tabs",
+                "hunyin_decompose", "ring_enhance", "backpack_cleanup", "resource_recover"]
     check(select_steps() == expected, "默认步骤顺序与要求一致")
+    check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
+          "ring_enhance 已实机验证并接入默认序列")
+    check(STEP_DEFS["hunyin_decompose"]["verified"] and not STEP_DEFS["hunyin_decompose"]["gated"],
+          "hunyin_decompose 已实机验证并接入默认序列")
+    check(STEP_DEFS["backpack_cleanup"]["verified"] and not STEP_DEFS["backpack_cleanup"]["gated"],
+          "backpack_cleanup 已实机验证并接入默认序列")
+    check(STEP_DEFS["role_up"]["gated"] and not STEP_DEFS["role_up"]["verified"]
+          and STEP_DEFS["equip_enhance"]["gated"] and not STEP_DEFS["equip_enhance"]["verified"],
+          "role_up / equip_enhance 仅注册为 gated 未验证目录项")
     # 2) only/skip
     check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
     check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],

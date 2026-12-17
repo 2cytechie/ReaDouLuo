@@ -1,0 +1,152 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel"
+ ],
+ "texts": [
+  {
+   "t": "03:12:18",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "03:12:18",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "使 用",
+   "c": [
+    230,
+    298
+   ],
+   "p": "?/?/popLayer/?/?/?/?/item0/?/?"
+  },
+  {
+   "t": "5000贡献",
+   "c": [
+    77,
+    213
+   ],
+   "p": "?/?/popLayer/?/?/?/?"
+  },
+  {
+   "t": "使用后增加",
+   "c": [
+    32,
+    263
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "5000贡献",
+   "c": [
+    32,
+    263
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "不可出售",
+   "c": [
+    32,
+    289
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlay",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?",
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.cm_onHookGainReward()"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curB"
+   ]
+  },
+  {
+   "c": [
+    230,
+    298
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    230,
+    298
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item0/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){for(var e=this.parent;e;){if(Laya.__typeof(e,ItemTipOptions))return void e.event(\"event_item_click\",this._optionId);e=e.parent}}"
+   ]
+  },
+  {
+   "c": [
+    201,
+    208
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close4.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){this.close()}"
+   ]
+  }
+ ]
+}

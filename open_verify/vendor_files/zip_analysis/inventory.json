@@ -1,0 +1,292 @@
+{
+  "generated_at": "2026-12-17",
+  "static_only": true,
+  "notes": [
+    "仅静态分析；未执行 exe/pye；未导入/调用 _guard；未联网。",
+    "未打印/持久化任何 token 或含 token 的 URL。"
+  ],
+  "input_zip": {
+    "path": ".attachments/file_074y82k4pg_rp6-389c6ecc/file_074y82k4pg_rp6_小璃日常.zip",
+    "size": 23605947,
+    "sha256": "af1d7a5fe6101caf620e7cde3e5440f3f16dd825617ab5c215db092e45dddb4f",
+    "entries": []
+  },
+  "extracted_files": [
+    {
+      "path": "open_verify/vendor_files/zip_analysis/unpacked/小璃日常.exe",
+      "size": 72187392,
+      "sha256": "7071c2b8ff9f9d135828f181e8b94a51899d6e6c059a12e0d7fd5ba9e90c5f4a",
+      "kind": "PE32+ x86-64 Windows executable"
+    }
+  ],
+  "inventory_summary": {
+    "exe": 1,
+    "dll": 0,
+    "pyd": 0,
+    "pye": 0,
+    "pak": 0,
+    "pic": 0,
+    "json": 0,
+    "version_files": 0,
+    "other": 0,
+    "note": "zip 内仅 1 个文件：小璃日常.exe；无 core.pak / config.json / pic / dll / pyd / pye / version 文件。"
+  },
+  "exe_static": {
+    "size": 72187392,
+    "sha256": "7071c2b8ff9f9d135828f181e8b94a51899d6e6c059a12e0d7fd5ba9e90c5f4a",
+    "pe": {
+      "machine": "0x8664",
+      "format": "PE32+ (0x20b)",
+      "timestamp_utc": "2026-09-29T08:14:50Z",
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 56093616,
+          "virtual_addr": 4096,
+          "raw_size": 56093696,
+          "raw_offset": 1024
+        },
+        {
+          "name": ".data",
+          "virtual_size": 102256,
+          "virtual_addr": 56098816,
+          "raw_size": 102400,
+          "raw_offset": 56094720
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 15211496,
+          "virtual_addr": 56201216,
+          "raw_size": 15211520,
+          "raw_offset": 56197120
+        },
+        {
+          "name": ".eh_fram",
+          "virtual_size": 4,
+          "virtual_addr": 71413760,
+          "raw_size": 512,
+          "raw_offset": 71408640
+        },
+        {
+          "name": ".pdata",
+          "virtual_size": 331236,
+          "virtual_addr": 71417856,
+          "raw_size": 331264,
+          "raw_offset": 71409152
+        },
+        {
+          "name": ".xdata",
+          "virtual_size": 400444,
+          "virtual_addr": 71749632,
+          "raw_size": 400896,
+          "raw_offset": 71740416
+        },
+        {
+          "name": ".bss",
+          "virtual_size": 1090656,
+          "virtual_addr": 72151040,
+          "raw_size": 0,
+          "raw_offset": 0
+        },
+        {
+          "name": ".idata",
+          "virtual_size": 16428,
+          "virtual_addr": 73244672,
+          "raw_size": 16896,
+          "raw_offset": 72141312
+        },
+        {
+          "name": ".tls",
+          "virtual_size": 16,
+          "virtual_addr": 73265152,
+          "raw_size": 512,
+          "raw_offset": 72158208
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 21528,
+          "virtual_addr": 73269248,
+          "raw_size": 22016,
+          "raw_offset": 72158720
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 6392,
+          "virtual_addr": 73293824,
+          "raw_size": 6656,
+          "raw_offset": 72180736
+        }
+      ]
+    },
+    "version_resource": {
+      "FileVersion": "2.3.0.0",
+      "ProductVersion": "2.3.0.0",
+      "CompanyName": "",
+      "ProductName": "",
+      "OriginalFilename": ".exe",
+      "InternalName": "",
+      "FileDescription": ".exe",
+      "all_strings": [
+        "4",
+        "VS_VERSION_INFO",
+        "?",
+        "StringFileInfo",
+        "000004b0",
+        "&",
+        "CompanyName",
+        "t",
+        "*",
+        "ProductName",
+        "^",
+        "4",
+        "ProductVersion",
+        "2.3.0.0",
+        "0",
+        "FileVersion",
+        "2.3.0.0",
+        ":",
+        "OriginalFilename",
+        ".exe",
+        "*",
+        "InternalName",
+        "^",
+        ":",
+        "FileDescription",
+        ".exe",
+        "D",
+        "VarFileInfo",
+        "$",
+        "Translation"
+      ]
+    },
+    "manifest": {
+      "assemblyIdentity_name": "Mini",
+      "assemblyIdentity_version": "1.0.0.0"
+    },
+    "build_tech": "Nuitka 编译（含 Nuitka/__compiled__ 标记；python312.dll 引用；区段 .text 约 56MB/.rdata 约 15MB），与 docs/07 描述一致",
+    "markers": {
+      "PYE1_magic": {
+        "count_at_least": 0,
+        "offsets": []
+      },
+      "core.pak_utf8": {
+        "count_at_least": 4,
+        "offsets": [
+          67088744,
+          67088994,
+          67091388,
+          67091677
+        ]
+      },
+      "config.json": {
+        "count_at_least": 0,
+        "offsets": []
+      },
+      "task_checked": {
+        "count_at_least": 0,
+        "offsets": []
+      },
+      "backpack_cleanup_checked": {
+        "count_at_least": 0,
+        "offsets": []
+      },
+      "role_up_selection": {
+        "count_at_least": 0,
+        "offsets": []
+      },
+      "BMP_header_valid": 0,
+      "PNG_real_icons_at_tail": 6,
+      "MEI_cookie": 0,
+      "zstd_magic": 0,
+      "lzma_magic": 0,
+      "high_entropy_blob": false
+    },
+    "boot_strings_redacted": [
+      "_PAK_NAME = 'core.pak'",
+      "_guard.unlock() -> seal.key / seal.blob / seal.nonce / seal.tag / seal.ct / seal.comp / seal.mods",
+      "AES.new(key, MODE_GCM, nonce=nonce).decrypt_and_verify(ct, tag)",
+      "marshal.loads(zlib.decompress(plain))",
+      "_PakFinder (importlib.abc.MetaPathFinder + Loader)",
+      "main.main()",
+      "小璃日常 安全引导（无任何密钥/业务逻辑，可被 PyInstaller 正常编译）",
+      "启动失败/环境校验未通过/程序文件不完整，请重新解压后再试/程序文件校验失败，请重新下载完整安装包",
+      "若处于开发模式（同目录存在 main.py），直接放行走源码"
+    ],
+    "embedded_assets": {
+      "core_pak": "未内嵌（无 1.1MB 高熵密文块；docs/07 记录为外部 客户端/core.pak，1,108,058B，熵 7.999）",
+      "config_json": "未内嵌（无 config.json/task_checked 等明文键）",
+      "pic": "未内嵌（无 BMP 头；仅尾部 6 张 16~256px 图标 PNG + 3 处其它 PNG 图标）",
+      "pye": "未内嵌（PYE1 魔数命中 0；zip 内无 .pye 文件）"
+    },
+    "core_pak_absent": true
+  },
+  "workspace_comparison": {
+    "client_config": {
+      "path": "客户端/config.json",
+      "size": 3207,
+      "sha256": "1c6185f3569367eeb1da01e9629a65efd37d94568e613410a08d743ad729bc34",
+      "identical_to_attachment_config": true,
+      "key_count": 35,
+      "task_checked_count": 43,
+      "backpack_cleanup_checked_count": 20,
+      "worldboss_ids_count": 19,
+      "docs13_says_key_count": 34,
+      "diff_note": "docs/13 与素材清单写 34 个字段，实际 35 个键；docs/13 写 worldboss ids 20 个，实际 19 个（与说明书 19 只一致）。"
+    },
+    "client_pic": {
+      "path": "客户端/pic",
+      "file_count": 101,
+      "bmp_count": 98,
+      "png_count": 3,
+      "usable_templates_excluding_debug": 96,
+      "debug_files": [
+        "__bp_debug_screenshot.bmp",
+        "__debug_background.bmp",
+        "__debug_mimic_after.png",
+        "__debug_v2_after.png",
+        "__debug_v2_before.png"
+      ],
+      "vs_attachment_pic_zip": {
+        "zip_path": ".attachments/file_0-lxyscgd_pvo5-13f97243/file_0-lxyscgd_pvo5_pic.zip",
+        "zip_file_count": 95,
+        "added_in_workspace": [
+          "奖励弹窗X.bmp",
+          "维护中.bmp",
+          "资源找回.bmp",
+          "邮件图标.bmp",
+          "重登录确定.bmp",
+          "限时活动.bmp"
+        ],
+        "removed_vs_zip": [],
+        "changed": [],
+        "note": "工作区 客户端/pic 在旧 pic.zip 基础上新增 6 张模板（均与后续校准/任务相关），无修改/删除；旧文档写 95 张，docs/13 写 100 个模板，实际 101 文件=98 BMP+3 PNG，其中 5 张调试图，可用 96 张 BMP 模板。"
+      }
+    },
+    "core_pak": {
+      "in_zip": false,
+      "in_workspace": false,
+      "docs07_record": {
+        "path": "客户端/core.pak",
+        "size": 1108058,
+        "entropy": 7.999,
+        "protection": "AES-GCM 全加密"
+      },
+      "compare_result": "无法比对：本次 zip 未包含 core.pak，工作区也无该文件。"
+    },
+    "fallback_coords": {
+      "attachment_path": ".attachments/file_vnr1.vfjav6juk-f54e08f7/file_vnr1.vfjav6juk_fallback_coords.json",
+      "size": 2,
+      "content": {},
+      "note": "空对象；素材清单亦记为空 {}；无厂商坐标兜底数据。"
+    },
+    "version_evidence": {
+      "exe_resource_version": "2.3.0.0",
+      "exe_manufacturer_manifest": "Mini 1.0.0.0",
+      "manual_docx_version": "v2.5.4",
+      "docs13_guard_boot_title_patch": "小璃日常 v2.7.0",
+      "docs07_exe_desc": "Nuitka 72MB + core.pak + _guard.pyd，与本次 exe 结构/引导文案一致",
+      "note": "三处版本号互不一致：exe 资源 2.3.0.0 / 说明书 v2.5.4 / boot 标题补丁 v2.7.0。exe 资源版本可能是通用构建号；无法用 zip 内数据文件（缺失）验证与工作区 config/pic 是否同一发布包。"
+    }
+  },
+  "version_conclusion": "无法证明与工作区 客户端/config.json、pic 为同一发布包：本 zip 仅含 小璃日常.exe，缺 core.pak/config.json/pic/版本文件，无法做字节/哈希比对。可确认的是：exe 的结构（Nuitka 72MB、.text≈56MB）、引导文案（_PAK_NAME=core.pak、_guard.unlock/AES-GCM/_PakFinder）、python312 引用与 docs/07 所述「小璃日常」一致；工作区 config.json 43 项 task_checked（含 kfboss/auctionbuy/soulpray/soultrial/divpvp/autoswitch，与 _guard_boot 注入及 _XL_MOVE_AFTER_DIV_KEYS 后的顺序吻合），pic 101 文件=旧 pic.zip 95 + 校准新增 6，说明工作区配置/模板属于较新的已注入版本；但本次 exe 自身不能给出对应 config/pic 版本。"
+}

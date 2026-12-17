@@ -273,6 +273,22 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"recovery.self_test 异常: {e}")
 
+    # 11) 魂环强化/魂印分解/背包清理受控单步离线自检
+    try:
+        from . import cleanup
+        cl_ok, cl_details = cleanup.self_test()
+        if not cl_ok:
+            for d in cl_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"cleanup.self_test 失败: {d}")
+        else:
+            summary.append(f"魂环强化/魂印分解/背包清理离线自检通过（{len(cl_details)} 项）")
+            if verbose:
+                for d in cl_details:
+                    summary.append("  cleanup: " + d)
+    except Exception as e:
+        errors.append(f"cleanup.self_test 异常: {e}")
+
     return errors, summary
 
 

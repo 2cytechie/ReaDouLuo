@@ -1,0 +1,367 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel"
+ ],
+ "texts": [
+  {
+   "t": "03:02:04",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "03:02:04",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "使 用",
+   "c": [
+    230,
+    297
+   ],
+   "p": "?/?/popLayer/?/?/?/?/item0/?/?"
+  },
+  {
+   "t": "出 售",
+   "c": [
+    230,
+    320
+   ],
+   "p": "?/?/popLayer/?/?/?/?/item1/?/?"
+  },
+  {
+   "t": "展 示",
+   "c": [
+    230,
+    344
+   ],
+   "p": "?/?/popLayer/?/?/?/?/item2/?/?"
+  },
+  {
+   "t": "放入仓库",
+   "c": [
+    230,
+    367
+   ],
+   "p": "?/?/popLayer/?/?/?/?/item3/?/?"
+  },
+  {
+   "t": "魔蛛之刺",
+   "c": [
+    77,
+    146
+   ],
+   "p": "?/?/popLayer/?/?/?/?"
+  },
+  {
+   "t": "可用于合成和精炼八蛛矛",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "，魔蛛身上脱落的尾刺，附有极强的毒性",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "八蛛矛满精炼属性:",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "生命",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "+24000",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "攻击",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "+680",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "伤害加深",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "+42%",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "伤害减免",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "+18%",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "【获得途径】",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "魂兽森林",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "世界首领",
+   "c": [
+    32,
+    197
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "出售价格：",
+   "c": [
+    32,
+    355
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  },
+  {
+   "t": "20万魂币",
+   "c": [
+    32,
+    355
+   ],
+   "p": "?/?/popLayer/?/?/?/?/?/?"
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlay",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?",
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.cm_onHookGainReward()"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curB"
+   ]
+  },
+  {
+   "c": [
+    230,
+    297
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    230,
+    297
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_green.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item0/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){for(var e=this.parent;e;){if(Laya.__typeof(e,ItemTipOptions))return void e.event(\"event_item_click\",this._optionId);e=e.parent}}"
+   ]
+  },
+  {
+   "c": [
+    230,
+    320
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    230,
+    320
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item1/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){for(var e=this.parent;e;){if(Laya.__typeof(e,ItemTipOptions))return void e.event(\"event_item_click\",this._optionId);e=e.parent}}"
+   ]
+  },
+  {
+   "c": [
+    230,
+    344
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item2",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    230,
+    344
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item2/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){for(var e=this.parent;e;){if(Laya.__typeof(e,ItemTipOptions))return void e.event(\"event_item_click\",this._optionId);e=e.parent}}"
+   ]
+  },
+  {
+   "c": [
+    230,
+    367
+   ],
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item3",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    230,
+    367
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?/?/?/item3/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){for(var e=this.parent;e;){if(Laya.__typeof(e,ItemTipOptions))return void e.event(\"event_item_click\",this._optionId);e=e.parent}}"
+   ]
+  },
+  {
+   "c": [
+    201,
+    141
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close4.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){this.close()}"
+   ]
+  }
+ ]
+}

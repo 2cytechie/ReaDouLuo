@@ -514,7 +514,7 @@ CLOSE_DAILY = [
 COORDS = {
     # 主界面
     "活动福利": (256, 166),     # score 0.92
-    "拟态领取": (135, 377),     # score 0.80（主界面直接可领）
+    "拟态领取": (135, 377),     # ❌ deprecated：复核为金币堆误配（见 docs/13），不点击
     "活跃礼盒关闭": (187, 430),  # 模板 关闭弹窗 0.74
     "武魂": (76, 503), "背包": (115, 499), "更多": (196, 500),
     "猎魂森林": (14, 195), "斗魂场": (16, 295),
@@ -628,10 +628,10 @@ DAILY_STEPS = build_daily_steps(["签到", "邮件", "摇钱树"])
 # 原则：只点「免费/领取/找回」，绝不点 20 钻的 特训/招财进宝（除非显式开启）。
 # ══════════════════════════════════════════════════════════════════
 
-# 主界面免费领取：关活跃礼盒弹窗 → 拟态领取 → 内部一键/领取 → 返回
+# 主界面免费领取：关活跃礼盒弹窗 → 内部一键/领取 → 返回
+# （原「拟态领取」模板 0.80 实为金币堆误配，已移除点击，避免误点）
 MAIN_FREE = [
     {"op": "click", "template": "关闭弹窗", "thresh": 0.70, "retries": 2, "after": 600, "required": False},
-    {"op": "click", "template": "拟态领取", "thresh": 0.78, "retries": 3, "after": 1500, "required": False},
     {"op": "click", "template": "一键领取", "thresh": 0.72, "retries": 2, "after": 800, "required": False},
     {"op": "click", "template": "领取",   "thresh": 0.72, "retries": 2, "after": 800, "required": False},
     {"op": "click", "template": "点击返回", "thresh": 0.65, "retries": 2, "after": 900, "required": False},

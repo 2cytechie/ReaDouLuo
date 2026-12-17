@@ -1,0 +1,948 @@
+{
+  "generated_at": "2026-12-17",
+  "static_only": true,
+  "source_status": {
+    "zip_exe": "unpacked/小璃日常.exe：仅含 Nuitka 引导（_daily_boot）；不含业务参数/坐标表/pic/config/core.pak",
+    "core_pak": "不在 zip 内；docs/07 记录为外部 客户端/core.pak（1,108,058B，AES-GCM，熵 7.999）；密钥来自原生 _guard.unlock()，按约束未触碰/未导入/未执行",
+    "pye": "zip 内无 .pye 文件，exe 内 PYE1 魔数命中 0 → PYE1+XOR+marshal 解码分支不适用",
+    "config_json": "zip 内无 config.json；以下任务清单/默认勾选/窗口/等待/背包 20 项来自工作区 客户端/config.json（与附件 file_93wiuimb8kviuj_config.json 字节相同，sha256 1c6185f3…bc34）",
+    "manual": "工作区附件 小璃日常使用说明书.docx（v2.5.4）：提供 42 项任务顺序与说明、背包清理 20 项语义、角色升级/装备强化流程",
+    "fallback_coords": "附件 fallback_coords.json 为 {}（空）；无坐标兜底数据"
+  },
+  "exe_boot": {
+    "pak_name": "core.pak",
+    "loader": "_PakFinder(importlib.abc.MetaPathFinder/Loader) + marshal.loads(zlib.decompress(plain))",
+    "crypto": "AES-GCM (Crypto.Cipher.AES, MODE_GCM); seal=_guard.unlock()",
+    "guard_note": "exe 仅出现 _guard.unlock 等字符串；按任务约束只记录，未导入/运行任何 _guard 或 auth/anti-debug",
+    "dev_mode": "同目录存在 main.py 时直接走源码",
+    "business_params_present": false
+  },
+  "from_workspace_config": {
+    "soul_beast_years_checked": [
+      "100年",
+      "400年",
+      "800年",
+      "1000年",
+      "1200年",
+      "1400年",
+      "1500年",
+      "1600年",
+      "1800年",
+      "1900年"
+    ],
+    "soul_beast_times": 12,
+    "backpack_cleanup_checked": [
+      "出售装备",
+      "出售道具",
+      "经验丹使用",
+      "20钻石使用",
+      "金币使用",
+      "魂币使用",
+      "魂印使用",
+      "兽魂宝箱开启",
+      "强化材料礼包开启",
+      "幸运宝箱开启",
+      "兽魂礼包开启",
+      "材料宝箱开启",
+      "青春礼包使用",
+      "中枢随机箱开启",
+      "圣堂宝箱开启",
+      "威望宝箱开启",
+      "青春彩票使用",
+      "贡献使用",
+      "龙芝叶放入仓库",
+      "装备入库"
+    ],
+    "backpack_v2_migrated": true,
+    "backpack_v3_migrated": true,
+    "backpack_v4_migrated": true,
+    "backpack_v5_migrated": true,
+    "material_gift_choice": "魔晶",
+    "wishbox_select": {
+      "135001": 502,
+      "135002": 503,
+      "135003": 504,
+      "135004": 505,
+      "135005": 506,
+      "135007": 508
+    },
+    "honor_exchange_cfg": {},
+    "task_checked": [
+      "进入游戏",
+      "拟态领取",
+      "角色升级",
+      "每日礼包",
+      "魂师补贴",
+      "荣誉兑换",
+      "特训",
+      "摇钱树",
+      "签到",
+      "宗门宝箱1",
+      "学院试炼1",
+      "魂兽森林",
+      "世界首领",
+      "斗魂场10次",
+      "杀戮之都2次",
+      "海神九考一",
+      "海神九考二",
+      "绝世唐门",
+      "魂印分解",
+      "魂环强化",
+      "魂环分解",
+      "装备合成",
+      "装备一键穿戴",
+      "装备强化",
+      "套装升级",
+      "强化套装",
+      "魂导器强化",
+      "魂环亲和",
+      "天赋学习",
+      "学院试炼2",
+      "斗罗之路普通",
+      "斗罗之路困难",
+      "角色升级2",
+      "kfboss",
+      "auctionbuy",
+      "soulpray",
+      "soultrial",
+      "divpvp",
+      "活跃领取",
+      "邮件领取",
+      "背包清理",
+      "切号循环",
+      "autoswitch"
+    ],
+    "hub_task_checked": [],
+    "link_checks": {},
+    "sim": 0.85,
+    "x5game_path": "",
+    "browser_path": "C:\\Users\\Administrator\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe",
+    "win_w": 273,
+    "win_h": 519,
+    "birthday_rewards": [],
+    "bp_auto_discount": true,
+    "role_up_selection": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "role_up_times": 0,
+    "sign_allow_add": false,
+    "sign_add_all": true,
+    "kill_exit_immediately": false,
+    "ring_enhance_once": false,
+    "equip_enhance_once": false,
+    "soul_road_guarantee_one": false,
+    "game_speed": 1,
+    "worldboss_cfg": {
+      "ids": [
+        20301,
+        20302,
+        20303,
+        20304,
+        20305,
+        20306,
+        20307,
+        20308,
+        20401,
+        20402,
+        20403,
+        20404,
+        20405,
+        20406,
+        20407,
+        20408,
+        20501,
+        20502,
+        20503
+      ]
+    },
+    "enter_game_wait": 10,
+    "qiehhao_batch": 30,
+    "hub_boss_double_items": [],
+    "gift_buy_cfg": {
+      "mode": "auto",
+      "picks": [],
+      "auto_count": 2,
+      "allow_diamond": false
+    },
+    "subsidy_cfg": {
+      "buy_week": true,
+      "buy_month": true
+    }
+  },
+  "config_summary": {
+    "key_count": 35,
+    "task_checked_count": 43,
+    "backpack_count": 20,
+    "win_w": 273,
+    "win_h": 519,
+    "sim": 0.85,
+    "enter_game_wait": 10,
+    "qiehhao_batch": 30,
+    "game_speed": 1,
+    "role_up_selection": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "role_up_times": 0,
+    "equip_enhance_once": false,
+    "ring_enhance_once": false,
+    "soul_road_guarantee_one": false,
+    "kill_exit_immediately": false,
+    "material_gift_choice": "魔晶",
+    "wishbox_select": {
+      "135001": 502,
+      "135002": 503,
+      "135003": 504,
+      "135004": 505,
+      "135005": 506,
+      "135007": 508
+    },
+    "soul_beast_years_checked": [
+      "100年",
+      "400年",
+      "800年",
+      "1000年",
+      "1200年",
+      "1400年",
+      "1500年",
+      "1600年",
+      "1800年",
+      "1900年"
+    ],
+    "soul_beast_times": 12,
+    "worldboss_ids": [
+      20301,
+      20302,
+      20303,
+      20304,
+      20305,
+      20306,
+      20307,
+      20308,
+      20401,
+      20402,
+      20403,
+      20404,
+      20405,
+      20406,
+      20407,
+      20408,
+      20501,
+      20502,
+      20503
+    ],
+    "worldboss_ids_count": 19,
+    "hub_boss_double_items": [],
+    "gift_buy_cfg": {
+      "mode": "auto",
+      "picks": [],
+      "auto_count": 2,
+      "allow_diamond": false
+    },
+    "subsidy_cfg": {
+      "buy_week": true,
+      "buy_month": true
+    },
+    "honor_exchange_cfg": {},
+    "sign_allow_add": false,
+    "sign_add_all": true
+  },
+  "task_list_default_checked": [
+    "进入游戏",
+    "拟态领取",
+    "角色升级",
+    "每日礼包",
+    "魂师补贴",
+    "荣誉兑换",
+    "特训",
+    "摇钱树",
+    "签到",
+    "宗门宝箱1",
+    "学院试炼1",
+    "魂兽森林",
+    "世界首领",
+    "斗魂场10次",
+    "杀戮之都2次",
+    "海神九考一",
+    "海神九考二",
+    "绝世唐门",
+    "魂印分解",
+    "魂环强化",
+    "魂环分解",
+    "装备合成",
+    "装备一键穿戴",
+    "装备强化",
+    "套装升级",
+    "强化套装",
+    "魂导器强化",
+    "魂环亲和",
+    "天赋学习",
+    "学院试炼2",
+    "斗罗之路普通",
+    "斗罗之路困难",
+    "角色升级2",
+    "kfboss",
+    "auctionbuy",
+    "soulpray",
+    "soultrial",
+    "divpvp",
+    "活跃领取",
+    "邮件领取",
+    "背包清理",
+    "切号循环",
+    "autoswitch"
+  ],
+  "task_execution_order": [
+    {
+      "config_index": 1,
+      "config_name": "进入游戏",
+      "manual_no": 1,
+      "manual_name": "进入游戏"
+    },
+    {
+      "config_index": 2,
+      "config_name": "拟态领取",
+      "manual_no": 2,
+      "manual_name": "拟态领取"
+    },
+    {
+      "config_index": 3,
+      "config_name": "角色升级",
+      "manual_no": 3,
+      "manual_name": "角色升级（一）"
+    },
+    {
+      "config_index": 4,
+      "config_name": "每日礼包",
+      "manual_no": 4,
+      "manual_name": "每日礼包购买"
+    },
+    {
+      "config_index": 5,
+      "config_name": "魂师补贴",
+      "manual_no": 5,
+      "manual_name": "魂师补贴购买"
+    },
+    {
+      "config_index": 6,
+      "config_name": "荣誉兑换",
+      "manual_no": 6,
+      "manual_name": "荣誉兑换"
+    },
+    {
+      "config_index": 7,
+      "config_name": "特训",
+      "manual_no": 7,
+      "manual_name": "特训（免费）"
+    },
+    {
+      "config_index": 8,
+      "config_name": "摇钱树",
+      "manual_no": 8,
+      "manual_name": "摇钱树（免费招财）"
+    },
+    {
+      "config_index": 9,
+      "config_name": "签到",
+      "manual_no": 9,
+      "manual_name": "签到"
+    },
+    {
+      "config_index": 10,
+      "config_name": "宗门宝箱1",
+      "manual_no": 10,
+      "manual_name": "宗门宝箱领取（一）"
+    },
+    {
+      "config_index": 11,
+      "config_name": "学院试炼1",
+      "manual_no": 11,
+      "manual_name": "学院试炼（一）"
+    },
+    {
+      "config_index": 12,
+      "config_name": "魂兽森林",
+      "manual_no": 12,
+      "manual_name": "魂兽森林"
+    },
+    {
+      "config_index": 13,
+      "config_name": "世界首领",
+      "manual_no": 13,
+      "manual_name": "世界首领（猎魂森林）"
+    },
+    {
+      "config_index": 14,
+      "config_name": "斗魂场10次",
+      "manual_no": 14,
+      "manual_name": "斗魂场 10 次"
+    },
+    {
+      "config_index": 15,
+      "config_name": "杀戮之都2次",
+      "manual_no": 15,
+      "manual_name": "杀戮之都 2 次"
+    },
+    {
+      "config_index": 16,
+      "config_name": "海神九考一",
+      "manual_no": 16,
+      "manual_name": "海神九考（一）"
+    },
+    {
+      "config_index": 17,
+      "config_name": "海神九考二",
+      "manual_no": 17,
+      "manual_name": "海神九考（二）"
+    },
+    {
+      "config_index": 18,
+      "config_name": "绝世唐门",
+      "manual_no": 18,
+      "manual_name": "绝世唐门挑战"
+    },
+    {
+      "config_index": 19,
+      "config_name": "魂印分解",
+      "manual_no": 19,
+      "manual_name": "魂印分解"
+    },
+    {
+      "config_index": 20,
+      "config_name": "魂环强化",
+      "manual_no": 20,
+      "manual_name": "魂环强化"
+    },
+    {
+      "config_index": 21,
+      "config_name": "魂环分解",
+      "manual_no": 21,
+      "manual_name": "魂环分解"
+    },
+    {
+      "config_index": 22,
+      "config_name": "装备合成",
+      "manual_no": 22,
+      "manual_name": "装备合成"
+    },
+    {
+      "config_index": 23,
+      "config_name": "装备一键穿戴",
+      "manual_no": 23,
+      "manual_name": "装备一键穿戴"
+    },
+    {
+      "config_index": 24,
+      "config_name": "装备强化",
+      "manual_no": 24,
+      "manual_name": "装备强化"
+    },
+    {
+      "config_index": 25,
+      "config_name": "套装升级",
+      "manual_no": 25,
+      "manual_name": "套装升级（锻造）"
+    },
+    {
+      "config_index": 26,
+      "config_name": "强化套装",
+      "manual_no": 26,
+      "manual_name": "强化套装（锻造）"
+    },
+    {
+      "config_index": 27,
+      "config_name": "魂导器强化",
+      "manual_no": 27,
+      "manual_name": "魂导器强化"
+    },
+    {
+      "config_index": 28,
+      "config_name": "魂环亲和",
+      "manual_no": 28,
+      "manual_name": "魂环亲和（武魂）"
+    },
+    {
+      "config_index": 29,
+      "config_name": "天赋学习",
+      "manual_no": 29,
+      "manual_name": "天赋学习（一键满级）"
+    },
+    {
+      "config_index": 30,
+      "config_name": "学院试炼2",
+      "manual_no": 30,
+      "manual_name": "学院试炼（二）"
+    },
+    {
+      "config_index": 31,
+      "config_name": "斗罗之路普通",
+      "manual_no": 31,
+      "manual_name": "斗罗之路（普通）"
+    },
+    {
+      "config_index": 32,
+      "config_name": "斗罗之路困难",
+      "manual_no": 32,
+      "manual_name": "斗罗之路（困难）"
+    },
+    {
+      "config_index": 33,
+      "config_name": "角色升级2",
+      "manual_no": 33,
+      "manual_name": "角色升级（二）"
+    },
+    {
+      "config_index": 34,
+      "config_name": "kfboss",
+      "manual_no": 37,
+      "manual_name": "神界Boss"
+    },
+    {
+      "config_index": 35,
+      "config_name": "auctionbuy",
+      "manual_no": 38,
+      "manual_name": "中枢拍卖"
+    },
+    {
+      "config_index": 36,
+      "config_name": "soulpray",
+      "manual_no": 39,
+      "manual_name": "神魂祈愿"
+    },
+    {
+      "config_index": 37,
+      "config_name": "soultrial",
+      "manual_no": 40,
+      "manual_name": "神魂试炼"
+    },
+    {
+      "config_index": 38,
+      "config_name": "divpvp",
+      "manual_no": 41,
+      "manual_name": "中枢送人头"
+    },
+    {
+      "config_index": 39,
+      "config_name": "活跃领取",
+      "manual_no": 34,
+      "manual_name": "活跃领取"
+    },
+    {
+      "config_index": 40,
+      "config_name": "邮件领取",
+      "manual_no": 35,
+      "manual_name": "邮件领取"
+    },
+    {
+      "config_index": 41,
+      "config_name": "背包清理",
+      "manual_no": 36,
+      "manual_name": "背包清理"
+    },
+    {
+      "config_index": 42,
+      "config_name": "切号循环",
+      "manual_no": 42,
+      "manual_name": "切号循环"
+    },
+    {
+      "config_index": 43,
+      "config_name": "autoswitch",
+      "manual_no": null,
+      "manual_name": null
+    }
+  ],
+  "order_diff_notes": [
+    "配置的 task_checked 顺序为实际执行顺序（说明书：'任务严格按照编号顺序执行'）。",
+    "说明书 v2.5.4 列 42 项；config 列 43 项，多出 autoswitch（末位）。",
+    "config 中 5 个自定义任务 kfboss/auctionbuy/soulpray/soultrial/divpvp 位于 34~38，排在 活跃领取/邮件领取/背包清理 之前；说明书里 活跃领取/邮件领取/背包清理 为 34~36，自定义 5 项为 37~41，切号循环为 42。docs/13 §4 记录 _XL_MOVE_AFTER_DIV_KEYS=['活跃领取','邮件领取','背包清理'] 移到 divpvp 之后，与 config 顺序一致。"
+  ],
+  "manual_version": "v2.5.4",
+  "manual_task_order_42": [
+    {
+      "no": 1,
+      "name": "进入游戏"
+    },
+    {
+      "no": 2,
+      "name": "拟态领取"
+    },
+    {
+      "no": 3,
+      "name": "角色升级（一）"
+    },
+    {
+      "no": 4,
+      "name": "每日礼包购买"
+    },
+    {
+      "no": 5,
+      "name": "魂师补贴购买"
+    },
+    {
+      "no": 6,
+      "name": "荣誉兑换"
+    },
+    {
+      "no": 7,
+      "name": "特训（免费）"
+    },
+    {
+      "no": 8,
+      "name": "摇钱树（免费招财）"
+    },
+    {
+      "no": 9,
+      "name": "签到"
+    },
+    {
+      "no": 10,
+      "name": "宗门宝箱领取（一）"
+    },
+    {
+      "no": 11,
+      "name": "学院试炼（一）"
+    },
+    {
+      "no": 12,
+      "name": "魂兽森林"
+    },
+    {
+      "no": 13,
+      "name": "世界首领（猎魂森林）"
+    },
+    {
+      "no": 14,
+      "name": "斗魂场 10 次"
+    },
+    {
+      "no": 15,
+      "name": "杀戮之都 2 次"
+    },
+    {
+      "no": 16,
+      "name": "海神九考（一）"
+    },
+    {
+      "no": 17,
+      "name": "海神九考（二）"
+    },
+    {
+      "no": 18,
+      "name": "绝世唐门挑战"
+    },
+    {
+      "no": 19,
+      "name": "魂印分解"
+    },
+    {
+      "no": 20,
+      "name": "魂环强化"
+    },
+    {
+      "no": 21,
+      "name": "魂环分解"
+    },
+    {
+      "no": 22,
+      "name": "装备合成"
+    },
+    {
+      "no": 23,
+      "name": "装备一键穿戴"
+    },
+    {
+      "no": 24,
+      "name": "装备强化"
+    },
+    {
+      "no": 25,
+      "name": "套装升级（锻造）"
+    },
+    {
+      "no": 26,
+      "name": "强化套装（锻造）"
+    },
+    {
+      "no": 27,
+      "name": "魂导器强化"
+    },
+    {
+      "no": 28,
+      "name": "魂环亲和（武魂）"
+    },
+    {
+      "no": 29,
+      "name": "天赋学习（一键满级）"
+    },
+    {
+      "no": 30,
+      "name": "学院试炼（二）"
+    },
+    {
+      "no": 31,
+      "name": "斗罗之路（普通）"
+    },
+    {
+      "no": 32,
+      "name": "斗罗之路（困难）"
+    },
+    {
+      "no": 33,
+      "name": "角色升级（二）"
+    },
+    {
+      "no": 34,
+      "name": "活跃领取"
+    },
+    {
+      "no": 35,
+      "name": "邮件领取"
+    },
+    {
+      "no": 36,
+      "name": "背包清理"
+    },
+    {
+      "no": 37,
+      "name": "神界Boss"
+    },
+    {
+      "no": 38,
+      "name": "中枢拍卖"
+    },
+    {
+      "no": 39,
+      "name": "神魂祈愿"
+    },
+    {
+      "no": 40,
+      "name": "神魂试炼"
+    },
+    {
+      "no": 41,
+      "name": "中枢送人头"
+    },
+    {
+      "no": 42,
+      "name": "切号循环"
+    }
+  ],
+  "manual_vs_config_deltas": {
+    "count": "manual 42 vs config 43",
+    "extra_in_config": [
+      "autoswitch"
+    ],
+    "ordering": "config 自定义 5 项(34-38)在活跃领取/邮件领取/背包清理之前；manual 中这三项在 34-36、自定义在 37-41",
+    "naming_deltas": "config 名称较简短（如 角色升级/学院试炼1/海神九考一/斗罗之路普通/角色升级2 等），manual 带后缀（（一）/（二）/（免费）/（锻造）等）；见 task_execution_order 映射"
+  },
+  "window_and_waits": {
+    "window": "273×519（config win_w/win_h；说明书：窗口固定 273×519，为保证画面识别一致）",
+    "enter_game_wait": 10,
+    "sim": 0.85,
+    "qiehhao_batch": 30,
+    "game_speed": 1,
+    "other_timing": {
+      "reward_popup_max_rounds": 120,
+      "reward_popup_settle_ms": 500,
+      "reward_popup_click_wait_ms": 450,
+      "relogin_cuebox_thresh": 0.8,
+      "daytask_entry_point": [
+        16,
+        150
+      ],
+      "note": "后几项来自 replica/daily/tasks.py 常量，非厂商 config"
+    }
+  },
+  "backpack_cleanup_20": [
+    {
+      "index": 1,
+      "name": "出售装备",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 2,
+      "name": "出售道具",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 3,
+      "name": "经验丹使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 4,
+      "name": "20钻石使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 5,
+      "name": "金币使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 6,
+      "name": "魂币使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 7,
+      "name": "魂印使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 8,
+      "name": "兽魂宝箱开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 9,
+      "name": "强化材料礼包开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 10,
+      "name": "幸运宝箱开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 11,
+      "name": "兽魂礼包开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 12,
+      "name": "材料宝箱开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 13,
+      "name": "青春礼包使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 14,
+      "name": "中枢随机箱开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 15,
+      "name": "圣堂宝箱开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 16,
+      "name": "威望宝箱开启",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 17,
+      "name": "青春彩票使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 18,
+      "name": "贡献使用",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 19,
+      "name": "龙芝叶放入仓库",
+      "in_manual_20": true,
+      "config_checked": true
+    },
+    {
+      "index": 20,
+      "name": "装备入库",
+      "in_manual_20": true,
+      "config_checked": true
+    }
+  ],
+  "backpack_semantics_from_manual": {
+    "兽魂宝箱开启": "勾选后出现「兽魂档位设置」，可为每级宝箱选择开出兽魂档位（对应 config.wishbox_select 7 个 id→选项：135001→502 … 135007→508）",
+    "强化材料礼包开启": "可在「开出选择」中选择魔晶或御之星尘（config.material_gift_choice='魔晶'）",
+    "出售类": "仅处理系统判定可出售的普通装备与道具，高品质物品自动保留",
+    "启用条件": "勾选第 36/41 项「背包清理」任务后生效；更多设置—背包清理选项卡",
+    "migrations": "config.backpack_v2_migrated~v5_migrated 均 true"
+  },
+  "role_up_flow": {
+    "config": {
+      "role_up_selection": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "role_up_times": 0,
+      "task_items": [
+        "角色升级 (#3)",
+        "角色升级2 (#33)"
+      ]
+    },
+    "manual": "进入角色界面，使用经验池或经验丹为角色升级；更多设置可勾选角色 1 至 5 中参与升级的角色；角色升级（二）再执行一轮",
+    "templates_present": [
+      "升级.bmp",
+      "经验丹.bmp",
+      "经验池.bmp",
+      "经验池经验不足.bmp"
+    ],
+    "replica_status": "未实现（仅有配置；无流程/坐标）",
+    "flow_recommendation": "默认关闭（allow_consumable=false）。role_up_times=0 时直接跳过；>0 时：读运行时树定位角色界面/角色列表→按 role_up_selection 选择角色→优先使用经验丹/经验池→校验等级/经验变化→遇『经验池经验不足』或材料耗尽停止；为每个角色做点击前后断言；角色升级2 复用同一流程再跑一轮。"
+  },
+  "equip_enhance_flow": {
+    "config": {
+      "equip_enhance_once": false,
+      "ring_enhance_once": false,
+      "task_items": [
+        "装备强化 (#24)",
+        "套装升级 (#25)",
+        "强化套装 (#26)",
+        "魂导器强化 (#27)",
+        "装备合成 (#22)",
+        "装备一键穿戴 (#23)"
+      ]
+    },
+    "manual": "装备强化：协议模式按角色顺序强化装备，材料耗尽自动停止；强化可设置『魂环强化、装备强化仅执行一次』，默认强化至上限。相关：套装升级/强化套装经锻造，魂导器强化（红尘庇护/审判之剑/瀚海乾坤）；装备合成：品质3(紫)/品质4(橙) 同 ID 三合一，不足 3 件跳过；装备一键穿戴：对全部角色逐个执行，仅在评分更高时替换。",
+    "templates_present": [
+      "强化1.bmp",
+      "强化2.bmp",
+      "强化10次.bmp",
+      "锻造.bmp",
+      "快速强化（已勾选）.bmp",
+      "快速强化（未勾选）.bmp"
+    ],
+    "replica_status": "未实现（仅模板存在；无 TASK_CANDIDATES/执行器/坐标）",
+    "flow_recommendation": "默认关闭（allow_consumable=false）。装备强化：进入角色/装备界面→按角色顺序选择→equip_enhance_once=true 时点『强化1』一次并校验；false 时循环『强化10次』或『强化1』直至材料不足/按钮灰（读运行时材料数量与按钮状态，禁止点购买/消耗钻石）；每次点击前后断言强化等级或材料数变化。合成/套装/魂导器/一键穿戴按各自规则默认关闭，先只读校准入口。"
+  },
+  "pye": {
+    "present_in_zip": false,
+    "magic_hits_in_exe": 0,
+    "action": "not applicable"
+  }
+}

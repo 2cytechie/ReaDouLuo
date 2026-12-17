@@ -1,0 +1,28 @@
+{
+ "label": "龙芝叶放入仓库",
+ "kind": "warehouse_item",
+ "ok": false,
+ "status": "unverified",
+ "item": {
+  "found": true,
+  "idx": 3,
+  "xy": [
+   181,
+   79
+  ],
+  "itemModeId": 108101,
+  "num": 58,
+  "name": "龙芝叶",
+  "swipes": 4
+ },
+ "before": {
+  "count": 58
+ },
+ "after": {
+  "count": 0
+ },
+ "deltas": {
+  "count": -58
+ },
+ "reason": "背包数量未减少 1"
+}

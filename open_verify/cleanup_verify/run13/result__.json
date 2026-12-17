@@ -1,0 +1,7 @@
+{
+ "label": "龙芝叶放入仓库",
+ "kind": "warehouse_item",
+ "ok": true,
+ "status": "absent",
+ "reason": "当前背包未找到该道具"
+}

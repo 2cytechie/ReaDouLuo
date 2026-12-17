@@ -1,0 +1,136 @@
+{
+ "total": 4,
+ "executed": 0,
+ "absent": 1,
+ "blocked": 0,
+ "dry_run": 0,
+ "no_items": 0,
+ "other": 3,
+ "results": [
+  {
+   "label": "魂币使用",
+   "kind": "use_item",
+   "ok": false,
+   "status": "unverified",
+   "item": {
+    "found": true,
+    "idx": 15,
+    "xy": [
+     49,
+     198
+    ],
+    "itemModeId": 109218,
+    "num": 3,
+    "name": "5000贡献",
+    "swipes": 3
+   },
+   "before": {
+    "count": 3,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3032197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "after": {
+    "count": 3,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3032197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "deltas": {
+    "count": 0,
+    "resources": {
+     "diamond": 0,
+     "gold": 0,
+     "coin": 0,
+     "elementExp": 0,
+     "contribution": 0,
+     "exp": 0,
+     "level": 0
+    },
+    "bag": {}
+   },
+   "reason": "使用后数量/货币变化需复核"
+  },
+  {
+   "label": "幸运宝箱开启",
+   "kind": "use_item",
+   "ok": true,
+   "status": "absent",
+   "reason": "当前背包未找到该道具"
+  },
+  {
+   "label": "材料宝箱开启",
+   "kind": "use_item",
+   "ok": false,
+   "status": "batch_set_failed",
+   "item": {
+    "found": true,
+    "idx": 33,
+    "xy": [
+     181,
+     318
+    ],
+    "itemModeId": 1060108,
+    "num": 299,
+    "name": "材料宝箱",
+    "swipes": 1
+   },
+   "before": {
+    "count": 299,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3032197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "reason": "无法把批量使用数量设为 1"
+  },
+  {
+   "label": "龙芝叶放入仓库",
+   "kind": "warehouse_item",
+   "ok": false,
+   "status": "unverified",
+   "item": {
+    "found": true,
+    "idx": 3,
+    "xy": [
+     181,
+     79
+    ],
+    "itemModeId": 108101,
+    "num": 58,
+    "name": "龙芝叶",
+    "swipes": 4
+   },
+   "before": {
+    "count": 58
+   },
+   "after": {
+    "count": 0
+   },
+   "deltas": {
+    "count": -58
+   },
+   "reason": "背包数量未减少 1"
+  }
+ ]
+}

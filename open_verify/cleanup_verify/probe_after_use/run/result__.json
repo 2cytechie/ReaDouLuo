@@ -1,0 +1,63 @@
+{
+ "label": "贡献使用",
+ "kind": "use_item",
+ "ok": true,
+ "status": "executed",
+ "item": {
+  "found": true,
+  "idx": 15,
+  "xy": [
+   49,
+   198
+  ],
+  "itemModeId": 109219,
+  "num": 3,
+  "name": "1万贡献",
+  "swipes": 3
+ },
+ "before": {
+  "count": 3,
+  "resources": {
+   "diamond": 0,
+   "gold": 25799,
+   "coin": 3038197787,
+   "contribution": 442960,
+   "elementExp": 1344572,
+   "level": 840,
+   "exp": 0
+  },
+  "soulForce": 10870371
+ },
+ "after": {
+  "count": 2,
+  "resources": {
+   "diamond": 0,
+   "gold": 25799,
+   "coin": 3038197787,
+   "contribution": 452960,
+   "elementExp": 1344572,
+   "level": 840,
+   "exp": 0
+  },
+  "soulForce": 10870371
+ },
+ "deltas": {
+  "count": -1,
+  "resources": {
+   "diamond": 0,
+   "gold": 0,
+   "coin": 0,
+   "elementExp": 0,
+   "contribution": 10000,
+   "exp": 0,
+   "level": 0
+  },
+  "bag": {
+   "109219": {
+    "name": "1万贡献",
+    "delta": -1
+   }
+  }
+ },
+ "reason": "使用 1万贡献 x1，数量 3->2，产物 ['109219']"
+}

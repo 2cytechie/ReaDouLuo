@@ -1,0 +1,143 @@
+{
+ "total": 3,
+ "executed": 1,
+ "absent": 1,
+ "blocked": 0,
+ "dry_run": 0,
+ "no_items": 0,
+ "other": 1,
+ "results": [
+  {
+   "label": "幸运宝箱开启",
+   "kind": "use_item",
+   "ok": true,
+   "status": "executed",
+   "item": {
+    "found": true,
+    "idx": 34,
+    "xy": [
+     225,
+     318
+    ],
+    "itemModeId": 1038830,
+    "num": 62,
+    "name": "幸运宝箱",
+    "swipes": 0
+   },
+   "before": {
+    "count": 62,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3038197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "after": {
+    "count": 61,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3038197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "deltas": {
+    "count": -1,
+    "resources": {
+     "diamond": 0,
+     "gold": 0,
+     "coin": 0,
+     "elementExp": 0,
+     "contribution": 0,
+     "exp": 0,
+     "level": 0
+    },
+    "bag": {
+     "108040": {
+      "name": "钨钢",
+      "delta": 2
+     },
+     "1038830": {
+      "name": "幸运宝箱",
+      "delta": -1
+     }
+    }
+   },
+   "reason": "使用 幸运宝箱 x1，数量 62->61，产物 ['108040', '1038830']"
+  },
+  {
+   "label": "贡献使用",
+   "kind": "use_item",
+   "ok": false,
+   "status": "unverified",
+   "item": {
+    "found": true,
+    "idx": 23,
+    "xy": [
+     181,
+     238
+    ],
+    "itemModeId": 1032231,
+    "num": 1,
+    "name": "贡献微光方晶",
+    "swipes": 0
+   },
+   "before": {
+    "count": 1,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3038197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "after": {
+    "count": 1,
+    "resources": {
+     "diamond": 0,
+     "gold": 25799,
+     "coin": 3038197787,
+     "contribution": 427960,
+     "elementExp": 1344572,
+     "level": 840,
+     "exp": 0
+    },
+    "soulForce": 10870371
+   },
+   "deltas": {
+    "count": 0,
+    "resources": {
+     "diamond": 0,
+     "gold": 0,
+     "coin": 0,
+     "elementExp": 0,
+     "contribution": 0,
+     "exp": 0,
+     "level": 0
+    },
+    "bag": {}
+   },
+   "reason": "数量未变化且未捕获确认弹窗"
+  },
+  {
+   "label": "龙芝叶放入仓库",
+   "kind": "warehouse_item",
+   "ok": true,
+   "status": "absent",
+   "reason": "当前背包未找到该道具"
+  }
+ ]
+}

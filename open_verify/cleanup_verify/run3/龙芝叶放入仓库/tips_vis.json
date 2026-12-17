@@ -1,0 +1,2158 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_Bag"
+ ],
+ "texts": [
+  {
+   "t": "03:05:52",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "03:05:52",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "背包容量",
+   "c": [
+    115,
+    376
+   ],
+   "p": "?/?/popLayer/sBOX/?/?"
+  },
+  {
+   "t": "背包容量",
+   "c": [
+    115,
+    376
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?"
+  },
+  {
+   "t": "209/285",
+   "c": [
+    164,
+    377
+   ],
+   "p": "?/?/popLayer/sBOX/?/?"
+  },
+  {
+   "t": "209/285",
+   "c": [
+    164,
+    377
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?"
+  },
+  {
+   "t": "出售装备",
+   "c": [
+    82,
+    410
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?"
+  },
+  {
+   "t": "出售道具",
+   "c": [
+    191,
+    410
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?"
+  },
+  {
+   "t": "14",
+   "c": [
+    323,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_1/?/itemLevel"
+  },
+  {
+   "t": "14",
+   "c": [
+    323,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_1/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    367,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_2/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    367,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_2/?/itemLevel/?"
+  },
+  {
+   "t": "58",
+   "c": [
+    411,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_3/?/itemLevel"
+  },
+  {
+   "t": "58",
+   "c": [
+    411,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_3/?/itemLevel/?"
+  },
+  {
+   "t": "16",
+   "c": [
+    455,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_4/?/itemLevel"
+  },
+  {
+   "t": "16",
+   "c": [
+    455,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_4/?/itemLevel/?"
+  },
+  {
+   "t": "1396",
+   "c": [
+    278,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_5/?/itemLevel"
+  },
+  {
+   "t": "1396",
+   "c": [
+    278,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_5/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    323,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_6/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    323,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_6/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    367,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_7/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    367,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_7/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    411,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_8/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    411,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_8/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    455,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_9/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    455,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_9/?/itemLevel/?"
+  },
+  {
+   "t": "500",
+   "c": [
+    367,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_12/?/itemLevel"
+  },
+  {
+   "t": "500",
+   "c": [
+    367,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_12/?/itemLevel/?"
+  },
+  {
+   "t": "16",
+   "c": [
+    323,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_16/?/itemLevel"
+  },
+  {
+   "t": "16",
+   "c": [
+    323,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_16/?/itemLevel/?"
+  },
+  {
+   "t": "13",
+   "c": [
+    367,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_17/?/itemLevel"
+  },
+  {
+   "t": "13",
+   "c": [
+    367,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_17/?/itemLevel/?"
+  },
+  {
+   "t": "36",
+   "c": [
+    411,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_18/?/itemLevel"
+  },
+  {
+   "t": "36",
+   "c": [
+    411,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_18/?/itemLevel/?"
+  },
+  {
+   "t": "6",
+   "c": [
+    455,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_19/?/itemLevel"
+  },
+  {
+   "t": "6",
+   "c": [
+    455,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_19/?/itemLevel/?"
+  },
+  {
+   "t": "53",
+   "c": [
+    278,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_20/?/itemLevel"
+  },
+  {
+   "t": "53",
+   "c": [
+    278,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_20/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    367,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_22/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    367,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_22/?/itemLevel/?"
+  },
+  {
+   "t": "22",
+   "c": [
+    411,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_23/?/itemLevel"
+  },
+  {
+   "t": "22",
+   "c": [
+    411,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_23/?/itemLevel/?"
+  },
+  {
+   "t": "39",
+   "c": [
+    455,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_24/?/itemLevel"
+  },
+  {
+   "t": "39",
+   "c": [
+    455,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_24/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    278,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_25/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    278,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_25/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    367,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_27/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    367,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_27/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    278,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_30/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    278,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_30/?/itemLevel/?"
+  },
+  {
+   "t": "15",
+   "c": [
+    323,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_31/?/itemLevel"
+  },
+  {
+   "t": "15",
+   "c": [
+    323,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_31/?/itemLevel/?"
+  },
+  {
+   "t": "139",
+   "c": [
+    367,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_32/?/itemLevel"
+  },
+  {
+   "t": "139",
+   "c": [
+    367,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_32/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    411,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_33/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    411,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_33/?/itemLevel/?"
+  },
+  {
+   "t": "10087",
+   "c": [
+    455,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_34/?/itemLevel"
+  },
+  {
+   "t": "10087",
+   "c": [
+    455,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_34/?/itemLevel/?"
+  },
+  {
+   "t": "16",
+   "c": [
+    51,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_0/?/itemLevel"
+  },
+  {
+   "t": "16",
+   "c": [
+    51,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_0/?/itemLevel/?"
+  },
+  {
+   "t": "10160",
+   "c": [
+    95,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_1/?/itemLevel"
+  },
+  {
+   "t": "10160",
+   "c": [
+    95,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_1/?/itemLevel/?"
+  },
+  {
+   "t": "467",
+   "c": [
+    139,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_2/?/itemLevel"
+  },
+  {
+   "t": "467",
+   "c": [
+    139,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_2/?/itemLevel/?"
+  },
+  {
+   "t": "381",
+   "c": [
+    183,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_3/?/itemLevel"
+  },
+  {
+   "t": "381",
+   "c": [
+    183,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_3/?/itemLevel/?"
+  },
+  {
+   "t": "40",
+   "c": [
+    227,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_4/?/itemLevel"
+  },
+  {
+   "t": "40",
+   "c": [
+    227,
+    90
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_4/?/itemLevel/?"
+  },
+  {
+   "t": "113",
+   "c": [
+    51,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_5/?/itemLevel"
+  },
+  {
+   "t": "113",
+   "c": [
+    51,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_5/?/itemLevel/?"
+  },
+  {
+   "t": "12",
+   "c": [
+    95,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_6/?/itemLevel"
+  },
+  {
+   "t": "12",
+   "c": [
+    95,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_6/?/itemLevel/?"
+  },
+  {
+   "t": "8",
+   "c": [
+    139,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_7/?/itemLevel"
+  },
+  {
+   "t": "8",
+   "c": [
+    139,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_7/?/itemLevel/?"
+  },
+  {
+   "t": "367",
+   "c": [
+    183,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_8/?/itemLevel"
+  },
+  {
+   "t": "367",
+   "c": [
+    183,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_8/?/itemLevel/?"
+  },
+  {
+   "t": "392",
+   "c": [
+    227,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_9/?/itemLevel"
+  },
+  {
+   "t": "392",
+   "c": [
+    227,
+    130
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_9/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    51,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_10/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    51,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_10/?/itemLevel/?"
+  },
+  {
+   "t": "6504",
+   "c": [
+    95,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_11/?/itemLevel"
+  },
+  {
+   "t": "6504",
+   "c": [
+    95,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_11/?/itemLevel/?"
+  },
+  {
+   "t": "6",
+   "c": [
+    139,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_12/?/itemLevel"
+  },
+  {
+   "t": "6",
+   "c": [
+    139,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_12/?/itemLevel/?"
+  },
+  {
+   "t": "6",
+   "c": [
+    183,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_13/?/itemLevel"
+  },
+  {
+   "t": "6",
+   "c": [
+    183,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_13/?/itemLevel/?"
+  },
+  {
+   "t": "42322",
+   "c": [
+    227,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_14/?/itemLevel"
+  },
+  {
+   "t": "42322",
+   "c": [
+    227,
+    170
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_14/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    51,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_15/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    51,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_15/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    95,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_16/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    95,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_16/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    139,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_17/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    139,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_17/?/itemLevel/?"
+  },
+  {
+   "t": "7",
+   "c": [
+    227,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_19/?/itemLevel"
+  },
+  {
+   "t": "7",
+   "c": [
+    227,
+    210
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_19/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    51,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_20/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    51,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_20/?/itemLevel/?"
+  },
+  {
+   "t": "3",
+   "c": [
+    95,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_21/?/itemLevel"
+  },
+  {
+   "t": "3",
+   "c": [
+    95,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_21/?/itemLevel/?"
+  },
+  {
+   "t": "2",
+   "c": [
+    183,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_23/?/itemLevel"
+  },
+  {
+   "t": "2",
+   "c": [
+    183,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_23/?/itemLevel/?"
+  },
+  {
+   "t": "11",
+   "c": [
+    227,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_24/?/itemLevel"
+  },
+  {
+   "t": "11",
+   "c": [
+    227,
+    250
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_24/?/itemLevel/?"
+  },
+  {
+   "t": "4",
+   "c": [
+    51,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_25/?/itemLevel"
+  },
+  {
+   "t": "4",
+   "c": [
+    51,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_25/?/itemLevel/?"
+  },
+  {
+   "t": "10",
+   "c": [
+    95,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_26/?/itemLevel"
+  },
+  {
+   "t": "10",
+   "c": [
+    95,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_26/?/itemLevel/?"
+  },
+  {
+   "t": "10",
+   "c": [
+    139,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_27/?/itemLevel"
+  },
+  {
+   "t": "10",
+   "c": [
+    139,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_27/?/itemLevel/?"
+  },
+  {
+   "t": "18",
+   "c": [
+    183,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_28/?/itemLevel"
+  },
+  {
+   "t": "18",
+   "c": [
+    183,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_28/?/itemLevel/?"
+  },
+  {
+   "t": "240",
+   "c": [
+    227,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_29/?/itemLevel"
+  },
+  {
+   "t": "240",
+   "c": [
+    227,
+    289
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_29/?/itemLevel/?"
+  },
+  {
+   "t": "94",
+   "c": [
+    51,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_30/?/itemLevel"
+  },
+  {
+   "t": "94",
+   "c": [
+    51,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_30/?/itemLevel/?"
+  },
+  {
+   "t": "1442",
+   "c": [
+    95,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_31/?/itemLevel"
+  },
+  {
+   "t": "1442",
+   "c": [
+    95,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_31/?/itemLevel/?"
+  },
+  {
+   "t": "28",
+   "c": [
+    139,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_32/?/itemLevel"
+  },
+  {
+   "t": "28",
+   "c": [
+    139,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_32/?/itemLevel/?"
+  },
+  {
+   "t": "5",
+   "c": [
+    183,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_33/?/itemLevel"
+  },
+  {
+   "t": "5",
+   "c": [
+    183,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_33/?/itemLevel/?"
+  },
+  {
+   "t": "5",
+   "c": [
+    227,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_34/?/itemLevel"
+  },
+  {
+   "t": "5",
+   "c": [
+    227,
+    329
+   ],
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_34/?/itemLevel/?"
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlay",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?",
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.cm_onHookGainReward()"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curB"
+   ]
+  },
+  {
+   "c": [
+    82,
+    410
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){this.fusionBtn.gray?os.ins.addToGeneral(Ce.getUnopenTip(3011,\"#34e973\")):p1.ins.open()}"
+   ]
+  },
+  {
+   "c": [
+    191,
+    410
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){p1.ins.openProp()}"
+   ]
+  },
+  {
+   "c": [
+    363,
+    197
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    276,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_0",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_1",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_2",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_3",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_4",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    276,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_5",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_6",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_6",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_7",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_7",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_8",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_8",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_9",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_9",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    276,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_10",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_10",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_11",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_11",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_12",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_12",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_13",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_13",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_14",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_14",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    276,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_15",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_15",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_16",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_16",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_17",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_17",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_18",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_18",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_19",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_19",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    276,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_20",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_20",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_21",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_21",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_22",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_22",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_23",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_23",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_24",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_24",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    276,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_25",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_25",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_26",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_26",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_27",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_27",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_28",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_28",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_29",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_29",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    276,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_30",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_30",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    320,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_31",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_31",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    364,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_32",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_32",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    408,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_33",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_33",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    452,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_34",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item0/icon_34",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    136,
+    197
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?t"
+   ]
+  },
+  {
+   "c": [
+    49,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_0",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_1",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_2",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_3",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    79
+   ],
+   "txt": "",
+   "nm": "icon_4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_4",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    49,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_5",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_6",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_6",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_7",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_7",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_8",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_8",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    119
+   ],
+   "txt": "",
+   "nm": "icon_9",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_9",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    49,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_10",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_10",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_11",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_11",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_12",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_12",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_13",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_13",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    159
+   ],
+   "txt": "",
+   "nm": "icon_14",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_14",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    49,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_15",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_15",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_16",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_16",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_17",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_17",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_18",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_18",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    198
+   ],
+   "txt": "",
+   "nm": "icon_19",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_19",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    49,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_20",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_20",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_21",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_21",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_22",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_22",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_23",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_23",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    238
+   ],
+   "txt": "",
+   "nm": "icon_24",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_24",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    49,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_25",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_25",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_26",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_26",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_27",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_27",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_28",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_28",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    278
+   ],
+   "txt": "",
+   "nm": "icon_29",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_29",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    49,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_30",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_30",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    93,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_31",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_31",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    137,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_32",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_32",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    181,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_33",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_33",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    225,
+    318
+   ],
+   "txt": "",
+   "nm": "icon_34",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/?/item1/icon_34",
+   "src": [
+    "function(e){if(GSoundManager.ins.playSound(29),BagControl.ins.flyItemData=null,!(this.saveItem.length<=0)){var t=e.target.name.split(\"_\"),n=parseInt(t[1]),t=35*BagControl.pages+n+1;if(-3==this.myData[n])this.showTime.vis"
+   ]
+  },
+  {
+   "c": [
+    112,
+    348
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/?/?/scrollBar/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo"
+   ]
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "uf": "",
+   "p": "?/?/popLayer/sBOX/topBox/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}",
+    "function(){this.close()}"
+   ]
+  },
+  {
+   "c": [
+    86,
+    464
+   ],
+   "txt": "",
+   "nm": "beibao",
+   "sk": "art/res/pageBtn/beibao.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/beibao",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    131,
+    464
+   ],
+   "txt": "",
+   "nm": "wareHouse1",
+   "sk": "art/res/pageBtn/wareHouse1.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/wareHouse1",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarContro"
+   ]
+  },
+  {
+   "c": [
+    36,
+    460
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mo",
+    "function(e){this.win&&this._isCanClick&&(110<e.target.mouseY||((e=this.manager.getDataByName(TagBarManager.ins.sortTagData(this.win.tagBar)[this.win.tagIndex]))&&null!=e.close?Laya.__typeof(e.close,Handler)?e.close.run()"
+   ]
+  }
+ ]
+}

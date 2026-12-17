@@ -1,0 +1,5043 @@
+{
+ "cfgMethods": [
+  "hasOwnProperty",
+  "__class",
+  "getItemById",
+  "getItemIconById",
+  "getItemDesByCfg",
+  "getItemCfgByIcon",
+  "isNewDragonSoulItem",
+  "getItemCfgByExchangetype",
+  "getItemIdByType",
+  "getItemIdByOpenUi",
+  "getAccessById",
+  "getLimit",
+  "isHunhuanGood",
+  "isHunheGood",
+  "isAngelRuneItem",
+  "isHolySpellGodRingItem",
+  "isSpiritSeaItem",
+  "satistyUseCondition",
+  "_$get_map"
+ ],
+ "lists": {
+  "bagData": {
+   "len": 212,
+   "items": [
+    {
+     "itemModeId": 90201,
+     "num": 1,
+     "name": "秘银指环(珍稀)",
+     "quality": 1,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      3645043303,
+      8420783
+     ],
+     "equipScore": 18780,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 521,
+     "num": 2,
+     "name": "神环凝珠",
+     "quality": 6,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3956487233,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102252,
+     "num": 2,
+     "name": "地狱水晶",
+     "quality": 6,
+     "type": "GEM",
+     "onlyId": [
+      4208108986,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102260,
+     "num": 4,
+     "name": "海神之泪",
+     "quality": 6,
+     "type": "GEM",
+     "onlyId": [
+      4069894589,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102264,
+     "num": 4,
+     "name": "修罗之血",
+     "quality": 6,
+     "type": "GEM",
+     "onlyId": [
+      4055594712,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107327,
+     "num": 2,
+     "name": "10倍神魂药水",
+     "quality": 6,
+     "type": "MEDICINE",
+     "onlyId": [
+      3994858135,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132124,
+     "num": 2,
+     "name": "万能碎片礼盒",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4097617937,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132200,
+     "num": 1,
+     "name": "万能碎片礼盒",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4209567916,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999303,
+     "num": 1,
+     "name": "永恒记忆·恨",
+     "quality": 6,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4041933182,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1003644,
+     "num": 1,
+     "name": "魂灵法阵仙草",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4201488879,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1011713,
+     "num": 16,
+     "name": "闪耀星辰币",
+     "quality": 6,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3668206129,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1011723,
+     "num": 1,
+     "name": "星辰币香肠宝箱",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4102042595,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032008,
+     "num": 24,
+     "name": "魂卡契约宝箱",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4119634068,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058239,
+     "num": 2,
+     "name": "异变魂环礼包",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4046559422,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1060125,
+     "num": 4,
+     "name": "纹章随机匣",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4204471960,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1060126,
+     "num": 1,
+     "name": "纹章随机箱",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4204471976,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061478,
+     "num": 1,
+     "name": "听雪至宝",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4182484512,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109668,
+     "num": 10,
+     "name": "心法大礼包",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      4140135970,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109669,
+     "num": 15,
+     "name": "心法大礼包",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      3986498061,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 120033,
+     "num": 38,
+     "name": "强化套装石·饰",
+     "quality": 5,
+     "type": "SUITSTONE",
+     "onlyId": [
+      3611975690,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 150003,
+     "num": 113,
+     "name": "高阶生命魂石",
+     "quality": 5,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      2692090322,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150013,
+     "num": 12,
+     "name": "高阶攻击魂石",
+     "quality": 5,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3964906935,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150023,
+     "num": 8,
+     "name": "高阶致命魂石",
+     "quality": 5,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3973290296,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 152003,
+     "num": 3,
+     "name": "沧海之粟",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2855555994,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 86,
+     "num": 2536,
+     "name": "绑定钻石",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      1172782135,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 106,
+     "num": 1396,
+     "name": "双十一限定钻石",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3139474587,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 310,
+     "num": 2,
+     "name": "淬火石·盔",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3047907411,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 311,
+     "num": 2,
+     "name": "淬火石·手",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2795520497,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 312,
+     "num": 2,
+     "name": "淬火石·腿",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2562991181,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 313,
+     "num": 2,
+     "name": "淬火石·靴",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3098538720,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 509,
+     "num": 22,
+     "name": "万年兽魂",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3649919354,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 520,
+     "num": 39,
+     "name": "百炼神核",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3956487405,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 551,
+     "num": 2,
+     "name": "魂兽内丹",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4097615025,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1200,
+     "num": 18,
+     "name": "通用武魂丹",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      1232882921,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 100379,
+     "num": 1,
+     "name": "魂印珈蓝冰选择宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4208109245,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 101764,
+     "num": 1,
+     "name": "学海无涯",
+     "quality": 5,
+     "type": "TITLEBOX",
+     "onlyId": [
+      3912953173,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 101798,
+     "num": 1,
+     "name": "月照广寒",
+     "quality": 5,
+     "type": "TITLEBOX",
+     "onlyId": [
+      4031471302,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102223,
+     "num": 17,
+     "name": "神兵材料宝箱",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      3792504061,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107324,
+     "num": 11,
+     "name": "3倍神魂药水",
+     "quality": 5,
+     "type": "MEDICINE",
+     "onlyId": [
+      3994858051,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107326,
+     "num": 4,
+     "name": "5倍神魂药水",
+     "quality": 5,
+     "type": "MEDICINE",
+     "onlyId": [
+      3179296697,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109218,
+     "num": 3,
+     "name": "5000贡献",
+     "quality": 5,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591108,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109219,
+     "num": 3,
+     "name": "1万贡献",
+     "quality": 5,
+     "type": "CURRENCY",
+     "onlyId": [
+      4139561723,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109222,
+     "num": 2,
+     "name": "300万魂币",
+     "quality": 5,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591113,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132135,
+     "num": 2,
+     "name": "魂灵仙草箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4134797777,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132206,
+     "num": 1,
+     "name": "沉银淬火礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4124768606,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132254,
+     "num": 2,
+     "name": "魂核神弩礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4097621037,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 133100,
+     "num": 9,
+     "name": "首饰套装礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4056610988,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 870003,
+     "num": 8,
+     "name": "红色魂灵宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      2541838966,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 873501,
+     "num": 240,
+     "name": "高级魂灵契约",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3714344286,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 892310,
+     "num": 90,
+     "name": "红色万能碎片",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4143854173,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 900002,
+     "num": 500,
+     "name": "魂师积分",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3751280375,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 985368,
+     "num": 1,
+     "name": "龙王·觉醒",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4136933457,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 985369,
+     "num": 2,
+     "name": "龙王·升星",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4136932837,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 985398,
+     "num": 1,
+     "name": "暗之本源",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2633716660,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 985403,
+     "num": 1,
+     "name": "升龙之魄",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4182481200,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999291,
+     "num": 3,
+     "name": "传承之心·恨",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4021275831,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999299,
+     "num": 3,
+     "name": "完整记忆·恨",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4023646825,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999769,
+     "num": 1,
+     "name": "谋定六方",
+     "quality": 5,
+     "type": "PROFILE_ITEM",
+     "onlyId": [
+      4171137598,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999770,
+     "num": 1,
+     "name": "雄踞一方",
+     "quality": 5,
+     "type": "PROFILE_ITEM",
+     "onlyId": [
+      4079234943,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999994,
+     "num": 1,
+     "name": "3倍药水自选箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191113538,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1000423,
+     "num": 4,
+     "name": "魂核龙魂圣纹",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3965251202,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1001710,
+     "num": 4720,
+     "name": "七圣渊试炼币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2396721310,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 1006761,
+     "num": 2,
+     "name": "高级内丹香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4159391018,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006803,
+     "num": 3,
+     "name": "森林锦囊",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3623706464,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1006815,
+     "num": 15,
+     "name": "龙脉灵壤",
+     "quality": 5,
+     "type": "HERBFIELD_ITEM",
+     "onlyId": [
+      4204551680,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006849,
+     "num": 220,
+     "name": "中枢强化宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3349416335,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1009002,
+     "num": 139,
+     "name": "魂卡招募令",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3708742928,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1009003,
+     "num": 3,
+     "name": "时空之陨",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4040643202,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1010228,
+     "num": 1,
+     "name": "龙息魂铸圣训",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4201488854,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1011935,
+     "num": 1,
+     "name": "星辰币香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4162993538,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1013107,
+     "num": 15200,
+     "name": "中枢神圣币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2645015759,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015405,
+     "num": 1,
+     "name": "28天累签豪礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4153254925,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015406,
+     "num": 1,
+     "name": "7天累签大礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4184077974,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015407,
+     "num": 2,
+     "name": "14天累签大礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4110108299,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015408,
+     "num": 1,
+     "name": "21天累签大礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4133179687,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1020700,
+     "num": 1,
+     "name": "双元素领域香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3682991180,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1024025,
+     "num": 1600,
+     "name": "魅兔纪念币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3993254819,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1024027,
+     "num": 900,
+     "name": "嫦娥纪念币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4203706694,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1030653,
+     "num": 75,
+     "name": "特性丹钨钢",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3952585290,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032009,
+     "num": 98,
+     "name": "神悟祈愿试炼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      2771986259,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032653,
+     "num": 1,
+     "name": "升级神悟自选",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4200684634,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1036013,
+     "num": 1,
+     "name": "套装石自选箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4100578379,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1037732,
+     "num": 1,
+     "name": "至尊香肠礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4134796344,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1037834,
+     "num": 3,
+     "name": "龙王香肠自选",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4124768607,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1046350,
+     "num": 6,
+     "name": "甜蜜券",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3073747519,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1048199,
+     "num": 3,
+     "name": "凶兽香肠宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4097620209,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1052433,
+     "num": 20,
+     "name": "中枢强化宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3323473617,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1057135,
+     "num": 4,
+     "name": "内丹香肠箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3963578312,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1057536,
+     "num": 4,
+     "name": "雪茄选择宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4109862798,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1057630,
+     "num": 29380,
+     "name": "魅兔徽章",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3845078678,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1060108,
+     "num": 299,
+     "name": "材料宝箱",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      4195918450,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061357,
+     "num": 1364,
+     "name": "抵扣秘券",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4200684619,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061395,
+     "num": 2,
+     "name": "内丹觉醒香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191521421,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061481,
+     "num": 2,
+     "name": "香肠自选宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4200684611,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061531,
+     "num": 300,
+     "name": "雪结晶",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4191114817,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 6200014,
+     "num": 1,
+     "name": "套装石礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3953073977,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102222,
+     "num": 20,
+     "name": "利器材料宝箱",
+     "quality": 4,
+     "type": "PANDORA",
+     "onlyId": [
+      4122987245,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006805,
+     "num": 10087,
+     "name": "墨玉神竹",
+     "quality": 4,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3623706462,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 109231,
+     "num": 1,
+     "name": "体力药剂",
+     "quality": 3,
+     "type": "MINE_POWER_MEDICINE",
+     "onlyId": [
+      4159156400,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109651,
+     "num": 5,
+     "name": "普通骰子",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2784165269,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 160005,
+     "num": 94,
+     "name": "神界令牌",
+     "quality": 3,
+     "type": "CROSS_NEUTRAL_BOSS_TIRED_ITEM",
+     "onlyId": [
+      2816024281,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 120000,
+     "num": 17329,
+     "name": "套装石·防",
+     "quality": 3,
+     "type": "SUITSTONE",
+     "onlyId": [
+      4079448115,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 120031,
+     "num": 199,
+     "name": "套装石·饰",
+     "quality": 3,
+     "type": "SUITSTONE",
+     "onlyId": [
+      1244987566,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 120032,
+     "num": 238,
+     "name": "强化套装石·防",
+     "quality": 3,
+     "type": "SUITSTONE",
+     "onlyId": [
+      4079726634,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150002,
+     "num": 367,
+     "name": "中阶生命魂石",
+     "quality": 3,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3981647267,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150012,
+     "num": 392,
+     "name": "中阶攻击魂石",
+     "quality": 3,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3971346370,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150022,
+     "num": 3,
+     "name": "中阶致命魂石",
+     "quality": 3,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      4031456413,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 151002,
+     "num": 6504,
+     "name": "中阶海神石",
+     "quality": 3,
+     "type": "SEASTONE",
+     "onlyId": [
+      3966907662,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 34,
+     "num": 805,
+     "name": "VIP经验丹",
+     "quality": 3,
+     "type": "MEDICINE",
+     "onlyId": [
+      4205001332,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 501,
+     "num": 63813,
+     "name": "百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3206223578,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 502,
+     "num": 24546,
+     "name": "三百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3610742051,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 503,
+     "num": 31144,
+     "name": "五百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3611248226,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 504,
+     "num": 21599,
+     "name": "七百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3756411748,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 505,
+     "num": 13769,
+     "name": "千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3965257679,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 506,
+     "num": 63610,
+     "name": "三千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3652597585,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 507,
+     "num": 5741,
+     "name": "五千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3764761943,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 508,
+     "num": 10021,
+     "name": "七千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3641239963,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 60102,
+     "num": 15,
+     "name": "海神防具宝箱",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4208106941,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 99609,
+     "num": 40,
+     "name": "冰火手令",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2769205032,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 100804,
+     "num": 1,
+     "name": "魂环升星礼包",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4202859609,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102221,
+     "num": 66,
+     "name": "武器铸造宝箱",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4027980958,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102257,
+     "num": 466,
+     "name": "审判之杖",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3630508164,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 102259,
+     "num": 474,
+     "name": "神圣戟首",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      1098786980,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 102261,
+     "num": 842,
+     "name": "屠戮之刃",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3614619345,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 102262,
+     "num": 253,
+     "name": "血腥之握",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      4072947778,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107337,
+     "num": 27,
+     "name": "海神岛神魂丹",
+     "quality": 3,
+     "type": "MEDICINE",
+     "onlyId": [
+      4209602275,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108004,
+     "num": 841,
+     "name": "驯兽石",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      4079448118,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108010,
+     "num": 4,
+     "name": "魔蛛之刺",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      4164905053,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108031,
+     "num": 12261,
+     "name": "罕见魔晶",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3375519876,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108036,
+     "num": 16,
+     "name": "坐骑精通石",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3643955672,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 108101,
+     "num": 58,
+     "name": "龙芝叶",
+     "quality": 3,
+     "type": "MEDICINE",
+     "onlyId": [
+      4208165199,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109217,
+     "num": 7,
+     "name": "2500贡献",
+     "quality": 3,
+     "type": "CURRENCY",
+     "onlyId": [
+      4097623128,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109221,
+     "num": 2,
+     "name": "90万魂币",
+     "quality": 3,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591106,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109230,
+     "num": 2,
+     "name": "晨曦之花",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4167879518,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 111124,
+     "num": 5,
+     "name": "热狗肠(永久)",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4209586132,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 111135,
+     "num": 1,
+     "name": "糯米肠(永久)",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4204858340,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 112003,
+     "num": 28,
+     "name": "3级矿石",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3929340532,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 119996,
+     "num": 1,
+     "name": "香肠2选1套餐",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4021106632,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 135002,
+     "num": 366,
+     "name": "2级兽魂选择宝箱",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4208579627,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 135005,
+     "num": 72,
+     "name": "5级兽魂选择宝箱",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4209543895,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 135007,
+     "num": 168,
+     "name": "7级兽魂选择宝箱",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4209541955,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 610105,
+     "num": 1,
+     "name": "幽冥战马碎片",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4208559638,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 701113,
+     "num": 2,
+     "name": "玄冥之晶",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3884079855,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 701114,
+     "num": 7,
+     "name": "蝶舞之晶",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4194138483,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 710002,
+     "num": 324,
+     "name": "神匠令牌",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3637063807,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 863501,
+     "num": 10,
+     "name": "金刚钻",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3669481184,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 873500,
+     "num": 1442,
+     "name": "魂灵契约",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4097620382,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 970210,
+     "num": 1,
+     "name": "藏宝图",
+     "quality": 3,
+     "type": "TREASURE_MAP",
+     "onlyId": [
+      4208576244,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 970210,
+     "num": 1,
+     "name": "藏宝图",
+     "quality": 3,
+     "type": "TREASURE_MAP",
+     "onlyId": [
+      4209199271,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999295,
+     "num": 999,
+     "name": "残留记忆·恨",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4061589648,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999295,
+     "num": 911,
+     "name": "残留记忆·恨",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4072519705,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1001600,
+     "num": 7889,
+     "name": "坐骑精魄",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2570317166,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006804,
+     "num": 26768,
+     "name": "混元仙草",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3623706460,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1009001,
+     "num": 564321,
+     "name": "魂晶",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2757857081,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015306,
+     "num": 10,
+     "name": "红尘庇护精魄",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4072509788,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015307,
+     "num": 9,
+     "name": "审判之剑微光",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4072509776,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015308,
+     "num": 19,
+     "name": "魂石精华星辰",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4072509782,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015401,
+     "num": 670,
+     "name": "活跃礼袋",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4100714827,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015402,
+     "num": 20,
+     "name": "活跃礼盒",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4100775746,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1016303,
+     "num": 2,
+     "name": "荣誉微光自选",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191521195,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1024150,
+     "num": 4,
+     "name": "荣誉微光自选",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4140501595,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032231,
+     "num": 1,
+     "name": "贡献微光方晶",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191521186,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1035281,
+     "num": 2,
+     "name": "强化材料礼包",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4209602276,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1035704,
+     "num": 1,
+     "name": "坐骑热狗礼包",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4154428443,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1038830,
+     "num": 62,
+     "name": "幸运宝箱",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4069843522,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058570,
+     "num": 5,
+     "name": "幸运爆竹",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4142697064,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058824,
+     "num": 1,
+     "name": "龙王试炼礼包Ⅰ",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4120216675,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058825,
+     "num": 1,
+     "name": "龙王试炼礼包Ⅱ",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4120216670,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061532,
+     "num": 45,
+     "name": "掷雪券",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4188282380,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061534,
+     "num": 4,
+     "name": "镀银雪球",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4206696196,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 8000100,
+     "num": 1114,
+     "name": "易魂魔石",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3610689228,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 150001,
+     "num": 6,
+     "name": "初阶生命魂石",
+     "quality": 2,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      4017096531,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150011,
+     "num": 6,
+     "name": "初阶攻击魂石",
+     "quality": 2,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      4017096443,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 151001,
+     "num": 42322,
+     "name": "初阶海神石",
+     "quality": 2,
+     "type": "SEASTONE",
+     "onlyId": [
+      2667436972,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102220,
+     "num": 209,
+     "name": "武器材料宝箱",
+     "quality": 2,
+     "type": "PANDORA",
+     "onlyId": [
+      4058046796,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107102,
+     "num": 10,
+     "name": "2倍经验药水",
+     "quality": 2,
+     "type": "MEDICINE",
+     "onlyId": [
+      4208106945,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107322,
+     "num": 10,
+     "name": "2倍神魂药水",
+     "quality": 2,
+     "type": "MEDICINE",
+     "onlyId": [
+      3994858010,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108030,
+     "num": 10160,
+     "name": "魔晶",
+     "quality": 2,
+     "type": "GEM",
+     "onlyId": [
+      3290814133,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108040,
+     "num": 467,
+     "name": "钨钢",
+     "quality": 2,
+     "type": "GEM",
+     "onlyId": [
+      3377551670,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108046,
+     "num": 381,
+     "name": "红玉",
+     "quality": 2,
+     "type": "GEM",
+     "onlyId": [
+      4031471303,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109216,
+     "num": 3,
+     "name": "1000贡献",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4208172696,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109220,
+     "num": 1,
+     "name": "30万魂币",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591107,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109250,
+     "num": 16,
+     "name": "2千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4031456415,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109255,
+     "num": 13,
+     "name": "3千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4031472005,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109256,
+     "num": 36,
+     "name": "5千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4072509335,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109260,
+     "num": 6,
+     "name": "六千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      3984455248,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109261,
+     "num": 53,
+     "name": "1千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4097615108,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109262,
+     "num": 1,
+     "name": "200魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4200684572,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 111153,
+     "num": 14,
+     "name": "脆骨肠(永久)",
+     "quality": 2,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4153254874,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 131103,
+     "num": 71,
+     "name": "兽魂礼包",
+     "quality": 2,
+     "type": "PANDORA",
+     "onlyId": [
+      3984471811,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1002210,
+     "num": 2,
+     "name": "蘑菇烟熏宝箱",
+     "quality": 2,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4049628013,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1040010,
+     "num": 600,
+     "name": "蕴神液",
+     "quality": 2,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4208110094,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1022999,
+     "num": 29140,
+     "name": "方晶碎片",
+     "quality": 1,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3610596088,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 310202,
+     "num": 1,
+     "name": "史莱克护胸",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4200683428,
+      8420785
+     ],
+     "equipScore": 170998,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310202,
+     "num": 1,
+     "name": "史莱克护胸",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4206728573,
+      8420785
+     ],
+     "equipScore": 169274,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310502,
+     "num": 1,
+     "name": "史莱克护腿",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4178069648,
+      8420785
+     ],
+     "equipScore": 104595,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310502,
+     "num": 1,
+     "name": "史莱克护腿",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4203707716,
+      8420785
+     ],
+     "equipScore": 102871,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310602,
+     "num": 1,
+     "name": "史莱克短靴",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4203707365,
+      8420785
+     ],
+     "equipScore": 102195,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4206623171,
+      8420785
+     ],
+     "equipScore": 98835,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210202,
+     "num": 1,
+     "name": "史莱克护胸",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4207368085,
+      8420785
+     ],
+     "equipScore": 110715,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210402,
+     "num": 1,
+     "name": "史莱克护腕",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4203279041,
+      8420785
+     ],
+     "equipScore": 77879,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210402,
+     "num": 1,
+     "name": "史莱克护腕",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209208346,
+      8420785
+     ],
+     "equipScore": 77879,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210402,
+     "num": 1,
+     "name": "史莱克护腕",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209542000,
+      8420785
+     ],
+     "equipScore": 71476,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210602,
+     "num": 1,
+     "name": "史莱克短靴",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4195163986,
+      8420785
+     ],
+     "equipScore": 70839,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210602,
+     "num": 1,
+     "name": "史莱克短靴",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4205539444,
+      8420785
+     ],
+     "equipScore": 69115,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4208761619,
+      8420785
+     ],
+     "equipScore": 68599,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209208395,
+      8420785
+     ],
+     "equipScore": 68599,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210502,
+     "num": 1,
+     "name": "史莱克护腿",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209566372,
+      8420785
+     ],
+     "equipScore": 64312,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209196587,
+      8420785
+     ],
+     "equipScore": 62196,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4208761012,
+      8420785
+     ],
+     "equipScore": 62196,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210501,
+     "num": 1,
+     "name": "轻铁护腿",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      1218855052,
+      8420766
+     ],
+     "equipScore": 24515,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 10107,
+     "num": 1,
+     "name": "海神三叉戟",
+     "quality": 1,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      3614082348,
+      8420783
+     ],
+     "equipScore": 24420,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    }
+   ],
+   "skippedNoItemModeId": 0
+  },
+  "propsList": {
+   "len": 192,
+   "items": [
+    {
+     "itemModeId": 521,
+     "num": 2,
+     "name": "神环凝珠",
+     "quality": 6,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3956487233,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102252,
+     "num": 2,
+     "name": "地狱水晶",
+     "quality": 6,
+     "type": "GEM",
+     "onlyId": [
+      4208108986,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102260,
+     "num": 4,
+     "name": "海神之泪",
+     "quality": 6,
+     "type": "GEM",
+     "onlyId": [
+      4069894589,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102264,
+     "num": 4,
+     "name": "修罗之血",
+     "quality": 6,
+     "type": "GEM",
+     "onlyId": [
+      4055594712,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107327,
+     "num": 2,
+     "name": "10倍神魂药水",
+     "quality": 6,
+     "type": "MEDICINE",
+     "onlyId": [
+      3994858135,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132124,
+     "num": 2,
+     "name": "万能碎片礼盒",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4097617937,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132200,
+     "num": 1,
+     "name": "万能碎片礼盒",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4209567916,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999303,
+     "num": 1,
+     "name": "永恒记忆·恨",
+     "quality": 6,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4041933182,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1003644,
+     "num": 1,
+     "name": "魂灵法阵仙草",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4201488879,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1011713,
+     "num": 16,
+     "name": "闪耀星辰币",
+     "quality": 6,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3668206129,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1011723,
+     "num": 1,
+     "name": "星辰币香肠宝箱",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4102042595,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032008,
+     "num": 24,
+     "name": "魂卡契约宝箱",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4119634068,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058239,
+     "num": 2,
+     "name": "异变魂环礼包",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4046559422,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1060125,
+     "num": 4,
+     "name": "纹章随机匣",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4204471960,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1060126,
+     "num": 1,
+     "name": "纹章随机箱",
+     "quality": 6,
+     "type": "PANDORA",
+     "onlyId": [
+      4204471976,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061478,
+     "num": 1,
+     "name": "听雪至宝",
+     "quality": 6,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4182484512,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109668,
+     "num": 10,
+     "name": "心法大礼包",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      4140135970,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109669,
+     "num": 15,
+     "name": "心法大礼包",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      3986498061,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 120033,
+     "num": 38,
+     "name": "强化套装石·饰",
+     "quality": 5,
+     "type": "SUITSTONE",
+     "onlyId": [
+      3611975690,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 150003,
+     "num": 113,
+     "name": "高阶生命魂石",
+     "quality": 5,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      2692090322,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150013,
+     "num": 12,
+     "name": "高阶攻击魂石",
+     "quality": 5,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3964906935,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150023,
+     "num": 8,
+     "name": "高阶致命魂石",
+     "quality": 5,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3973290296,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 152003,
+     "num": 3,
+     "name": "沧海之粟",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2855555994,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 86,
+     "num": 2536,
+     "name": "绑定钻石",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      1172782135,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 106,
+     "num": 1396,
+     "name": "双十一限定钻石",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3139474587,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 310,
+     "num": 2,
+     "name": "淬火石·盔",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3047907411,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 311,
+     "num": 2,
+     "name": "淬火石·手",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2795520497,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 312,
+     "num": 2,
+     "name": "淬火石·腿",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2562991181,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 313,
+     "num": 2,
+     "name": "淬火石·靴",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3098538720,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 509,
+     "num": 22,
+     "name": "万年兽魂",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3649919354,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 520,
+     "num": 39,
+     "name": "百炼神核",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3956487405,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 551,
+     "num": 2,
+     "name": "魂兽内丹",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4097615025,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1200,
+     "num": 18,
+     "name": "通用武魂丹",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      1232882921,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 100379,
+     "num": 1,
+     "name": "魂印珈蓝冰选择宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4208109245,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 101764,
+     "num": 1,
+     "name": "学海无涯",
+     "quality": 5,
+     "type": "TITLEBOX",
+     "onlyId": [
+      3912953173,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 101798,
+     "num": 1,
+     "name": "月照广寒",
+     "quality": 5,
+     "type": "TITLEBOX",
+     "onlyId": [
+      4031471302,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102223,
+     "num": 17,
+     "name": "神兵材料宝箱",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      3792504061,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107324,
+     "num": 11,
+     "name": "3倍神魂药水",
+     "quality": 5,
+     "type": "MEDICINE",
+     "onlyId": [
+      3994858051,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107326,
+     "num": 4,
+     "name": "5倍神魂药水",
+     "quality": 5,
+     "type": "MEDICINE",
+     "onlyId": [
+      3179296697,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109218,
+     "num": 3,
+     "name": "5000贡献",
+     "quality": 5,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591108,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109219,
+     "num": 3,
+     "name": "1万贡献",
+     "quality": 5,
+     "type": "CURRENCY",
+     "onlyId": [
+      4139561723,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109222,
+     "num": 2,
+     "name": "300万魂币",
+     "quality": 5,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591113,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132135,
+     "num": 2,
+     "name": "魂灵仙草箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4134797777,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132206,
+     "num": 1,
+     "name": "沉银淬火礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4124768606,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 132254,
+     "num": 2,
+     "name": "魂核神弩礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4097621037,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 133100,
+     "num": 9,
+     "name": "首饰套装礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4056610988,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 870003,
+     "num": 8,
+     "name": "红色魂灵宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      2541838966,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 873501,
+     "num": 240,
+     "name": "高级魂灵契约",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3714344286,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 892310,
+     "num": 90,
+     "name": "红色万能碎片",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4143854173,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 900002,
+     "num": 500,
+     "name": "魂师积分",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3751280375,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 985368,
+     "num": 1,
+     "name": "龙王·觉醒",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4136933457,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 985369,
+     "num": 2,
+     "name": "龙王·升星",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4136932837,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 985398,
+     "num": 1,
+     "name": "暗之本源",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2633716660,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 985403,
+     "num": 1,
+     "name": "升龙之魄",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4182481200,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999291,
+     "num": 3,
+     "name": "传承之心·恨",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4021275831,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999299,
+     "num": 3,
+     "name": "完整记忆·恨",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4023646825,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999769,
+     "num": 1,
+     "name": "谋定六方",
+     "quality": 5,
+     "type": "PROFILE_ITEM",
+     "onlyId": [
+      4171137598,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999770,
+     "num": 1,
+     "name": "雄踞一方",
+     "quality": 5,
+     "type": "PROFILE_ITEM",
+     "onlyId": [
+      4079234943,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999994,
+     "num": 1,
+     "name": "3倍药水自选箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191113538,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1000423,
+     "num": 4,
+     "name": "魂核龙魂圣纹",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3965251202,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1001710,
+     "num": 4720,
+     "name": "七圣渊试炼币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2396721310,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 1006761,
+     "num": 2,
+     "name": "高级内丹香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4159391018,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006803,
+     "num": 3,
+     "name": "森林锦囊",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3623706464,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1006815,
+     "num": 15,
+     "name": "龙脉灵壤",
+     "quality": 5,
+     "type": "HERBFIELD_ITEM",
+     "onlyId": [
+      4204551680,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006849,
+     "num": 220,
+     "name": "中枢强化宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3349416335,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1009002,
+     "num": 139,
+     "name": "魂卡招募令",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3708742928,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1009003,
+     "num": 3,
+     "name": "时空之陨",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4040643202,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1010228,
+     "num": 1,
+     "name": "龙息魂铸圣训",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4201488854,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1011935,
+     "num": 1,
+     "name": "星辰币香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4162993538,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1013107,
+     "num": 15200,
+     "name": "中枢神圣币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2645015759,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015405,
+     "num": 1,
+     "name": "28天累签豪礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4153254925,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015406,
+     "num": 1,
+     "name": "7天累签大礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4184077974,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015407,
+     "num": 2,
+     "name": "14天累签大礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4110108299,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015408,
+     "num": 1,
+     "name": "21天累签大礼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4133179687,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1020700,
+     "num": 1,
+     "name": "双元素领域香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3682991180,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1024025,
+     "num": 1600,
+     "name": "魅兔纪念币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3993254819,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1024027,
+     "num": 900,
+     "name": "嫦娥纪念币",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4203706694,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1030653,
+     "num": 75,
+     "name": "特性丹钨钢",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3952585290,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032009,
+     "num": 98,
+     "name": "神悟祈愿试炼",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      2771986259,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032653,
+     "num": 1,
+     "name": "升级神悟自选",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4200684634,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1036013,
+     "num": 1,
+     "name": "套装石自选箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4100578379,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1037732,
+     "num": 1,
+     "name": "至尊香肠礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4134796344,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1037834,
+     "num": 3,
+     "name": "龙王香肠自选",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4124768607,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1046350,
+     "num": 6,
+     "name": "甜蜜券",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3073747519,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1048199,
+     "num": 3,
+     "name": "凶兽香肠宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4097620209,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1052433,
+     "num": 20,
+     "name": "中枢强化宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3323473617,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1057135,
+     "num": 4,
+     "name": "内丹香肠箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3963578312,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1057536,
+     "num": 4,
+     "name": "雪茄选择宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4109862798,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1057630,
+     "num": 29380,
+     "name": "魅兔徽章",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3845078678,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1060108,
+     "num": 299,
+     "name": "材料宝箱",
+     "quality": 5,
+     "type": "PANDORA",
+     "onlyId": [
+      4195918450,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061357,
+     "num": 1364,
+     "name": "抵扣秘券",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4200684619,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061395,
+     "num": 2,
+     "name": "内丹觉醒香肠",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191521421,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061481,
+     "num": 2,
+     "name": "香肠自选宝箱",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4200684611,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061531,
+     "num": 300,
+     "name": "雪结晶",
+     "quality": 5,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4191114817,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 6200014,
+     "num": 1,
+     "name": "套装石礼包",
+     "quality": 5,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      3953073977,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102222,
+     "num": 20,
+     "name": "利器材料宝箱",
+     "quality": 4,
+     "type": "PANDORA",
+     "onlyId": [
+      4122987245,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006805,
+     "num": 10087,
+     "name": "墨玉神竹",
+     "quality": 4,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3623706462,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 109231,
+     "num": 1,
+     "name": "体力药剂",
+     "quality": 3,
+     "type": "MINE_POWER_MEDICINE",
+     "onlyId": [
+      4159156400,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109651,
+     "num": 5,
+     "name": "普通骰子",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2784165269,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 160005,
+     "num": 94,
+     "name": "神界令牌",
+     "quality": 3,
+     "type": "CROSS_NEUTRAL_BOSS_TIRED_ITEM",
+     "onlyId": [
+      2816024281,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 120000,
+     "num": 17329,
+     "name": "套装石·防",
+     "quality": 3,
+     "type": "SUITSTONE",
+     "onlyId": [
+      4079448115,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 120031,
+     "num": 199,
+     "name": "套装石·饰",
+     "quality": 3,
+     "type": "SUITSTONE",
+     "onlyId": [
+      1244987566,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 120032,
+     "num": 238,
+     "name": "强化套装石·防",
+     "quality": 3,
+     "type": "SUITSTONE",
+     "onlyId": [
+      4079726634,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150002,
+     "num": 367,
+     "name": "中阶生命魂石",
+     "quality": 3,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3981647267,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150012,
+     "num": 392,
+     "name": "中阶攻击魂石",
+     "quality": 3,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      3971346370,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150022,
+     "num": 3,
+     "name": "中阶致命魂石",
+     "quality": 3,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      4031456413,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 151002,
+     "num": 6504,
+     "name": "中阶海神石",
+     "quality": 3,
+     "type": "SEASTONE",
+     "onlyId": [
+      3966907662,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 34,
+     "num": 805,
+     "name": "VIP经验丹",
+     "quality": 3,
+     "type": "MEDICINE",
+     "onlyId": [
+      4205001332,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 501,
+     "num": 63813,
+     "name": "百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3206223578,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 502,
+     "num": 24546,
+     "name": "三百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3610742051,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 503,
+     "num": 31144,
+     "name": "五百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3611248226,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 504,
+     "num": 21599,
+     "name": "七百年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3756411748,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 505,
+     "num": 13769,
+     "name": "千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3965257679,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 506,
+     "num": 63610,
+     "name": "三千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3652597585,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 507,
+     "num": 5741,
+     "name": "五千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3764761943,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 508,
+     "num": 10021,
+     "name": "七千年兽魂",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3641239963,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 60102,
+     "num": 15,
+     "name": "海神防具宝箱",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4208106941,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 99609,
+     "num": 40,
+     "name": "冰火手令",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2769205032,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 100804,
+     "num": 1,
+     "name": "魂环升星礼包",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4202859609,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102221,
+     "num": 66,
+     "name": "武器铸造宝箱",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4027980958,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102257,
+     "num": 466,
+     "name": "审判之杖",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3630508164,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 102259,
+     "num": 474,
+     "name": "神圣戟首",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      1098786980,
+      8420766
+     ]
+    },
+    {
+     "itemModeId": 102261,
+     "num": 842,
+     "name": "屠戮之刃",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3614619345,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 102262,
+     "num": 253,
+     "name": "血腥之握",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      4072947778,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107337,
+     "num": 27,
+     "name": "海神岛神魂丹",
+     "quality": 3,
+     "type": "MEDICINE",
+     "onlyId": [
+      4209602275,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108004,
+     "num": 841,
+     "name": "驯兽石",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      4079448118,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108010,
+     "num": 4,
+     "name": "魔蛛之刺",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      4164905053,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108031,
+     "num": 12261,
+     "name": "罕见魔晶",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3375519876,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108036,
+     "num": 16,
+     "name": "坐骑精通石",
+     "quality": 3,
+     "type": "GEM",
+     "onlyId": [
+      3643955672,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 108101,
+     "num": 58,
+     "name": "龙芝叶",
+     "quality": 3,
+     "type": "MEDICINE",
+     "onlyId": [
+      4208165199,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109217,
+     "num": 7,
+     "name": "2500贡献",
+     "quality": 3,
+     "type": "CURRENCY",
+     "onlyId": [
+      4097623128,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109221,
+     "num": 2,
+     "name": "90万魂币",
+     "quality": 3,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591106,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109230,
+     "num": 2,
+     "name": "晨曦之花",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4167879518,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 111124,
+     "num": 5,
+     "name": "热狗肠(永久)",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4209586132,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 111135,
+     "num": 1,
+     "name": "糯米肠(永久)",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4204858340,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 112003,
+     "num": 28,
+     "name": "3级矿石",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3929340532,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 119996,
+     "num": 1,
+     "name": "香肠2选1套餐",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4021106632,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 135002,
+     "num": 366,
+     "name": "2级兽魂选择宝箱",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4208579627,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 135005,
+     "num": 72,
+     "name": "5级兽魂选择宝箱",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4209543895,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 135007,
+     "num": 168,
+     "name": "7级兽魂选择宝箱",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4209541955,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 610105,
+     "num": 1,
+     "name": "幽冥战马碎片",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4208559638,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 701113,
+     "num": 2,
+     "name": "玄冥之晶",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3884079855,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 701114,
+     "num": 7,
+     "name": "蝶舞之晶",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4194138483,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 710002,
+     "num": 324,
+     "name": "神匠令牌",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3637063807,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 863501,
+     "num": 10,
+     "name": "金刚钻",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3669481184,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 873500,
+     "num": 1442,
+     "name": "魂灵契约",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4097620382,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 970210,
+     "num": 1,
+     "name": "藏宝图",
+     "quality": 3,
+     "type": "TREASURE_MAP",
+     "onlyId": [
+      4208576244,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 970210,
+     "num": 1,
+     "name": "藏宝图",
+     "quality": 3,
+     "type": "TREASURE_MAP",
+     "onlyId": [
+      4209199271,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999295,
+     "num": 999,
+     "name": "残留记忆·恨",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4061589648,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 999295,
+     "num": 911,
+     "name": "残留记忆·恨",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4072519705,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1001600,
+     "num": 7889,
+     "name": "坐骑精魄",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2570317166,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1006804,
+     "num": 26768,
+     "name": "混元仙草",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3623706460,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 1009001,
+     "num": 564321,
+     "name": "魂晶",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      2757857081,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015306,
+     "num": 10,
+     "name": "红尘庇护精魄",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4072509788,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015307,
+     "num": 9,
+     "name": "审判之剑微光",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4072509776,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015308,
+     "num": 19,
+     "name": "魂石精华星辰",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4072509782,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015401,
+     "num": 670,
+     "name": "活跃礼袋",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4100714827,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1015402,
+     "num": 20,
+     "name": "活跃礼盒",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4100775746,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1016303,
+     "num": 2,
+     "name": "荣誉微光自选",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191521195,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1024150,
+     "num": 4,
+     "name": "荣誉微光自选",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4140501595,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1032231,
+     "num": 1,
+     "name": "贡献微光方晶",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4191521186,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1035281,
+     "num": 2,
+     "name": "强化材料礼包",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4209602276,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1035704,
+     "num": 1,
+     "name": "坐骑热狗礼包",
+     "quality": 3,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4154428443,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1038830,
+     "num": 62,
+     "name": "幸运宝箱",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4069843522,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058570,
+     "num": 5,
+     "name": "幸运爆竹",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4142697064,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058824,
+     "num": 1,
+     "name": "龙王试炼礼包Ⅰ",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4120216675,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1058825,
+     "num": 1,
+     "name": "龙王试炼礼包Ⅱ",
+     "quality": 3,
+     "type": "PANDORA",
+     "onlyId": [
+      4120216670,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061532,
+     "num": 45,
+     "name": "掷雪券",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4188282380,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1061534,
+     "num": 4,
+     "name": "镀银雪球",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4206696196,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 8000100,
+     "num": 1114,
+     "name": "易魂魔石",
+     "quality": 3,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3610689228,
+      8420783
+     ]
+    },
+    {
+     "itemModeId": 150001,
+     "num": 6,
+     "name": "初阶生命魂石",
+     "quality": 2,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      4017096531,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 150011,
+     "num": 6,
+     "name": "初阶攻击魂石",
+     "quality": 2,
+     "type": "SUPERWEAPON",
+     "onlyId": [
+      4017096443,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 151001,
+     "num": 42322,
+     "name": "初阶海神石",
+     "quality": 2,
+     "type": "SEASTONE",
+     "onlyId": [
+      2667436972,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 102220,
+     "num": 209,
+     "name": "武器材料宝箱",
+     "quality": 2,
+     "type": "PANDORA",
+     "onlyId": [
+      4058046796,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107102,
+     "num": 10,
+     "name": "2倍经验药水",
+     "quality": 2,
+     "type": "MEDICINE",
+     "onlyId": [
+      4208106945,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 107322,
+     "num": 10,
+     "name": "2倍神魂药水",
+     "quality": 2,
+     "type": "MEDICINE",
+     "onlyId": [
+      3994858010,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108030,
+     "num": 10160,
+     "name": "魔晶",
+     "quality": 2,
+     "type": "GEM",
+     "onlyId": [
+      3290814133,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108040,
+     "num": 467,
+     "name": "钨钢",
+     "quality": 2,
+     "type": "GEM",
+     "onlyId": [
+      3377551670,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 108046,
+     "num": 381,
+     "name": "红玉",
+     "quality": 2,
+     "type": "GEM",
+     "onlyId": [
+      4031471303,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109216,
+     "num": 3,
+     "name": "1000贡献",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4208172696,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109220,
+     "num": 1,
+     "name": "30万魂币",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4209591107,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109250,
+     "num": 16,
+     "name": "2千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4031456415,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109255,
+     "num": 13,
+     "name": "3千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4031472005,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109256,
+     "num": 36,
+     "name": "5千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4072509335,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109260,
+     "num": 6,
+     "name": "六千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      3984455248,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109261,
+     "num": 53,
+     "name": "1千魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4097615108,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 109262,
+     "num": 1,
+     "name": "200魂环碎片",
+     "quality": 2,
+     "type": "CURRENCY",
+     "onlyId": [
+      4200684572,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 111153,
+     "num": 14,
+     "name": "脆骨肠(永久)",
+     "quality": 2,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4153254874,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 131103,
+     "num": 71,
+     "name": "兽魂礼包",
+     "quality": 2,
+     "type": "PANDORA",
+     "onlyId": [
+      3984471811,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1002210,
+     "num": 2,
+     "name": "蘑菇烟熏宝箱",
+     "quality": 2,
+     "type": "WISHFULBOX",
+     "onlyId": [
+      4049628013,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1040010,
+     "num": 600,
+     "name": "蕴神液",
+     "quality": 2,
+     "type": "SMALLITEM",
+     "onlyId": [
+      4208110094,
+      8420785
+     ]
+    },
+    {
+     "itemModeId": 1022999,
+     "num": 29140,
+     "name": "方晶碎片",
+     "quality": 1,
+     "type": "SMALLITEM",
+     "onlyId": [
+      3610596088,
+      8420783
+     ]
+    }
+   ],
+   "skippedNoItemModeId": 0
+  },
+  "equipList": {
+   "len": 20,
+   "items": [
+    {
+     "itemModeId": 90201,
+     "num": 1,
+     "name": "秘银指环(珍稀)",
+     "quality": 1,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      3645043303,
+      8420783
+     ],
+     "equipScore": 18780,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310202,
+     "num": 1,
+     "name": "史莱克护胸",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4200683428,
+      8420785
+     ],
+     "equipScore": 170998,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310202,
+     "num": 1,
+     "name": "史莱克护胸",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4206728573,
+      8420785
+     ],
+     "equipScore": 169274,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310502,
+     "num": 1,
+     "name": "史莱克护腿",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4178069648,
+      8420785
+     ],
+     "equipScore": 104595,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310502,
+     "num": 1,
+     "name": "史莱克护腿",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4203707716,
+      8420785
+     ],
+     "equipScore": 102871,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310602,
+     "num": 1,
+     "name": "史莱克短靴",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4203707365,
+      8420785
+     ],
+     "equipScore": 102195,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 310302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 4,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4206623171,
+      8420785
+     ],
+     "equipScore": 98835,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210202,
+     "num": 1,
+     "name": "史莱克护胸",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4207368085,
+      8420785
+     ],
+     "equipScore": 110715,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210402,
+     "num": 1,
+     "name": "史莱克护腕",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4203279041,
+      8420785
+     ],
+     "equipScore": 77879,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210402,
+     "num": 1,
+     "name": "史莱克护腕",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209208346,
+      8420785
+     ],
+     "equipScore": 77879,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210402,
+     "num": 1,
+     "name": "史莱克护腕",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209542000,
+      8420785
+     ],
+     "equipScore": 71476,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210602,
+     "num": 1,
+     "name": "史莱克短靴",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4195163986,
+      8420785
+     ],
+     "equipScore": 70839,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210602,
+     "num": 1,
+     "name": "史莱克短靴",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4205539444,
+      8420785
+     ],
+     "equipScore": 69115,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4208761619,
+      8420785
+     ],
+     "equipScore": 68599,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209208395,
+      8420785
+     ],
+     "equipScore": 68599,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210502,
+     "num": 1,
+     "name": "史莱克护腿",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209566372,
+      8420785
+     ],
+     "equipScore": 64312,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4209196587,
+      8420785
+     ],
+     "equipScore": 62196,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210302,
+     "num": 1,
+     "name": "史莱克护额",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      4208761012,
+      8420785
+     ],
+     "equipScore": 62196,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 210501,
+     "num": 1,
+     "name": "轻铁护腿",
+     "quality": 3,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      1218855052,
+      8420766
+     ],
+     "equipScore": 24515,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    },
+    {
+     "itemModeId": 10107,
+     "num": 1,
+     "name": "海神三叉戟",
+     "quality": 1,
+     "type": "EQUIPMENT",
+     "onlyId": [
+      3614082348,
+      8420783
+     ],
+     "equipScore": 24420,
+     "isEquiped": false,
+     "enhanceLevel": 0
+    }
+   ],
+   "skippedNoItemModeId": 0
+  }
+ },
+ "counts": {
+  "秘银指环(珍稀)#90201": 2,
+  "神环凝珠#521": 4,
+  "地狱水晶#102252": 4,
+  "海神之泪#102260": 8,
+  "修罗之血#102264": 8,
+  "10倍神魂药水#107327": 4,
+  "万能碎片礼盒#132124": 4,
+  "万能碎片礼盒#132200": 2,
+  "永恒记忆·恨#999303": 2,
+  "魂灵法阵仙草#1003644": 2,
+  "闪耀星辰币#1011713": 32,
+  "星辰币香肠宝箱#1011723": 2,
+  "魂卡契约宝箱#1032008": 48,
+  "异变魂环礼包#1058239": 4,
+  "纹章随机匣#1060125": 8,
+  "纹章随机箱#1060126": 2,
+  "听雪至宝#1061478": 2,
+  "心法大礼包#109668": 20,
+  "心法大礼包#109669": 30,
+  "强化套装石·饰#120033": 76,
+  "高阶生命魂石#150003": 226,
+  "高阶攻击魂石#150013": 24,
+  "高阶致命魂石#150023": 16,
+  "沧海之粟#152003": 6,
+  "绑定钻石#86": 5072,
+  "双十一限定钻石#106": 2792,
+  "淬火石·盔#310": 4,
+  "淬火石·手#311": 4,
+  "淬火石·腿#312": 4,
+  "淬火石·靴#313": 4,
+  "万年兽魂#509": 44,
+  "百炼神核#520": 78,
+  "魂兽内丹#551": 4,
+  "通用武魂丹#1200": 36,
+  "魂印珈蓝冰选择宝箱#100379": 2,
+  "学海无涯#101764": 2,
+  "月照广寒#101798": 2,
+  "神兵材料宝箱#102223": 34,
+  "3倍神魂药水#107324": 22,
+  "5倍神魂药水#107326": 8,
+  "5000贡献#109218": 6,
+  "1万贡献#109219": 6,
+  "300万魂币#109222": 4,
+  "魂灵仙草箱#132135": 4,
+  "沉银淬火礼包#132206": 2,
+  "魂核神弩礼包#132254": 4,
+  "首饰套装礼包#133100": 18,
+  "红色魂灵宝箱#870003": 16,
+  "高级魂灵契约#873501": 480,
+  "红色万能碎片#892310": 180,
+  "魂师积分#900002": 1000,
+  "龙王·觉醒#985368": 2,
+  "龙王·升星#985369": 4,
+  "暗之本源#985398": 2,
+  "升龙之魄#985403": 2,
+  "传承之心·恨#999291": 6,
+  "完整记忆·恨#999299": 6,
+  "谋定六方#999769": 2,
+  "雄踞一方#999770": 2,
+  "3倍药水自选箱#999994": 2,
+  "魂核龙魂圣纹#1000423": 8,
+  "七圣渊试炼币#1001710": 9440,
+  "高级内丹香肠#1006761": 4,
+  "森林锦囊#1006803": 6,
+  "龙脉灵壤#1006815": 30,
+  "中枢强化宝箱#1006849": 440,
+  "魂卡招募令#1009002": 278,
+  "时空之陨#1009003": 6,
+  "龙息魂铸圣训#1010228": 2,
+  "星辰币香肠#1011935": 2,
+  "中枢神圣币#1013107": 30400,
+  "28天累签豪礼#1015405": 2,
+  "7天累签大礼#1015406": 2,
+  "14天累签大礼#1015407": 4,
+  "21天累签大礼#1015408": 2,
+  "双元素领域香肠#1020700": 2,
+  "魅兔纪念币#1024025": 3200,
+  "嫦娥纪念币#1024027": 1800,
+  "特性丹钨钢#1030653": 150,
+  "神悟祈愿试炼#1032009": 196,
+  "升级神悟自选#1032653": 2,
+  "套装石自选箱#1036013": 2,
+  "至尊香肠礼包#1037732": 2,
+  "龙王香肠自选#1037834": 6,
+  "甜蜜券#1046350": 12,
+  "凶兽香肠宝箱#1048199": 6,
+  "中枢强化宝箱#1052433": 40,
+  "内丹香肠箱#1057135": 8,
+  "雪茄选择宝箱#1057536": 8,
+  "魅兔徽章#1057630": 58760,
+  "材料宝箱#1060108": 598,
+  "抵扣秘券#1061357": 2728,
+  "内丹觉醒香肠#1061395": 4,
+  "香肠自选宝箱#1061481": 4,
+  "雪结晶#1061531": 600,
+  "套装石礼包#6200014": 2,
+  "利器材料宝箱#102222": 40,
+  "墨玉神竹#1006805": 20174,
+  "体力药剂#109231": 2,
+  "普通骰子#109651": 10,
+  "神界令牌#160005": 188,
+  "套装石·防#120000": 34658,
+  "套装石·饰#120031": 398,
+  "强化套装石·防#120032": 476,
+  "中阶生命魂石#150002": 734,
+  "中阶攻击魂石#150012": 784,
+  "中阶致命魂石#150022": 6,
+  "中阶海神石#151002": 13008,
+  "VIP经验丹#34": 1610,
+  "百年兽魂#501": 127626,
+  "三百年兽魂#502": 49092,
+  "五百年兽魂#503": 62288,
+  "七百年兽魂#504": 43198,
+  "千年兽魂#505": 27538,
+  "三千年兽魂#506": 127220,
+  "五千年兽魂#507": 11482,
+  "七千年兽魂#508": 20042,
+  "海神防具宝箱#60102": 30,
+  "冰火手令#99609": 80,
+  "魂环升星礼包#100804": 2,
+  "武器铸造宝箱#102221": 132,
+  "审判之杖#102257": 932,
+  "神圣戟首#102259": 948,
+  "屠戮之刃#102261": 1684,
+  "血腥之握#102262": 506,
+  "海神岛神魂丹#107337": 54,
+  "驯兽石#108004": 1682,
+  "魔蛛之刺#108010": 8,
+  "罕见魔晶#108031": 24522,
+  "坐骑精通石#108036": 32,
+  "龙芝叶#108101": 116,
+  "2500贡献#109217": 14,
+  "90万魂币#109221": 4,
+  "晨曦之花#109230": 4,
+  "热狗肠(永久)#111124": 10,
+  "糯米肠(永久)#111135": 2,
+  "3级矿石#112003": 56,
+  "香肠2选1套餐#119996": 2,
+  "2级兽魂选择宝箱#135002": 732,
+  "5级兽魂选择宝箱#135005": 144,
+  "7级兽魂选择宝箱#135007": 336,
+  "幽冥战马碎片#610105": 2,
+  "玄冥之晶#701113": 4,
+  "蝶舞之晶#701114": 14,
+  "神匠令牌#710002": 648,
+  "金刚钻#863501": 20,
+  "魂灵契约#873500": 2884,
+  "藏宝图#970210": 4,
+  "残留记忆·恨#999295": 3820,
+  "坐骑精魄#1001600": 15778,
+  "混元仙草#1006804": 53536,
+  "魂晶#1009001": 1128642,
+  "红尘庇护精魄#1015306": 20,
+  "审判之剑微光#1015307": 18,
+  "魂石精华星辰#1015308": 38,
+  "活跃礼袋#1015401": 1340,
+  "活跃礼盒#1015402": 40,
+  "荣誉微光自选#1016303": 4,
+  "荣誉微光自选#1024150": 8,
+  "贡献微光方晶#1032231": 2,
+  "强化材料礼包#1035281": 4,
+  "坐骑热狗礼包#1035704": 2,
+  "幸运宝箱#1038830": 124,
+  "幸运爆竹#1058570": 10,
+  "龙王试炼礼包Ⅰ#1058824": 2,
+  "龙王试炼礼包Ⅱ#1058825": 2,
+  "掷雪券#1061532": 90,
+  "镀银雪球#1061534": 8,
+  "易魂魔石#8000100": 2228,
+  "初阶生命魂石#150001": 12,
+  "初阶攻击魂石#150011": 12,
+  "初阶海神石#151001": 84644,
+  "武器材料宝箱#102220": 418,
+  "2倍经验药水#107102": 20,
+  "2倍神魂药水#107322": 20,
+  "魔晶#108030": 20320,
+  "钨钢#108040": 934,
+  "红玉#108046": 762,
+  "1000贡献#109216": 6,
+  "30万魂币#109220": 2,
+  "2千魂环碎片#109250": 32,
+  "3千魂环碎片#109255": 26,
+  "5千魂环碎片#109256": 72,
+  "六千魂环碎片#109260": 12,
+  "1千魂环碎片#109261": 106,
+  "200魂环碎片#109262": 2,
+  "脆骨肠(永久)#111153": 28,
+  "兽魂礼包#131103": 142,
+  "蘑菇烟熏宝箱#1002210": 4,
+  "蕴神液#1040010": 1200,
+  "方晶碎片#1022999": 58280,
+  "史莱克护胸#310202": 4,
+  "史莱克护腿#310502": 4,
+  "史莱克短靴#310602": 2,
+  "史莱克护额#310302": 2,
+  "史莱克护胸#210202": 2,
+  "史莱克护腕#210402": 6,
+  "史莱克短靴#210602": 4,
+  "史莱克护额#210302": 8,
+  "史莱克护腿#210502": 2,
+  "轻铁护腿#210501": 2,
+  "海神三叉戟#10107": 2
+ },
+ "unidentified": [],
+ "resources": {
+  "coin": 3032194946,
+  "gold": 25799,
+  "_gold": {
+   "low": 25799,
+   "internalHigh": 0
+  },
+  "elementExp": 1344392,
+  "soulForce": 10870371,
+  "contribution": 427960
+ }
+}

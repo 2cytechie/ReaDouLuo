@@ -1,0 +1,1889 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_DemonPowerBag",
+  "X5_DemonPowerResolvePanel"
+ ],
+ "texts": [
+  {
+   "t": "02:49:00",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "02:49:00",
+   "c": [
+    134,
+    390
+   ],
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    58,
+    108
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item0/?/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    58,
+    108
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item0/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    96
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item0/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    96
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item0/?/?/?/?"
+  },
+  {
+   "t": "杀怪魂币 +3.13%",
+   "c": [
+    18,
+    118
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item0/?/?"
+  },
+  {
+   "t": "坚盾",
+   "c": [
+    137,
+    108
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item1/?/?/?"
+  },
+  {
+   "t": "坚盾",
+   "c": [
+    137,
+    108
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item1/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    96
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item1/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    96
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item1/?/?/?/?"
+  },
+  {
+   "t": "防御 +3285",
+   "c": [
+    97,
+    118
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item1/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    215,
+    108
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item2/?/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    215,
+    108
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item2/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    226,
+    96
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item2/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    226,
+    96
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item2/?/?/?/?"
+  },
+  {
+   "t": "攻击 +3285",
+   "c": [
+    176,
+    118
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item2/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    58,
+    199
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item3/?/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    58,
+    199
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item3/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    186
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item3/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    186
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item3/?/?/?/?"
+  },
+  {
+   "t": "攻击 +3285",
+   "c": [
+    18,
+    208
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item3/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    137,
+    199
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item4/?/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    137,
+    199
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item4/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    186
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item4/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    186
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item4/?/?/?/?"
+  },
+  {
+   "t": "攻击 +3285",
+   "c": [
+    97,
+    208
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item4/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    215,
+    199
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item5/?/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    215,
+    199
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item5/?/?/?/?"
+  },
+  {
+   "t": "Lv.24",
+   "c": [
+    226,
+    186
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item5/?/?/?"
+  },
+  {
+   "t": "Lv.24",
+   "c": [
+    226,
+    186
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item5/?/?/?/?"
+  },
+  {
+   "t": "杀怪经验 +34%",
+   "c": [
+    176,
+    208
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item5/?/?"
+  },
+  {
+   "t": "抵御",
+   "c": [
+    58,
+    289
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item6/?/?/?"
+  },
+  {
+   "t": "抵御",
+   "c": [
+    58,
+    289
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item6/?/?/?/?"
+  },
+  {
+   "t": "Lv.50",
+   "c": [
+    69,
+    277
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item6/?/?/?"
+  },
+  {
+   "t": "Lv.50",
+   "c": [
+    69,
+    277
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item6/?/?/?/?"
+  },
+  {
+   "t": "防御加成 +3.67%",
+   "c": [
+    18,
+    299
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item6/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    137,
+    289
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item7/?/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    137,
+    289
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item7/?/?/?/?"
+  },
+  {
+   "t": "Lv.50",
+   "c": [
+    148,
+    277
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item7/?/?/?"
+  },
+  {
+   "t": "Lv.50",
+   "c": [
+    148,
+    277
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item7/?/?/?/?"
+  },
+  {
+   "t": "杀怪经验 +13.3%",
+   "c": [
+    97,
+    299
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item7/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    215,
+    289
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item8/?/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    215,
+    289
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item8/?/?/?/?"
+  },
+  {
+   "t": "Lv.9",
+   "c": [
+    226,
+    277
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item8/?/?/?"
+  },
+  {
+   "t": "Lv.9",
+   "c": [
+    226,
+    277
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item8/?/?/?/?"
+  },
+  {
+   "t": "杀怪经验 +1%",
+   "c": [
+    176,
+    299
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item8/?/?"
+  },
+  {
+   "t": "命魂",
+   "c": [
+    58,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item9/?/?/?"
+  },
+  {
+   "t": "命魂",
+   "c": [
+    58,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item9/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    367
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item9/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    367
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item9/?/?/?/?"
+  },
+  {
+   "t": "魂环基础生命 +0.41%",
+   "c": [
+    18,
+    389
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item9/?/?"
+  },
+  {
+   "t": "混沌",
+   "c": [
+    137,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item10/?/?/?"
+  },
+  {
+   "t": "混沌",
+   "c": [
+    137,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item10/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    367
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item10/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    367
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item10/?/?/?/?"
+  },
+  {
+   "t": "固定减伤 +776",
+   "c": [
+    97,
+    389
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item10/?/?"
+  },
+  {
+   "t": "守护",
+   "c": [
+    215,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item11/?/?/?"
+  },
+  {
+   "t": "守护",
+   "c": [
+    215,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item11/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    226,
+    367
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item11/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    226,
+    367
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item11/?/?/?/?"
+  },
+  {
+   "t": "防具生命 +0.41%",
+   "c": [
+    176,
+    389
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item11/?/?"
+  },
+  {
+   "t": "守护",
+   "c": [
+    58,
+    470
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item12/?/?/?"
+  },
+  {
+   "t": "守护",
+   "c": [
+    58,
+    470
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item12/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    458
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item12/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    69,
+    458
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item12/?/?/?/?"
+  },
+  {
+   "t": "防具生命 +0.41%",
+   "c": [
+    18,
+    480
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item12/?/?"
+  },
+  {
+   "t": "守护",
+   "c": [
+    137,
+    470
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item13/?/?/?"
+  },
+  {
+   "t": "守护",
+   "c": [
+    137,
+    470
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item13/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    458
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item13/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    148,
+    458
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item13/?/?/?/?"
+  },
+  {
+   "t": "防具生命 +0.41%",
+   "c": [
+    97,
+    480
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item13/?/?"
+  },
+  {
+   "t": "壁垒",
+   "c": [
+    215,
+    470
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item14/?/?/?"
+  },
+  {
+   "t": "壁垒",
+   "c": [
+    215,
+    470
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item14/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    226,
+    458
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item14/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    226,
+    458
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item14/?/?/?/?"
+  },
+  {
+   "t": "防具防御 +0.9%",
+   "c": [
+    176,
+    480
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item14/?/?"
+  },
+  {
+   "t": "分 解",
+   "c": [
+    191,
+    409
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?"
+  },
+  {
+   "t": "1344572",
+   "c": [
+    121,
+    409
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?"
+  },
+  {
+   "t": "1344572",
+   "c": [
+    121,
+    409
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?"
+  },
+  {
+   "t": "魂印经验",
+   "c": [
+    62,
+    409
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?"
+  },
+  {
+   "t": "魂印经验",
+   "c": [
+    62,
+    409
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?"
+  },
+  {
+   "t": "只有",
+   "c": [
+    33,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/?"
+  },
+  {
+   "t": "1级的单属性",
+   "c": [
+    33,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/?"
+  },
+  {
+   "t": "魂印才能直接分解",
+   "c": [
+    33,
+    380
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/?"
+  },
+  {
+   "t": "魂印分解",
+   "c": [
+    137,
+    90
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/titleLabel"
+  },
+  {
+   "t": "魂印分解",
+   "c": [
+    137,
+    90
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/titleLabel/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    62,
+    246
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item0/?/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    62,
+    246
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item0/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    234
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item0/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    234
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item0/?/?/?/?"
+  },
+  {
+   "t": "杀怪魂币 +0.47%",
+   "c": [
+    25,
+    255
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item0/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    136,
+    246
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item1/?/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    136,
+    246
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item1/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    234
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item1/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    234
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item1/?/?/?/?"
+  },
+  {
+   "t": "杀怪经验 +0.38%",
+   "c": [
+    99,
+    255
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item1/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    210,
+    246
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item2/?/?/?"
+  },
+  {
+   "t": "天启",
+   "c": [
+    210,
+    246
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item2/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    234
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item2/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    234
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item2/?/?/?/?"
+  },
+  {
+   "t": "杀怪经验 +0.38%",
+   "c": [
+    173,
+    255
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item2/?/?"
+  },
+  {
+   "t": "灵动",
+   "c": [
+    62,
+    332
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item3/?/?/?"
+  },
+  {
+   "t": "灵动",
+   "c": [
+    62,
+    332
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item3/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    319
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item3/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    319
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item3/?/?/?/?"
+  },
+  {
+   "t": "闪避 +47",
+   "c": [
+    25,
+    341
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item3/?/?"
+  },
+  {
+   "t": "自然",
+   "c": [
+    136,
+    332
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item4/?/?/?"
+  },
+  {
+   "t": "自然",
+   "c": [
+    136,
+    332
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item4/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    319
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item4/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    319
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item4/?/?/?/?"
+  },
+  {
+   "t": "生命 +29571",
+   "c": [
+    99,
+    341
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item4/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    210,
+    332
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item5/?/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    210,
+    332
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item5/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    319
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item5/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    319
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item5/?/?/?/?"
+  },
+  {
+   "t": "杀怪魂币 +3.13%",
+   "c": [
+    173,
+    341
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item5/?/?"
+  },
+  {
+   "t": "坚盾",
+   "c": [
+    62,
+    418
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item6/?/?/?"
+  },
+  {
+   "t": "坚盾",
+   "c": [
+    62,
+    418
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item6/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    405
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item6/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    405
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item6/?/?/?/?"
+  },
+  {
+   "t": "防御 +3285",
+   "c": [
+    25,
+    427
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item6/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    136,
+    418
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item7/?/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    136,
+    418
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item7/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    405
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item7/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    405
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item7/?/?/?/?"
+  },
+  {
+   "t": "攻击 +3285",
+   "c": [
+    99,
+    427
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item7/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    210,
+    418
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item8/?/?/?"
+  },
+  {
+   "t": "克敌",
+   "c": [
+    210,
+    418
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item8/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    405
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item8/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    405
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item8/?/?/?/?"
+  },
+  {
+   "t": "攻击 +3285",
+   "c": [
+    173,
+    427
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item8/?/?"
+  },
+  {
+   "t": "锋刃",
+   "c": [
+    62,
+    160
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item9/?/?/?"
+  },
+  {
+   "t": "锋刃",
+   "c": [
+    62,
+    160
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item9/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    148
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item9/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    73,
+    148
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item9/?/?/?/?"
+  },
+  {
+   "t": "武器攻击 +0.31%",
+   "c": [
+    25,
+    169
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item9/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    136,
+    160
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item10/?/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    136,
+    160
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item10/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    148
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item10/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    147,
+    148
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item10/?/?/?/?"
+  },
+  {
+   "t": "杀怪魂币 +0.47%",
+   "c": [
+    99,
+    169
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item10/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    210,
+    160
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item11/?/?/?"
+  },
+  {
+   "t": "神佑",
+   "c": [
+    210,
+    160
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item11/?/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    148
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item11/?/?/?"
+  },
+  {
+   "t": "Lv.1",
+   "c": [
+    221,
+    148
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item11/?/?/?/?"
+  },
+  {
+   "t": "杀怪魂币 +0.47%",
+   "c": [
+    173,
+    169
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item11/?/?"
+  },
+  {
+   "t": "包满时自动分解",
+   "c": [
+    102,
+    378
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?"
+  },
+  {
+   "t": "包满时自动分解",
+   "c": [
+    102,
+    378
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?"
+  },
+  {
+   "t": "确认分解",
+   "c": [
+    209,
+    404
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?"
+  },
+  {
+   "t": "1344392",
+   "c": [
+    93,
+    399
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?"
+  },
+  {
+   "t": "+180",
+   "c": [
+    93,
+    399
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?"
+  },
+  {
+   "t": "分解获得：",
+   "c": [
+    54,
+    404
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?"
+  },
+  {
+   "t": "分解获得：",
+   "c": [
+    54,
+    404
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?"
+  },
+  {
+   "t": "紫色及以下",
+   "c": [
+    169,
+    379
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?"
+  },
+  {
+   "t": "紫色及以下",
+   "c": [
+    169,
+    379
+   ],
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/?"
+  },
+  {
+   "t": "获得",
+   "c": [
+    104,
+    103
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  },
+  {
+   "t": "180魂印经验",
+   "c": [
+    104,
+    103
+   ],
+   "p": "?/?/tipsLayer/?/?/?/?"
+  }
+ ],
+ "buttons": [
+  {
+   "c": [
+    137,
+    260
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?",
+   "src": [
+    "function(e){if(!this._scaleIng&&!MapControl.ins.isChangingMap&&!MovieControl.ins.isPlaying&&!MapControl.ins.isCollectIng&&(!MapObj.getCityinsance().data||MapObj.getCityinsance().data.tileByteArrays)){var t=this.focusPlayer;if(t&&1!=t.curStatus&&t.isA",
+    "function(e){this._reminderNum=0}"
+   ]
+  },
+  {
+   "c": [
+    135,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?",
+   "src": [
+    "function(){OffLineModel.ins.lastRewardTime<=0||ToolKit.getServerTimeMS()-OffLineModel.ins.lastRewardTime<1e3*OffLineControl.reward_times[0]?NoticeControl.ins.noticeConfig(1065101):OnlineProtocal.ins.cm_onHookGainReward()}"
+   ]
+  },
+  {
+   "c": [
+    58,
+    100
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item0",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    137,
+    100
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item1",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    215,
+    100
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item2",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    58,
+    190
+   ],
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item3",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    137,
+    190
+   ],
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item4",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    215,
+    190
+   ],
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item5",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    58,
+    281
+   ],
+   "txt": "",
+   "nm": "item6",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item6",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    137,
+    281
+   ],
+   "txt": "",
+   "nm": "item7",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item7",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    215,
+    281
+   ],
+   "txt": "",
+   "nm": "item8",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item8",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    58,
+    371
+   ],
+   "txt": "",
+   "nm": "item9",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item9",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    137,
+    371
+   ],
+   "txt": "",
+   "nm": "item10",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item10",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    215,
+    371
+   ],
+   "txt": "",
+   "nm": "item11",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item11",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    58,
+    462
+   ],
+   "txt": "",
+   "nm": "item12",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item12",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    137,
+    462
+   ],
+   "txt": "",
+   "nm": "item13",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item13",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    215,
+    462
+   ],
+   "txt": "",
+   "nm": "item14",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?/?/item14",
+   "src": [
+    "function(t){km.ins.openItemTips(this.demonId)}",
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    191,
+    409
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){km.ins.openResolveView()}"
+   ]
+  },
+  {
+   "c": [
+    124,
+    384
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/?",
+   "src": [
+    "function(){var t=new Bi;ut.popmanager.closeCueBox(),t.titleLabel=ns.getLan(10007),t.str=cs.ins.getCfgById(5001720).value,t.txtAlign=\"left\",t.btnMode=1,t.hasCheck=!1,t.isTextNeedScroll=!0,ut.popmanager.cue(t)}"
+   ]
+  },
+  {
+   "c": [
+    253,
+    36
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerBag/topBox/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}"
+   ]
+  },
+  {
+   "c": [
+    86,
+    464
+   ],
+   "txt": "",
+   "nm": "demonPower",
+   "sk": "art/res/pageBtn/demonPower.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/demonPower",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarControl.ins.bubbleShowed=!0),this.wi"
+   ]
+  },
+  {
+   "c": [
+    131,
+    464
+   ],
+   "txt": "",
+   "nm": "demonPowerBag",
+   "sk": "art/res/pageBtn/demonPowerBag.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/demonPowerBag",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarControl.ins.bubbleShowed=!0),this.wi"
+   ]
+  },
+  {
+   "c": [
+    177,
+    464
+   ],
+   "txt": "",
+   "nm": "demonPowerCompose",
+   "sk": "art/res/pageBtn/demonPowerCompose.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/btnLayer/tagLayer/demonPowerCompose",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(e){var t;10<this._mouseDownOffset?this._mouseDownOffset=0:(this._mouseDownOffset=0,\"GOD_CIRCLE_BOSS\"==(e=e.currentTarget).name&&(GodCircleBossControl.ins.bubbleShowed=!0),\"COSMIC_STAR\"==e.name&&(CosmicStarControl.ins.bubbleShowed=!0),this.wi"
+   ]
+  },
+  {
+   "c": [
+    36,
+    460
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "uf": "",
+   "p": "?/?/popLayer/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(e){this.win&&this._isCanClick&&(110<e.target.mouseY||((e=this.manager.getDataByName(TagBarManager.ins.sortTagData(this.win.tagBar)[this.win.tagIndex]))&&null!=e.close?Laya.__typeof(e.close,Handler)?e.close.run():UIOperUtil.closePanelByType(e"
+   ]
+  },
+  {
+   "c": [
+    391,
+    314
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/?",
+   "src": [
+    "function(e){e.currentTarget!=this.popMask||this.isClickPopColse||Laya.__typeof(this.curBox,BaseBox)&&this.curBox.isCanClose&&(this.curBox!=this._cueBox?(GSoundManager.ins.playSound(31),this.curBox.onClickBack(),this.curBox.close()):FrameworkGlobal.po"
+   ]
+  },
+  {
+   "c": [
+    245,
+    89
+   ],
+   "txt": "",
+   "nm": "closeBtn",
+   "sk": "x5_comp/btn_close3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/closeBtn",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(){RoleLockCueControl.ins.closeTips(),this.close(2)}",
+    "function(e){void 0===e&&(e=0),this.closeWaitingTip(),this.isNeedBackPressedClose&&Browser.window.app&&Browser.window.app.multiZone&&Browser.window.app.multiZone.BackPressedController&&Browser.window.app.multiZone.BackPressedController.instance.remove"
+   ]
+  },
+  {
+   "c": [
+    62,
+    235
+   ],
+   "txt": "",
+   "nm": "item0",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item0",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    136,
+    235
+   ],
+   "txt": "",
+   "nm": "item1",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item1",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    210,
+    235
+   ],
+   "txt": "",
+   "nm": "item2",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item2",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    62,
+    321
+   ],
+   "txt": "",
+   "nm": "item3",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item3",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    136,
+    321
+   ],
+   "txt": "",
+   "nm": "item4",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item4",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    210,
+    321
+   ],
+   "txt": "",
+   "nm": "item5",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item5",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    62,
+    407
+   ],
+   "txt": "",
+   "nm": "item6",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item6",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    136,
+    407
+   ],
+   "txt": "",
+   "nm": "item7",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item7",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    210,
+    407
+   ],
+   "txt": "",
+   "nm": "item8",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item8",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    62,
+    150
+   ],
+   "txt": "",
+   "nm": "item9",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item9",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    136,
+    150
+   ],
+   "txt": "",
+   "nm": "item10",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item10",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    210,
+    150
+   ],
+   "txt": "",
+   "nm": "item11",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?/item11",
+   "src": [
+    "function(t){var e,i;this._isCanClick?(\"mousedown\"===t.type&&(this._isMoved=!1),e=t.currentTarget,(i=this._startIndex+this._cells.indexOf(e))<0||(\"click\"===t.type||\"rightclick\"===t.type?this.selectEnable&&!this._isMoved?this.selectedIndex=i:this.chang"
+   ]
+  },
+  {
+   "c": [
+    65,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/checkbox_1.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?",
+   "src": [
+    "function(t){I_.prototype.onMouse.call(this,t),\"click\"===t.type&&Vs.dispatcher.event(\"start\",[433])}"
+   ]
+  },
+  {
+   "c": [
+    209,
+    404
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/gamebutton_gray.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?",
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}",
+    "function(){if(0==yf.ins.getBagItems().length)os.ins.noticeConfig(5001715);else{var t=yf.ins.resolveList;if(0==t.length)os.ins.noticeConfig(5001716);else{for(var i=[],e=0;e<t.length;e++)i.push(t[e].demonId);km.ins.toResolve(i)}}}"
+   ]
+  },
+  {
+   "c": [
+    205,
+    378
+   ],
+   "txt": "",
+   "nm": "",
+   "sk": "x5_comp/comp_combobox3.png",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?",
+   "src": [
+    "function(t){!1===this.toggle&&this._selected||(\"click\"===t.type?(this.toggle&&(this.selected=!this._selected),this._clickHandler&&this._clickHandler.run(),Vs.dispatcher.event(\"start\",[this.soundId])):(this._selected||\"mousedown\"!=t.type||0==this.isCh",
+    "function(){this.boxFilter.visible=!this.boxFilter.visible,this.btnFilter.rotation=this.boxFilter.visible?180:0}"
+   ]
+  },
+  {
+   "c": [
+    169,
+    379
+   ],
+   "txt": "紫色及以下",
+   "nm": "",
+   "sk": "",
+   "uf": "",
+   "p": "?/?/popLayer/X5_DemonPowerResolvePanel/?/?",
+   "src": [
+    "function(){this.boxFilter.visible=!this.boxFilter.visible,this.btnFilter.rotation=this.boxFilter.visible?180:0}"
+   ]
+  }
+ ]
+}

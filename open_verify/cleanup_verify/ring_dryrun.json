@@ -1,0 +1,82 @@
+{
+ "step": "ring_enhance",
+ "ok": true,
+ "status": "dry_run",
+ "reason": "前置校验通过（未点击强化）",
+ "before": {
+  "ageLimit": 655000,
+  "cost": [
+   {
+    "modelId": 29,
+    "num": 708,
+    "type": "Currency",
+    "owned": 10870371,
+    "name": "魂环碎片"
+   },
+   {
+    "modelId": 509,
+    "num": 4,
+    "type": "Item",
+    "owned": 22,
+    "name": "万年兽魂"
+   }
+  ],
+  "resources": {
+   "diamond": 0,
+   "gold": 25799,
+   "coin": 3032196946,
+   "soulForce": 10870371
+  },
+  "ui": {
+   "_nameLabel": {
+    "text": "魅兔腰弓",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   },
+   "curAttrDiv0": {
+    "text": "生命+2411875",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   },
+   "curAttrDiv1": {
+    "text": "攻击+57426",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   },
+   "curAttrDiv2": {
+    "text": "防御+17228",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   },
+   "upAttrDiv0": {
+    "text": "1673）",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   },
+   "upAttrDiv1": {
+    "text": "39）",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   },
+   "upAttrDiv2": {
+    "text": "12）",
+    "html": "",
+    "label": "",
+    "visible": true,
+    "disabled": false
+   }
+  }
+ }
+}
