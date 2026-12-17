@@ -1,0 +1,989 @@
+{
+ "wuhunKeys": [
+  "slectIndex",
+  "selectRole",
+  "XiuLuoVo",
+  "XiuLuoCopyVo",
+  "selectXLHunHuanArr",
+  "selectXLKongIndex",
+  "XiuLuoStatus",
+  "showSlectIndex",
+  "XiuLuoCurCfg",
+  "openWuHun",
+  "darkAngleVo",
+  "deleteHunHuansFromBag",
+  "openBagType",
+  "resTizhi",
+  "hunhuanBagInfo",
+  "_isShowRedTips",
+  "_isShowlegendRedTips",
+  "_isShowStarRedTips",
+  "_isShowColloctionRedTips",
+  "curRoleSoulNum",
+  "bloodInfoObj",
+  "isOpenActivity",
+  "emoVOMap",
+  "catVOMap",
+  "isChangeLS",
+  "dragVOMap",
+  "typeObject",
+  "wsNameObj",
+  "groupWearNumData",
+  "_tipsId",
+  "arrBeforeSuit",
+  "hunhuanSuitArr",
+  "_legendRed",
+  "_starRed",
+  "whUpgradeMap",
+  "selectRoleId",
+  "openHunHuanSuitByItem",
+  "redTipsType",
+  "_skillStrengthenRedTips",
+  "_isShowSkillStrengthenRedTips",
+  "_advancedFeatureRedTips",
+  "_isShowAdvancedFeatureRedTips",
+  "isMainPlayer",
+  "curOpenIsMain",
+  "skillStrengthenWsoulLoopIds",
+  "needPlayJiaChiBoomEff",
+  "openBlood",
+  "specHighHuHuanObj",
+  "isCatClick",
+  "_awakeRedTips",
+  "newIds",
+  "_isNewRedTips",
+  "_wareGroupList",
+  "_resolveRedTip",
+  "resolveRoleNum",
+  "resolveRoleLevel",
+  "resolveItemNum",
+  "selectedArr",
+  "curSeletedIndex",
+  "autoSoulLoopResolve",
+  "curQuality",
+  "resolveAgeLimit",
+  "resolveTaskId",
+  "resolveRoleNum1",
+  "resolveRoleLevel1",
+  "isShowColloctionRedTips",
+  "spRabbitPlayerId",
+  "spRabbitFuseMap",
+  "changeMoonInfoMap",
+  "_events"
+ ],
+ "wuhunScalars": {
+  "slectIndex": -1,
+  "selectXLKongIndex": 0,
+  "XiuLuoStatus": 0,
+  "showSlectIndex": -1,
+  "openWuHun": 74,
+  "openBagType": 0,
+  "resTizhi": 0,
+  "_isShowRedTips": false,
+  "_isShowlegendRedTips": true,
+  "_isShowStarRedTips": true,
+  "_isShowColloctionRedTips": false,
+  "curRoleSoulNum": 0,
+  "isOpenActivity": 1,
+  "isChangeLS": false,
+  "_tipsId": 0,
+  "openHunHuanSuitByItem": false,
+  "redTipsType": 1,
+  "_isShowSkillStrengthenRedTips": true,
+  "_isShowAdvancedFeatureRedTips": false,
+  "isMainPlayer": true,
+  "curOpenIsMain": true,
+  "needPlayJiaChiBoomEff": false,
+  "openBlood": false,
+  "isCatClick": false,
+  "_awakeRedTips": false,
+  "_isNewRedTips": false,
+  "_resolveRedTip": false,
+  "resolveRoleNum": 2,
+  "resolveRoleLevel": 65,
+  "resolveItemNum": 20,
+  "curSeletedIndex": 0,
+  "autoSoulLoopResolve": true,
+  "curQuality": 0,
+  "resolveAgeLimit": 0,
+  "resolveTaskId": 0,
+  "resolveRoleNum1": 0,
+  "resolveRoleLevel1": 0,
+  "isShowColloctionRedTips": false
+ },
+ "wuhunObjects": {
+  "selectRole": null,
+  "XiuLuoVo": null,
+  "XiuLuoCopyVo": {
+   "xiuLuoSortMap": "Obj{}"
+  },
+  "selectXLHunHuanArr": {
+   "__arr": 3,
+   "sample": [
+    10740102,
+    10740103
+   ]
+  },
+  "XiuLuoCurCfg": null,
+  "darkAngleVo": {
+   "playerId": "Obj{low,internalHigh}",
+   "oneId": 10940105,
+   "twoId": 10940107,
+   "threeId": 0
+  },
+  "deleteHunHuansFromBag": null,
+  "hunhuanBagInfo": {
+   "list": "Arr[244]",
+   "resolveDailyNum": 2147483647
+  },
+  "bloodInfoObj": {
+   "36166990814503241": "Obj{type,isActive,holeList,buf}",
+   "36166915651016776": "Obj{type,isActive,holeList,buf}",
+   "36166915651375564": "Obj{type,isActive,holeList,buf}",
+   "36166915651016498": "Obj{type,isActive,holeList,buf}",
+   "36166990814513241": "Obj{type,isActive,holeList,buf}"
+  },
+  "emoVOMap": {
+   "36166990814503241": "Obj{playerId,mainSoul,souls,buf}"
+  },
+  "catVOMap": {},
+  "dragVOMap": {},
+  "typeObject": {
+   "0": "全  部",
+   "1": "攻击系",
+   "2": "防御系",
+   "3": "辅助系",
+   "4": "控制系"
+  },
+  "wsNameObj": {
+   "11": "熊",
+   "12": "白  虎",
+   "13": "昊天锤",
+   "14": "七杀剑",
+   "15": "龟",
+   "17": "骨  龙",
+   "21": "蓝银草",
+   "22": "柔骨兔",
+   "23": "灵  猫",
+   "25": "罗三炮",
+   "31": "琉璃塔",
+   "32": "香  肠",
+   "33": "火凤凰"
+  },
+  "groupWearNumData": {
+   "1": 10,
+   "2": 10,
+   "3": 10,
+   "4": 10,
+   "5": 10,
+   "6": 10,
+   "7": 10,
+   "8": 10,
+   "9": 10,
+   "10": 10,
+   "11": 10,
+   "12": 10,
+   "39": 10
+  },
+  "arrBeforeSuit": {
+   "__arr": 0,
+   "sample": []
+  },
+  "hunhuanSuitArr": {
+   "__arr": 0,
+   "sample": []
+  },
+  "_legendRed": {
+   "36166990814503241": true,
+   "36166915651016498": true,
+   "36166915651016776": false,
+   "36166990814513241": false,
+   "36166915651375564": true
+  },
+  "_starRed": {
+   "36166990814503241": true,
+   "36166915651016498": true,
+   "36166915651016776": false,
+   "36166990814513241": false,
+   "36166915651375564": true
+  },
+  "whUpgradeMap": {
+   "36166990814503241_1": "Arr[1]",
+   "36166990814503241_2": "Arr[0]",
+   "36166915651016498_1": "Arr[0]",
+   "36166915651016498_2": "Arr[0]",
+   "36166915651016776_1": "Arr[0]",
+   "36166915651016776_2": "Arr[0]",
+   "36166990814513241_1": "Arr[1]",
+   "36166990814513241_2": "Arr[0]",
+   "36166915651375564_1": "Arr[1]",
+   "36166915651375564_2": "Arr[0]"
+  },
+  "selectRoleId": null,
+  "_skillStrengthenRedTips": {
+   "36166915651016498": false,
+   "36166915651016776": true,
+   "36166915651375564": true,
+   "36166990814503241": true,
+   "36166990814513241": true
+  },
+  "_advancedFeatureRedTips": {},
+  "skillStrengthenWsoulLoopIds": {
+   "__arr": 0,
+   "sample": []
+  },
+  "specHighHuHuanObj": {
+   "9990142": "10100",
+   "9990143": "10100",
+   "9990144": "10100",
+   "9990145": "10100",
+   "9990146": "10100",
+   "9990147": "10100",
+   "9990148": "10100",
+   "9990149": "10100",
+   "9990150": "10100",
+   "9990151": "10100",
+   "9990152": "10100",
+   "9990153": "10100",
+   "9990154": "10100"
+  },
+  "newIds": {
+   "__arr": 0,
+   "sample": []
+  },
+  "_wareGroupList": {
+   "__arr": 9,
+   "sample": [
+    "Obj{itemModelId,star,ageLimit,count,awakeLevel,buf}",
+    "Obj{itemModelId,star,ageLimit,count,awakeLevel,buf}"
+   ]
+  },
+  "selectedArr": {
+   "__arr": 0,
+   "sample": []
+  },
+  "spRabbitPlayerId": {
+   "low": 1073747762,
+   "internalHigh": 8420766
+  },
+  "spRabbitFuseMap": {
+   "10970104": 9020102,
+   "10970105": 9020107,
+   "10970107": 9020104,
+   "10970201": 9020101
+  },
+  "changeMoonInfoMap": {},
+  "_events": {
+   "ADD_HUNHUAN": "Arr[7]",
+   "REMOVE_HUNHUAN": "Arr[8]",
+   "WuHunEvents_UPDATE_WUHUN": "Arr[3]",
+   "HUNHUAN_NEW_RED_TIPS": "Arr[2]",
+   "WuHunEvents_RED_TIPS_CHANGE": "Obj{once,_id,caller,method,args}",
+   "UPDATE_WUHUN_SKILL_STRENGTHEN": "Obj{once,_id,caller,method,args}",
+   "UPDATE_WUHUN_JINJIE": "Obj{once,_id,caller,method,args}",
+   "HUNHUAN_RESOLVE_RED_TIP": "Obj{once,_id,caller,method,args}",
+   "BLOODPOWER_ACTIVE_SUCCESS": "Obj{once,_id,caller,method,args}",
+   "HUNHUAN_COLLECTION_RED_TIPS": "Obj{once,_id,caller,method,args}"
+  }
+ },
+ "bagKeys": [
+  "_equipList",
+  "_boneList",
+  "gemList",
+  "medicineList",
+  "propsList",
+  "bagData",
+  "_bagNum",
+  "_propsNum",
+  "_equipNum",
+  "totalBagNum",
+  "dataReadyFlag",
+  "openItemId",
+  "bubPageIndex",
+  "equipTotalNum",
+  "propsTotalNum",
+  "equipTimeOver",
+  "_propsTimeOver",
+  "_openGrid",
+  "_nextOpenGrid",
+  "_openTime",
+  "_propsOpenGrid",
+  "_nextPropsOpenGrid",
+  "_propsOpenTime",
+  "equipDiffTime",
+  "propsDiffTime",
+  "gridsArr",
+  "saveNewArr",
+  "saveFirst",
+  "_boneNum",
+  "_deprecatedItems",
+  "m_newTagItemTypes",
+  "m_delayItemObj",
+  "diamonBagID",
+  "diamonBagData",
+  "_timeConSume",
+  "_events",
+  "$_GID"
+ ],
+ "bagScalars": {
+  "_bagNum": 0,
+  "_propsNum": 192,
+  "_equipNum": 20,
+  "totalBagNum": 100,
+  "dataReadyFlag": false,
+  "openItemId": 0,
+  "bubPageIndex": -1,
+  "equipTotalNum": 285,
+  "propsTotalNum": 30,
+  "equipTimeOver": false,
+  "_propsTimeOver": false,
+  "_openGrid": 0,
+  "_nextOpenGrid": 0,
+  "_openTime": 0,
+  "_propsOpenGrid": 0,
+  "_nextPropsOpenGrid": 0,
+  "_propsOpenTime": 0,
+  "equipDiffTime": 0,
+  "propsDiffTime": 0,
+  "_boneNum": 0,
+  "diamonBagID": -1,
+  "$_GID": 89
+ },
+ "bagCounts": {
+  "_equipList": 20,
+  "_boneList": 0,
+  "gemList": 0,
+  "medicineList": 0,
+  "propsList": 192,
+  "bagData": 212,
+  "gridsArr": 0,
+  "saveNewArr": 0,
+  "_deprecatedItems": 0,
+  "m_newTagItemTypes": 14
+ },
+ "hunhuanBag": {
+  "keys": [
+   "list",
+   "resolveDailyNum",
+   "buf"
+  ],
+  "len": 244,
+  "sample": [
+   {
+    "itemType": 44,
+    "item": {
+     "ageLimit": 400,
+     "lv": 1,
+     "yearLevel": 57,
+     "adorned": false,
+     "starLv": 1,
+     "extraStarLv": 0,
+     "burst": false,
+     "burstLevel": 0,
+     "burstSkillLevel": 0,
+     "awakeLevel": 0,
+     "inheritObjectId": "Obj{low,internalHigh}",
+     "fuseItemModelId": 0,
+     "fuseAgeLimit": 0,
+     "fuseStar": 0,
+     "activeDestinyCount": 0,
+     "destinyPowerType": 0,
+     "twinBeastCommonHuenhuan": null,
+     "isTwinBeastCommon": false,
+     "qcExtraYear": 0,
+     "onlyId": "Obj{low,internalHigh}",
+     "itemModeId": 9999907,
+     "num": 1,
+     "state": 0,
+     "present": 0,
+     "deprecatedTime": "Obj{low,internalHigh}",
+     "_isNew": false,
+     "trade": 0,
+     "createTime": "Obj{low,internalHigh}",
+     "activityGain": 0,
+     "isSelfCreate": false,
+     "__more": true
+    }
+   },
+   {
+    "itemType": 44,
+    "item": {
+     "ageLimit": 400,
+     "lv": 1,
+     "yearLevel": 57,
+     "adorned": false,
+     "starLv": 1,
+     "extraStarLv": 0,
+     "burst": false,
+     "burstLevel": 0,
+     "burstSkillLevel": 0,
+     "awakeLevel": 0,
+     "inheritObjectId": "Obj{low,internalHigh}",
+     "fuseItemModelId": 0,
+     "fuseAgeLimit": 0,
+     "fuseStar": 0,
+     "activeDestinyCount": 0,
+     "destinyPowerType": 0,
+     "twinBeastCommonHuenhuan": null,
+     "isTwinBeastCommon": false,
+     "qcExtraYear": 0,
+     "onlyId": "Obj{low,internalHigh}",
+     "itemModeId": 9999907,
+     "num": 1,
+     "state": 0,
+     "present": 0,
+     "deprecatedTime": "Obj{low,internalHigh}",
+     "_isNew": false,
+     "trade": 0,
+     "createTime": "Obj{low,internalHigh}",
+     "activityGain": 0,
+     "isSelfCreate": false,
+     "__more": true
+    }
+   },
+   {
+    "itemType": 44,
+    "item": {
+     "ageLimit": 25950,
+     "lv": 2.9000000953674316,
+     "yearLevel": 854,
+     "adorned": true,
+     "starLv": 2,
+     "extraStarLv": 0,
+     "burst": false,
+     "burstLevel": 0,
+     "burstSkillLevel": 0,
+     "awakeLevel": 0,
+     "inheritObjectId": "Obj{low,internalHigh}",
+     "fuseItemModelId": 0,
+     "fuseAgeLimit": 0,
+     "fuseStar": 0,
+     "activeDestinyCount": 0,
+     "destinyPowerType": 0,
+     "twinBeastCommonHuenhuan": null,
+     "isTwinBeastCommon": false,
+     "qcExtraYear": 0,
+     "onlyId": "Obj{low,internalHigh}",
+     "itemModeId": 9990124,
+     "num": 1,
+     "state": 0,
+     "present": 0,
+     "deprecatedTime": "Obj{low,internalHigh}",
+     "_isNew": false,
+     "trade": 0,
+     "createTime": "Obj{low,internalHigh}",
+     "activityGain": 0,
+     "isSelfCreate": false,
+     "__more": true
+    }
+   }
+  ]
+ },
+ "methods": {
+  "openResolvePanel": "function(){var t=this;this._resolvePanel&&Uiutil.isBoxOpen(this._resolvePanel)||ModuleUtil.ins.loadJsByClass(\"sub.wuHun.view.panel.HunHuanResolvePanel\",Handler.create(this,function(e){t._resolvePanel=t._resolvePanel||e,t._resolvePanel.open(),t._resolvePanel.updateView(!0)}))}",
+  "openHunHuanBag": "function(t,n,i,s,o){var a=this;this._bagPanel&&Uiutil.isBoxOpen(this._bagPanel)||ModuleUtil.ins.loadJsByClass(\"sub.wuHun.view.panel.HunHuanBagPanel\",Handler.create(this,function(e){a._bagPanel=a._bagPanel||e,WuHunModel.ins.openBagType=t,WuHunModel.ins.resTizhi=n,a._bagPanel.open(),a._bagPanel.updateView(t,n,i,s,o)}))}",
+  "openSkillStrengthenPanel": "function(t){var n=this;t&&Laya.__typeof(t,long)||(t=new long),ModuleUtil.ins.loadJsByClass(\"sub.wuHun.view.panel.WuHunSkillStrengthenPanel\",Handler.create(this,function(e){n._skillStrengthenPanel=n._skillStrengthenPanel||e,n._skillStrengthenPanel.playerId=t,n._skillStrengthenPanel.open()}))}",
+  "openHunHuanWear": "function(t,n,i,s,o){var a=this;this._wearPanel&&Uiutil.isBoxOpen(this._wearPanel)||ModuleUtil.ins.loadJsByClass(13==o?\"sub.wuHun.view.panel.SpiritSeaHunhuanWearPanel\":\"sub.wuHun.view.panel.HunHuanWearPanel\",Handler.create(this,function(e){a._wearPanel=e,WuHunModel.ins.openBagType=t,WuHunModel.ins.resTizhi=n,a._wearPanel.updateView(t,n,i,s,o),a._wearPanel.open()}))}",
+  "openPanel": "function(t,n,i){void 0===n&&(n=1),void 0===i&&(i=-1);var s=this;!UIOperUtil.checkOpen(10017)||this._wuHunPanel&&Uiutil.isBoxOpen(this._wuHunPanel)||(WuHunModel.ins.curOpenIsMain=!0,ModuleUtil.ins.loadJsByClass(\"sub.wuHun.view.panel.WuHunPanel\",Handler.create(this,function(e){s._wuHunPanel=s._wuHunPanel||e,s._wuHunPanel.setMain(!0),s._wuHunPanel.open(),s._wuHunPanel.updateView(t,n,i)})))}",
+  "autoResolve": "function(){if(UIOperUtil.checkOpen(10021,!1)&&WuHunModel.ins.isHunhuanBagFull()&&WuHunModel.ins.autoSoulLoopResolve){WuHunModel.ins.autoResolveHunHuan();for(var e=[],t=WuHunModel.ins.selectedArr.length,n=0;n<t;n++){var i=WuHunModel.ins.selectedArr[n];e.push(i.onlyId)}0<e.length&&WuHunProtocol.ins.resolveHunHuan(e,!0)}}",
+  "showResolveEffect": "function(){this._resolvePanel&&Uiutil.isBoxOpen(this._resolvePanel)&&this._resolvePanel.playEffect()}",
+  "wearHunHuan": "function(e,t,n,i){this.showActivitySkillNumAlert(e,t,n,i,Handler.create(WuHunProtocol.ins,WuHunProtocol.ins.wearHuHuan,[e,t,n,i]))||WuHunProtocol.ins.wearHuHuan(e,t,n,i)}",
+  "replaceHunHuan": "function(e,t,n,i){var s=WuHunModel.ins.getWsoulItemByHoleId(e,n),o=WuHunModel.ins.getWsouLoopItemFromBagByOnlyId(i);if(this.replaceWsoulLoopItem=o,s&&o){s=HunHuanAffinityModel.ins.getInfoByHoleId(e,n),s=s?s.level:0,s=HunHuanAffinityCfgObj.ins.getDataByLevelId(s);if(o.ageLimit<s.takeEffectAge)return FrameworkGlobal.popmanager.closeCueBox(),(o=new CueParams).titleLabel=Lan.getLan(10007),o.str=ServerNoticeCfgObj.ins.getCfgById(5038013).value,o.yesFun=Handler.create(this,function(){WuHunProtocol.ins.replaceHuHuan(e,t,n,i)}),o.btnMode=2,void FrameworkGlobal.popmanager.cue(o);if(this.showActivitySkillNumAlert(e,t,n,i,Handler.create(WuHunProtocol.ins,WuHunProtocol.ins.replaceHuHuan,[e,t,n,i])))return}WuHunProtocol.ins.replaceHuHuan(e,t,n,i)}",
+  "BagModel.getItemDataByModelId": "function(e){var t=[],n=BagCfgObj.ins.getItemById(e);if(n)if(\"EQUIPMENT\"==n.type)for(i=0;i<this.equipList.length;i++)this.equipList[i].itemModeId==e&&t.push(this.equipList[i]);else if(\"BONE\"==n.type)for(i=0;i<this.boneList.length;i++)this.boneList[i].itemModeId==e&&t.push(this.boneList[i]);else for(var i=0;i<this.propsList.length;i++)this.propsList[i].itemModeId==e&&t.push(this.propsList[i]);return t}",
+  "BagModel.getItemById": "function(e,t){void 0===t&&(t=!1);var n=BagCfgObj.ins.getItemById(e);if(!n)return 0;if(\"EQUIPMENT\"==n.type){for(s=0;s<this.equipList.length;s++)if(this.equipList[s].itemModeId==e)return this.propsList[s]}else{if(\"BONE\"!=n.type){for(var i=[],s=0;s<this.propsList.length;s++)if(this.propsList[s].itemModeId==e){if(!t)return this.propsList[s];i.push(this.propsList[s])}return i}for(s=0;s<this.boneList.length;s++)if(this.boneList[s].itemModeId==e)return this.propsList[s]}return null}",
+  "BagModel.getBagData": "function(){return this.bagData}",
+  "BagModel.getPropsByModelId": "function(e){for(var t=this.propsList.concat(),n=0;n<t.length;n++)if(t[n]&&t[n].itemModeId==e)return t[n]}",
+  "BagModel.getItemNumByModelId": "function(e){var t=BagCfgObj.ins.getItemById(e);if(!t)return 0;var n=0;if(\"EQUIPMENT\"==t.type)for(i=0;i<this.equipList.length;i++)this.equipList[i].itemModeId==e&&(n+=this.equipList[i].num);else if(\"BONE\"==t.type)for(i=0;i<this.boneList.length;i++)this.boneList[i].itemModeId==e&&(n+=this.boneList[i].num);else if(\"SPIRIT_ITEM\"==t.type)n=GodConsciousnessControl.ins().model.getItemNumByModelId(e);else if(\"MEMORYITEM\"!=t.type){if(3==t.id)return UserObj.ins.playerInfo.exp.toNumber();if(2==t.id)return UserObj.ins.playerInfo.coin.toNumber();if(1==t.id)return UserObj.ins.playerInfo.gold.toNumber();if(\"",
+  "BagModel.getModelIdNum": "function(e){for(var t=this.linkArray(),n=0,i=0;i<t.length;i++)e===t[i].itemModeId&&(n+=t[i].num);return n}",
+  "BagModel.getEquipItemsByID": "function(e){for(var t=[],n=this.equipList.length-1;0<=n;n--)this.equipList[n].itemModeId==e&&t.push(this.equipList[n]);return t}"
+ },
+ "itemLookup": [
+  {
+   "src": "bag",
+   "id": 90201,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "equipScore": 18780,
+      "isEquiped": false,
+      "hasEff": false,
+      "isPlused": false,
+      "enhanceL": "Obj{enhanceLevel,buf}",
+      "equipAdd": "Obj{equipAdd,addAttrs,buf}",
+      "lucky": "Obj{isLucky,isAddEnhanceSuccOdd,buf}",
+      "equipExc": "Obj{level,equipExcAtt,alreadyUp,_sortExcAttr,buf}",
+      "isBreak": false,
+      "isEnhanceSucc": false,
+      "isAddSucc": false,
+      "isWashSucc": false,
+      "isExcSucc": false,
+      "isAwakeSucc": false,
+      "isIgnore": "Obj{isIgnoreValue,buf}",
+      "playerId": null,
+      "maxDamageHitData": "Obj{hit,buf}",
+      "isLock": false,
+      "perfectStarInfo": null,
+      "seconedScore": 3756,
+      "baptizeData": "Obj{level,isCast,failTime,curAttrs,backupAttrs,baptizeScore,buf}",
+      "awakenData": "Obj{awakeLevel,buf}",
+      "refineData": "Obj{level,exp,buf}",
+      "isEnhanceMasterSucc": false,
+      "isAddMasterSucc": false,
+      "isWashMasterSucc": false,
+      "spiderData": "Obj{time,addAttrs,addAttrs1,skills,buf}",
+      "posEnhanceLevel": 0,
+      "posCastLevel": 0,
+      "onlyId": "Obj{low,internalHigh}",
+      "__more": true
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "bag",
+   "id": 521,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 521,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "bag",
+   "id": 102252,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 102252,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "bag",
+   "id": 102260,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 102260,
+      "num": 4,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "bag",
+   "id": 102264,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 102264,
+      "num": 4,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "bag",
+   "id": 107327,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 107327,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 521,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 521,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 102252,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 102252,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 102260,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 102260,
+      "num": 4,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 102264,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 102264,
+      "num": 4,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 107327,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 107327,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 132124,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 132124,
+      "num": 2,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 132200,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 132200,
+      "num": 1,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 999303,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 999303,
+      "num": 1,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 1003644,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 1003644,
+      "num": 1,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "src": "prop",
+   "id": 1011713,
+   "data": {
+    "__arr": 1,
+    "sample": [
+     {
+      "onlyId": "Obj{low,internalHigh}",
+      "itemModeId": 1011713,
+      "num": 16,
+      "state": 0,
+      "present": 0,
+      "deprecatedTime": "Obj{low,internalHigh}",
+      "_isNew": false,
+      "trade": 0,
+      "createTime": "Obj{low,internalHigh}",
+      "activityGain": 0,
+      "isSelfCreate": false
+     }
+    ]
+   },
+   "err": null
+  }
+ ],
+ "bagObjects": {
+  "saveFirst": null,
+  "m_delayItemObj": null,
+  "diamonBagData": "Obj{}",
+  "_timeConSume": null,
+  "_events": "Obj{BAG_INIT_DATA,UPDATE_ITEMNUM_TOTAL,BAG_GOODS_ADD,BAG_GOODS_DELETE,update_additem,update_itemnum,update_itemnum_IMMEDIATELY,update_bagNum}"
+ },
+ "sampleBagData": {
+  "equipScore": 18780,
+  "isEquiped": false,
+  "hasEff": false,
+  "isPlused": false,
+  "enhanceL": {
+   "enhanceLevel": 0
+  },
+  "equipAdd": {
+   "equipAdd": 0,
+   "addAttrs": "Obj{}"
+  },
+  "lucky": {
+   "isLucky": false,
+   "isAddEnhanceSuccOdd": false
+  },
+  "equipExc": {
+   "level": 0,
+   "equipExcAtt": "Obj{}",
+   "alreadyUp": "Arr[0]",
+   "_sortExcAttr": null
+  },
+  "isBreak": false,
+  "isEnhanceSucc": false,
+  "isAddSucc": false,
+  "isWashSucc": false,
+  "isExcSucc": false,
+  "isAwakeSucc": false,
+  "isIgnore": {
+   "isIgnoreValue": false
+  },
+  "playerId": null,
+  "maxDamageHitData": {
+   "hit": 0
+  },
+  "isLock": false,
+  "perfectStarInfo": null,
+  "seconedScore": 3756,
+  "baptizeData": {
+   "level": 0,
+   "isCast": false,
+   "failTime": 0,
+   "curAttrs": null,
+   "backupAttrs": null,
+   "baptizeScore": 0
+  },
+  "awakenData": {
+   "awakeLevel": 0
+  },
+  "refineData": {
+   "level": 0,
+   "exp": 0
+  },
+  "isEnhanceMasterSucc": false,
+  "isAddMasterSucc": false,
+  "isWashMasterSucc": false,
+  "spiderData": {
+   "time": 0,
+   "addAttrs": "Obj{}",
+   "addAttrs1": "Obj{}",
+   "skills": "Obj{}"
+  },
+  "posEnhanceLevel": 0,
+  "posCastLevel": 0,
+  "onlyId": {
+   "low": 3645043303,
+   "internalHigh": 8420783
+  },
+  "__more": true
+ },
+ "sampleProps": {
+  "onlyId": {
+   "low": 3956487233,
+   "internalHigh": 8420785
+  },
+  "itemModeId": 521,
+  "num": 2,
+  "state": 0,
+  "present": 0,
+  "deprecatedTime": {
+   "low": 0,
+   "internalHigh": 0
+  },
+  "_isNew": false,
+  "trade": 0,
+  "createTime": {
+   "low": 0,
+   "internalHigh": 0
+  },
+  "activityGain": 0,
+  "isSelfCreate": false
+ }
+}

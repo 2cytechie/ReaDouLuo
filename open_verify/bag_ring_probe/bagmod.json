@@ -1,0 +1,18 @@
+{
+ "com.game.bag.control.BagControl": {
+  "exists": true,
+  "type": "function"
+ },
+ "com.game.bag.model.BagModel": {
+  "exists": true,
+  "type": "function"
+ },
+ "com.game.bag.BagControl": {
+  "exists": false,
+  "type": "object"
+ },
+ "com.game.bag.BagModel": {
+  "exists": false,
+  "type": "object"
+ }
+}
