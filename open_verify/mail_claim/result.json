@@ -1,0 +1,118 @@
+{
+ "entry_ok": true,
+ "mail_icon_match": {
+  "score": 0.9554522037506104,
+  "x": 124,
+  "y": 331,
+  "w": 23,
+  "h": 26,
+  "scale": 1.0
+ },
+ "mail_click": [
+  135,
+  344
+ ],
+ "panels_new": [
+  "X5_Mail"
+ ],
+ "actions_before": [
+  {
+   "t": "全部领取",
+   "path": "stage/?/popLayer/?/?/?",
+   "c": [
+    136,
+    409
+   ],
+   "tl": [
+    101,
+    395
+   ],
+   "br": [
+    171,
+    423
+   ],
+   "me": false,
+   "uf": "",
+   "name": "",
+   "hasClick": true,
+   "clickUp": {
+    "p": "",
+    "c": [
+     136,
+     409
+    ],
+    "me": true
+   },
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}"
+   ]
+  }
+ ],
+ "claim_button": {
+  "text": "全部领取",
+  "xy": [
+   136,
+   409
+  ]
+ },
+ "after": {
+  "actions": [
+   {
+    "t": "全部领取",
+    "path": "stage/?/popLayer/?/?/?",
+    "c": [
+     136,
+     409
+    ],
+    "tl": [
+     101,
+     395
+    ],
+    "br": [
+     171,
+     423
+    ],
+    "me": false,
+    "uf": "",
+    "name": "",
+    "hasClick": true,
+    "clickUp": {
+     "p": "",
+     "c": [
+      136,
+      409
+     ],
+     "me": false
+    },
+    "src": [
+     "function(e){t.prototype.onMouse.call(this,e)}"
+    ]
+   }
+  ],
+  "panels": [
+   "X5_KeepOnlineRewardEffectPanel",
+   "X5_GameMenu",
+   "X5_TransJobTopPanel",
+   "X5_FirstPayTopPanel",
+   "X5_CommonHintBox",
+   "X5_OpenBoxWin"
+  ],
+  "use2": null,
+  "hint": {
+   "laya": true,
+   "present": true,
+   "queue_len": 2,
+   "title": "魔蛛之刺",
+   "close_xy": [
+    169,
+    265
+   ],
+   "close_path": "hint/?/?",
+   "popup_xy": [
+    137,
+    300
+   ]
+  },
+  "elapsed_s": 5.59
+ }
+}

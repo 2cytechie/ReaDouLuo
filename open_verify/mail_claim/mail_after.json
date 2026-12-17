@@ -1,0 +1,2952 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_GameMenu",
+  "X5_TransJobTopPanel",
+  "X5_FirstPayTopPanel",
+  "X5_CommonHintBox",
+  "X5_OpenBoxWin"
+ ],
+ "texts": [
+  {
+   "t": "影53",
+   "p": "stage/?/nameLayer/?",
+   "c": [
+    173,
+    211
+   ],
+   "tl": [
+    161,
+    205
+   ],
+   "br": [
+    184,
+    216
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "影53·魂师2",
+   "p": "stage/?/nameLayer/?",
+   "c": [
+    161,
+    270
+   ],
+   "tl": [
+    130,
+    265
+   ],
+   "br": [
+    191,
+    276
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "影53·魂师3",
+   "p": "stage/?/nameLayer/?",
+   "c": [
+    131,
+    241
+   ],
+   "tl": [
+    100,
+    235
+   ],
+   "br": [
+    161,
+    246
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "影53·魂师4",
+   "p": "stage/?/nameLayer/?",
+   "c": [
+    71,
+    300
+   ],
+   "tl": [
+    41,
+    295
+   ],
+   "br": [
+    102,
+    306
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "影53·魂师5",
+   "p": "stage/?/nameLayer/?",
+   "c": [
+    101,
+    330
+   ],
+   "tl": [
+    70,
+    325
+   ],
+   "br": [
+    131,
+    336
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "熊猫宝宝",
+   "p": "stage/?/nameLayer/?",
+   "c": [
+    118,
+    93
+   ],
+   "tl": [
+    96,
+    88
+   ],
+   "br": [
+    139,
+    99
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "欧阳天涯",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?/?",
+   "c": [
+    28,
+    434
+   ],
+   "tl": [
+    28,
+    434
+   ],
+   "br": [
+    28,
+    434
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": ":到现在还没玩明白",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "c": [
+    28,
+    434
+   ],
+   "tl": [
+    28,
+    434
+   ],
+   "br": [
+    28,
+    434
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "欧阳天涯",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?/?",
+   "c": [
+    28,
+    446
+   ],
+   "tl": [
+    28,
+    446
+   ],
+   "br": [
+    28,
+    446
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": ":",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "c": [
+    28,
+    446
+   ],
+   "tl": [
+    28,
+    446
+   ],
+   "br": [
+    28,
+    446
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "光明神",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?/?",
+   "c": [
+    28,
+    457
+   ],
+   "tl": [
+    28,
+    457
+   ],
+   "br": [
+    28,
+    457
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": ":",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "c": [
+    28,
+    457
+   ],
+   "tl": [
+    28,
+    457
+   ],
+   "br": [
+    28,
+    457
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "北栀丶寒晗",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?/?",
+   "c": [
+    28,
+    468
+   ],
+   "tl": [
+    28,
+    468
+   ],
+   "br": [
+    28,
+    468
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": ":",
+   "p": "stage/?/popLayer/?/?/smallChatBox/panel/?/?/?/?/?",
+   "c": [
+    28,
+    468
+   ],
+   "tl": [
+    28,
+    468
+   ],
+   "br": [
+    28,
+    468
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "击杀Boss-冰后",
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/taskDescTxt/?",
+   "c": [
+    125,
+    403
+   ],
+   "tl": [
+    125,
+    403
+   ],
+   "br": [
+    125,
+    403
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "奖励：限购礼包加一",
+   "p": "stage/?/popLayer/?/?/?/taskGoalBox/taskAwardTxt/?",
+   "c": [
+    125,
+    413
+   ],
+   "tl": [
+    125,
+    413
+   ],
+   "br": [
+    125,
+    413
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "01:44:43",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    134,
+    390
+   ],
+   "tl": [
+    119,
+    386
+   ],
+   "br": [
+    149,
+    394
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "01:44:43",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    134,
+    390
+   ],
+   "tl": [
+    119,
+    386
+   ],
+   "br": [
+    149,
+    394
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "0",
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?/?/?",
+   "c": [
+    243,
+    450
+   ],
+   "tl": [
+    234,
+    447
+   ],
+   "br": [
+    251,
+    453
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "0",
+   "p": "stage/?/popLayer/?/mainBox/boxMid/box_friend/?/?/?/?",
+   "c": [
+    243,
+    450
+   ],
+   "tl": [
+    234,
+    447
+   ],
+   "br": [
+    251,
+    453
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "5",
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText",
+   "c": [
+    144,
+    334
+   ],
+   "tl": [
+    136,
+    329
+   ],
+   "br": [
+    152,
+    339
+   ],
+   "me": false,
+   "name": "tipText",
+   "uf": ""
+  },
+  {
+   "t": "5",
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText/?",
+   "c": [
+    144,
+    334
+   ],
+   "tl": [
+    136,
+    329
+   ],
+   "br": [
+    152,
+    339
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "3",
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText",
+   "c": [
+    265,
+    410
+   ],
+   "tl": [
+    257,
+    405
+   ],
+   "br": [
+    273,
+    415
+   ],
+   "me": false,
+   "name": "tipText",
+   "uf": ""
+  },
+  {
+   "t": "3",
+   "p": "stage/?/popLayer/?/mainBox/boxMid/?/?/?/tipText/?",
+   "c": [
+    265,
+    410
+   ],
+   "tl": [
+    257,
+    405
+   ],
+   "br": [
+    273,
+    415
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "15.30%",
+   "p": "stage/?/popLayer/?/mainBox/?/txtExpPer/?",
+   "c": [
+    137,
+    519
+   ],
+   "tl": [
+    114,
+    514
+   ],
+   "br": [
+    159,
+    523
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "14.5%",
+   "p": "stage/?/popLayer/?/mainBox/?/?/?",
+   "c": [
+    249,
+    496
+   ],
+   "tl": [
+    224,
+    492
+   ],
+   "br": [
+    273,
+    500
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "皮糙肉厚400年",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    97,
+    452
+   ],
+   "tl": [
+    53,
+    447
+   ],
+   "br": [
+    141,
+    456
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "皮糙肉厚400年",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    97,
+    452
+   ],
+   "tl": [
+    53,
+    447
+   ],
+   "br": [
+    141,
+    456
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "解锁新的宗门科技啦！",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    193,
+    465
+   ],
+   "tl": [
+    193,
+    465
+   ],
+   "br": [
+    193,
+    465
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    133,
+    465
+   ],
+   "tl": [
+    133,
+    465
+   ],
+   "br": [
+    133,
+    465
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    116,
+    431
+   ],
+   "tl": [
+    116,
+    431
+   ],
+   "br": [
+    116,
+    431
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    56,
+    431
+   ],
+   "tl": [
+    56,
+    431
+   ],
+   "br": [
+    56,
+    431
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂环年份继承功能已开启",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    71,
+    465
+   ],
+   "tl": [
+    71,
+    465
+   ],
+   "br": [
+    71,
+    465
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    11,
+    465
+   ],
+   "tl": [
+    11,
+    465
+   ],
+   "br": [
+    11,
+    465
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    255,
+    425
+   ],
+   "tl": [
+    255,
+    425
+   ],
+   "br": [
+    255,
+    425
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/?/?/?/?/?/?",
+   "c": [
+    194,
+    425
+   ],
+   "tl": [
+    194,
+    425
+   ],
+   "br": [
+    194,
+    425
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "4",
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/tipText",
+   "c": [
+    56,
+    155
+   ],
+   "tl": [
+    48,
+    152
+   ],
+   "br": [
+    64,
+    157
+   ],
+   "me": false,
+   "name": "tipText",
+   "uf": ""
+  },
+  {
+   "t": "4",
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/tipText/?",
+   "c": [
+    56,
+    155
+   ],
+   "tl": [
+    48,
+    152
+   ],
+   "br": [
+    64,
+    157
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "3",
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/tipText",
+   "c": [
+    24,
+    188
+   ],
+   "tl": [
+    16,
+    185
+   ],
+   "br": [
+    32,
+    191
+   ],
+   "me": false,
+   "name": "tipText",
+   "uf": ""
+  },
+  {
+   "t": "3",
+   "p": "stage/?/popLayer/btnQuickFight/?/m_gamemenubox/?/?/?/?/?/tipText/?",
+   "c": [
+    24,
+    188
+   ],
+   "tl": [
+    16,
+    185
+   ],
+   "br": [
+    32,
+    191
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "龙虾斗罗",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?/?/?",
+   "c": [
+    50,
+    32
+   ],
+   "tl": [
+    36,
+    29
+   ],
+   "br": [
+    63,
+    36
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "小白龙斗罗",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?/?/?",
+   "c": [
+    13,
+    70
+   ],
+   "tl": [
+    3,
+    68
+   ],
+   "br": [
+    23,
+    72
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "女大斗罗",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?/?/?",
+   "c": [
+    39,
+    70
+   ],
+   "tl": [
+    31,
+    68
+   ],
+   "br": [
+    47,
+    72
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "二费斗罗",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?/?/?",
+   "c": [
+    64,
+    70
+   ],
+   "tl": [
+    56,
+    68
+   ],
+   "br": [
+    72,
+    72
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "及爱斗罗",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?/?/?",
+   "c": [
+    89,
+    70
+   ],
+   "tl": [
+    81,
+    68
+   ],
+   "br": [
+    97,
+    72
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "增益",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?",
+   "c": [
+    95,
+    21
+   ],
+   "tl": [
+    73,
+    14
+   ],
+   "br": [
+    117,
+    28
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "993ms",
+   "p": "stage/?/popLayer/btnQuickFight/?/?/?/?/?",
+   "c": [
+    85,
+    32
+   ],
+   "tl": [
+    77,
+    30
+   ],
+   "br": [
+    92,
+    35
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "大魂师1级任务开启",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    216,
+    33
+   ],
+   "tl": [
+    184,
+    27
+   ],
+   "br": [
+    247,
+    39
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "25109",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/diamondNum",
+   "c": [
+    248,
+    8
+   ],
+   "tl": [
+    233,
+    3
+   ],
+   "br": [
+    264,
+    13
+   ],
+   "me": false,
+   "name": "diamondNum",
+   "uf": ""
+  },
+  {
+   "t": "25109",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/diamondNum/?",
+   "c": [
+    248,
+    8
+   ],
+   "tl": [
+    233,
+    3
+   ],
+   "br": [
+    264,
+    13
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "30.2亿",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/goldNum",
+   "c": [
+    209,
+    8
+   ],
+   "tl": [
+    183,
+    3
+   ],
+   "br": [
+    234,
+    12
+   ],
+   "me": false,
+   "name": "goldNum",
+   "uf": ""
+  },
+  {
+   "t": "30.2亿",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/goldNum/?",
+   "c": [
+    209,
+    8
+   ],
+   "tl": [
+    183,
+    3
+   ],
+   "br": [
+    234,
+    12
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "25.1万",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/scoreNum",
+   "c": [
+    149,
+    7
+   ],
+   "tl": [
+    133,
+    3
+   ],
+   "br": [
+    164,
+    11
+   ],
+   "me": false,
+   "name": "scoreNum",
+   "uf": ""
+  },
+  {
+   "t": "25.1万",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/scoreNum/?",
+   "c": [
+    149,
+    7
+   ],
+   "tl": [
+    133,
+    3
+   ],
+   "br": [
+    164,
+    11
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "挂机收益将满",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    184,
+    46
+   ],
+   "tl": [
+    164,
+    42
+   ],
+   "br": [
+    204,
+    49
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "15:38:44",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    83,
+    32
+   ],
+   "tl": [
+    69,
+    29
+   ],
+   "br": [
+    97,
+    36
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "15:38:44",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    83,
+    32
+   ],
+   "tl": [
+    69,
+    29
+   ],
+   "br": [
+    97,
+    36
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "影53",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    55,
+    21
+   ],
+   "tl": [
+    35,
+    17
+   ],
+   "br": [
+    74,
+    25
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "影53",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    55,
+    21
+   ],
+   "tl": [
+    35,
+    17
+   ],
+   "br": [
+    74,
+    25
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "30",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    28,
+    27
+   ],
+   "tl": [
+    22,
+    22
+   ],
+   "br": [
+    35,
+    32
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "30",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    20,
+    59
+   ],
+   "tl": [
+    14,
+    55
+   ],
+   "br": [
+    26,
+    62
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "30",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    46,
+    59
+   ],
+   "tl": [
+    39,
+    55
+   ],
+   "br": [
+    52,
+    62
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "30",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    71,
+    59
+   ],
+   "tl": [
+    65,
+    55
+   ],
+   "br": [
+    77,
+    62
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "25",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    96,
+    59
+   ],
+   "tl": [
+    90,
+    55
+   ],
+   "br": [
+    102,
+    62
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "19天8小时",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    257,
+    71
+   ],
+   "tl": [
+    236,
+    68
+   ],
+   "br": [
+    278,
+    73
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "19天8小时",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    257,
+    71
+   ],
+   "tl": [
+    236,
+    68
+   ],
+   "br": [
+    278,
+    73
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "08:21:15",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    257,
+    210
+   ],
+   "tl": [
+    236,
+    207
+   ],
+   "br": [
+    279,
+    213
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "08:21:15",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    257,
+    210
+   ],
+   "tl": [
+    236,
+    207
+   ],
+   "br": [
+    279,
+    213
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "31天8小时",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    257,
+    309
+   ],
+   "tl": [
+    236,
+    306
+   ],
+   "br": [
+    279,
+    312
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "31天8小时",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    257,
+    309
+   ],
+   "tl": [
+    236,
+    306
+   ],
+   "br": [
+    279,
+    312
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "08:21:14",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    225,
+    210
+   ],
+   "tl": [
+    204,
+    207
+   ],
+   "br": [
+    246,
+    213
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "08:21:14",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    225,
+    210
+   ],
+   "tl": [
+    204,
+    207
+   ],
+   "br": [
+    246,
+    213
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "08:21:14",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?",
+   "c": [
+    225,
+    243
+   ],
+   "tl": [
+    204,
+    240
+   ],
+   "br": [
+    246,
+    246
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "08:21:14",
+   "p": "stage/?/popLayer/btnQuickFight/txttLayer/?/?",
+   "c": [
+    225,
+    243
+   ],
+   "tl": [
+    204,
+    240
+   ],
+   "br": [
+    246,
+    246
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "商城中有新的道具出售",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "c": [
+    14,
+    205
+   ],
+   "tl": [
+    14,
+    205
+   ],
+   "br": [
+    14,
+    205
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "c": [
+    -46,
+    205
+   ],
+   "tl": [
+    -46,
+    205
+   ],
+   "br": [
+    -46,
+    205
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "今日21:05争夺开始",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "c": [
+    79,
+    172
+   ],
+   "tl": [
+    79,
+    172
+   ],
+   "br": [
+    79,
+    172
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "有新的道具出售",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "c": [
+    18,
+    172
+   ],
+   "tl": [
+    18,
+    172
+   ],
+   "br": [
+    18,
+    172
+   ],
+   "me": true,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "已结束",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?",
+   "c": [
+    64,
+    99
+   ],
+   "tl": [
+    55,
+    96
+   ],
+   "br": [
+    73,
+    101
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "已结束",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "c": [
+    64,
+    99
+   ],
+   "tl": [
+    55,
+    96
+   ],
+   "br": [
+    73,
+    101
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "绝·魅兔腰弓",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?",
+   "c": [
+    94,
+    152
+   ],
+   "tl": [
+    53,
+    148
+   ],
+   "br": [
+    135,
+    156
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "绝·魅兔腰弓",
+   "p": "stage/?/popLayer/btnQuickFight/itemLayer/?/?/?/?/?/?",
+   "c": [
+    94,
+    152
+   ],
+   "tl": [
+    53,
+    148
+   ],
+   "br": [
+    135,
+    156
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "伤害+100%",
+   "p": "stage/?/popLayer/?/quick_box/?/txt_quickAdd",
+   "c": [
+    144,
+    374
+   ],
+   "tl": [
+    125,
+    369
+   ],
+   "br": [
+    163,
+    379
+   ],
+   "me": false,
+   "name": "txt_quickAdd",
+   "uf": ""
+  },
+  {
+   "t": "伤害+100%",
+   "p": "stage/?/popLayer/?/quick_box/?/txt_quickAdd/?",
+   "c": [
+    144,
+    374
+   ],
+   "tl": [
+    125,
+    369
+   ],
+   "br": [
+    163,
+    379
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "00:50",
+   "p": "stage/?/popLayer/?/quick_box/?/txt_quickTime",
+   "c": [
+    144,
+    381
+   ],
+   "tl": [
+    125,
+    377
+   ],
+   "br": [
+    163,
+    385
+   ],
+   "me": false,
+   "name": "txt_quickTime",
+   "uf": ""
+  },
+  {
+   "t": "00:50",
+   "p": "stage/?/popLayer/?/quick_box/?/txt_quickTime/?",
+   "c": [
+    144,
+    381
+   ],
+   "tl": [
+    125,
+    377
+   ],
+   "br": [
+    163,
+    385
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "使 用",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    137,
+    337
+   ],
+   "tl": [
+    108,
+    326
+   ],
+   "br": [
+    167,
+    349
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魔蛛之刺",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    136,
+    317
+   ],
+   "tl": [
+    93,
+    310
+   ],
+   "br": [
+    179,
+    324
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魔蛛之刺",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    136,
+    317
+   ],
+   "tl": [
+    93,
+    310
+   ],
+   "br": [
+    179,
+    324
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "4",
+   "p": "stage/?/popLayer/?/?/?/itemLevel",
+   "c": [
+    140,
+    298
+   ],
+   "tl": [
+    127,
+    294
+   ],
+   "br": [
+    152,
+    302
+   ],
+   "me": false,
+   "name": "itemLevel",
+   "uf": ""
+  },
+  {
+   "t": "4",
+   "p": "stage/?/popLayer/?/?/?/itemLevel/?",
+   "c": [
+    140,
+    298
+   ],
+   "tl": [
+    127,
+    294
+   ],
+   "br": [
+    152,
+    302
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "掷雪好礼活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item0/?",
+   "c": [
+    108,
+    67
+   ],
+   "tl": [
+    61,
+    62
+   ],
+   "br": [
+    156,
+    72
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "掷雪好礼活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item0/?/?",
+   "c": [
+    108,
+    67
+   ],
+   "tl": [
+    61,
+    62
+   ],
+   "br": [
+    156,
+    72
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 11:59",
+   "p": "stage/?/popLayer/?/?/?/item0/?",
+   "c": [
+    105,
+    83
+   ],
+   "tl": [
+    61,
+    79
+   ],
+   "br": [
+    148,
+    87
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 11:59",
+   "p": "stage/?/popLayer/?/?/?/item0/?/?",
+   "c": [
+    105,
+    83
+   ],
+   "tl": [
+    61,
+    79
+   ],
+   "br": [
+    148,
+    87
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "8小时",
+   "p": "stage/?/popLayer/?/?/?/item0/?/?",
+   "c": [
+    161,
+    83
+   ],
+   "tl": [
+    150,
+    79
+   ],
+   "br": [
+    172,
+    87
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "雪境觅珍活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item1/?",
+   "c": [
+    108,
+    109
+   ],
+   "tl": [
+    61,
+    105
+   ],
+   "br": [
+    156,
+    114
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "雪境觅珍活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item1/?/?",
+   "c": [
+    108,
+    109
+   ],
+   "tl": [
+    61,
+    105
+   ],
+   "br": [
+    156,
+    114
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 11:59",
+   "p": "stage/?/popLayer/?/?/?/item1/?",
+   "c": [
+    105,
+    126
+   ],
+   "tl": [
+    61,
+    121
+   ],
+   "br": [
+    148,
+    130
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 11:59",
+   "p": "stage/?/popLayer/?/?/?/item1/?/?",
+   "c": [
+    105,
+    126
+   ],
+   "tl": [
+    61,
+    121
+   ],
+   "br": [
+    148,
+    130
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "8小时",
+   "p": "stage/?/popLayer/?/?/?/item1/?/?",
+   "c": [
+    161,
+    126
+   ],
+   "tl": [
+    150,
+    121
+   ],
+   "br": [
+    172,
+    130
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "掷雪好礼活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item2/?",
+   "c": [
+    108,
+    152
+   ],
+   "tl": [
+    61,
+    147
+   ],
+   "br": [
+    156,
+    157
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "掷雪好礼活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item2/?/?",
+   "c": [
+    108,
+    152
+   ],
+   "tl": [
+    61,
+    147
+   ],
+   "br": [
+    156,
+    157
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 00:00",
+   "p": "stage/?/popLayer/?/?/?/item2/?",
+   "c": [
+    105,
+    168
+   ],
+   "tl": [
+    61,
+    164
+   ],
+   "br": [
+    148,
+    173
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 00:00",
+   "p": "stage/?/popLayer/?/?/?/item2/?/?",
+   "c": [
+    105,
+    168
+   ],
+   "tl": [
+    61,
+    164
+   ],
+   "br": [
+    148,
+    173
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "8小时",
+   "p": "stage/?/popLayer/?/?/?/item2/?/?",
+   "c": [
+    161,
+    168
+   ],
+   "tl": [
+    150,
+    164
+   ],
+   "br": [
+    172,
+    173
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "雪境觅珍活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item3/?",
+   "c": [
+    108,
+    195
+   ],
+   "tl": [
+    61,
+    190
+   ],
+   "br": [
+    156,
+    200
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "雪境觅珍活动结束提示",
+   "p": "stage/?/popLayer/?/?/?/item3/?/?",
+   "c": [
+    108,
+    195
+   ],
+   "tl": [
+    61,
+    190
+   ],
+   "br": [
+    156,
+    200
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月16日 23:59",
+   "p": "stage/?/popLayer/?/?/?/item3/?",
+   "c": [
+    105,
+    211
+   ],
+   "tl": [
+    61,
+    207
+   ],
+   "br": [
+    148,
+    215
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月16日 23:59",
+   "p": "stage/?/popLayer/?/?/?/item3/?/?",
+   "c": [
+    105,
+    211
+   ],
+   "tl": [
+    61,
+    207
+   ],
+   "br": [
+    148,
+    215
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "8小时",
+   "p": "stage/?/popLayer/?/?/?/item3/?/?",
+   "c": [
+    161,
+    211
+   ],
+   "tl": [
+    150,
+    207
+   ],
+   "br": [
+    172,
+    215
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "神匠好感度",
+   "p": "stage/?/popLayer/?/?/?/item4/?",
+   "c": [
+    85,
+    237
+   ],
+   "tl": [
+    61,
+    233
+   ],
+   "br": [
+    108,
+    242
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "神匠好感度",
+   "p": "stage/?/popLayer/?/?/?/item4/?/?",
+   "c": [
+    85,
+    237
+   ],
+   "tl": [
+    61,
+    233
+   ],
+   "br": [
+    108,
+    242
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 05:02",
+   "p": "stage/?/popLayer/?/?/?/item4/?",
+   "c": [
+    105,
+    254
+   ],
+   "tl": [
+    61,
+    249
+   ],
+   "br": [
+    148,
+    258
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 05:02",
+   "p": "stage/?/popLayer/?/?/?/item4/?/?",
+   "c": [
+    105,
+    254
+   ],
+   "tl": [
+    61,
+    249
+   ],
+   "br": [
+    148,
+    258
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "4天",
+   "p": "stage/?/popLayer/?/?/?/item4/?/?",
+   "c": [
+    157,
+    254
+   ],
+   "tl": [
+    150,
+    249
+   ],
+   "br": [
+    163,
+    258
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第二名",
+   "p": "stage/?/popLayer/?/?/?/item5/?",
+   "c": [
+    116,
+    280
+   ],
+   "tl": [
+    61,
+    275
+   ],
+   "br": [
+    171,
+    285
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第二名",
+   "p": "stage/?/popLayer/?/?/?/item5/?/?",
+   "c": [
+    116,
+    280
+   ],
+   "tl": [
+    61,
+    275
+   ],
+   "br": [
+    171,
+    285
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 13:59",
+   "p": "stage/?/popLayer/?/?/?/item5/?",
+   "c": [
+    105,
+    296
+   ],
+   "tl": [
+    61,
+    292
+   ],
+   "br": [
+    148,
+    300
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 13:59",
+   "p": "stage/?/popLayer/?/?/?/item5/?/?",
+   "c": [
+    105,
+    296
+   ],
+   "tl": [
+    61,
+    292
+   ],
+   "br": [
+    148,
+    300
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2天",
+   "p": "stage/?/popLayer/?/?/?/item5/?/?",
+   "c": [
+    157,
+    296
+   ],
+   "tl": [
+    150,
+    292
+   ],
+   "br": [
+    163,
+    300
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第二名",
+   "p": "stage/?/popLayer/?/?/?/item6/?",
+   "c": [
+    116,
+    323
+   ],
+   "tl": [
+    61,
+    318
+   ],
+   "br": [
+    171,
+    328
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第二名",
+   "p": "stage/?/popLayer/?/?/?/item6/?/?",
+   "c": [
+    116,
+    323
+   ],
+   "tl": [
+    61,
+    318
+   ],
+   "br": [
+    171,
+    328
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 13:57",
+   "p": "stage/?/popLayer/?/?/?/item6/?",
+   "c": [
+    105,
+    339
+   ],
+   "tl": [
+    61,
+    335
+   ],
+   "br": [
+    148,
+    343
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 13:57",
+   "p": "stage/?/popLayer/?/?/?/item6/?/?",
+   "c": [
+    105,
+    339
+   ],
+   "tl": [
+    61,
+    335
+   ],
+   "br": [
+    148,
+    343
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2天",
+   "p": "stage/?/popLayer/?/?/?/item6/?/?",
+   "c": [
+    157,
+    339
+   ],
+   "tl": [
+    150,
+    335
+   ],
+   "br": [
+    163,
+    343
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第一名",
+   "p": "stage/?/popLayer/?/?/?/item7/?",
+   "c": [
+    116,
+    365
+   ],
+   "tl": [
+    61,
+    361
+   ],
+   "br": [
+    171,
+    370
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第一名",
+   "p": "stage/?/popLayer/?/?/?/item7/?/?",
+   "c": [
+    116,
+    365
+   ],
+   "tl": [
+    61,
+    361
+   ],
+   "br": [
+    171,
+    370
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 07:33",
+   "p": "stage/?/popLayer/?/?/?/item7/?",
+   "c": [
+    105,
+    382
+   ],
+   "tl": [
+    61,
+    377
+   ],
+   "br": [
+    148,
+    386
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 07:33",
+   "p": "stage/?/popLayer/?/?/?/item7/?/?",
+   "c": [
+    105,
+    382
+   ],
+   "tl": [
+    61,
+    377
+   ],
+   "br": [
+    148,
+    386
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2天",
+   "p": "stage/?/popLayer/?/?/?/item7/?/?",
+   "c": [
+    157,
+    382
+   ],
+   "tl": [
+    150,
+    377
+   ],
+   "br": [
+    163,
+    386
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第一名",
+   "p": "stage/?/popLayer/?/?/?/item8/?",
+   "c": [
+    116,
+    408
+   ],
+   "tl": [
+    61,
+    403
+   ],
+   "br": [
+    171,
+    413
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "魂兽森林BOSS伤害第一名",
+   "p": "stage/?/popLayer/?/?/?/item8/?/?",
+   "c": [
+    116,
+    408
+   ],
+   "tl": [
+    61,
+    403
+   ],
+   "br": [
+    171,
+    413
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 05:33",
+   "p": "stage/?/popLayer/?/?/?/item8/?",
+   "c": [
+    105,
+    424
+   ],
+   "tl": [
+    61,
+    420
+   ],
+   "br": [
+    148,
+    428
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2026年12月17日 05:33",
+   "p": "stage/?/popLayer/?/?/?/item8/?/?",
+   "c": [
+    105,
+    424
+   ],
+   "tl": [
+    61,
+    420
+   ],
+   "br": [
+    148,
+    428
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2天",
+   "p": "stage/?/popLayer/?/?/?/item8/?/?",
+   "c": [
+    157,
+    424
+   ],
+   "tl": [
+    150,
+    420
+   ],
+   "br": [
+    163,
+    428
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "打BOSS的掉落邮件会保留3天，其他邮件保留5天",
+   "p": "stage/?/popLayer/?/?",
+   "c": [
+    125,
+    384
+   ],
+   "tl": [
+    32,
+    380
+   ],
+   "br": [
+    217,
+    388
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "打BOSS的掉落邮件会保留3天，其他邮件保留5天",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    125,
+    384
+   ],
+   "tl": [
+    32,
+    380
+   ],
+   "br": [
+    217,
+    388
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "全部领取",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    136,
+    409
+   ],
+   "tl": [
+    101,
+    395
+   ],
+   "br": [
+    171,
+    423
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "暂时没有邮件",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    138,
+    214
+   ],
+   "tl": [
+    110,
+    209
+   ],
+   "br": [
+    167,
+    218
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "暂时没有邮件",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    138,
+    214
+   ],
+   "tl": [
+    110,
+    209
+   ],
+   "br": [
+    167,
+    218
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "奖励领取",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    64,
+    36
+   ],
+   "tl": [
+    45,
+    32
+   ],
+   "br": [
+    82,
+    41
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "奖励领取",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    64,
+    36
+   ],
+   "tl": [
+    45,
+    32
+   ],
+   "br": [
+    82,
+    41
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2017年5月5日14时58分",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    90,
+    53
+   ],
+   "tl": [
+    45,
+    48
+   ],
+   "br": [
+    135,
+    57
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "2017年5月5日14时58分",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    90,
+    53
+   ],
+   "tl": [
+    45,
+    48
+   ],
+   "br": [
+    135,
+    57
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "72小时",
+   "p": "stage/?/popLayer/?/?/?",
+   "c": [
+    147,
+    53
+   ],
+   "tl": [
+    134,
+    48
+   ],
+   "br": [
+    160,
+    57
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "72小时",
+   "p": "stage/?/popLayer/?/?/?/?",
+   "c": [
+    147,
+    53
+   ],
+   "tl": [
+    134,
+    48
+   ],
+   "br": [
+    160,
+    57
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "您开启了2个宝箱，获得以下物品:",
+   "p": "stage/?/popLayer/?/itemBox/?",
+   "c": [
+    137,
+    166
+   ],
+   "tl": [
+    32,
+    160
+   ],
+   "br": [
+    243,
+    172
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "确 定",
+   "p": "stage/?/popLayer/?/itemBox/confirmBtn/?",
+   "c": [
+    137,
+    292
+   ],
+   "tl": [
+    101,
+    278
+   ],
+   "br": [
+    172,
+    306
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "剩余爆竹数量：",
+   "p": "stage/?/popLayer/?/itemBox/?/?",
+   "c": [
+    134,
+    313
+   ],
+   "tl": [
+    104,
+    309
+   ],
+   "br": [
+    164,
+    317
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "剩余爆竹数量：",
+   "p": "stage/?/popLayer/?/itemBox/?/?/?",
+   "c": [
+    134,
+    313
+   ],
+   "tl": [
+    104,
+    309
+   ],
+   "br": [
+    164,
+    317
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "97",
+   "p": "stage/?/popLayer/?/itemBox/?/?",
+   "c": [
+    166,
+    313
+   ],
+   "tl": [
+    161,
+    309
+   ],
+   "br": [
+    171,
+    317
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  },
+  {
+   "t": "97",
+   "p": "stage/?/popLayer/?/itemBox/?/?/?",
+   "c": [
+    166,
+    313
+   ],
+   "tl": [
+    161,
+    309
+   ],
+   "br": [
+    171,
+    317
+   ],
+   "me": false,
+   "name": "",
+   "uf": ""
+  }
+ ],
+ "actions": [
+  {
+   "t": "全部领取",
+   "path": "stage/?/popLayer/?/?/?",
+   "c": [
+    136,
+    409
+   ],
+   "tl": [
+    101,
+    395
+   ],
+   "br": [
+    171,
+    423
+   ],
+   "me": false,
+   "uf": "",
+   "name": "",
+   "hasClick": true,
+   "clickUp": {
+    "p": "",
+    "c": [
+     136,
+     409
+    ],
+    "me": false
+   },
+   "src": [
+    "function(e){t.prototype.onMouse.call(this,e)}"
+   ]
+  }
+ ]
+}
