@@ -1,0 +1,552 @@
+{
+ "before": {
+  "user": {
+   "gold": 25864,
+   "coin": 3038641812,
+   "level": 840,
+   "mapId": 15051
+  },
+  "res": null,
+  "pray": {
+   "freeTime": 2,
+   "usedTimes": 0,
+   "totalTimes": 162,
+   "lastTimes": 3,
+   "maxTimes": 3,
+   "beforeTimes": 162,
+   "getExp": 0,
+   "extraExp": 0,
+   "preGetExp": 0,
+   "exReward": null,
+   "itemCount": 0,
+   "panelOpen": false,
+   "endOpen": false
+  },
+  "soultrial": {
+   "startFloor": 0,
+   "maxFloor": 0,
+   "currRound": 0,
+   "limitRound": 0,
+   "recover": false,
+   "hpCount": 0,
+   "damageCount": 0,
+   "curMonsterNum": 0,
+   "evilExp": 0,
+   "maxPass": 28,
+   "curFloor": 1,
+   "leftMap": {
+    "id": 21313,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高输出</font>",
+    "mapType": 86
+   },
+   "rightMap": {
+    "id": 21314,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高生存</font>",
+    "mapType": 91
+   },
+   "nextMap": {
+    "id": 21315,
+    "name": "第八层"
+   },
+   "historyPass": {
+    "21302": 29,
+    "21303": 29,
+    "21304": 29,
+    "21306": 29,
+    "21308": 29,
+    "21310": 29,
+    "21312": 29,
+    "21314": 29
+   },
+   "enterPanelOpen": false,
+   "vo": {
+    "useTimes": 0,
+    "haveBuyTimes": 0,
+    "backTimes": 0,
+    "itemTimes": 0,
+    "useBuyTimes": 0
+   },
+   "cfg": {
+    "maxTimes": "2",
+    "cost": "5301|5302",
+    "cost2": "1_1|2_1|3_1|4_1|5_1|6_2|7_3|8_4|9_5|10_6|11_7|12_8|13_9|14_10|15_11|16_12|17_13|18_14|19_15|20_16|21_17|22_18|23_19|24_20|25_21|26_22|27_23|28_24|29_24",
+    "costDesc": "[{\"5005433\":\"100,50,25\"},{\"5005434\":\"25,50,100\"}]"
+   }
+  },
+  "kfboss": {
+   "tiredValue": 0,
+   "totalTiredTimes": 2,
+   "curSelectMapId": 0,
+   "preMapId": 0,
+   "mapIds": [],
+   "enterCDEnd": null,
+   "vos": [],
+   "enterPanelOpen": false,
+   "fightPanelOpen": false,
+   "bossFightPanelOpen": false
+  },
+  "divpvp": {
+   "checkInGame": false,
+   "curTotalState": 0,
+   "curCityInfo": null,
+   "usePoolTimes": 0,
+   "useOutofBattleTimes": 0,
+   "useTeleportTimes": 0,
+   "firstToDead": false,
+   "cityCount": 103,
+   "playerCount": 1066,
+   "hasSelfInfo": true,
+   "self": {
+    "cityId": 14407,
+    "status": 5,
+    "countryId": 4,
+    "attackCityId": 0,
+    "roadsLen": 2
+   },
+   "extra": {
+    "reliveTimes": 4,
+    "todayBuyTimes": 0,
+    "weekFreeUsed": 1,
+    "weekFreeUsedRole": 0,
+    "isAutoAttack": true,
+    "smallSeasonId": 43
+   },
+   "gamePanelOpen": false
+  }
+ },
+ "after_pray": {
+  "user": {
+   "gold": 25864,
+   "coin": 3038641812,
+   "level": 840,
+   "mapId": 15051
+  },
+  "res": null,
+  "pray": {
+   "freeTime": 2,
+   "usedTimes": 0,
+   "totalTimes": 162,
+   "lastTimes": 3,
+   "maxTimes": 3,
+   "beforeTimes": 162,
+   "getExp": 0,
+   "extraExp": 0,
+   "preGetExp": 6025973,
+   "exReward": null,
+   "itemCount": 0,
+   "panelOpen": true,
+   "endOpen": false
+  },
+  "soultrial": {
+   "startFloor": 0,
+   "maxFloor": 0,
+   "currRound": 0,
+   "limitRound": 0,
+   "recover": false,
+   "hpCount": 0,
+   "damageCount": 0,
+   "curMonsterNum": 0,
+   "evilExp": 0,
+   "maxPass": 28,
+   "curFloor": 7,
+   "leftMap": {
+    "id": 21313,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高输出</font>",
+    "mapType": 86
+   },
+   "rightMap": {
+    "id": 21314,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高生存</font>",
+    "mapType": 91
+   },
+   "nextMap": {
+    "id": 21315,
+    "name": "第八层"
+   },
+   "historyPass": {
+    "21302": 29,
+    "21303": 29,
+    "21304": 29,
+    "21306": 29,
+    "21308": 29,
+    "21310": 29,
+    "21312": 29,
+    "21314": 29
+   },
+   "enterPanelOpen": false,
+   "vo": {
+    "useTimes": 0,
+    "haveBuyTimes": 0,
+    "backTimes": 0,
+    "itemTimes": 0,
+    "useBuyTimes": 0
+   },
+   "cfg": {
+    "maxTimes": "2",
+    "cost": "5301|5302",
+    "cost2": "1_1|2_1|3_1|4_1|5_1|6_2|7_3|8_4|9_5|10_6|11_7|12_8|13_9|14_10|15_11|16_12|17_13|18_14|19_15|20_16|21_17|22_18|23_19|24_20|25_21|26_22|27_23|28_24|29_24",
+    "costDesc": "[{\"5005433\":\"100,50,25\"},{\"5005434\":\"25,50,100\"}]"
+   }
+  },
+  "kfboss": {
+   "tiredValue": 0,
+   "totalTiredTimes": 2,
+   "curSelectMapId": 0,
+   "preMapId": 0,
+   "mapIds": [],
+   "enterCDEnd": null,
+   "vos": [],
+   "enterPanelOpen": false,
+   "fightPanelOpen": false,
+   "bossFightPanelOpen": false
+  },
+  "divpvp": {
+   "checkInGame": false,
+   "curTotalState": 0,
+   "curCityInfo": null,
+   "usePoolTimes": 0,
+   "useOutofBattleTimes": 0,
+   "useTeleportTimes": 0,
+   "firstToDead": false,
+   "cityCount": 103,
+   "playerCount": 1066,
+   "hasSelfInfo": true,
+   "self": {
+    "cityId": 14407,
+    "status": 5,
+    "countryId": 4,
+    "attackCityId": 0,
+    "roadsLen": 2
+   },
+   "extra": {
+    "reliveTimes": 4,
+    "todayBuyTimes": 0,
+    "weekFreeUsed": 1,
+    "weekFreeUsedRole": 0,
+    "isAutoAttack": true,
+    "smallSeasonId": 43
+   },
+   "gamePanelOpen": false
+  }
+ },
+ "after_st": {
+  "user": {
+   "gold": 25864,
+   "coin": 3038641812,
+   "level": 840,
+   "mapId": 15051
+  },
+  "res": null,
+  "pray": {
+   "freeTime": 2,
+   "usedTimes": 0,
+   "totalTimes": 162,
+   "lastTimes": 3,
+   "maxTimes": 3,
+   "beforeTimes": 162,
+   "getExp": 0,
+   "extraExp": 0,
+   "preGetExp": 6025973,
+   "exReward": null,
+   "itemCount": 0,
+   "panelOpen": false,
+   "endOpen": false
+  },
+  "soultrial": {
+   "startFloor": 0,
+   "maxFloor": 0,
+   "currRound": 0,
+   "limitRound": 0,
+   "recover": false,
+   "hpCount": 0,
+   "damageCount": 0,
+   "curMonsterNum": 0,
+   "evilExp": 0,
+   "maxPass": 28,
+   "curFloor": 7,
+   "leftMap": {
+    "id": 21313,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高输出</font>",
+    "mapType": 86
+   },
+   "rightMap": {
+    "id": 21314,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高生存</font>",
+    "mapType": 91
+   },
+   "nextMap": {
+    "id": 21315,
+    "name": "第八层"
+   },
+   "historyPass": {
+    "21302": 29,
+    "21303": 29,
+    "21304": 29,
+    "21306": 29,
+    "21308": 29,
+    "21310": 29,
+    "21312": 29,
+    "21314": 29
+   },
+   "enterPanelOpen": true,
+   "vo": {
+    "useTimes": 0,
+    "haveBuyTimes": 0,
+    "backTimes": 0,
+    "itemTimes": 0,
+    "useBuyTimes": 0
+   },
+   "cfg": {
+    "maxTimes": "2",
+    "cost": "5301|5302",
+    "cost2": "1_1|2_1|3_1|4_1|5_1|6_2|7_3|8_4|9_5|10_6|11_7|12_8|13_9|14_10|15_11|16_12|17_13|18_14|19_15|20_16|21_17|22_18|23_19|24_20|25_21|26_22|27_23|28_24|29_24",
+    "costDesc": "[{\"5005433\":\"100,50,25\"},{\"5005434\":\"25,50,100\"}]"
+   }
+  },
+  "kfboss": {
+   "tiredValue": 0,
+   "totalTiredTimes": 2,
+   "curSelectMapId": 0,
+   "preMapId": 0,
+   "mapIds": [],
+   "enterCDEnd": null,
+   "vos": [],
+   "enterPanelOpen": false,
+   "fightPanelOpen": false,
+   "bossFightPanelOpen": false
+  },
+  "divpvp": {
+   "checkInGame": false,
+   "curTotalState": 0,
+   "curCityInfo": null,
+   "usePoolTimes": 0,
+   "useOutofBattleTimes": 0,
+   "useTeleportTimes": 0,
+   "firstToDead": false,
+   "cityCount": 103,
+   "playerCount": 1066,
+   "hasSelfInfo": true,
+   "self": {
+    "cityId": 14407,
+    "status": 5,
+    "countryId": 4,
+    "attackCityId": 0,
+    "roadsLen": 2
+   },
+   "extra": {
+    "reliveTimes": 4,
+    "todayBuyTimes": 0,
+    "weekFreeUsed": 1,
+    "weekFreeUsedRole": 0,
+    "isAutoAttack": true,
+    "smallSeasonId": 43
+   },
+   "gamePanelOpen": false
+  }
+ },
+ "after_kf": {
+  "user": {
+   "gold": 25864,
+   "coin": 3038641812,
+   "level": 840,
+   "mapId": 15051
+  },
+  "res": null,
+  "pray": {
+   "freeTime": 2,
+   "usedTimes": 0,
+   "totalTimes": 162,
+   "lastTimes": 3,
+   "maxTimes": 3,
+   "beforeTimes": 162,
+   "getExp": 0,
+   "extraExp": 0,
+   "preGetExp": 6025973,
+   "exReward": null,
+   "itemCount": 0,
+   "panelOpen": false,
+   "endOpen": false
+  },
+  "soultrial": {
+   "startFloor": 0,
+   "maxFloor": 0,
+   "currRound": 0,
+   "limitRound": 0,
+   "recover": false,
+   "hpCount": 0,
+   "damageCount": 0,
+   "curMonsterNum": 0,
+   "evilExp": 0,
+   "maxPass": 28,
+   "curFloor": 7,
+   "leftMap": {
+    "id": 21313,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高输出</font>",
+    "mapType": 86
+   },
+   "rightMap": {
+    "id": 21314,
+    "name": "第七层",
+    "areaName": "<font color='#e4af0e'>高生存</font>",
+    "mapType": 91
+   },
+   "nextMap": {
+    "id": 21315,
+    "name": "第八层"
+   },
+   "historyPass": {
+    "21302": 29,
+    "21303": 29,
+    "21304": 29,
+    "21306": 29,
+    "21308": 29,
+    "21310": 29,
+    "21312": 29,
+    "21314": 29
+   },
+   "enterPanelOpen": false,
+   "vo": {
+    "useTimes": 0,
+    "haveBuyTimes": 0,
+    "backTimes": 0,
+    "itemTimes": 0,
+    "useBuyTimes": 0
+   },
+   "cfg": {
+    "maxTimes": "2",
+    "cost": "5301|5302",
+    "cost2": "1_1|2_1|3_1|4_1|5_1|6_2|7_3|8_4|9_5|10_6|11_7|12_8|13_9|14_10|15_11|16_12|17_13|18_14|19_15|20_16|21_17|22_18|23_19|24_20|25_21|26_22|27_23|28_24|29_24",
+    "costDesc": "[{\"5005433\":\"100,50,25\"},{\"5005434\":\"25,50,100\"}]"
+   }
+  },
+  "kfboss": {
+   "tiredValue": 0,
+   "totalTiredTimes": 2,
+   "curSelectMapId": 96110,
+   "preMapId": 0,
+   "mapIds": [],
+   "enterCDEnd": null,
+   "vos": [
+    {
+     "mapId": 96101,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 264393706,
+     "ownerPlayerId": null,
+     "reliveTime": 1797525011396,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96102,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 750484020,
+     "ownerPlayerId": null,
+     "reliveTime": 1797525779168,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96103,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 2282118678,
+     "ownerPlayerId": null,
+     "reliveTime": 1797524857658,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96104,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 3926535288,
+     "ownerPlayerId": null,
+     "reliveTime": 1797525719658,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96106,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 12745548281,
+     "ownerPlayerId": null,
+     "reliveTime": 1797536838266,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96107,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 16043349150,
+     "ownerPlayerId": null,
+     "reliveTime": 1797540375834,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96108,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 18826971793,
+     "ownerPlayerId": null,
+     "reliveTime": 1797525693513,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96109,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 30383810072,
+     "ownerPlayerId": null,
+     "reliveTime": 1797540352888,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96110,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 30383810072,
+     "ownerPlayerId": null,
+     "reliveTime": 1797540333139,
+     "battlingNum": 0
+    }
+   ],
+   "enterPanelOpen": true,
+   "fightPanelOpen": false,
+   "bossFightPanelOpen": false
+  },
+  "divpvp": {
+   "checkInGame": false,
+   "curTotalState": 0,
+   "curCityInfo": null,
+   "usePoolTimes": 0,
+   "useOutofBattleTimes": 0,
+   "useTeleportTimes": 0,
+   "firstToDead": false,
+   "cityCount": 103,
+   "playerCount": 1066,
+   "hasSelfInfo": true,
+   "self": {
+    "cityId": 14407,
+    "status": 5,
+    "countryId": 4,
+    "attackCityId": 0,
+    "roadsLen": 2
+   },
+   "extra": {
+    "reliveTimes": 4,
+    "todayBuyTimes": 0,
+    "weekFreeUsed": 1,
+    "weekFreeUsedRole": 0,
+    "isAutoAttack": true,
+    "smallSeasonId": 43
+   },
+   "gamePanelOpen": false
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "model": {
+  "freeTime": 1,
+  "usedTimes": 0,
+  "totalTimes": 163,
+  "lastTimes": 3,
+  "maxTimes": 3,
+  "beforeTimes": 163,
+  "getExp": 0,
+  "extraExp": 0,
+  "preGetExp": 0,
+  "exReward": [],
+  "itemCount": 0
+ },
+ "panelOpen": false,
+ "endOpen": false,
+ "panel": null,
+ "end": null
+}

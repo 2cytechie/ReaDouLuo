@@ -1,0 +1,372 @@
+{
+ "target": 96101,
+ "end_seen": true,
+ "relive_seen": false,
+ "final": {
+  "tired": 1,
+  "total": 2,
+  "curSelect": 96101,
+  "preMapId": -1,
+  "pathToMapId": 96101,
+  "vos": [
+   {
+    "mapId": 96101,
+    "isDead": false,
+    "curHp": 264393706,
+    "maxHp": 264393706,
+    "ownerPlayerId": null,
+    "reliveTime": 0
+   },
+   {
+    "mapId": 96102,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 750484020,
+    "ownerPlayerId": null,
+    "reliveTime": 1797527666494
+   },
+   {
+    "mapId": 96103,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 2282118678,
+    "ownerPlayerId": null,
+    "reliveTime": 1797529728145
+   },
+   {
+    "mapId": 96104,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 3926535288,
+    "ownerPlayerId": null,
+    "reliveTime": 1797531816183
+   },
+   {
+    "mapId": 96106,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 12745548281,
+    "ownerPlayerId": null,
+    "reliveTime": 1797536838266
+   },
+   {
+    "mapId": 96107,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 16043349150,
+    "ownerPlayerId": null,
+    "reliveTime": 1797540375834
+   },
+   {
+    "mapId": 96108,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 18826971793,
+    "ownerPlayerId": null,
+    "reliveTime": 1797531757615
+   },
+   {
+    "mapId": 96109,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 30383810072,
+    "ownerPlayerId": null,
+    "reliveTime": 1797540352888
+   },
+   {
+    "mapId": 96110,
+    "isDead": true,
+    "curHp": 0,
+    "maxHp": 30383810072,
+    "ownerPlayerId": null,
+    "reliveTime": 1797540333139
+   }
+  ],
+  "map": {
+   "id": 96001,
+   "name": "跨服BOSS"
+  },
+  "bossId": "0",
+  "me": {
+   "hp": 387252512,
+   "maxHp": 387252512,
+   "dead": false
+  },
+  "panels": {
+   "enter": false,
+   "end": false,
+   "pk": false
+  },
+  "rewards": [
+   {
+    "k": "0",
+    "num": 5,
+    "modelId": 1061307,
+    "name": null
+   },
+   {
+    "k": "1",
+    "num": 1,
+    "modelId": 110302,
+    "name": null
+   },
+   {
+    "k": "2",
+    "num": 1,
+    "modelId": 110202,
+    "name": null
+   },
+   {
+    "k": "3",
+    "num": 1,
+    "modelId": 110402,
+    "name": null
+   },
+   {
+    "k": "4",
+    "num": 10,
+    "modelId": 120000,
+    "name": null
+   },
+   {
+    "k": "5",
+    "num": 1,
+    "modelId": 120032,
+    "name": null
+   },
+   {
+    "k": "6",
+    "num": 24,
+    "modelId": 509,
+    "name": null
+   },
+   {
+    "k": "7",
+    "num": 20,
+    "modelId": 1022999,
+    "name": null
+   },
+   {
+    "k": "8",
+    "num": 2,
+    "modelId": 1023001,
+    "name": null
+   },
+   {
+    "k": "9",
+    "num": 1,
+    "modelId": 1023002,
+    "name": null
+   },
+   {
+    "k": "10",
+    "num": 1,
+    "modelId": 1023023,
+    "name": null
+   },
+   {
+    "k": "11",
+    "num": 3,
+    "modelId": 810001,
+    "name": null
+   },
+   {
+    "k": "12",
+    "num": 1,
+    "modelId": 803003,
+    "name": null
+   }
+  ]
+ },
+ "core_after": {
+  "resources": {
+   "diamond": 0,
+   "gold": 25864,
+   "coin": 3038641812,
+   "level": 840
+  },
+  "fightPower": 92669594
+ },
+ "hp_samples": [
+  {
+   "t": 2.0,
+   "hp": 25998714,
+   "tired": 0,
+   "me": 387249420
+  },
+  {
+   "t": 4.0,
+   "hp": 25117402,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 6.1,
+   "hp": 24236090,
+   "tired": 0,
+   "me": 387237052
+  },
+  {
+   "t": 8.1,
+   "hp": 23354778,
+   "tired": 0,
+   "me": 387246328
+  },
+  {
+   "t": 10.1,
+   "hp": 22473466,
+   "tired": 0,
+   "me": 387240144
+  },
+  {
+   "t": 12.1,
+   "hp": 21592154,
+   "tired": 0,
+   "me": 387249420
+  },
+  {
+   "t": 14.2,
+   "hp": 20710842,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 16.2,
+   "hp": 19829530,
+   "tired": 0,
+   "me": 387237052
+  },
+  {
+   "t": 18.2,
+   "hp": 18948218,
+   "tired": 0,
+   "me": 387246328
+  },
+  {
+   "t": 20.2,
+   "hp": 18507562,
+   "tired": 0,
+   "me": 387240144
+  },
+  {
+   "t": 22.3,
+   "hp": 17185594,
+   "tired": 0,
+   "me": 387249420
+  },
+  {
+   "t": 24.3,
+   "hp": 16304282,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 26.3,
+   "hp": 15422970,
+   "tired": 0,
+   "me": 387237052
+  },
+  {
+   "t": 28.4,
+   "hp": 14541658,
+   "tired": 0,
+   "me": 387246328
+  },
+  {
+   "t": 30.4,
+   "hp": 13660346,
+   "tired": 0,
+   "me": 387240144
+  },
+  {
+   "t": 32.4,
+   "hp": 12779034,
+   "tired": 0,
+   "me": 387249420
+  },
+  {
+   "t": 34.5,
+   "hp": 11897722,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 36.5,
+   "hp": 11016410,
+   "tired": 0,
+   "me": 387237052
+  },
+  {
+   "t": 38.5,
+   "hp": 10135098,
+   "tired": 0,
+   "me": 387246328
+  },
+  {
+   "t": 40.5,
+   "hp": 9253786,
+   "tired": 0,
+   "me": 387240144
+  },
+  {
+   "t": 42.6,
+   "hp": 8372474,
+   "tired": 0,
+   "me": 387249420
+  },
+  {
+   "t": 44.6,
+   "hp": 7491162,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 46.7,
+   "hp": 6609850,
+   "tired": 0,
+   "me": 387237052
+  },
+  {
+   "t": 48.7,
+   "hp": 5728538,
+   "tired": 0,
+   "me": 387246328
+  },
+  {
+   "t": 50.7,
+   "hp": 4847226,
+   "tired": 0,
+   "me": 387240144
+  },
+  {
+   "t": 52.8,
+   "hp": 3965914,
+   "tired": 0,
+   "me": 387249420
+  },
+  {
+   "t": 54.8,
+   "hp": 3084602,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 56.8,
+   "hp": 2203290,
+   "tired": 0,
+   "me": 387237052
+  },
+  {
+   "t": 58.9,
+   "hp": 1321978,
+   "tired": 0,
+   "me": 387243236
+  },
+  {
+   "t": 61.2,
+   "hp": 440666,
+   "tired": 1,
+   "me": 387237052
+  }
+ ]
+}

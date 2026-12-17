@@ -1,0 +1,603 @@
+{
+ "soulpray_dry": {
+  "step": "soulpray",
+  "ok": true,
+  "status": "dry_run",
+  "reason": "dry_run 只读：免费次数 1>0，未打开面板/未祈愿/未消耗任何资源",
+  "dry_run": true,
+  "gate": {
+   "freeTime": 1,
+   "itemCount": 0,
+   "usedTimes": 0,
+   "totalTimes": 163,
+   "paid_pray_blocked": true,
+   "coin_consumption_blocked": true,
+   "free": true,
+   "status": "ok",
+   "reason": "免费祈愿次数 1>0，仅调用 1 次免费祈愿（免费次数-1），付费/金币祈愿与祈愿令道具不碰"
+  },
+  "before": {
+   "model": {
+    "freeTime": 1,
+    "usedTimes": 0,
+    "totalTimes": 163,
+    "lastTimes": 3,
+    "maxTimes": 3,
+    "beforeTimes": 163,
+    "getExp": 0,
+    "extraExp": 0,
+    "preGetExp": 0,
+    "exReward": [],
+    "itemCount": 0
+   },
+   "resources": {
+    "diamond": 0,
+    "gold": 25864,
+    "coin": 3038641812,
+    "level": 840
+   },
+   "fightPower": 92669594
+  }
+ },
+ "soultrial_dry": {
+  "step": "soultrial",
+  "ok": true,
+  "status": "skipped_no_free",
+  "reason": "今日免费次数已耗尽（useTimes=2/2）；购买次数/付费找回属付费边界，不进入、不购买、不复活",
+  "dry_run": true,
+  "rules": {
+   "5005409": "试炼中只有[067800]魂环、魂核[-]的属性及技能生效",
+   "5005410": "1.试炼分为天使试炼、修罗试炼两类，怪物[067800]属性倾向不同[-]，但[067800]奖励相同[-]<br/>2.试炼中，[067800]只有魂环、魂核的属性及技能生效[-]，角色的其他属性、技能不生效<br/>3.每层试炼内都有[067800]28关[-]，挑战的关数越多，获得的[067800]神魂越多[-]，使用[067800]神魂药水[-]后可大幅增加结算时获得的神魂数量<br/>4.28关通过后将进入[067800]额外奖励关[-]，击杀怪物可获得海量神魂<br/>5.战斗中已死亡的角色[067800]不会复活[-]"
+  },
+  "config": {
+   "maxTimes": 2,
+   "cost": "5301|5302",
+   "rounds": "1_1|2_1|3_1|4_1|5_1|6_2|7_3|8_4|9_5|10_6|11_7|12_8|13_9|14_10|15_11|16_12|17_13|18_14|19_15|20_16|21_17|22_18|23_19|24_20|25_21|26_22|27_23|28_24|29_24"
+  },
+  "before": {
+   "vo": {
+    "useTimes": 2,
+    "haveBuyTimes": 0,
+    "backTimes": 0,
+    "itemTimes": 0
+   },
+   "state": {
+    "startFloor": 0,
+    "maxFloor": 0,
+    "currRound": 0,
+    "limitRound": 0,
+    "recover": false,
+    "damageCount": 0,
+    "evilExp": 0,
+    "curMonsterNum": 0,
+    "hpCount": 0
+   },
+   "historyPass": {
+    "21302": 29,
+    "21303": 29,
+    "21304": 29,
+    "21306": 29,
+    "21308": 29,
+    "21310": 29,
+    "21312": 29,
+    "21313": 29,
+    "21314": 29
+   },
+   "resources": {
+    "diamond": 0,
+    "gold": 25864,
+    "coin": 3038641812,
+    "level": 840
+   },
+   "fightPower": 92669594
+  },
+  "gate": {
+   "maxTimes": 2,
+   "useTimes": 2,
+   "haveBuyTimes": 0,
+   "backTimes": 0,
+   "itemTimes": 0,
+   "remaining": 0,
+   "multiTimes": 1,
+   "enterTime": 0,
+   "buy_blocked": true,
+   "revive_blocked": true,
+   "free": false,
+   "status": "no_free",
+   "reason": "今日免费次数已耗尽（useTimes=2/2）；购买次数/付费找回属付费边界，不进入、不购买、不复活"
+  }
+ },
+ "kfboss_dry": {
+  "step": "kfboss",
+  "ok": true,
+  "status": "skipped_no_alive_boss",
+  "reason": "神界Boss当前无存活目标（全部 isDead/curHp<=0），不进入、不等待、不购买",
+  "dry_run": true,
+  "gate": {
+   "tired": 1,
+   "total": 2,
+   "remaining": 1,
+   "alive": 0,
+   "buy_blocked": true,
+   "diamond_revive_blocked": true,
+   "free": false,
+   "status": "no_alive_boss",
+   "reason": "神界Boss当前无存活目标（全部 isDead/curHp<=0），不进入、不等待、不购买"
+  },
+  "before": {
+   "tired": 1,
+   "total": 2,
+   "curSelect": 96110,
+   "alive": [],
+   "vos": [
+    {
+     "mapId": 96101,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 264393706,
+     "ownerPlayerId": null,
+     "reliveTime": 1797527592014,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96102,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 750484020,
+     "ownerPlayerId": null,
+     "reliveTime": 1797527666494,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96103,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 2282118678,
+     "ownerPlayerId": null,
+     "reliveTime": 1797529728145,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96104,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 3926535288,
+     "ownerPlayerId": null,
+     "reliveTime": 1797531816183,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96106,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 12745548281,
+     "ownerPlayerId": null,
+     "reliveTime": 1797536838266,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96107,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 16043349150,
+     "ownerPlayerId": null,
+     "reliveTime": 1797540375834,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96108,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 18826971793,
+     "ownerPlayerId": null,
+     "reliveTime": 1797531757615,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96109,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 30383810072,
+     "ownerPlayerId": null,
+     "reliveTime": 1797540352888,
+     "battlingNum": 0
+    },
+    {
+     "mapId": 96110,
+     "isDead": true,
+     "curHp": 0,
+     "maxHp": 30383810072,
+     "ownerPlayerId": null,
+     "reliveTime": 1797540333139,
+     "battlingNum": 0
+    }
+   ],
+   "resources": {
+    "diamond": 0,
+    "gold": 25864,
+    "coin": 3038641812,
+    "level": 840
+   },
+   "fightPower": 92669594
+  },
+  "panel": {
+   "texts": [
+    "01:43:06",
+    "常规掉落",
+    "三级神祇前期1阶后新增掉落",
+    "争夺：",
+    "0人",
+    "03:49:17",
+    "年份：200万年",
+    "关注：",
+    "03:48:58",
+    "年份：300万年",
+    "1/2",
+    "(每天5:00重置）",
+    "疲劳值：",
+    "每天",
+    "11:00-14:00、20:00-23:00",
+    "BOSS奖励翻倍",
+    "进 入"
+   ],
+   "buttons": [
+    {
+     "txt": "",
+     "nm": "item0",
+     "sk": "",
+     "c": [
+      64,
+      336
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item1",
+     "sk": "",
+     "c": [
+      104,
+      336
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item2",
+     "sk": "",
+     "c": [
+      144,
+      336
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item3",
+     "sk": "",
+     "c": [
+      184,
+      336
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item4",
+     "sk": "",
+     "c": [
+      224,
+      336
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item5",
+     "sk": "",
+     "c": [
+      264,
+      336
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item0",
+     "sk": "",
+     "c": [
+      64,
+      272
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item1",
+     "sk": "",
+     "c": [
+      104,
+      272
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item2",
+     "sk": "",
+     "c": [
+      144,
+      272
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item3",
+     "sk": "",
+     "c": [
+      184,
+      272
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item4",
+     "sk": "",
+     "c": [
+      224,
+      272
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item5",
+     "sk": "",
+     "c": [
+      264,
+      272
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item1",
+     "sk": "",
+     "c": [
+      137,
+      146
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "",
+     "sk": "x5_comp/checkbox_1.png",
+     "c": [
+      241,
+      135
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "item2",
+     "sk": "",
+     "c": [
+      137,
+      203
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "",
+     "sk": "x5_comp/checkbox_1.png",
+     "c": [
+      241,
+      192
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "",
+     "sk": "x5_comp/gamebutton_blue.png",
+     "c": [
+      137,
+      409
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "",
+     "sk": "x5_comp/bg_19.png",
+     "c": [
+      58,
+      87
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "",
+     "sk": "x5_comp/btn_close1.png",
+     "c": [
+      253,
+      36
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "kfBoss1",
+     "sk": "art/res/pageBtn/kfBoss1.png",
+     "c": [
+      86,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "MINE_BOSS",
+     "sk": "art/res/pageBtn/MINE_BOSS.png",
+     "c": [
+      131,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "DIVINE_CENTER_14",
+     "sk": "art/res/pageBtn/DIVINE_CENTER_14.png",
+     "c": [
+      177,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "CROSS_TIME_TOWER",
+     "sk": "art/res/pageBtn/CROSS_TIME_TOWER.png",
+     "c": [
+      222,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "GOD_STAR",
+     "sk": "art/res/pageBtn/GOD_STAR.png",
+     "c": [
+      268,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "GOD_CIRCLE_BOSS",
+     "sk": "art/res/pageBtn/GOD_CIRCLE_BOSS.png",
+     "c": [
+      313,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "KING_FIGHT",
+     "sk": "art/res/pageBtn/KING_FIGHT.png",
+     "c": [
+      359,
+      464
+     ]
+    },
+    {
+     "txt": "",
+     "nm": "",
+     "sk": "x5_comp/btn_page_back1.png",
+     "c": [
+      36,
+      460
+     ]
+    }
+   ],
+   "state": {
+    "tired": 1,
+    "total": 2,
+    "curSelect": 96110,
+    "enterPanel": {
+     "tiredLabel": "1/2",
+     "selectedIndex": 8,
+     "mapList": [
+      96101,
+      96102,
+      96103,
+      96104,
+      96106,
+      96107,
+      96108,
+      96109,
+      96110
+     ],
+     "enterXY": [
+      137,
+      409
+     ]
+    },
+    "map": {
+     "id": 15051,
+     "name": "VIP6修炼场51",
+     "isKFBoss": false,
+     "isKFBossFight": false
+    }
+   }
+  }
+ },
+ "divpvp": {
+  "step": "divpvp",
+  "ok": true,
+  "status": "read_only",
+  "reason": "神界PVP只读：checkInGame=False，self.cityId=14407 status=5，reliveTimes=4 todayBuyTimes=0，城市 103 / 玩家 1066；未参战、未移动、未买复活（付费复活默认拒绝）",
+  "read_only": true,
+  "dry_run": true,
+  "state": {
+   "checkInGame": false,
+   "curTotalState": 0,
+   "curCityInfo": null,
+   "usePoolTimes": 0,
+   "useOutofBattleTimes": 0,
+   "useTeleportTimes": 0,
+   "firstToDead": false,
+   "cityCount": 103,
+   "playerCount": 1066,
+   "hasSelfInfo": true,
+   "self": {
+    "cityId": 14407,
+    "status": 5,
+    "countryId": 4,
+    "attackCityId": 0,
+    "roadsLen": 2
+   },
+   "extra": {
+    "reliveTimes": 4,
+    "todayBuyTimes": 0,
+    "weekFreeUsed": 1,
+    "weekFreeUsedRole": 0,
+    "isAutoAttack": true,
+    "smallSeasonId": 43
+   },
+   "gamePanelOpen": false
+  },
+  "summary": {
+   "ok": true,
+   "status": "read_only",
+   "read_only": true,
+   "fought": false,
+   "bought_relive": false,
+   "revive_blocked": true,
+   "check_in_game": false,
+   "cur_total_state": 0,
+   "cur_city_info": null,
+   "city_count": 103,
+   "player_count": 1066,
+   "use_pool_times": 0,
+   "use_out_of_battle_times": 0,
+   "use_teleport_times": 0,
+   "first_to_dead": false,
+   "self": {
+    "cityId": 14407,
+    "status": 5,
+    "countryId": 4,
+    "attackCityId": 0,
+    "roadsLen": 2
+   },
+   "extra": {
+    "reliveTimes": 4,
+    "todayBuyTimes": 0,
+    "weekFreeUsed": 1,
+    "weekFreeUsedRole": 0,
+    "isAutoAttack": true,
+    "smallSeasonId": 43
+   },
+   "game_panel_open": false,
+   "reason": "神界PVP只读：checkInGame=False，self.cityId=14407 status=5，reliveTimes=4 todayBuyTimes=0，城市 103 / 玩家 1066；未参战、未移动、未买复活（付费复活默认拒绝）"
+  },
+  "read_only_assert": {
+   "fought": false,
+   "moved": false,
+   "bought_relive": false,
+   "revive_blocked": true,
+   "no_click": true
+  },
+  "resource_delta": {
+   "diamond": 0,
+   "gold": 0,
+   "coin": 0,
+   "level": 0
+  }
+ }
+}

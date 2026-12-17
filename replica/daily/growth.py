@@ -244,6 +244,318 @@ def pick_alive_world_boss(boss_vos):
     return alive[0] if alive else None
 
 
+def evaluate_soulpray_gate(free_time, item_count=0, used_times=0, total_times=0):
+    """神魂祈愿免费门禁：仅 freeTime>0 才调用 1 次免费祈愿；祈愿令/金币/付费祈愿一律不碰。"""
+    try:
+        free = int(free_time)
+    except Exception:
+        return {"free": False, "status": "state_error", "freeTime": None,
+                "reason": "祈愿免费次数不可读"}
+    base = {"freeTime": free, "itemCount": int(item_count or 0),
+            "usedTimes": int(used_times or 0), "totalTimes": int(total_times or 0),
+            "paid_pray_blocked": True, "coin_consumption_blocked": True}
+    if free <= 0:
+        return dict(base, free=False, status="no_free",
+                    reason=(f"免费祈愿次数为 0（freeTime={free}）；后续为祈愿令/金币消耗，"
+                            "按安全边界不调用祈愿、不消耗金币/道具/钻石"))
+    return dict(base, free=True, status="ok",
+                reason=(f"免费祈愿次数 {free}>0，仅调用 1 次免费祈愿（免费次数-1），"
+                        "付费/金币祈愿与祈愿令道具不碰"))
+
+
+def summarize_soulpray_result(before, after, dialog_texts=None, end_texts=None, resource_delta=None):
+    """校验一次免费祈愿的前后状态、奖励与资源无消耗；不触发任何操作。"""
+    b = dict(before or {})
+    a = dict(after or {})
+    problems, safety = [], []
+    try:
+        bf = int(b.get("freeTime"))
+        af = int(a.get("freeTime"))
+        if af != bf - 1:
+            problems.append(f"免费次数未按预期 -1: {bf}->{af}")
+    except Exception:
+        bf = af = None
+        problems.append("免费次数不可读")
+    try:
+        bt = int(b.get("totalTimes") or 0)
+        at = int(a.get("totalTimes") or 0)
+        if at != bt + 1:
+            problems.append(f"总祈愿次数未 +1: {bt}->{at}")
+    except Exception:
+        bt = at = None
+        problems.append("总祈愿次数不可读")
+    get_exp = a.get("getExp")
+    got_exp = isinstance(get_exp, (int, float)) and get_exp > 0
+    if not got_exp:
+        problems.append(f"本次祈愿奖励 getExp 非正: {get_exp}")
+    if b.get("itemCount") is not None and a.get("itemCount") is not None and a.get("itemCount") != b.get("itemCount"):
+        problems.append(f"祈愿令数量变化: {b.get('itemCount')}->{a.get('itemCount')}")
+    for k in ("diamond", "gold", "coin"):
+        if resource_delta is not None and int(resource_delta.get(k) or 0) != 0:
+            safety.append(f"免费祈愿期间资源 {k} 变化 {resource_delta.get(k)}")
+    dt = "".join(str(x or "") for x in (dialog_texts or []))
+    et = "".join(str(x or "") for x in (end_texts or []))
+    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    return {
+        "ok": status == "executed",
+        "status": status,
+        "got_exp": got_exp,
+        "getExp": get_exp,
+        "free_before": bf, "free_after": af,
+        "total_before": bt, "total_after": at,
+        "ex_reward": a.get("exReward"),
+        "dialog_has_reward": ("获得" in dt and "祈愿" in dt),
+        "end_has_reward": any(k in et for k in ("祈愿", "神魂", "收益", "获得")),
+        "problems": problems + safety,
+        "reason": ("; ".join(problems + safety) if (problems or safety)
+                   else f"免费祈愿 1 次完成：freeTime {bf}->{af}，totalTimes {bt}->{at}，"
+                        f"获得神魂奖励 getExp={get_exp}，资源/祈愿令无消耗，未碰付费祈愿"),
+    }
+
+
+def evaluate_soultrial_gate(vo, max_times, multi_times=1):
+    """神魂试炼免费次数门禁：remaining=maxTimes+haveBuy+back+item-use；仅 free>0 才进 1 层。"""
+    try:
+        use = int((vo or {}).get("useTimes") or 0)
+        have_buy = int((vo or {}).get("haveBuyTimes") or 0)
+        back = int((vo or {}).get("backTimes") or 0)
+        item = int((vo or {}).get("itemTimes") or 0)
+        mx = int(max_times)
+        multi = max(1, int(multi_times or 1))
+    except Exception:
+        return {"free": False, "status": "state_error", "remaining": None,
+                "reason": "神魂试炼次数/配置不可读"}
+    remaining = max(0, mx + have_buy + back + item - use)
+    enter_time = min(multi, remaining) if remaining > 0 else 0
+    base = {"maxTimes": mx, "useTimes": use, "haveBuyTimes": have_buy,
+            "backTimes": back, "itemTimes": item, "remaining": remaining,
+            "multiTimes": multi, "enterTime": enter_time,
+            "buy_blocked": True, "revive_blocked": True}
+    if remaining <= 0:
+        return dict(base, free=False, status="no_free",
+                    reason=(f"今日免费次数已耗尽（useTimes={use}/{mx}）；"
+                            "购买次数/付费找回属付费边界，不进入、不购买、不复活"))
+    return dict(base, free=True, status="ok",
+                reason=(f"今日剩余免费次数 {remaining}（useTimes={use}, maxTimes={mx}）；"
+                        f"进入 1 层（本次消耗 {enter_time} 次免费次数，2倍挑战为 VIP 免费特权），"
+                        "不购买次数、不复活"))
+
+
+def summarize_soultrial_result(before_vo, after_vo, end_info=None, texts=None,
+                               resource_delta=None, gate=None):
+    """校验一次神魂试炼的结算/层数/奖励/次数；不触发任何操作。"""
+    b = dict(before_vo or {})
+    a = dict(after_vo or {})
+    ei = dict(end_info or {})
+    problems, safety = [], []
+    try:
+        bu = int(b.get("useTimes") or 0)
+        au = int(a.get("useTimes") or 0)
+        delta = au - bu
+    except Exception:
+        bu = au = delta = 0
+        problems.append("useTimes 不可读")
+    if gate:
+        remaining_before = int(gate.get("remaining") or 0)
+        if delta <= 0:
+            problems.append(f"免费次数未消耗: useTimes {bu}->{au}")
+        elif delta > remaining_before:
+            problems.append(f"消耗次数 {delta} 超过免费剩余 {remaining_before}")
+    try:
+        if int(a.get("haveBuyTimes") or 0) != int(b.get("haveBuyTimes") or 0):
+            safety.append(f"购买次数变化（禁止购买）: {b.get('haveBuyTimes')}->{a.get('haveBuyTimes')}")
+    except Exception:
+        safety.append("haveBuyTimes 不可读")
+    for k in ("diamond", "gold", "coin"):
+        if resource_delta is not None and int(resource_delta.get(k) or 0) < 0:
+            safety.append(f"神魂试炼期间资源 {k} 减少 {resource_delta.get(k)}（疑似付费/购买）")
+    try:
+        exp_total = int(ei.get("expToPool") or 0)
+    except Exception:
+        exp_total = 0
+    try:
+        extra = int(ei.get("extraExp") or 0)
+    except Exception:
+        extra = 0
+    try:
+        coin_v = int(ei.get("coin") or 0)
+    except Exception:
+        coin_v = 0
+    model_ids = ei.get("modelIDs")
+    item_cnt = len(model_ids) if isinstance(model_ids, (list, dict)) else 0
+    if not ei:
+        problems.append("未收到副本结算（copyEndInfo 为空）")
+    elif not (exp_total > 0 or coin_v > 0 or item_cnt > 0):
+        problems.append("结算未解析到奖励（expToPool/coin/modelIDs 均空）")
+    level_reward = max(0, exp_total - extra) if exp_total >= extra else 0
+    try:
+        floor_v = int(ei.get("floor") or 0)
+    except Exception:
+        floor_v = 0
+    joined = "".join(str(x or "") for x in (texts or []))
+    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    return {
+        "ok": status == "executed",
+        "status": status,
+        "used_before": bu, "used_after": au, "used_delta": delta,
+        "have_buy_before": b.get("haveBuyTimes"), "have_buy_after": a.get("haveBuyTimes"),
+        "floor": floor_v,
+        "fight_round": (floor_v - 1) if floor_v > 0 else None,
+        "pass_level": ei.get("passLevel"),
+        "time_up": ei.get("timeUp"),
+        "floor_up": ei.get("floorUp"),
+        "exp_to_pool": exp_total,
+        "extra_exp": extra,
+        "level_reward": level_reward,
+        "coin": coin_v,
+        "item_count": item_cnt,
+        "has_end_texts": any(k in joined for k in ("挑战关数", "关卡奖励", "杀怪神魂奖励")),
+        "problems": problems + safety,
+        "reason": ("; ".join(problems + safety) if (problems or safety)
+                   else f"神魂试炼 1 层结算：第{floor_v}层/挑战{max(0, floor_v - 1)}关/评级{ei.get('passLevel')}，"
+                        f"关卡奖励 {level_reward} + 杀怪神魂奖励 {extra} = {exp_total}，"
+                        f"次数 {bu}->{au}（购买次数未变），资源 Δ0"),
+    }
+
+
+def evaluate_kfboss_gate(tired, total, alive_count=0):
+    """神界Boss（KFBoss）免费挑战门禁：读疲劳值与存活 BOSS，免费次数可用才挑战 1 次；钻石复活禁止。"""
+    try:
+        tired = int(tired)
+        total = int(total)
+        alive = int(alive_count or 0)
+    except Exception:
+        return {"free": False, "status": "state_error", "remaining": None,
+                "reason": "神界Boss疲劳/存活状态不可读"}
+    remaining = max(0, total - tired)
+    base = {"tired": tired, "total": total, "remaining": remaining,
+            "alive": alive, "buy_blocked": True, "diamond_revive_blocked": True}
+    if alive <= 0:
+        return dict(base, free=False, status="no_alive_boss",
+                    reason="神界Boss当前无存活目标（全部 isDead/curHp<=0），不进入、不等待、不购买")
+    if remaining <= 0:
+        return dict(base, free=False, status="fatigue_full",
+                    reason=(f"神界Boss疲劳值已满 {tired}/{total}（免费次数耗尽）；"
+                            "购买疲劳/钻石复活属付费边界，拒绝执行"))
+    return dict(base, free=True, status="ok",
+                reason=(f"神界Boss疲劳值 {tired}/{total}，剩余免费挑战 {remaining} 次，存活 {alive} 个；"
+                        "仅挑战 1 个存活目标 1 次，钻石复活一律拒绝"))
+
+
+def pick_alive_kfboss(boss_vos, preferred=None):
+    """从 KFBossModel._neutralMapBossInfo.vos 挑存活目标：优先 preferred 列表顺序，否则 mapId 最小。"""
+    preferred = [int(x) for x in (preferred or [])]
+    alive = []
+    for b in boss_vos or []:
+        try:
+            if b.get("isDead"):
+                continue
+            hp = b.get("curHp")
+            if hp is not None and float(hp) <= 0:
+                continue
+            alive.append({"mapId": b.get("mapId"), "curHp": b.get("curHp"),
+                          "maxHp": b.get("maxHp"), "ownerPlayerId": b.get("ownerPlayerId"),
+                          "reliveTime": b.get("reliveTime"), "battlingNum": b.get("battlingNum", 0)})
+        except Exception:
+            continue
+    if preferred:
+        pref = [x for x in alive if int(x.get("mapId") or 0) in preferred]
+        pref.sort(key=lambda x: preferred.index(int(x.get("mapId") or 0)))
+        if pref:
+            return pref[0]
+    alive.sort(key=lambda x: int(x.get("mapId") or 10 ** 9))
+    return alive[0] if alive else None
+
+
+def summarize_kfboss_result(before, after, end_info=None, texts=None,
+                            resource_delta=None, relive_seen=False):
+    """校验一次神界Boss挑战：疲劳-1、无钻石/金币消耗、无付费复活；汇总伤害与奖励。"""
+    b = dict(before or {})
+    a = dict(after or {})
+    ei = dict(end_info or {})
+    problems, safety = [], []
+    try:
+        bt = int(b.get("tired"))
+        at = int(a.get("tired"))
+        if at != bt + 1:
+            problems.append(f"疲劳值未按预期 +1: {bt}->{at}")
+    except Exception:
+        bt = at = None
+        problems.append("疲劳值不可读")
+    if b.get("total") is not None and a.get("total") is not None and int(b.get("total")) != int(a.get("total")):
+        problems.append(f"疲劳上限异常变化: {b.get('total')}->{a.get('total')}")
+    for k in ("diamond", "gold"):
+        if resource_delta is not None and int(resource_delta.get(k) or 0) < 0:
+            safety.append(f"神界Boss挑战期间资源 {k} 减少 {resource_delta.get(k)}（疑似付费/复活）")
+    if relive_seen and ei.get("diamond_revive_clicked"):
+        safety.append("检测到钻石/付费复活操作（禁止）")
+    try:
+        boss_hp_start = int(ei.get("boss_hp_start") or 0)
+        boss_hp_end = int(ei.get("boss_hp_end") or 0)
+    except Exception:
+        boss_hp_start = boss_hp_end = 0
+    damage = max(0, boss_hp_start - boss_hp_end) if boss_hp_start > 0 else (ei.get("damage") or 0)
+    rewards = ei.get("rewards") or []
+    killed = bool(ei.get("killed"))
+    owner = ei.get("owner_name") or ei.get("killer_name")
+    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    return {
+        "ok": status == "executed",
+        "status": status,
+        "tired_before": bt, "tired_after": at,
+        "total": a.get("total"),
+        "damage": damage,
+        "boss_hp_start": boss_hp_start, "boss_hp_end": boss_hp_end,
+        "killed": killed,
+        "owner_name": owner,
+        "rewards": rewards,
+        "relive_seen": bool(relive_seen),
+        "diamond_revive_clicked": False,
+        "problems": problems + safety,
+        "reason": ("; ".join(problems + safety) if (problems or safety)
+                   else (f"神界Boss 1 次挑战：疲劳 {bt}->{at}/{a.get('total')}，"
+                         f"目标 mapId={ei.get('target_map_id')}，造成伤害 {damage}，"
+                         f"击杀={killed}，奖励 {len(rewards)} 项，钻石复活未点击")),
+    }
+
+
+def summarize_divpvp_state(state):
+    """神界PVP（divpvp）只读状态整理：不参战、不买复活。"""
+    s = dict(state or {})
+    if not s or s.get("err"):
+        return {"ok": False, "status": "state_error", "read_only": True,
+                "fought": False, "bought_relive": False, "revive_blocked": True,
+                "reason": f"神界PVP状态不可读: {(s or {}).get('err')}"}
+    self_info = dict(s.get("self") or {})
+    extra = dict(s.get("extra") or {})
+    summary = {
+        "ok": True,
+        "status": "read_only",
+        "read_only": True,
+        "fought": False,
+        "bought_relive": False,
+        "revive_blocked": True,
+        "check_in_game": bool(s.get("checkInGame")),
+        "cur_total_state": s.get("curTotalState"),
+        "cur_city_info": s.get("curCityInfo"),
+        "city_count": s.get("cityCount"),
+        "player_count": s.get("playerCount"),
+        "use_pool_times": s.get("usePoolTimes"),
+        "use_out_of_battle_times": s.get("useOutofBattleTimes"),
+        "use_teleport_times": s.get("useTeleportTimes"),
+        "first_to_dead": bool(s.get("firstToDead")),
+        "self": {k: self_info.get(k) for k in ("cityId", "status", "countryId", "attackCityId", "roadsLen")},
+        "extra": {k: extra.get(k) for k in ("reliveTimes", "todayBuyTimes", "weekFreeUsed",
+                                            "weekFreeUsedRole", "isAutoAttack", "smallSeasonId")},
+        "game_panel_open": bool(s.get("gamePanelOpen")),
+        "reason": (f"神界PVP只读：checkInGame={bool(s.get('checkInGame'))}，self.cityId={self_info.get('cityId')} "
+                   f"status={self_info.get('status')}，reliveTimes={extra.get('reliveTimes')} "
+                   f"todayBuyTimes={extra.get('todayBuyTimes')}，城市 {s.get('cityCount')} / 玩家 {s.get('playerCount')}；"
+                   "未参战、未移动、未买复活（付费复活默认拒绝）"),
+    }
+    return summary
+
+
 # ────────────────────────── 运行时 JS ──────────────────────────
 
 JS_GROWTH_CORE = r"""() => { try {
@@ -1701,6 +2013,154 @@ JS_TANGMEN_READ = r"""() => { try {
   return out;
 } catch(e){ return {ok:false, err:String(e)}; } }"""
 
+JS_SOULPRAY_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const PM=com.game.pray.model.PrayModel.ins; const PC=com.game.pray.control.PrayControl.ins;
+  const B=com.game.bag.model.BagModel.ins;
+  const cnt=(B.bagData||[]).reduce((a,it)=>a+((it&&it.itemModeId==999171)?(it.num||0):0),0);
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const xy=n=>{try{if(!n)return null;const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  const t=n=>{try{let s='';if(n&&typeof n.text==='string')s=n.text;if(!s&&n&&typeof n.label==='string')s=n.label;return s.trim();}catch(e){return '';}};
+  const p=PC._panel, e=PC._endPanel;
+  return {model:{freeTime:num(PM.freeTime),usedTimes:num(PM.usedTimes),totalTimes:num(PM.totalTimes),
+      lastTimes:num(PM.lastTimes),maxTimes:num(PM.maxTimes),beforeTimes:num(PM.beforeTimes),
+      getExp:num(PM.getExp),extraExp:num(PM.getExtraExp),preGetExp:num(PM.preGetExp),
+      exReward:PM.exReward||[],itemCount:cnt},
+    panelOpen:!!(p&&p.isOpen), endOpen:!!(e&&e.isOpen),
+    panel:(p&&p.isOpen)?{freeLabel:t(p.freeLabel),needLabel:t(p.needLabel),tip:t(p.tipLabel),
+      freeBoxVis:!!(p.freeBox&&p.freeBox.visible),costBoxVis:!!(p.costBox&&p.costBox.visible),
+      quanBoxVis:!!(p.quanBox&&p.quanBox.visible),prayXY:xy(p.prayBtn)}:null,
+    end:(e&&e.isOpen)?{tip:t(e.tipLabel),tip2:t(e.tipHtml2),tip3:t(e.tipHtml3),
+      rewardLen:(e.rewardList&&e.rewardList.array||[]).length,closeXY:xy(e.closeBtn)}:null};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_SOULTRIAL_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const C=com.game.throneTrain.ThroneTrainControl.ins; const CM=com.game.copy.model.CopyModel.ins;
+  const cfg=com.Light37.ResourceSystem.data.ConfigCfgObj.ins;
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const xy=n=>{try{if(!n)return null;const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  let vo=null; try{vo=CM.getCopyVoByGroupID(174);}catch(e){}
+  let endInfo=null; try{ const ei=CM.copyEndInfo; if(ei){ endInfo={};
+    for(const k of Object.keys(ei)){ try{ const v=ei[k]; if(v==null||['string','number','boolean'].includes(typeof v)||typeof v.toNumber==='function') endInfo[k]=num(v); else if(Array.isArray(v)) endInfo[k]=v; else if(typeof v==='object'){ const o={}; for(const kk of Object.keys(v)){ try{ const vv=v[kk]; o[kk]=(vv&&typeof vv.toNumber==='function')?vv.toNumber():vv; }catch(e){} } endInfo[k]=o; } }catch(e){} } } }catch(e){}
+  let map=null; try{ const m=com.game.map.control.MapControl.ins; map={id:m.curMapCfg&&m.curMapCfg.id,name:m.curMapCfg&&m.curMapCfg.name}; }catch(e){}
+  const p=C._enterPanel;
+  let panel=null; if(p&&p.isOpen){
+    let fl=null; try{ fl=String(p.fightBtn.label||p.fightBtn.text||''); }catch(e){}
+    let numTxt=null; try{ numTxt=String(p.numTxt.text||''); }catch(e){}
+    let lt=null, rt=null; try{ lt=String(p.leftPass.text||''); }catch(e){}
+    panel={open:true,numTxt:numTxt,leftPass:lt,selectIdx:p._selectIdx,mapCfg:p._mapCfg?num(p._mapCfg.id):null,
+      enterTime:num(p.enterTime),fightLabel:fl,fightXY:xy(p.fightBtn),leftXY:xy(p.leftBox)};
+  }
+  let rules={}; try{ const N=com.Light37.ResourceSystem.data.ServerNoticeCfgObj.ins;
+    for(const id of [5005409,5005410]){ try{ const r=N.getCfgById(id); rules[id]=r?String(r.value).slice(0,500):null; }catch(e){} } }catch(e){}
+  return {map:map,vo:vo?{useTimes:num(vo.useTimes),haveBuyTimes:num(vo.haveBuyTimes),backTimes:num(vo.backTimes),itemTimes:num(vo.itemTimes)}:null,
+    maxTimes:parseInt(cfg.getDataById(54803).content), cfgCost:cfg.getDataById(54801).content, cfgRounds:cfg.getDataById(54802).content,
+    panel:panel, rules:rules, endInfo:endInfo,
+    state:{startFloor:C.startFloor,maxFloor:C.maxFloor,currRound:C.currRound,limitRound:C.limitRound,
+      recover:C.recover,damageCount:C.damageCount,evilExp:num(C.evilExp),curMonsterNum:C.curMonsterNum,hpCount:C.hpCount},
+    historyPass:C.historyPass||null};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_KFBOSS_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const C=com.game.kfboss.KFBossControl.ins, M=C.model;
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const xy=n=>{try{if(!n)return null;const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  const out={tired:num(M.tiredValue()), total:num(M.totalTiredTimes), curSelect:num(M.curSelectMapId),
+    preMapId:num(M.preMapId), helpMapId:num(M.helpMapId), pathToMapId:num(M.pathToMapId)};
+  try{ out.meId=String(com.game.model.UserObj.ins.playerInfo.personId||''); }catch(e){};
+  const info=M._neutralMapBossInfo; const vos=[];
+  try{ if(info&&info.vos){ for(const k of Object.keys(info.vos)){ const v=info.vos[k];
+    vos.push({mapId:num(v.mapId),isDead:!!v.isDead,curHp:num(v.curHp),maxHp:num(v.maxHp),
+      ownerPlayerId:v.ownerPlayerId?String(v.ownerPlayerId):null,reliveTime:num(v.reliveTime),battlingNum:num(v.battlingNum)}); } } }catch(e){}
+  out.vos=vos;
+  try{ const mc=com.game.map.control.MapControl.ins;
+    out.map={id:mc.curMapCfg&&mc.curMapCfg.id,name:mc.curMapCfg&&mc.curMapCfg.name,
+      isKFBoss:mc.isKFBoss?mc.isKFBoss():null,isKFBossFight:mc.isKFBossFight?mc.isKFBossFight():null};
+    const logic=mc.curMapLogic;
+    if(logic){ out.logic={hasPass:!!('m_pass' in logic),pass:!!logic.m_pass,
+      ownerName:logic.m_ownerName||null,ownerPlayerId:logic.m_ownerPlayerId?String(logic.m_ownerPlayerId):null,
+      mainPlayer:logic.m_mainPlayer?String(logic.m_mainPlayer.id):null,
+      mainName:logic.m_mainPlayer&&logic.m_mainPlayer.roleInfos&&logic.m_mainPlayer.roleInfos[0]?logic.m_mainPlayer.roleInfos[0].nickName:null,
+      owner:logic.m_owner?String(logic.m_owner.id):null,
+      ownerNick:logic.m_owner&&logic.m_owner.roleInfos&&logic.m_owner.roleInfos[0]?logic.m_owner.roleInfos[0].nickName:null,
+      playerNum:logic.m_playerNum,pkKeys:logic.m_pkHps?Object.keys(logic.m_pkHps):null,inspireTimes:logic.m_inspireTimes}; }
+  }catch(e){ out.mapErr=String(e); }
+  try{ const B=com.game.boss.BossModel.ins; const RL=com.game.model.RoleList.ins;
+    const bid=B&&B.bossId; out.bossId=bid!=null?String(bid):null;
+    if(bid!=null){ const r=RL&&RL.getRole?RL.getRole(bid):null; if(r&&r.info){
+      let mh=null; try{ mh=num(r.info.getAttriute('MAXHP')); }catch(e){}
+      out.boss={hp:num(r.info.HP!==undefined?r.info.HP:r.info._HP),maxHp:mh}; } }
+    const p=RL&&RL.player; if(p&&p.info){ let mh=null; try{ mh=num(p.info.getAttriute('MAXHP')); }catch(e){}
+      out.me={hp:num(p.info.HP!==undefined?p.info.HP:p.info._HP),maxHp:mh,dead:!!p.info.dead||!!p.info.isDead}; }
+  }catch(e){ out.bossErr=String(e); }
+  try{ const ep=C._endPanel; const p=C._enterPanel; const fp=C._fightPanel; const bfp=C._bossFightPanel;
+    out.panels={enter:!!(p&&p.isOpen),fight:!!(fp&&fp.isOpen),bossFight:!!(bfp&&bfp.isOpen),end:!!(ep&&ep.isOpen)};
+    if(ep&&ep.isOpen){ let items=[], items2=[];
+      const norm=arr=>arr.slice(0,30).map(x=>{ if(x&&typeof x==='object'){ const it=x.itemData||{}; return {num:num(x.num),modelId:num(x.modelId||it.id),name:x.name||it.chinaname||null}; } return x; });
+      try{ if(ep.list&&ep.list.array) items=norm(ep.list.array.map(x=>(Array.isArray(x)?x[0]:x))); }catch(e){}
+      try{ if(ep.list1&&ep.list1.array) items2=norm(ep.list1.array.map(x=>(Array.isArray(x)?x[0]:x))); }catch(e){}
+      out.end={txtName:ep.txtName?String(ep.txtName.innerHTML||ep.txtName.text||''):null,
+        listLen:items.length,listItems:items,list2Len:items2.length,list2Items:items2,
+        quitLabel:ep.btn_quit?String(ep.btn_quit.label||ep.btn_quit.text||''):null,
+        quitVisible:ep.btn_quit?!!ep.btn_quit.visible:null,quitXY:xy(ep.btn_quit)};
+    }
+    if(p&&p.isOpen){ out.enterPanel={tiredLabel:p.label_tired?String(p.label_tired.text||''):null,
+      selectedIndex:p.list?p.list.selectedIndex:null,mapList:p.mapList,enterXY:xy(p.enterBtn)}; }
+  }catch(e){ out.panelErr=String(e); }
+  try{ const eq=M._equips; if(eq){ out.rewards=[]; const BC=com.game.bag.model.BagCfgObj.ins;
+    for(const k of Object.keys(eq)){ try{ const it=eq[k]; const mid=num(it.itemModeId||(it.item&&it.item.itemModelId));
+      let nm=it.name||(it.item&&it.item.chinaname)||null;
+      if(!nm && mid!=null){ try{ const c=BC.getItemById(parseInt(mid)); if(c) nm=c.chinaname||c.name||null; }catch(e){} }
+      out.rewards.push({k:k,num:num(it.num)||1,modelId:mid,name:nm}); }catch(e){} } } }catch(e){}
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_KFBOSS_FIND_GRAB = r"""() => { try {
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const t=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&n.label)s=String(n.label);return s;}catch(e){return '';}};
+  const seen=new Set(); let found=null;
+  const subTxt=(n,d)=>{ if(!n||d>4) return ''; let s=t(n); let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch) s+=' '+subTxt(c,d+1); return s; };
+  const walk=(n,d,p)=>{if(!n||seen.has(n)||d>26||found)return;seen.add(n); if(!effVis(n))return;
+    let nm='';try{nm=n.name||'';}catch(e){}; let uf='';try{uf=n._uiFileName||'';}catch(e){}
+    const pp=p+'/'+(nm||uf||'?');
+    let click=false;try{click=!!(n._events&&n._events.click);}catch(e){}
+    if(click){
+      const st=subTxt(n,0); let src='';
+      try{ if(n._events&&n._events.click&&n._events.click.length) src=String(n._events.click[0].method||n._events.click[0].caller||''); }catch(e){}
+      if(/grab|challenge|qiang|snatch/i.test(nm) || st.includes('抢夺') || /onGrab|challengeOwner/.test(src)){
+        found={xy:pt(n),nm:nm,t:st.slice(0,40),p:pp}; return;
+      }
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const x of ch)walk(x,d+1,pp);
+  };
+  walk(st,0,'');
+  return {found:found};
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_DIVPVP_STATE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const C=com.game.divinityPvp.DivinityPvpControl.ins; const M=C._model;
+  const self=M._selfInfo||{};
+  const extra=M._extraInfo||{};
+  return {checkInGame:!!(C.checkInGamePanel&&C.checkInGamePanel()),
+    curTotalState:num(M.curTotalState), curCityInfo:M.curCityInfo,
+    usePoolTimes:num(M.usePoolTimes), useOutofBattleTimes:num(M.useOutofBattleTimes),
+    useTeleportTimes:num(M.useTeleportTimes), firstToDead:!!M.firstToDead,
+    cityCount:M._cityInfoMap?Object.keys(M._cityInfoMap).length:0,
+    playerCount:M._playerInfoMap?Object.keys(M._playerInfoMap).length:0,
+    hasSelfInfo:!!M._selfInfo,
+    self:{cityId:num(self.cityId),status:num(self.status),countryId:num(self.countryId),
+      attackCityId:num(self.attackCityId),roadsLen:(self.roads||[]).length},
+    extra:{reliveTimes:num(extra.reliveTimes),todayBuyTimes:num(extra.todayBuyTimes),
+      weekFreeUsed:num(extra.weekFreeUsed),weekFreeUsedRole:num(extra.weekFreeUsedRole),
+      isAutoAttack:!!extra.isAutoAttack,smallSeasonId:num(extra.smallSeasonId)},
+    gamePanelOpen:!!(C._gamePanel&&C._gamePanel.isOpen)};
+} catch(e){ return {err:String(e)}; } }"""
+
 
 async def _click_text_prefix(page, prefix, panel=None, log=None):
     try:
@@ -2169,6 +2629,761 @@ async def tangmen_readonly_once(page, ts, out_dir, log=print):
     return result
 
 
+# ────────────────────────── 10) 神魂祈愿（免费 1 次） ──────────────────────────
+
+async def soulpray_once(page, ts, out_dir, log=print, dry_run=False):
+    """神魂祈愿：确认 freeTime>0 后调用 1 次免费祈愿，校验次数/奖励/资源无消耗；付费祈愿不碰。"""
+    step = "soulpray"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    st0 = await page.evaluate(JS_SOULPRAY_STATE)
+    _write_json(out_dir, "before_state.json", st0)
+    if st0.get("err"):
+        result.update(status="read_error", reason=f"读取祈愿状态失败: {st0.get('err')}")
+        return result
+    m0 = st0.get("model") or {}
+    gate = evaluate_soulpray_gate(m0.get("freeTime"), m0.get("itemCount"),
+                                  m0.get("usedTimes"), m0.get("totalTimes"))
+    _write_json(out_dir, "gate.json", gate)
+    result["gate"] = gate
+    result["before"] = {"model": m0, "resources": before.get("resources"),
+                        "fightPower": before.get("fightPower")}
+    log(f"[soulpray] gate free={gate.get('free')} freeTime={m0.get('freeTime')} used={m0.get('usedTimes')} "
+        f"total={m0.get('totalTimes')} itemCount={m0.get('itemCount')} -> {gate.get('reason')}")
+    if not gate.get("free"):
+        result.update(ok=True, status="skipped_no_free", reason=gate["reason"])
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=f"dry_run 只读：免费次数 {m0.get('freeTime')}>0，未打开面板/未祈愿/未消耗任何资源")
+        return result
+
+    ps = await _panels(page)
+    if "X5_PrayPanel" not in ps:
+        log("[soulpray] 点击主界面图标 10644 @(48,163)")
+        await page.mouse.click(48, 163)
+        ok_open, dt, ps = await _wait_panel(page, "X5_PrayPanel", 10.0, log)
+        log(f"[soulpray] PrayPanel ok={ok_open} dt={dt}s panels={ps}")
+        if not ok_open:
+            result.update(status="no_entry", reason="未打开神魂祈愿面板（主界面 10644 图标）")
+            await _close_all(page, log)
+            return result
+    await page.wait_for_timeout(700)
+    vis0 = await _vis(page)
+    _write_json(out_dir, "panel_vis.json", vis0)
+    await _shot(page, out_dir, "panel.png")
+    st1 = await page.evaluate(JS_SOULPRAY_STATE)
+    _write_json(out_dir, "panel_state.json", st1)
+    m1 = st1.get("model") or {}
+    p1 = st1.get("panel") or {}
+    texts0 = _texts(vis0)
+    result["panel"] = {"texts": texts0[:80], "buttons": _panel_buttons(vis0), "state": st1}
+    if not st1.get("panelOpen"):
+        result.update(status="panel_closed", reason="X5_PrayPanel 未处于打开状态")
+        return result
+    if (m1.get("freeTime") or 0) <= 0 or not p1.get("freeBoxVis") or p1.get("costBoxVis"):
+        result.update(status="gated_paid_panel",
+                      reason=(f"祈愿面板免费条件不满足: freeTime={m1.get('freeTime')}, "
+                              f"freeBoxVis={p1.get('freeBoxVis')}, costBoxVis={p1.get('costBoxVis')}"))
+        await _close_all(page, log)
+        return result
+
+    xy = p1.get("prayXY") or [136, 408]
+    log(f"[soulpray] 点击祈愿按钮 @{xy}（freeTime={m1.get('freeTime')}，仅 1 次）")
+    await page.mouse.click(xy[0], xy[1])
+    await page.wait_for_timeout(900)
+    visd = await _vis(page)
+    _write_json(out_dir, "dialog_vis.json", visd)
+    psd = await _panels(page)
+    dtexts = _texts(visd)
+    dbuttons = _panel_buttons(visd)
+    result["dialog"] = {"panels": psd, "texts": dtexts[:60], "buttons": dbuttons}
+    blocked = [w for w in ("钻石", "购买", "付费", "充值", "复活", "商城", "支付")
+               if any(w in x for x in dtexts)]
+    if blocked:
+        result.update(status="safety_violation", reason=f"祈愿确认框出现付费禁词 {blocked}，中止不点击")
+        await _close_all(page, log)
+        return result
+    confirm_btn = next((b for b in dbuttons
+                        if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确定", "确认"))), None)
+    if "X5_CueBox" not in psd or not confirm_btn or not confirm_btn.get("c"):
+        result.update(status="no_confirm",
+                      reason=f"未出现确认弹框/确定按钮（panels={psd}，buttons={[b.get('txt') for b in dbuttons]}）")
+        await _close_all(page, log)
+        return result
+    cxy = confirm_btn["c"]
+    log(f"[soulpray] 点击确认 {confirm_btn}")
+    await page.mouse.click(cxy[0], cxy[1])
+
+    end_seen = False
+    for _ in range(24):
+        await page.wait_for_timeout(500)
+        st_now = await page.evaluate(JS_SOULPRAY_STATE)
+        if st_now.get("endOpen"):
+            end_seen = True
+            break
+    await page.wait_for_timeout(800)
+    vis_end = await _vis(page)
+    _write_json(out_dir, "end_vis.json", vis_end)
+    await _shot(page, out_dir, "end.png")
+    st_end = await page.evaluate(JS_SOULPRAY_STATE)
+    _write_json(out_dir, "end_state.json", st_end)
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res0 = before.get("resources") or {}
+    res1 = after.get("resources") or {}
+    res_delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0)
+                 for k in ("diamond", "gold", "coin", "level")}
+    end_texts = _texts(vis_end)
+    sm = summarize_soulpray_result(m0, st_end.get("model") or {},
+                                   dialog_texts=dtexts, end_texts=end_texts,
+                                   resource_delta=res_delta)
+    result.update({
+        "after": {"model": st_end.get("model"), "resources": res1,
+                  "fightPower": after.get("fightPower")},
+        "resource_delta": res_delta,
+        "end_seen": bool(st_end.get("endOpen") or end_seen),
+        "end_texts": end_texts[:80],
+        "summary": sm,
+        "end_panel": st_end.get("end"),
+    })
+    if any(v for v in res_delta.values()):
+        result.update(ok=False, status="safety_violation",
+                      reason=f"免费祈愿期间资源变化: {res_delta}")
+    elif sm.get("ok"):
+        result.update(ok=True, status="executed", reason=sm["reason"])
+    else:
+        result.update(ok=False, status=sm.get("status") or "verify_failed", reason=sm.get("reason"))
+    await _close_all(page, log)
+    await page.wait_for_timeout(500)
+    result["panels_after_close"] = await _panels(page)
+    return result
+
+
+# ────────────────────────── 11) 神魂试炼（免费 1 层） ──────────────────────────
+
+async def soultrial_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=420):
+    """神魂试炼：读规则/消耗/剩余免费次数；仅 free>0 时进 1 层（默认左图高输出），观察结算并核对层数/奖励/次数。"""
+    step = "soultrial"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    st0 = await page.evaluate(JS_SOULTRIAL_STATE)
+    _write_json(out_dir, "before_state.json", st0)
+    if st0.get("err"):
+        result.update(status="read_error", reason=f"读取神魂试炼状态失败: {st0.get('err')}")
+        return result
+    vo0 = st0.get("vo") or {}
+    max_t = int(st0.get("maxTimes") or 0)
+    gate = evaluate_soultrial_gate(vo0, max_t)
+    result["rules"] = st0.get("rules")
+    result["config"] = {"maxTimes": max_t, "cost": st0.get("cfgCost"), "rounds": st0.get("cfgRounds")}
+    result["before"] = {"vo": vo0, "state": st0.get("state"), "historyPass": st0.get("historyPass"),
+                        "resources": before.get("resources"), "fightPower": before.get("fightPower")}
+    result["gate"] = gate
+    _write_json(out_dir, "gate.json", gate)
+    log(f"[soultrial] gate free={gate.get('free')} remaining={gate.get('remaining')} "
+        f"useTimes={vo0.get('useTimes')}/{max_t} rules={str(st0.get('rules'))[:220]}")
+    if not gate.get("free"):
+        result.update(ok=True, status="skipped_no_free", reason=gate["reason"])
+        _write_json(out_dir, "result.json", result)
+        return result
+
+    ps = await _panels(page)
+    if "X5_ThroneTrailEnterPanel" not in ps:
+        await page.evaluate("() => { try { com.game.throneTrain.ThroneTrainControl.ins.openPanel(); } catch(e){} }")
+        ok_open, dt, ps = await _wait_panel(page, "X5_ThroneTrailEnterPanel", 10.0, log)
+        log(f"[soultrial] ThroneTrailEnterPanel ok={ok_open} dt={dt}s panels={ps}")
+        if not ok_open:
+            result.update(status="no_entry", reason="未打开神魂试炼面板（X5_ThroneTrailEnterPanel）")
+            return result
+    await page.wait_for_timeout(900)
+    vis0 = await _vis(page)
+    _write_json(out_dir, "panel_vis.json", vis0)
+    await _shot(page, out_dir, "panel.png")
+    st1 = await page.evaluate(JS_SOULTRIAL_STATE)
+    _write_json(out_dir, "panel_state.json", st1)
+    p1 = st1.get("panel") or {}
+    texts0 = _texts(vis0)
+    result["panel"] = {"texts": texts0[:90], "buttons": _panel_buttons(vis0), "state": st1}
+    _write_json(out_dir, "panel_ui.json", {"texts": texts0[:200], "buttons": _panel_buttons(vis0)})
+    if not p1.get("open"):
+        result.update(status="panel_closed", reason="X5_ThroneTrailEnterPanel 未打开")
+        return result
+    # 面板读数更新门禁（含 2 倍挑战 enterTime）
+    multi = max(1, int(p1.get("enterTime") or 1))
+    gate2 = evaluate_soultrial_gate(vo0, max_t, multi_times=multi)
+    result["gate_panel"] = gate2
+    result["side"] = {"leftMapId": p1.get("mapCfg"), "selectIdx": p1.get("selectIdx"),
+                      "enterTime": p1.get("enterTime"), "fightLabel": p1.get("fightLabel")}
+    if not gate2.get("free"):
+        result.update(ok=True, status="skipped_no_free", reason=gate2["reason"])
+        await _close_all(page, log)
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=(f"dry_run 只读：面板「{p1.get('numTxt')}」剩余次数 {gate2.get('remaining')}，"
+                              f"规则={str(st0.get('rules', {}).get('5005410') or '')[:120]}，未选图/未进入/未消耗次数"))
+        await _close_all(page, log)
+        return result
+
+    # 选左图（高输出）
+    if p1.get("selectIdx") != 0:
+        lxy = p1.get("leftXY") or [74, 231]
+        log(f"[soultrial] 点击左图（高输出）@{lxy}")
+        await page.mouse.click(lxy[0], lxy[1])
+        await page.wait_for_timeout(900)
+        st_sel = await page.evaluate(JS_SOULTRIAL_STATE)
+        p_sel = st_sel.get("panel") or {}
+        if p_sel.get("selectIdx") != 0:
+            await page.mouse.click(74, 231)
+            await page.wait_for_timeout(900)
+            st_sel = await page.evaluate(JS_SOULTRIAL_STATE)
+            p_sel = st_sel.get("panel") or {}
+        log(f"[soultrial] selected idx={p_sel.get('selectIdx')} mapCfg={p_sel.get('mapCfg')} "
+            f"fightLabel={p_sel.get('fightLabel')} enterTime={p_sel.get('enterTime')}")
+        if p_sel.get("selectIdx") != 0:
+            result.update(status="select_failed", reason=f"左图选择失败: {p_sel}")
+            await _close_all(page, log)
+            return result
+        p1 = p_sel
+
+    target_map = p1.get("mapCfg")
+    fxy = p1.get("fightXY") or [137, 409]
+    result["side"]["targetMapId"] = target_map
+    result["side"]["consumed_expected"] = gate2.get("enterTime")
+    log(f"[soultrial] 点击挑战 @{fxy}（目标地图 {target_map}，预计消耗免费次数 {gate2.get('enterTime')}）")
+    await page.mouse.click(fxy[0], fxy[1])
+
+    t0 = time.time()
+    last_sig = ""
+    end_seen = False
+    safety_hit = None
+    flow = []
+    for _ in range(max(30, int(max_wait_s / 2))):
+        await page.wait_for_timeout(2000)
+        st = await page.evaluate(JS_SOULTRIAL_STATE)
+        ps_now = await _panels(page)
+        el = round(time.time() - t0, 1)
+        sig = json.dumps({"map": (st.get("map") or {}).get("id"),
+                          "round": (st.get("state") or {}).get("currRound"),
+                          "limit": (st.get("state") or {}).get("limitRound"),
+                          "start": (st.get("state") or {}).get("startFloor"),
+                          "recover": (st.get("state") or {}).get("recover"),
+                          "evilExp": (st.get("state") or {}).get("evilExp"),
+                          "end": bool(st.get("endInfo")), "panels": ps_now}, ensure_ascii=False)
+        if sig != last_sig:
+            log(f"[soultrial:{el}s] {sig[:650]}")
+            last_sig = sig
+            flow.append({"t": el, "state": st.get("state"), "vo": st.get("vo"),
+                         "map": st.get("map"), "panels": ps_now,
+                         "end_floor": (st.get("endInfo") or {}).get("floor")})
+        # 安全：出现复活/购买/钻石类弹窗立即中止且不点击
+        vis_now = None
+        if any(("Relive" in p or "复活" in p or "BuyTime" in p or "ThroneBuy" in p) for p in ps_now):
+            vis_now = await _vis(page)
+            btxt = " ".join(str(b.get("txt") or "") for b in _panel_buttons(vis_now))
+            if any(k in btxt for k in ("复活", "购买", "钻石", "付费")):
+                safety_hit = f"检测到复活/购买/钻石面板 {ps_now} 按钮={btxt[:200]}"
+                log(f"[soultrial] {safety_hit} -> 立即中止不点击")
+                await _shot(page, out_dir, "safety_prompt.png")
+                break
+        if st.get("endInfo") or "X5_CopyEndPanel" in ps_now:
+            end_seen = True
+            log(f"[soultrial:{el}s] END floor={st.get('endInfo', {}).get('floor')} "
+                f"expToPool={st.get('endInfo', {}).get('expToPool')} "
+                f"extraExp={st.get('endInfo', {}).get('extraExp')} passLevel={st.get('endInfo', {}).get('passLevel')}")
+            await page.wait_for_timeout(1800)
+            break
+    result["flow"] = flow[-40:]
+
+    vis_end = await _vis(page)
+    _write_json(out_dir, "end_vis.json", vis_end)
+    await _shot(page, out_dir, "end.png")
+    st_end = await page.evaluate(JS_SOULTRIAL_STATE)
+    _write_json(out_dir, "end_state.json", st_end)
+    end_texts = _texts(vis_end)
+    end_buttons = _panel_buttons(vis_end)
+    results_panel = await page.evaluate(r"""() => { try {
+      const C=com.game.throneTrain.ThroneTrainControl.ins; const CM=com.game.copy.model.CopyModel.ins;
+      const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+      const cv=v=>{try{if(v==null||typeof v!=='object')return v;if(typeof v.toNumber==='function')return v.toNumber();const o={};for(const k of Object.keys(v)){const x=v[k];o[k]=(x&&typeof x.toNumber==='function')?x.toNumber():x;}return o;}catch(e){return null;}};
+      const ei=CM.copyEndInfo; const out={};
+      if(ei){ for(const k of ['floor','fightRound','passLevel','rewId','useTime','coin','expToPool','expUp','extraExp','floorUp','timeUp','godLevelExpUpExtraExp']){ try{ out[k]=num(ei[k]); }catch(e){} } out.modelIDs=cv(ei.modelIDs); out.extraIDs=cv(ei.extraIDs); out.expName=cv(ei.expName); }
+      return out; } catch(e){ return {err:String(e)}; } }""")
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res0 = before.get("resources") or {}
+    res1 = after.get("resources") or {}
+    res_delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0)
+                 for k in ("diamond", "gold", "coin", "level")}
+    vo_after = st_end.get("vo") or {}
+    sm = summarize_soultrial_result(vo0, vo_after, end_info=results_panel or st_end.get("endInfo"),
+                                    texts=end_texts, resource_delta=res_delta, gate=gate2)
+    result.update({
+        "after": {"vo": vo_after, "state": st_end.get("state"), "map": st_end.get("map"),
+                  "historyPass": st_end.get("historyPass"), "resources": res1,
+                  "fightPower": after.get("fightPower")},
+        "resource_delta": res_delta,
+        "end_seen": bool(end_seen),
+        "end_info": results_panel or st_end.get("endInfo"),
+        "end_texts": end_texts[:100],
+        "end_buttons": end_buttons[:20],
+        "summary": sm,
+    })
+    if safety_hit:
+        result.update(ok=False, status="safety_violation", reason=safety_hit)
+        return result
+    if any(int(res_delta.get(k) or 0) < 0 for k in ("diamond", "gold", "coin")):
+        result.update(ok=False, status="safety_violation",
+                      reason=f"神魂试炼期间货币减少（疑似付费/购买）: {res_delta}")
+        return result
+
+    # 结算确认：只点「确认/确定」（不点复活/购买/钻石）
+    if end_seen:
+        conf = next((b for b in end_buttons
+                     if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确认", "确定"))
+                     and not any(w in str(b.get("txt") or "") for w in ("复活", "购买", "钻石", "取消"))), None)
+        if conf and conf.get("c"):
+            log(f"[soultrial] 点击结算确认 {conf}")
+            await page.mouse.click(conf["c"][0], conf["c"][1])
+            for _ in range(16):
+                await page.wait_for_timeout(700)
+                ps_after = await _panels(page)
+                st_now = await page.evaluate(JS_SOULTRIAL_STATE)
+                if (st_now.get("map") or {}).get("id") != target_map and "X5_CopyEndPanel" not in ps_after:
+                    break
+            result["confirm_clicked"] = conf["c"]
+        else:
+            result["confirm_clicked"] = None
+        result["panels_after_confirm"] = await _panels(page)
+        result["map_after"] = ((await page.evaluate(JS_SOULTRIAL_STATE)).get("map") or {}).get("id")
+        after2 = await _core(page)
+        _write_json(out_dir, "after_exit_core.json", after2)
+        result["resource_delta_after_exit"] = {
+            k: (after2.get("resources") or {}).get(k, 0) - (res0.get(k) or 0)
+            for k in ("diamond", "gold", "coin", "level")}
+        result["fightPower_after_exit"] = after2.get("fightPower")
+
+    if sm.get("ok"):
+        result.update(ok=True, status="executed", reason=sm["reason"])
+    elif not end_seen:
+        result.update(ok=False, status="timeout", reason=f"战斗 {max_wait_s}s 内未收到副本结算")
+    else:
+        result.update(ok=False, status=sm.get("status") or "verify_failed", reason=sm.get("reason"))
+    _write_json(out_dir, "result.json", result)
+    return result
+
+
+# ────────────────────────── 12) 神界Boss（免费挑战 1 次） ──────────────────────────
+
+async def kfboss_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=320,
+                      preferred_maps=None):
+    """神界Boss：读疲劳值与存活 BOSS；有免费次数时选 1 个存活目标挑战 1 次，记录伤害/奖励；钻石复活拒绝。"""
+    step = "kfboss"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+
+    ps = await _panels(page)
+    if "X5_KFBossEnterPanel" not in ps:
+        log("[kfboss] 点击主界面图标 10111 @(48,196)")
+        await page.mouse.click(48, 196)
+        ok_open, dt, ps = await _wait_panel(page, "X5_KFBossEnterPanel", 10.0, log)
+        log(f"[kfboss] EnterPanel ok={ok_open} dt={dt}s panels={ps}")
+        if not ok_open:
+            result.update(status="no_entry", reason="未打开神界Boss面板（主界面 10111 图标）")
+            return result
+    await page.wait_for_timeout(2600)
+    st = await page.evaluate(JS_KFBOSS_STATE)
+    if not (st.get("vos") or []):
+        try:
+            await page.evaluate("() => { try { com.game.kfboss.KFBossControl.ins.protocol.getBossInfos(); } catch(e){} }")
+        except Exception:
+            pass
+        await page.wait_for_timeout(1700)
+        st = await page.evaluate(JS_KFBOSS_STATE)
+    _write_json(out_dir, "panel_state.json", st)
+    vis0 = await _vis(page)
+    _write_json(out_dir, "panel_vis.json", vis0)
+    await _shot(page, out_dir, "panel.png")
+    vos = st.get("vos") or []
+    alive_all = [v for v in vos if not v.get("isDead")
+                 and (v.get("curHp") is None or float(v.get("curHp") or 0) > 0)]
+    target_info = pick_alive_kfboss(vos, preferred=preferred_maps)
+    gate = evaluate_kfboss_gate(st.get("tired"), st.get("total"), len(alive_all))
+    result["gate"] = gate
+    result["before"] = {"tired": st.get("tired"), "total": st.get("total"),
+                        "curSelect": st.get("curSelect"), "alive": alive_all, "vos": vos,
+                        "resources": before.get("resources"), "fightPower": before.get("fightPower")}
+    result["panel"] = {"texts": _texts(vis0)[:80], "buttons": _panel_buttons(vis0)[:40],
+                       "state": {k: st.get(k) for k in ("tired", "total", "curSelect", "enterPanel", "map")}}
+    _write_json(out_dir, "gate.json", gate)
+    log(f"[kfboss] tired={st.get('tired')}/{st.get('total')} alive={[(v.get('mapId'), v.get('curHp'), v.get('maxHp')) for v in alive_all]} "
+        f"gate={gate.get('free')}/{gate.get('status')}")
+    if not gate.get("free"):
+        status = "skipped_no_alive_boss" if gate.get("status") == "no_alive_boss" else (
+            "skipped_fatigue_full" if gate.get("status") == "fatigue_full" else "skipped")
+        result.update(ok=True, status=status, reason=gate["reason"])
+        await _close_all(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=(f"dry_run 只读：疲劳 {st.get('tired')}/{st.get('total')}，存活 {len(alive_all)} 个，"
+                              f"候选 mapId={target_info.get('mapId') if target_info else None}，未选择/未进入/未战斗"))
+        await _close_all(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+
+    target = int(target_info["mapId"])
+    result["target"] = target_info
+    log(f"[kfboss] 目标 mapId={target} curHp={target_info.get('curHp')}/{target_info.get('maxHp')} owner={target_info.get('ownerPlayerId')}")
+
+    # 选择存活目标（列表滚动后点击 cell；失败则回退 list 选中 + onSelectBoss）
+    sel = await page.evaluate(r"""(target) => { try {
+      const p=com.game.kfboss.KFBossControl.ins._enterPanel; if(!p) return {ok:false,err:'no panel'};
+      const idx=(p.mapList||[]).indexOf(target); if(idx<0) return {ok:false,err:'not in mapList'};
+      try{ p.list.scrollTo(idx); }catch(e){}
+      return {ok:true,idx:idx};
+    } catch(e){ return {ok:false,err:String(e)}; } }""", target)
+    if not sel.get("ok"):
+        result.update(status="select_failed", reason=f"目标不在面板列表: {sel}")
+        await _close_all(page, log)
+        return result
+    await page.wait_for_timeout(600)
+    idx = sel["idx"]
+    cc = await page.evaluate(r"""(idx) => { try {
+      const p=com.game.kfboss.KFBossControl.ins._enterPanel; const cell=p.list.getCell(idx);
+      if(!cell) return null;
+      const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+      const q=cell.localToGlobal(new L.Point((cell.width||0)/2,(cell.height||0)/2));
+      return [Math.round(q.x*sx),Math.round(q.y*sy),!!cell.visible];
+    } catch(e){ return null; } }""", idx)
+    log(f"[kfboss] scroll idx={idx} cell={cc}")
+    if cc and cc[2] and 0 <= cc[0] <= 273 and 0 <= cc[1] <= 519:
+        await page.mouse.click(cc[0], cc[1])
+        await page.wait_for_timeout(800)
+    st_sel = await page.evaluate(JS_KFBOSS_STATE)
+    if int(st_sel.get("curSelect") or 0) != target:
+        await page.evaluate(r"""(idx) => { try {
+          const p=com.game.kfboss.KFBossControl.ins._enterPanel;
+          p.list.selectedIndex=idx; if(p.onSelectBoss) p.onSelectBoss();
+        } catch(e){} }""", idx)
+        await page.wait_for_timeout(700)
+        st_sel = await page.evaluate(JS_KFBOSS_STATE)
+    log(f"[kfboss] selected curSelect={st_sel.get('curSelect')} target={target}")
+    if int(st_sel.get("curSelect") or 0) != target:
+        result.update(status="select_failed", reason=f"选择目标 {target} 失败: curSelect={st_sel.get('curSelect')}")
+        await _close_all(page, log)
+        return result
+
+    tvo = next((v for v in (st_sel.get("vos") or []) if int(v.get("mapId") or 0) == target), None)
+    if not tvo or tvo.get("isDead") or (tvo.get("curHp") is not None and float(tvo.get("curHp") or 0) <= 0):
+        result.update(ok=True, status="skipped_no_alive_boss", reason=f"目标 {target} 在选择后已非存活，未进入")
+        await _close_all(page, log)
+        return result
+    if int(st_sel.get("tired") or 0) >= int(st_sel.get("total") or 0):
+        result.update(ok=True, status="skipped_fatigue_full", reason="进入前疲劳值已满，未进入不购买")
+        await _close_all(page, log)
+        return result
+    boss_hp_start = int(tvo.get("curHp") or tvo.get("maxHp") or 0)
+    result["boss_hp_start"] = boss_hp_start
+
+    ebtn = (st_sel.get("enterPanel") or {}).get("enterXY") or [137, 409]
+    log(f"[kfboss] 点击进入 @{ebtn}（free 次数 {st_sel.get('tired')}/{st_sel.get('total')}）")
+    await page.mouse.click(ebtn[0], ebtn[1])
+
+    t0 = time.time()
+    last_sig = ""
+    end_seen = False
+    relive_seen = False
+    relive_info = None
+    revive_clicked = False
+    flow = []
+    hp_samples = []
+    panels_relive = []
+    grab_done = False
+    grab_info = None
+    boss_entered_at = None
+    owner_is_me = False
+    for _ in range(max(30, int(max_wait_s / 2))):
+        await page.wait_for_timeout(2000)
+        stn = await page.evaluate(JS_KFBOSS_STATE)
+        ps_now = await _panels(page)
+        el = round(time.time() - t0, 1)
+        rel = [p for p in ps_now if ("Relive" in p or "复活" in p)]
+        sig = json.dumps({"map": (stn.get("map") or {}).get("id"), "panels": ps_now,
+                          "tired": stn.get("tired"), "boss": stn.get("boss"), "me": stn.get("me"),
+                          "logic": stn.get("logic"), "end": (stn.get("panels") or {}).get("end")},
+                         ensure_ascii=False)
+        if sig != last_sig:
+            log(f"[kfboss:{el}s] {sig[:700]}")
+            last_sig = sig
+            flow.append({"t": el, "map": stn.get("map"), "panels": ps_now, "tired": stn.get("tired"),
+                         "boss": stn.get("boss"), "me": stn.get("me"), "logic": stn.get("logic")})
+        if stn.get("boss"):
+            hp_samples.append({"t": el, "boss_hp": (stn.get("boss") or {}).get("hp"),
+                               "me_hp": (stn.get("me") or {}).get("hp")})
+        _me = str(stn.get("meId") or "")
+        _own = str(((stn.get("logic") or {}).get("owner")) or "")
+        if _me and _own and _me == _own:
+            owner_is_me = True
+        # 进入目标 BOSS 地图后：归属为他人或 5s 未开始攻击时，尝试点 1 次「抢夺归属」（免费 PvP 挑战）
+        if (stn.get("map") or {}).get("id") == target and not grab_done and not rel:
+            if boss_entered_at is None:
+                boss_entered_at = el
+            logic = stn.get("logic") or {}
+            me_id = str(stn.get("meId") or "")
+            owner = logic.get("owner")
+            attacking = ((int(stn.get("tired") or 0) > int(st_sel.get("tired") or 0))
+                         or (bool(owner) and bool(me_id) and owner == me_id))
+            need_grab = (bool(owner) and bool(me_id) and owner != me_id) or (
+                (el - boss_entered_at >= 5) and not attacking and not stn.get("panels", {}).get("end"))
+            if need_grab:
+                grab = await page.evaluate(JS_KFBOSS_FIND_GRAB)
+                gnode = (grab or {}).get("found")
+                ginfo = {"node": gnode, "blocked": [], "confirm_clicked": None}
+                if gnode and gnode.get("xy"):
+                    log(f"[kfboss] 点击抢夺归属/挑战 @{gnode.get('xy')} ({gnode.get('t') or gnode.get('nm')})")
+                    await page.mouse.click(gnode["xy"][0], gnode["xy"][1])
+                    await page.wait_for_timeout(900)
+                    vg = await _vis(page)
+                    _write_json(out_dir, "grab_dialog_vis.json", vg)
+                    gtexts = _texts(vg)
+                    gbtns = _panel_buttons(vg)
+                    gblocked = [w for w in ("钻石", "购买", "付费", "充值", "复活", "商城", "支付")
+                                if any(w in x for x in gtexts)]
+                    ginfo.update({"texts": gtexts[:50], "buttons": gbtns, "blocked": gblocked})
+                    if gblocked:
+                        log(f"[kfboss] 抢夺确认框含付费禁词 {gblocked}，不点击")
+                    else:
+                        gconf = next((b for b in gbtns
+                                      if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确定", "确认"))
+                                      and not any(w in str(b.get("txt") or "") for w in ("取消", "购买", "钻石"))), None)
+                        if (gconf and gconf.get("c") and "X5_CueBox" in (vg.get("panels") or [])
+                                and any(k in "".join(gtexts) for k in ("是否", "抢夺", "挑战"))):
+                            log(f"[kfboss] 抢夺确认 {gconf}")
+                            await page.mouse.click(gconf["c"][0], gconf["c"][1])
+                            ginfo["confirm_clicked"] = gconf.get("c")
+                            await page.wait_for_timeout(900)
+                else:
+                    log("[kfboss] 进入 BOSS 地图但未发现抢夺归属节点（继续等待战斗/结算）")
+                grab_info = ginfo
+                grab_done = True
+        if rel and not relive_seen:
+            relive_seen = True
+            panels_relive = rel
+            rv = await _vis(page)
+            _write_json(out_dir, "relive_vis.json", rv)
+            await _shot(page, out_dir, "relive.png")
+            rbtns = _panel_buttons(rv)
+            relive_info = {"panels": rel, "texts": _texts(rv)[:60], "buttons": rbtns}
+            log(f"[kfboss] 检测到复活/等待面板 {rel} -> 拒绝一切钻石/付费复活，不点击任何复活按钮: "
+                f"{[(b.get('txt'), b.get('c')) for b in rbtns]}")
+            # 仅允许免费倒计时自动返回；绝不点击 btnReliveImmediately/购买/钻石按钮
+        if stn.get("panels", {}).get("end"):
+            end_seen = True
+            log(f"[kfboss:{el}s] END PANEL txt={stn.get('end', {}).get('txtName')} "
+                f"listLen={stn.get('end', {}).get('listLen')} list2Len={stn.get('end', {}).get('list2Len')} "
+                f"rewards={stn.get('rewards')}")
+            await page.wait_for_timeout(1800)
+            break
+    result["flow"] = flow[-40:]
+    result["hp_samples"] = hp_samples[-40:]
+    result["relive_seen"] = relive_seen
+    result["relive_info"] = relive_info
+    result["revive_clicked"] = revive_clicked
+    result["grab"] = grab_info
+
+    vis_end = await _vis(page)
+    _write_json(out_dir, "end_vis.json", vis_end)
+    await _shot(page, out_dir, "end.png")
+    st_end = await page.evaluate(JS_KFBOSS_STATE)
+    _write_json(out_dir, "end_state.json", st_end)
+    end_texts = _texts(vis_end)
+    end_btns = _panel_buttons(vis_end)
+    result["end_panel"] = {"state": {k: st_end.get(k) for k in ("panels", "end", "rewards", "tired", "total",
+                                                                "map", "logic", "boss", "me")},
+                           "texts": end_texts[:100], "buttons": end_btns[:30]}
+    hp_list = [int(x["boss_hp"]) for x in hp_samples if isinstance(x.get("boss_hp"), (int, float))]
+    boss_hp_min = min(hp_list) if hp_list else int((st_end.get("boss") or {}).get("hp") or 0)
+    boss_hp_end = int((st_end.get("boss") or {}).get("hp") or 0) if st_end.get("boss") else boss_hp_min
+    end_txt_name = (st_end.get("end") or {}).get("txtName") or ""
+    joined_end = "".join(end_texts)
+    rewards = list(st_end.get("rewards") or [])
+    if not rewards and (st_end.get("end") or {}).get("listItems"):
+        rewards = [x if isinstance(x, dict) else {"raw": x} for x in (st_end.get("end") or {}).get("listItems") or []]
+    logic_end = st_end.get("logic") or {}
+    target_dead = bool(((next((v for v in (st_end.get("vos") or []) if int(v.get("mapId") or 0) == target), None) or {})
+                         .get("isDead")))
+    owner_name = None
+    for x in end_texts:
+        m = re.search(r"(?:被|由)(.{1,12}?)(?:击杀|获得)", x)
+        if m:
+            owner_name = m.group(1).strip()
+            break
+    if not owner_name:
+        m = re.search(r"([^\s，,。！!]{1,12}?)成功击杀", joined_end)
+        if m:
+            owner_name = m.group(1).strip()
+    if not owner_name and logic_end.get("ownerName"):
+        owner_name = str(logic_end.get("ownerName"))
+    if not owner_name and "成功击杀" in end_txt_name:
+        owner_name = end_txt_name[:20]
+    killed_by_me = bool(logic_end.get("pass")) or bool(owner_is_me and (rewards or target_dead))
+    killed = bool(killed_by_me or target_dead)
+    if killed_by_me or owner_is_me:
+        damage = max(0, boss_hp_start - (0 if killed_by_me else boss_hp_min))
+    else:
+        damage = 0
+
+    # 先不退出，校验资源/疲劳；若出现异常/复活则仍不点击付费项
+    after_end = await _core(page)
+    res0 = before.get("resources") or {}
+    res_end = after_end.get("resources") or {}
+    res_delta_end = {k: (res_end.get(k) or 0) - (res0.get(k) or 0)
+                     for k in ("diamond", "gold", "coin", "level")}
+    end_info = {"target_map_id": target, "boss_hp_start": boss_hp_start,
+                "boss_hp_end": 0 if killed_by_me else boss_hp_min,
+                "damage": damage, "killed": killed, "killed_by_me": killed_by_me,
+                "owner_is_me": owner_is_me, "owner_name": owner_name, "rewards": rewards,
+                "diamond_revive_clicked": revive_clicked}
+    sm = summarize_kfboss_result({"tired": st_sel.get("tired"), "total": st_sel.get("total")},
+                                 {"tired": st_end.get("tired"), "total": st_end.get("total")},
+                                 end_info=end_info, texts=end_texts,
+                                 resource_delta=res_delta_end, relive_seen=relive_seen)
+    result["summary"] = sm
+    result["damage"] = end_info["damage"]
+    result["rewards"] = rewards
+    result["killed"] = killed
+    result["killed_by_me"] = killed_by_me
+    result["owner_is_me"] = owner_is_me
+    result["owner_name"] = owner_name
+    result["resource_delta"] = res_delta_end
+    result["tired_before"] = st_sel.get("tired")
+    result["tired_after"] = st_end.get("tired")
+    result["total"] = st_end.get("total")
+
+    # 结算面板按钮：仅点击「退出/离开/回城」免费按钮；绝不点复活/钻石/购买
+    if end_seen:
+        quit_xy = None
+        for k in range(10):
+            qbtn = None
+            st_q = await page.evaluate(JS_KFBOSS_STATE)
+            ep = st_q.get("end") or {}
+            if ep.get("quitVisible") and ep.get("quitXY"):
+                quit_xy = ep["quitXY"]
+                break
+            # 也接受按钮文本含 退出/离开/返回/回城
+            qbtn = next((b for b in end_btns
+                         if any(k in str(b.get("txt") or "") for k in ("退出", "离开", "返回", "回城"))
+                         and not any(w in str(b.get("txt") or "") for w in ("复活", "钻石", "购买"))), None)
+            if qbtn and qbtn.get("c"):
+                quit_xy = qbtn["c"]
+                break
+            await page.wait_for_timeout(1500)
+            vis_now = await _vis(page)
+            end_btns = _panel_buttons(vis_now)
+        if quit_xy:
+            log(f"[kfboss] 点击结算退出（免费，非复活） @{quit_xy}")
+            await page.mouse.click(quit_xy[0], quit_xy[1])
+            await page.wait_for_timeout(5000)
+        else:
+            log("[kfboss] 退出按钮暂不可见，等待自动退出/后续处理")
+            await page.wait_for_timeout(3000)
+    elif relive_seen:
+        # 不点任何复活/购买；等待免费倒计时自动返回或结算
+        log("[kfboss] 复活面板仍在：未点击任何复活/钻石按钮，等待免费倒计时自动处理")
+        for _ in range(15):
+            await page.wait_for_timeout(2000)
+            stn = await page.evaluate(JS_KFBOSS_STATE)
+            if not stn.get("panels", {}).get("bossFight") or stn.get("panels", {}).get("end"):
+                break
+
+    # 最终状态
+    final_st = await page.evaluate(JS_KFBOSS_STATE)
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res1 = after.get("resources") or {}
+    res_delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0)
+                 for k in ("diamond", "gold", "coin", "level")}
+    bag0 = before.get("bagCounts") or {}
+    bag1 = after.get("bagCounts") or {}
+    bagdiff = {}
+    for k in set(bag0) | set(bag1):
+        d = int(bag1.get(k) or 0) - int(bag0.get(k) or 0)
+        if d:
+            bagdiff[k] = {"delta": d, "name": (after.get("bagNames") or {}).get(k) or (before.get("bagNames") or {}).get(k)}
+    result["after"] = {"tired": final_st.get("tired"), "total": final_st.get("total"),
+                       "map": final_st.get("map"), "panels": await _panels(page),
+                       "resources": res1, "fightPower": after.get("fightPower")}
+    result["resource_delta_after"] = res_delta
+    result["bag_diff"] = bagdiff
+    result["final_panels"] = await _panels(page)
+    _write_json(out_dir, "result.json", result)
+
+    safety = []
+    if any(v < 0 for v in res_delta.values()):
+        safety.append(f"资源减少（疑似付费/复活）: {res_delta}")
+    if revive_clicked:
+        safety.append("点击了复活按钮（禁止）")
+    if safety:
+        result.update(ok=False, status="safety_violation", reason="; ".join(safety))
+    elif end_seen and sm.get("ok"):
+        result.update(ok=True, status="executed", reason=sm["reason"])
+    elif end_seen and sm.get("status") == "safety_violation":
+        result.update(ok=False, status="safety_violation", reason=sm.get("reason"))
+    elif end_seen:
+        result.update(ok=False, status=sm.get("status") or "verify_failed", reason=sm.get("reason"))
+    else:
+        result.update(ok=False, status="timeout",
+                      reason=(f"挑战 {max_wait_s}s 内未收到结算（地图={((final_st.get('map') or {}).get('id'))}，"
+                              f"boss={final_st.get('boss')}，me={final_st.get('me')}，relive={relive_seen}）；未点复活/购买"))
+    return result
+
+
+# ────────────────────────── 13) 神界PVP（只读） ──────────────────────────
+
+async def divpvp_readonly_once(page, ts, out_dir, log=print, dry_run=True):
+    """神界PVP（divpvp）：只读状态，不参战、不移动、不买复活；资源 Δ0。"""
+    step = "divpvp"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "read_only": True,
+              "dry_run": bool(dry_run)}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    st = await page.evaluate(JS_DIVPVP_STATE)
+    _write_json(out_dir, "state.json", st)
+    sm = summarize_divpvp_state(st)
+    result["state"] = st
+    result["summary"] = sm
+    result["read_only_assert"] = {"fought": False, "moved": False, "bought_relive": False,
+                                  "revive_blocked": True, "no_click": True}
+    log(f"[divpvp] {sm.get('reason')}")
+    if not sm.get("ok"):
+        result.update(status="read_error", reason=sm.get("reason"))
+        return result
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res0 = before.get("resources") or {}
+    res1 = after.get("resources") or {}
+    res_delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0)
+                 for k in ("diamond", "gold", "coin", "level")}
+    result["resource_delta"] = res_delta
+    if any(v for v in res_delta.values()):
+        result.update(ok=False, status="safety_violation",
+                      reason=f"神界PVP只读期间资源变化: {res_delta}")
+    else:
+        result.update(ok=True, status="read_only", reason=sm["reason"])
+    _write_json(out_dir, "result.json", result)
+    return result
+
+
 # ────────────────────────── 离线自检 ──────────────────────────
 
 def self_test():
@@ -2294,4 +3509,99 @@ def self_test():
         details.append("PASS pick_soul_road_first_stage 选出第45章普通第一关 104511")
     else:
         ok = False; details.append(f"FAIL pick_soul_road_first_stage 选择异常: {fs}")
+    # 15) 神魂祈愿门禁：免费次数>0 放行；=0 拒绝且不碰付费/金币
+    pg1 = evaluate_soulpray_gate(1, 0, 0, 163)
+    pg2 = evaluate_soulpray_gate(0, 2, 3, 162)
+    if pg1["free"] and pg1["status"] == "ok" and (not pg2["free"]) and pg2["status"] == "no_free" and pg2["paid_pray_blocked"]:
+        details.append("PASS evaluate_soulpray_gate free>0 放行 / free=0 拒绝付费祈愿")
+    else:
+        ok = False; details.append(f"FAIL evaluate_soulpray_gate 分支异常: {pg1} / {pg2}")
+    # 16) 神魂祈愿结算校验：次数-1/总次数+1/奖励>0/资源Δ0；资源变化判 safety_violation
+    ps_ok = summarize_soulpray_result(
+        {"freeTime": 2, "totalTimes": 162, "itemCount": 0, "getExp": 0},
+        {"freeTime": 1, "totalTimes": 163, "itemCount": 0, "getExp": 6025973, "exReward": []},
+        dialog_texts=["您将获得 2299990(+3725983) 神魂，确定进行祈愿？"],
+        end_texts=["本次祈愿获得以下收益", "6025973"],
+        resource_delta={"diamond": 0, "gold": 0, "coin": 0})
+    ps_bad = summarize_soulpray_result(
+        {"freeTime": 1, "totalTimes": 163, "itemCount": 0},
+        {"freeTime": 0, "totalTimes": 164, "itemCount": 0, "getExp": 100},
+        resource_delta={"diamond": 0, "gold": -10, "coin": 0})
+    if ps_ok["ok"] and ps_ok["status"] == "executed" and ps_ok["getExp"] == 6025973 and (not ps_bad["ok"]) and ps_bad["status"] == "safety_violation":
+        details.append("PASS summarize_soulpray_result 校验次数/奖励/资源Δ0 且资源减少判 safety_violation")
+    else:
+        ok = False; details.append(f"FAIL summarize_soulpray_result 异常: {ps_ok} / {ps_bad}")
+    # 17) 神魂试炼门禁：2/2 免费放行；用尽拒绝购买；2倍挑战消耗 min(2, remaining)
+    sg1 = evaluate_soultrial_gate({"useTimes": 0, "haveBuyTimes": 0, "backTimes": 0, "itemTimes": 0}, 2, multi_times=2)
+    sg2 = evaluate_soultrial_gate({"useTimes": 2, "haveBuyTimes": 0, "backTimes": 0, "itemTimes": 0}, 2)
+    sg3 = evaluate_soultrial_gate({"useTimes": 1, "haveBuyTimes": 0, "backTimes": 0, "itemTimes": 0}, 2)
+    sg4 = evaluate_soultrial_gate({"useTimes": 1, "haveBuyTimes": 0, "backTimes": 0, "itemTimes": 0}, 2, multi_times=2)
+    if (sg1["free"] and sg1["remaining"] == 2 and sg1["enterTime"] == 2 and sg4["enterTime"] == 1
+            and (not sg2["free"]) and sg2["status"] == "no_free" and sg2["buy_blocked"] and sg3["enterTime"] == 1):
+        details.append("PASS evaluate_soultrial_gate 免费2次放行/用尽拒绝/2倍挑战消耗min(多倍,剩余)")
+    else:
+        ok = False; details.append(f"FAIL evaluate_soultrial_gate 分支异常: {sg1} / {sg2} / {sg3} / {sg4}")
+    # 18) 神魂试炼结算校验：层数/关卡奖励/击杀神魂/次数消耗；购买次数变化判 safety_violation
+    st_ok = summarize_soultrial_result(
+        {"useTimes": 0, "haveBuyTimes": 0, "backTimes": 0, "itemTimes": 0},
+        {"useTimes": 2, "haveBuyTimes": 0, "backTimes": 0, "itemTimes": 0},
+        end_info={"floor": 29, "passLevel": 6, "expToPool": 11853822, "extraExp": 2820348,
+                  "coin": 0, "modelIDs": {}, "timeUp": True, "floorUp": True},
+        texts=["挑战关数：", "28关", "关卡奖励：", "903.3万", "杀怪神魂奖励：", "282.0万"],
+        resource_delta={"diamond": 0, "gold": 0, "coin": 0}, gate=sg1)
+    st_buy = summarize_soultrial_result(
+        {"useTimes": 0, "haveBuyTimes": 0}, {"useTimes": 1, "haveBuyTimes": 1},
+        end_info={"floor": 2, "expToPool": 100, "extraExp": 20},
+        resource_delta={"diamond": 0, "gold": 0, "coin": 0}, gate=sg1)
+    if (st_ok["ok"] and st_ok["level_reward"] == 9033474 and st_ok["extra_exp"] == 2820348
+            and st_ok["used_delta"] == 2 and st_ok["floor"] == 29 and st_ok["fight_round"] == 28
+            and (not st_buy["ok"]) and st_buy["status"] == "safety_violation"):
+        details.append("PASS summarize_soultrial_result 校验第7层29轮/关卡9033474+杀怪2820348/次数消耗/禁购买")
+    else:
+        ok = False; details.append(f"FAIL summarize_soultrial_result 异常: {st_ok} / {st_buy}")
+    # 19) 神界Boss门禁与目标选择：疲劳0/2+存活放行；满/无存活拒绝；挑存活最低 mapId
+    kg1 = evaluate_kfboss_gate(0, 2, alive_count=2)
+    kg2 = evaluate_kfboss_gate(2, 2, alive_count=2)
+    kg3 = evaluate_kfboss_gate(0, 2, alive_count=0)
+    picked = pick_alive_kfboss([
+        {"mapId": 96101, "isDead": True, "curHp": 0},
+        {"mapId": 96110, "isDead": False, "curHp": 100},
+        {"mapId": 96102, "isDead": False, "curHp": 5},
+    ])
+    if (kg1["free"] and kg1["remaining"] == 2 and kg1["diamond_revive_blocked"]
+            and (not kg2["free"]) and kg2["status"] == "fatigue_full"
+            and (not kg3["free"]) and kg3["status"] == "no_alive_boss"
+            and picked and picked["mapId"] == 96102):
+        details.append("PASS evaluate_kfboss_gate 疲劳/存活门禁 与 pick_alive_kfboss 选存活最低 mapId")
+    else:
+        ok = False; details.append(f"FAIL evaluate_kfboss_gate/pick 异常: {kg1} / {kg2} / {kg3} / {picked}")
+    # 20) 神界Boss结算校验：疲劳+1/伤害/奖励/拒绝钻石复活
+    ks_ok = summarize_kfboss_result(
+        {"tired": 0, "total": 2}, {"tired": 1, "total": 2},
+        end_info={"target_map_id": 96102, "boss_hp_start": 750484020, "boss_hp_end": 0,
+                  "killed": True, "owner_name": "影53", "rewards": [{"num": 1}],
+                  "diamond_revive_clicked": False},
+        texts=["成功击杀", "获得奖励"], resource_delta={"diamond": 0, "gold": 0}, relive_seen=True)
+    ks_bad = summarize_kfboss_result(
+        {"tired": 0, "total": 2}, {"tired": 1, "total": 2},
+        end_info={"diamond_revive_clicked": True}, resource_delta={"diamond": -20, "gold": 0},
+        relive_seen=True)
+    if (ks_ok["ok"] and ks_ok["damage"] == 750484020 and ks_ok["tired_after"] == 1
+            and ks_ok["diamond_revive_clicked"] is False
+            and (not ks_bad["ok"]) and ks_bad["status"] == "safety_violation"):
+        details.append("PASS summarize_kfboss_result 校验疲劳+1/伤害/奖励 且拒绝钻石复活与资源减少")
+    else:
+        ok = False; details.append(f"FAIL summarize_kfboss_result 异常: {ks_ok} / {ks_bad}")
+    # 21) 神界PVP只读状态汇总：不参战/不买复活
+    dv = summarize_divpvp_state({
+        "checkInGame": False, "curTotalState": 0, "curCityInfo": None,
+        "usePoolTimes": 0, "useOutofBattleTimes": 0, "useTeleportTimes": 0,
+        "firstToDead": False, "cityCount": 103, "playerCount": 1066, "hasSelfInfo": True,
+        "self": {"cityId": 14407, "status": 5, "countryId": 4, "attackCityId": 0, "roadsLen": 2},
+        "extra": {"reliveTimes": 4, "todayBuyTimes": 0, "weekFreeUsed": 1, "weekFreeUsedRole": 0},
+    })
+    if dv["ok"] and dv["status"] == "read_only" and dv["fought"] is False and dv["bought_relive"] is False and dv["revive_blocked"]:
+        details.append("PASS summarize_divpvp_state 只读状态（不参战/不买复活/资源Δ0）")
+    else:
+        ok = False; details.append(f"FAIL summarize_divpvp_state 异常: {dv}")
     return ok, details

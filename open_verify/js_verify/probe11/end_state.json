@@ -1,0 +1,134 @@
+{
+ "tired": 0,
+ "total": 2,
+ "curSelect": 96102,
+ "preMapId": -1,
+ "helpMapId": 0,
+ "pathToMapId": 0,
+ "vos": [
+  {
+   "mapId": 96101,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 264393706,
+   "ownerPlayerId": null,
+   "reliveTime": 1797526325676,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96102,
+   "isDead": false,
+   "curHp": 750484020,
+   "maxHp": 750484020,
+   "ownerPlayerId": null,
+   "reliveTime": 0,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96103,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 2282118678,
+   "ownerPlayerId": null,
+   "reliveTime": 1797529728145,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96104,
+   "isDead": false,
+   "curHp": 189782553,
+   "maxHp": 3926535288,
+   "ownerPlayerId": null,
+   "reliveTime": 0,
+   "battlingNum": 2
+  },
+  {
+   "mapId": 96106,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 12745548281,
+   "ownerPlayerId": null,
+   "reliveTime": 1797536838266,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96107,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 16043349150,
+   "ownerPlayerId": null,
+   "reliveTime": 1797540375834,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96108,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 18826971793,
+   "ownerPlayerId": null,
+   "reliveTime": 1797531757615,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96109,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 30383810072,
+   "ownerPlayerId": null,
+   "reliveTime": 1797540352888,
+   "battlingNum": 0
+  },
+  {
+   "mapId": 96110,
+   "isDead": true,
+   "curHp": 0,
+   "maxHp": 30383810072,
+   "ownerPlayerId": null,
+   "reliveTime": 1797540333139,
+   "battlingNum": 0
+  }
+ ],
+ "map": {
+  "id": 96102,
+  "name": "黑暗之神",
+  "isKFBoss": false,
+  "isKFBossFight": true
+ },
+ "logic": {
+  "hasPass": true,
+  "pass": true,
+  "ownerName": "流氓丶凝云",
+  "ownerPlayerId": "36194298215011682",
+  "mainPlayer": "36166915651016498",
+  "mainName": "影53",
+  "owner": "36194298215011682",
+  "ownerNick": "流氓丶凝云",
+  "playerNum": 0,
+  "pkKeys": [],
+  "inspireTimes": 0
+ },
+ "bossId": null,
+ "meErr": "TypeError: Cannot read properties of undefined (reading 'ins')",
+ "panels": {
+  "enter": false,
+  "fight": false,
+  "bossFight": true,
+  "end": true
+ },
+ "end": {
+  "txtName": "",
+  "listLen": 0,
+  "listItems": [],
+  "list2Len": 0,
+  "list2Items": [],
+  "quitLabel": "退 出(88s)",
+  "quitVisible": true
+ },
+ "rewards": [],
+ "user": {
+  "level": 840,
+  "gold": 25864,
+  "coin": 3038641812,
+  "mapId": 96102
+ }
+}

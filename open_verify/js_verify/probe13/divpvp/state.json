@@ -1,0 +1,28 @@
+{
+ "checkInGame": false,
+ "curTotalState": 0,
+ "curCityInfo": null,
+ "usePoolTimes": 0,
+ "useOutofBattleTimes": 0,
+ "useTeleportTimes": 0,
+ "firstToDead": false,
+ "cityCount": 103,
+ "playerCount": 1066,
+ "hasSelfInfo": true,
+ "self": {
+  "cityId": 14407,
+  "status": 5,
+  "countryId": 4,
+  "attackCityId": 0,
+  "roadsLen": 2
+ },
+ "extra": {
+  "reliveTimes": 4,
+  "todayBuyTimes": 0,
+  "weekFreeUsed": 1,
+  "weekFreeUsedRole": 0,
+  "isAutoAttack": true,
+  "smallSeasonId": 43
+ },
+ "gamePanelOpen": false
+}

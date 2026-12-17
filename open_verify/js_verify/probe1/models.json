@@ -1,0 +1,183 @@
+{
+ "user": {
+  "diamond": null,
+  "gold": 25864,
+  "coin": 3038641812,
+  "level": 840,
+  "vip": null,
+  "mapId": 15051,
+  "mapName": "VIP6修炼场51",
+  "players": 5
+ },
+ "timeErr": "TypeError: Cannot read properties of undefined (reading 'ToolKit')",
+ "map": {
+  "id": 15051,
+  "name": "VIP6修炼场51"
+ },
+ "isNormalMap": true,
+ "isKFBoss": false,
+ "isKFBossFight": false,
+ "isActiveMap": true,
+ "pray": {
+  "freeTime": 2,
+  "usedTimes": 0,
+  "totalTimes": 162,
+  "lastTimes": 3,
+  "maxTimes": 3,
+  "beforeTimes": 162,
+  "getExp": 0,
+  "preGetExp": 0,
+  "exReward": null,
+  "itemId": null,
+  "itemCount": 0,
+  "panelOpen": false,
+  "endOpen": false
+ },
+ "soultrial": {
+  "startFloor": 0,
+  "maxFloor": 0,
+  "currRound": 0,
+  "limitRound": 0,
+  "recover": false,
+  "hpCount": 0,
+  "damageCount": 0,
+  "curMonsterNum": 0,
+  "evilExp": 0,
+  "maxPass": 28,
+  "curFloor": 1,
+  "leftMap": {
+   "id": 21313,
+   "name": "第七层",
+   "areaName": "<font color='#e4af0e'>高输出</font>",
+   "mapType": 86
+  },
+  "rightMap": {
+   "id": 21314,
+   "name": "第七层",
+   "areaName": "<font color='#e4af0e'>高生存</font>",
+   "mapType": 91
+  },
+  "nextMap": {
+   "id": 21315,
+   "name": "第八层"
+  },
+  "historyPassLen": 8,
+  "enterPanelOpen": false,
+  "vo": {
+   "useTimes": 0,
+   "haveBuyTimes": 0,
+   "mapId": -1,
+   "backTimes": 0,
+   "usebackTimes": 0,
+   "itemTimes": 0,
+   "buf": null
+  }
+ },
+ "kfboss": {
+  "hasControl": true,
+  "tiredValue": 0,
+  "totalTiredTimes": 2,
+  "curSelectMapId": 0,
+  "preMapId": 0,
+  "transCfgLen": 9,
+  "transBossLen": 0,
+  "enterBossLen": 0,
+  "mapIds": [],
+  "enterCDEnd": null,
+  "buyTime": null,
+  "vos": [],
+  "enterPanelOpen": false,
+  "fightPanelOpen": false,
+  "bossFightPanelOpen": false
+ },
+ "divpvp": {
+  "available": true,
+  "checkInGame": false,
+  "curTotalState": 0,
+  "curCityInfo": null,
+  "usePoolTimes": 0,
+  "useOutofBattleTimes": 0,
+  "useTeleportTimes": 0,
+  "firstToDead": null,
+  "cityCount": 103,
+  "playerCount": 1066,
+  "hasSelfInfo": true,
+  "selfInfo": {
+   "willPower": 0,
+   "immueSpirit": 0,
+   "streakShowId": 0,
+   "roleId": 6,
+   "passiveId": 2,
+   "skillContainerVO": {
+    "skillInfoVOMap": {},
+    "effectInfoVOMap": {},
+    "skillLogInfoMap": {},
+    "buf": null
+   },
+   "name": "影53",
+   "status": 5,
+   "serverId": 128710,
+   "sex": 2,
+   "cityId": 14407,
+   "attackCityId": 0,
+   "countryId": 4,
+   "roads": "[arr 2]",
+   "skinId": 32,
+   "horseId": 2,
+   "reports": "[arr 10]",
+   "account": "128633_2650571266",
+   "legionShowVo": null,
+   "buf": null
+  },
+  "extraInfo": {
+   "isVote": false,
+   "playerSkillUse": {
+    "4": 2
+   },
+   "phaseSchedule": "[arr 3]",
+   "isAutoAttack": true,
+   "streakShowInfo": {},
+   "streakShowId": 0,
+   "smallSeasonId": 43,
+   "roleChooseTime": 4,
+   "roleCityNum": 4,
+   "weekFreeUsed": 1,
+   "knightProficiencyMap": {
+    "4": {
+     "proficiency": 1,
+     "buf": null
+    },
+    "6": {
+     "proficiency": 4,
+     "buf": null
+    }
+   },
+   "weekFreeUsedRole": 0,
+   "reliveTimes": 4,
+   "todayBuyTimes": 0,
+   "taskProgress": {
+    "1": 19,
+    "3": 11,
+    "4": 19
+   },
+   "rewarded": "[arr 9]",
+   "challengeSchedule": {
+    "taskName": "CHALLENGE_START",
+    "buf": null
+   },
+   "countrySchedule": {
+    "taskName": "COUNTRY_WAR_START",
+    "buf": null
+   },
+   "buf": null
+  },
+  "totalInfo": {
+   "citys": "[arr 103]",
+   "players": "[arr 1066]",
+   "countryInfos": "[arr 4]",
+   "buf": null
+  },
+  "gamePanelOpen": false,
+  "worldPanelOpen": false
+ }
+}

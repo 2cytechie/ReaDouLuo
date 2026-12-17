@@ -1,0 +1,1520 @@
+{
+ "st": {
+  "map": {
+   "id": 21313,
+   "name": "第七层",
+   "logic": "t"
+  },
+  "vo": {
+   "useTimes": 2,
+   "haveBuyTimes": 0,
+   "backTimes": 0,
+   "itemTimes": 0
+  },
+  "maxTimes": 2,
+  "cfgCost": "5301|5302",
+  "cfgRounds": "1_1|2_1|3_1|4_1|5_1|6_2|7_3|8_4|9_5|10_6|11_7|12_8|13_9|14_10|15_11|16_12|17_13|18_14|19_15|20_16|21_17|22_18|23_19|24_20|25_21|26_22|27_23|28_24|29_24",
+  "state": {
+   "startFloor": 0,
+   "maxFloor": 0,
+   "currRound": 23,
+   "limitRound": 29,
+   "recover": false,
+   "damageCount": 0,
+   "evilExp": 7989806,
+   "curMonsterNum": 0,
+   "hpCount": 0,
+   "evilOne": null
+  },
+  "historyPass": {
+   "21302": 29,
+   "21303": 29,
+   "21304": 29,
+   "21306": 29,
+   "21308": 29,
+   "21310": 29,
+   "21312": 29,
+   "21314": 29
+  },
+  "panel": null,
+  "rules": {
+   "5005405": "&nbsp;&nbsp;&nbsp;&nbsp;大神圈的新晋神祇们若想快速提升神力，参与神魂试炼是个不错的选择。<br/>&nbsp;&nbsp;&nbsp;&nbsp;唐三将当年凭借神力与天使千仞雪对战的心得总结归纳，构建神魂试炼幻境，帮助其他神祇锤炼神力。<br/>&nbsp;&nbsp;&nbsp;&nbsp;在神魂试炼中魂师们可选择提升生存类魂环的效果，抵御天使神的怒火；也可选择提升输出类魂环的效果，应对修罗神的生生不息之力。",
+   "5005409": "试炼中只有[067800]魂环、魂核[-]的属性及技能生效",
+   "5005410": "1.试炼分为天使试炼、修罗试炼两类，怪物[067800]属性倾向不同[-]，但[067800]奖励相同[-]<br/>2.试炼中，[067800]只有魂环、魂核的属性及技能生效[-]，角色的其他属性、技能不生效<br/>3.每层试炼内都有[067800]28关[-]，挑战的关数越多，获得的[067800]神魂越多[-]，使用[067800]神魂药水[-]后可大幅增加结算时获得的神魂数量<br/>4.28关通过后将进入[067800]额外奖励关[-]，击杀怪物可获得海量神魂<br/>5.战斗中已死亡的角色[067800]不会复活[-]",
+   "5005423": "当前挑战尚未结束，<br/><span style='color:#ff2c3b'>退出将不能获得全额奖励</span>！<br/>确定要退出吗？",
+   "5005426": "天使神赞赏您的勇武，为您降下恩赐<br/>本次挑战从[34e973]第${num}关[-]开始，前${num}关奖励[34e973]直接获得[-]",
+   "5005427": "修罗神赞赏您的勇武，为您降下恩赐<br/>本次挑战从[34e973]第${num}关[-]开始，前${num}关奖励[34e973]直接获得[-]",
+   "5005428": "使用神魂药水可大幅提升结算时获得的神魂",
+   "5005433": "1、<span style='color:#3da42c'>高年份、高星级、觉醒次数多</span>的魂环，在本次试炼中会大幅增加属性；<br/>2、建议多佩戴<span style='color:#3da42c'>生存类魂环</span>进行挑战。",
+   "5005434": "1、<span style='color:#3da42c'>高年份、高星级、觉醒次数多</span>的魂环，在本次试炼中会大幅增加属性；<br/>2、建议多佩戴<span style='color:#3da42c'>输出类魂环</span>进行挑战。"
+  },
+  "curInfo": {
+   "floor": null,
+   "limitRound": 29,
+   "currRound": 1,
+   "startFloor": 0,
+   "maxFloor": 0,
+   "recover": false,
+   "damageCount": 0,
+   "mapId": 21313
+  },
+  "endInfo": null
+ },
+ "panel": {
+  "panels": [
+   "X5_SmallChat",
+   "X5_CopyTipsView",
+   "X5_MainBottom",
+   "X5_MainTop",
+   "X5_GameMenu",
+   "X5_CopyInfoPanel",
+   "X5_ThroneInfoPanel",
+   "X5_CopyInspireView",
+   "X5_HideSkillMaskPanel"
+  ],
+  "texts": [
+   {
+    "t": "辰メ大情种",
+    "c": [
+     28,
+     424
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "在魂兽森林中成功击杀千钧蚁皇，掉落",
+    "c": [
+     28,
+     424
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "星级魂环",
+    "c": [
+     28,
+     424
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "[元素侵蚀]",
+    "c": [
+     28,
+     424
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "！",
+    "c": [
+     28,
+     424
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "辰メ大情种",
+    "c": [
+     28,
+     446
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "发放了",
+    "c": [
+     28,
+     446
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "[千钧蚁皇宝箱]",
+    "c": [
+     28,
+     446
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "！",
+    "c": [
+     28,
+     446
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "去领取",
+    "c": [
+     28,
+     446
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "辰メ大情种",
+    "c": [
+     28,
+     457
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "发放了",
+    "c": [
+     28,
+     457
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "[千钧蚁皇宝箱]",
+    "c": [
+     28,
+     457
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "！",
+    "c": [
+     28,
+     457
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "去领取",
+    "c": [
+     28,
+     457
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "辰メ大情种",
+    "c": [
+     28,
+     468
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "发放了",
+    "c": [
+     28,
+     468
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "[千钧蚁皇宝箱]",
+    "c": [
+     28,
+     468
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "！",
+    "c": [
+     28,
+     468
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "去领取",
+    "c": [
+     28,
+     468
+    ],
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?"
+   },
+   {
+    "t": "历史最高记录：",
+    "c": [
+     47,
+     404
+    ],
+    "p": "/?/?/popLayer/X5_CopyTipsView/?/?"
+   },
+   {
+    "t": "第22关",
+    "c": [
+     47,
+     404
+    ],
+    "p": "/?/?/popLayer/X5_CopyTipsView/?/?"
+   },
+   {
+    "t": "勇闯28关，获得海量神魂",
+    "c": [
+     47,
+     404
+    ],
+    "p": "/?/?/popLayer/X5_CopyTipsView/?/?"
+   },
+   {
+    "t": "解锁新的宗门科技啦！",
+    "c": [
+     193,
+     465
+    ],
+    "p": "/?/?/popLayer/X5_MainBottom/?/?/?/?/?"
+   },
+   {
+    "t": "魂环年份继承功能已开启",
+    "c": [
+     71,
+     465
+    ],
+    "p": "/?/?/popLayer/X5_MainBottom/?/?/?/?/?"
+   },
+   {
+    "t": "增益",
+    "c": [
+     95,
+     21
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "增益",
+    "c": [
+     95,
+     21
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?/?"
+   },
+   {
+    "t": "25864",
+    "c": [
+     248,
+     8
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/diamondNum"
+   },
+   {
+    "t": "25864",
+    "c": [
+     248,
+     8
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/diamondNum/?"
+   },
+   {
+    "t": "30.3亿",
+    "c": [
+     209,
+     8
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/goldNum"
+   },
+   {
+    "t": "30.3亿",
+    "c": [
+     209,
+     8
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/goldNum/?"
+   },
+   {
+    "t": "25.1万",
+    "c": [
+     149,
+     7
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/scoreNum"
+   },
+   {
+    "t": "25.1万",
+    "c": [
+     149,
+     7
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/scoreNum/?"
+   },
+   {
+    "t": "00:33:21",
+    "c": [
+     83,
+     32
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "00:33:21",
+    "c": [
+     83,
+     32
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?/?"
+   },
+   {
+    "t": "影53",
+    "c": [
+     55,
+     21
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "影53",
+    "c": [
+     55,
+     21
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?/?"
+   },
+   {
+    "t": "30",
+    "c": [
+     28,
+     27
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "30",
+    "c": [
+     20,
+     58
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "30",
+    "c": [
+     46,
+     58
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "30",
+    "c": [
+     71,
+     58
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "25",
+    "c": [
+     96,
+     58
+    ],
+    "p": "/?/?/popLayer/btnQuickFight/txttLayer/?"
+   },
+   {
+    "t": "获得神魂：",
+    "c": [
+     203,
+     415
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?"
+   },
+   {
+    "t": "获得神魂：",
+    "c": [
+     203,
+     415
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?/?"
+   },
+   {
+    "t": "神魂药水：",
+    "c": [
+     183,
+     421
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?/?"
+   },
+   {
+    "t": "0",
+    "c": [
+     183,
+     421
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?/?"
+   },
+   {
+    "t": "倍神魂加成",
+    "c": [
+     183,
+     421
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?/?"
+   },
+   {
+    "t": "799.0万",
+    "c": [
+     232,
+     414
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?/?"
+   },
+   {
+    "t": "799.0万",
+    "c": [
+     232,
+     414
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?/?/?"
+   },
+   {
+    "t": "第七层",
+    "c": [
+     184,
+     395
+    ],
+    "p": "/?/?/popLayer/X5_CopyInfoPanel/?/?"
+   }
+  ],
+  "btns": [
+   {
+    "t": "",
+    "c": [
+     137,
+     260
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?"
+   },
+   {
+    "t": "",
+    "c": [
+     115,
+     456
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?"
+   },
+   {
+    "t": "",
+    "c": [
+     99,
+     434
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     127,
+     434
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     32,
+     428
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     40,
+     428
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     47,
+     428
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     55,
+     428
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     63,
+     428
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     37,
+     438
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     42,
+     438
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     50,
+     438
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     58,
+     438
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     65,
+     438
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     70,
+     438
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     99,
+     450
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     127,
+     450
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     32,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     40,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     47,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     55,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     63,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     90,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     95,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     103,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     111,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     118,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     126,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     133,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     138,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     151,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     159,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     166,
+     449
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     99,
+     462
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     127,
+     462
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     32,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     40,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     47,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     55,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     63,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     90,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     95,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     103,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     111,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     118,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     126,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     133,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     138,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     151,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     159,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     166,
+     461
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     99,
+     473
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     127,
+     473
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     32,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     40,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     47,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     55,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     63,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     90,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     95,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     103,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     111,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     118,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     126,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     133,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     138,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     151,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     159,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     166,
+     472
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     230,
+     460
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     230,
+     434
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     230,
+     478
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_SmallChat/?/smallChatBox/panel/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     237,
+     458
+    ],
+    "nm": "box_friend",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/box_friend"
+   },
+   {
+    "t": "",
+    "c": [
+     237,
+     457
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_chat_friend.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/box_friend/?"
+   },
+   {
+    "t": "",
+    "c": [
+     260,
+     457
+    ],
+    "nm": "setBtn",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/setBtn"
+   },
+   {
+    "t": "",
+    "c": [
+     259,
+     457
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_chat_set.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/setBtn/?"
+   },
+   {
+    "t": "",
+    "c": [
+     197,
+     500
+    ],
+    "nm": "enhance",
+    "sk": "",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?/enhance"
+   },
+   {
+    "t": "",
+    "c": [
+     198,
+     498
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_duanzao2.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?/enhance/?"
+   },
+   {
+    "t": "",
+    "c": [
+     156,
+     499
+    ],
+    "nm": "equipment",
+    "sk": "x5_mainview/btn_renwu1.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?/equipment"
+   },
+   {
+    "t": "",
+    "c": [
+     116,
+     499
+    ],
+    "nm": "bag",
+    "sk": "x5_mainview/btn_beibao1.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?/bag"
+   },
+   {
+    "t": "",
+    "c": [
+     75,
+     499
+    ],
+    "nm": "skill",
+    "sk": "x5_mainview/btn_jineng1.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?/skill"
+   },
+   {
+    "t": "",
+    "c": [
+     247,
+     499
+    ],
+    "nm": "",
+    "sk": "x5_mainview/bg_top_88.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?"
+   },
+   {
+    "t": "",
+    "c": [
+     25,
+     492
+    ],
+    "nm": "",
+    "sk": "x5_mainview/soulRoad_gray.png",
+    "p": "/?/?/popLayer/X5_MainBottom/mainBox/boxMid/?"
+   },
+   {
+    "t": "",
+    "c": [
+     224,
+     7
+    ],
+    "nm": "icon_diamond",
+    "sk": "x5_comp/icon_main_diamond.png",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/icon_diamond"
+   },
+   {
+    "t": "",
+    "c": [
+     228,
+     9
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_plus_2.png",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     243,
+     9
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     194,
+     9
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     177,
+     9
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_plus_2.png",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     144,
+     9
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     127,
+     9
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_plus_2.png",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     18,
+     20
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     13,
+     58
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     39,
+     58
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     64,
+     58
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     89,
+     58
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     95,
+     21
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?"
+   },
+   {
+    "t": "增益",
+    "c": [
+     95,
+     21
+    ],
+    "nm": "",
+    "sk": "x5_mainview/btn_gray_3.png",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     257,
+     28
+    ],
+    "nm": "bg",
+    "sk": "x5_comp/btn_exit.png",
+    "p": "/?/?/popLayer/btnQuickFight/?/?/?/?/bg"
+   },
+   {
+    "t": "",
+    "c": [
+     130,
+     27
+    ],
+    "nm": "",
+    "sk": "",
+    "p": "/?/?/popLayer/btnQuickFight/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     235,
+     380
+    ],
+    "nm": "",
+    "sk": "x5_dungeon/throne_bg3.png",
+    "p": "/?/?/popLayer/X5_ThroneInfoPanel/?"
+   },
+   {
+    "t": "",
+    "c": [
+     188,
+     381
+    ],
+    "nm": "",
+    "sk": "x5_comp/btn_tipicon.png",
+    "p": "/?/?/popLayer/X5_ThroneInfoPanel/?"
+   },
+   {
+    "t": "",
+    "c": [
+     255,
+     156
+    ],
+    "nm": "",
+    "sk": "x5_copybtn/btn_shys.png",
+    "p": "/?/?/popLayer/X5_CopyInspireView/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     255,
+     191
+    ],
+    "nm": "",
+    "sk": "x5_copybtn/btn_comp_skill.png",
+    "p": "/?/?/popLayer/X5_CopyInspireView/?/?"
+   },
+   {
+    "t": "",
+    "c": [
+     256,
+     315
+    ],
+    "nm": "",
+    "sk": "x5_copybtn/btn_jijianms.png",
+    "p": "/?/?/popLayer/X5_HideSkillMaskPanel/?/?"
+   }
+  ]
+ }
+}

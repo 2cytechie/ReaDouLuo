@@ -48,6 +48,10 @@ DEFAULT_SEQUENCE = [
     "soul_road_battle",
     "world_boss_challenge",
     "tangmen_readonly",
+    "soulpray",
+    "soultrial",
+    "kfboss",
+    "divpvp",
     "resource_recover",
 ]
 
@@ -325,6 +329,60 @@ STEP_DEFS = {
             "读 TangMenTrainControl.ins.model：tangMenInfo/gateId、highestChallengeCfg/curChallengeCfg、isAllLevelPassed",
             "记录 冰鳄护卫/9000年魂兽/首次通关奖励/魂导器与魂环生效提示/精神力解锁条件(1520/2500)/前往提升 等文案与按钮",
             "只读不点页内任何按钮；仅关闭面板；资源变化记 safety_violation",
+        ],
+    },
+    "soulpray": {
+        "label": "神魂祈愿 → 读 freeTime/祈愿令/免费框 → 免费次数>0 时调用 1 次免费祈愿（付费/金币祈愿不碰）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "读 PrayModel：freeTime/usedTimes/totalTimes/lastTimes/preGetExp 与背包祈愿令(999171)数量",
+            "evaluate_soulpray_gate：仅 freeTime>0 放行；freeTime=0 直接 skipped_no_free，不碰金币/祈愿令/付费祈愿",
+            "主界面图标 10644(48,163) 打开 X5_PrayPanel，校验 freeBox 可见、costBox 隐藏、freeTime>0 后再点祈愿按钮 1 次",
+            "确认弹框(CueBox)无钻石/购买/付费/充值禁词才点确定；校验 freeTime-1、totalTimes+1、getExp>0、资源(钻石/金币/魂币)Δ0、祈愿令Δ0，关闭结算面板",
+        ],
+    },
+    "soultrial": {
+        "label": "神魂试炼 → 读规则/次数/消耗 → 仅免费次数时进 1 层（左图高输出）→ 观察战斗/结算并记录层数奖励",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "读 ThroneTrainControl/CopyModel(174)/配置 54803=2 次、54801 购买消耗、54802 轮次、规则 5005409/5005410",
+            "evaluate_soultrial_gate：remaining=maxTimes+haveBuy+back+item-use；仅 remaining>0 才进入 1 层；购买次数/复活一律不点",
+            "X5_ThroneTrailEnterPanel 只点左图(74,231)选中后点挑战 1 次（VIP 2倍挑战按面板 enterTime 消耗 1~2 次免费次数）",
+            "轮询战斗(currRound/limitRound/evilExp/map)，检测到复活/购买/钻石弹窗立即中止不点击；结算(CopyEndInfo)校验第7层29轮/关卡奖励+杀怪神魂奖励/评级/次数消耗且购买次数不变、资源Δ0",
+            "点击结算确认返回主城，记录层数/奖励/次数前后与战斗流程",
+        ],
+    },
+    "kfboss": {
+        "label": "神界Boss（KFBoss）→ 读疲劳/存活目标 → 免费次数可用时挑战 1 个存活 BOSS 1 次 → 记录伤害/奖励；钻石复活一律拒绝",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "validation_points": [
+            "主界面图标 10111(48,196) 打开 X5_KFBossEnterPanel → getBossInfos 只读刷新；读 tiredValue/totalTiredTimes(2)/存活 vos/当前选择",
+            "evaluate_kfboss_gate：无存活 skipped_no_alive_boss；疲劳满 skipped_fatigue_full（不购买）；仅 free 时选存活目标 1 个",
+            "选择存活目标→进入中转地图 96001→寻路到目标点进入 BOSS 地图；若他人先占归属可点抢夺归属 1 次（免费 PvP），不点鼓舞/购买",
+            "战斗中记录 BOSS 血量/自身血量/归属/疲劳；检测到 Relive/TiredRelive 复活面板一律拒绝钻石/付费复活、不点击任何复活按钮（等待免费倒计时）",
+            "结算 X5_KFBossEndPanel 读奖励/击杀者与伤害(血量差)；校验疲劳+1、钻石/金币Δ0、背包奖励变化；点免费退出后回主城",
+        ],
+    },
+    "divpvp": {
+        "label": "神界PVP（divpvp）→ 只读状态（不参战/不移动/不买复活）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "read_only": True,
+        "validation_points": [
+            "只读 DivinityPvpControl._model：checkInGame/curTotalState/curCityInfo/selfInfo/extraInfo/城市与玩家计数",
+            "记录 self(cityId/status/countryId)、extra(reliveTimes/todayBuyTimes/weekFreeUsed)、usePoolTimes/useOutOfBattleTimes/useTeleportTimes",
+            "不点击任何入口/参战/移动/复活/购买按钮，不发送协议；资源Δ0，fought=False、bought_relive=False、revive_blocked=True",
         ],
     },
     "resource_recover": {
@@ -1003,6 +1061,30 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["tangmen_readonly"] = step_tangmen_readonly
 
+    async def step_soulpray(sid):
+        from . import growth
+        return await _run_growth(sid, growth.soulpray_once)
+
+    executors["soulpray"] = step_soulpray
+
+    async def step_soultrial(sid):
+        from . import growth
+        return await _run_growth(sid, growth.soultrial_once)
+
+    executors["soultrial"] = step_soultrial
+
+    async def step_kfboss(sid):
+        from . import growth
+        return await _run_growth(sid, growth.kfboss_once)
+
+    executors["kfboss"] = step_kfboss
+
+    async def step_divpvp(sid):
+        from . import growth
+        return await _run_growth(sid, growth.divpvp_readonly_once)
+
+    executors["divpvp"] = step_divpvp
+
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
         d = Path(out_dir) / sid
@@ -1168,7 +1250,8 @@ def self_test():
                 "equip_onekey_wear", "suit_upgrade", "suit_enhance",
                 "artifact_enhance", "affinity_up", "talent_learn",
                 "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard",
-                "soul_road_battle", "world_boss_challenge", "tangmen_readonly", "resource_recover"]
+                "soul_road_battle", "world_boss_challenge", "tangmen_readonly",
+                "soulpray", "soultrial", "kfboss", "divpvp", "resource_recover"]
     check(select_steps() == expected, "默认步骤顺序与要求一致")
     check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
           "ring_enhance 已实机验证并接入默认序列")
@@ -1179,16 +1262,23 @@ def self_test():
     new_growth = ["equip_onekey_wear", "suit_upgrade", "suit_enhance",
                   "artifact_enhance", "affinity_up", "talent_learn",
                   "role_up", "equip_enhance", "soul_road_normal", "soul_road_hard",
-                  "soul_road_battle", "world_boss_challenge", "tangmen_readonly"]
+                  "soul_road_battle", "world_boss_challenge", "tangmen_readonly",
+                  "soulpray", "soultrial", "kfboss", "divpvp"]
     check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
               for s in new_growth),
-          "装备/养成链 13 步已注册并接入默认序列（带前置校验）")
+          "装备/养成链与 JS 任务 17 步已注册并接入默认序列（带前置校验）")
     check(STEP_DEFS["soul_road_normal"].get("read_only") and STEP_DEFS["soul_road_hard"].get("read_only"),
           "斗罗之路普通/困难标记为只读（不发起战斗）")
     check(not STEP_DEFS["soul_road_battle"].get("read_only") and STEP_DEFS["tangmen_readonly"].get("read_only"),
           "斗罗之路普通战斗 1 次非只读；绝世唐门只读")
     check(STEP_DEFS["world_boss_challenge"]["verified"] and STEP_DEFS["world_boss_challenge"]["in_default_sequence"],
           "世界首领挑战门禁步骤已接入默认序列")
+    check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"] and STEP_DEFS[s]["in_default_sequence"]
+              for s in ("soulpray", "soultrial", "kfboss")),
+          "神魂祈愿/神魂试炼/神界Boss 三个免费动作步骤已接入默认序列")
+    check(STEP_DEFS["divpvp"].get("read_only") and STEP_DEFS["divpvp"]["in_default_sequence"]
+          and not STEP_DEFS["soulpray"].get("read_only"),
+          "神界PVP 仅只读接入；神魂祈愿非只读（执行 1 次免费祈愿）")
     # 2) only/skip
     check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
     check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],

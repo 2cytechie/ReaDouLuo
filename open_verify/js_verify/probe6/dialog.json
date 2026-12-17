@@ -1,0 +1,427 @@
+{
+ "panels": [
+  "X5_KeepOnlineRewardEffectPanel",
+  "X5_PrayPanel",
+  "X5_CueBox"
+ ],
+ "texts": [
+  {
+   "t": "01:14:10",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "01:14:10",
+   "c": [
+    134,
+    390
+   ],
+   "p": "/?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?/?"
+  },
+  {
+   "t": "每日",
+   "c": [
+    32,
+    381
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "12:00",
+   "c": [
+    32,
+    381
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "和",
+   "c": [
+    32,
+    381
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "18:00",
+   "c": [
+    32,
+    381
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "赠送1次免费祈愿",
+   "c": [
+    32,
+    381
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "本次可获得",
+   "c": [
+    26,
+    331
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "229万(+372万)",
+   "c": [
+    26,
+    331
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "神魂",
+   "c": [
+    26,
+    331
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "开启",
+   "c": [
+    26,
+    331
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "神魂试炼层数",
+   "c": [
+    26,
+    331
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "越高，获得的神魂越多",
+   "c": [
+    26,
+    331
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "每次祈愿永久增加",
+   "c": [
+    26,
+    358
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "1%",
+   "c": [
+    26,
+    358
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "额外神魂加成，当前",
+   "c": [
+    26,
+    358
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "162%",
+   "c": [
+    26,
+    358
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "，上限",
+   "c": [
+    26,
+    358
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "400%",
+   "c": [
+    26,
+    358
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "剩余2次",
+   "c": [
+    136,
+    414
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "剩余2次",
+   "c": [
+    136,
+    414
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "今日剩余祈愿次数：",
+   "c": [
+    134,
+    428
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "今日剩余祈愿次数：",
+   "c": [
+    134,
+    428
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "5",
+   "c": [
+    171,
+    428
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?"
+  },
+  {
+   "t": "5",
+   "c": [
+    171,
+    428
+   ],
+   "p": "/?/?/popLayer/X5_PrayPanel/?/?/?"
+  },
+  {
+   "t": "5",
+   "c": [
+    104,
+    452
+   ],
+   "p": "/?/?/popLayer/?/btnLayer/tipLayer/?/tipNum"
+  },
+  {
+   "t": "5",
+   "c": [
+    104,
+    452
+   ],
+   "p": "/?/?/popLayer/?/btnLayer/tipLayer/?/tipNum/?"
+  },
+  {
+   "t": "恭喜您已经解锁9级所有的仙石合成",
+   "c": [
+    137,
+    260
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?"
+  },
+  {
+   "t": "提 示",
+   "c": [
+    137,
+    143
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?/?/?"
+  },
+  {
+   "t": "提 示",
+   "c": [
+    137,
+    143
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?/?/?/?"
+  },
+  {
+   "t": "您将获得",
+   "c": [
+    36,
+    201
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?/?"
+  },
+  {
+   "t": "2299990(+3725983)",
+   "c": [
+    36,
+    201
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?/?"
+  },
+  {
+   "t": "神魂，确定进行祈愿？",
+   "c": [
+    36,
+    201
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?/?"
+  },
+  {
+   "t": "取 消",
+   "c": [
+    79,
+    293
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?"
+  },
+  {
+   "t": "取 消",
+   "c": [
+    79,
+    293
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/?/?"
+  },
+  {
+   "t": "确 定",
+   "c": [
+    194,
+    293
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/confirmBtn"
+  },
+  {
+   "t": "确 定",
+   "c": [
+    194,
+    293
+   ],
+   "p": "/?/?/cueLayer/X5_CueBox/confirmBtn/?"
+  }
+ ],
+ "btns": [
+  {
+   "t": "",
+   "c": [
+    137,
+    260
+   ],
+   "nm": "",
+   "sk": "",
+   "p": "/?"
+  },
+  {
+   "t": "",
+   "c": [
+    135,
+    378
+   ],
+   "nm": "",
+   "sk": "",
+   "p": "/?/?/popLayer/X5_KeepOnlineRewardEffectPanel/?/?"
+  },
+  {
+   "t": "",
+   "c": [
+    96,
+    385
+   ],
+   "nm": "",
+   "sk": "",
+   "p": "/?/?/popLayer/X5_PrayPanel/?"
+  },
+  {
+   "t": "",
+   "c": [
+    136,
+    408
+   ],
+   "nm": "",
+   "sk": "x5_common/btn_yellow.png",
+   "p": "/?/?/popLayer/X5_PrayPanel/?"
+  },
+  {
+   "t": "",
+   "c": [
+    253,
+    36
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_close1.png",
+   "p": "/?/?/popLayer/X5_PrayPanel/topBox/?"
+  },
+  {
+   "t": "",
+   "c": [
+    86,
+    464
+   ],
+   "nm": "PRAY",
+   "sk": "art/res/pageBtn/PRAY.png",
+   "p": "/?/?/popLayer/?/btnLayer/tagLayer/PRAY"
+  },
+  {
+   "t": "",
+   "c": [
+    36,
+    460
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_page_back1.png",
+   "p": "/?/?/popLayer/?/?"
+  },
+  {
+   "t": "",
+   "c": [
+    391,
+    314
+   ],
+   "nm": "",
+   "sk": "",
+   "p": "/?/?/cueLayer/?"
+  },
+  {
+   "t": "",
+   "c": [
+    238,
+    145
+   ],
+   "nm": "",
+   "sk": "x5_comp/btn_close4.png",
+   "p": "/?/?/cueLayer/X5_CueBox/?/?/?"
+  },
+  {
+   "t": "",
+   "c": [
+    137,
+    347
+   ],
+   "nm": "",
+   "sk": "x5_comp/word_clickReturn.png",
+   "p": "/?/?/cueLayer/X5_CueBox/?/?/?"
+  },
+  {
+   "t": "取 消",
+   "c": [
+    79,
+    293
+   ],
+   "nm": "",
+   "sk": "x5_comp/gamebutton_green.png",
+   "p": "/?/?/cueLayer/X5_CueBox/?"
+  },
+  {
+   "t": "确 定",
+   "c": [
+    194,
+    293
+   ],
+   "nm": "confirmBtn",
+   "sk": "x5_comp/gamebutton_blue.png",
+   "p": "/?/?/cueLayer/X5_CueBox/confirmBtn"
+  }
+ ]
+}

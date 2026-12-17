@@ -1,0 +1,83 @@
+{
+ "step": "divpvp",
+ "ok": true,
+ "status": "read_only",
+ "reason": "神界PVP只读：checkInGame=False，self.cityId=14407 status=5，reliveTimes=4 todayBuyTimes=0，城市 103 / 玩家 1066；未参战、未移动、未买复活（付费复活默认拒绝）",
+ "read_only": true,
+ "dry_run": true,
+ "state": {
+  "checkInGame": false,
+  "curTotalState": 0,
+  "curCityInfo": null,
+  "usePoolTimes": 0,
+  "useOutofBattleTimes": 0,
+  "useTeleportTimes": 0,
+  "firstToDead": false,
+  "cityCount": 103,
+  "playerCount": 1066,
+  "hasSelfInfo": true,
+  "self": {
+   "cityId": 14407,
+   "status": 5,
+   "countryId": 4,
+   "attackCityId": 0,
+   "roadsLen": 2
+  },
+  "extra": {
+   "reliveTimes": 4,
+   "todayBuyTimes": 0,
+   "weekFreeUsed": 1,
+   "weekFreeUsedRole": 0,
+   "isAutoAttack": true,
+   "smallSeasonId": 43
+  },
+  "gamePanelOpen": false
+ },
+ "summary": {
+  "ok": true,
+  "status": "read_only",
+  "read_only": true,
+  "fought": false,
+  "bought_relive": false,
+  "revive_blocked": true,
+  "check_in_game": false,
+  "cur_total_state": 0,
+  "cur_city_info": null,
+  "city_count": 103,
+  "player_count": 1066,
+  "use_pool_times": 0,
+  "use_out_of_battle_times": 0,
+  "use_teleport_times": 0,
+  "first_to_dead": false,
+  "self": {
+   "cityId": 14407,
+   "status": 5,
+   "countryId": 4,
+   "attackCityId": 0,
+   "roadsLen": 2
+  },
+  "extra": {
+   "reliveTimes": 4,
+   "todayBuyTimes": 0,
+   "weekFreeUsed": 1,
+   "weekFreeUsedRole": 0,
+   "isAutoAttack": true,
+   "smallSeasonId": 43
+  },
+  "game_panel_open": false,
+  "reason": "神界PVP只读：checkInGame=False，self.cityId=14407 status=5，reliveTimes=4 todayBuyTimes=0，城市 103 / 玩家 1066；未参战、未移动、未买复活（付费复活默认拒绝）"
+ },
+ "read_only_assert": {
+  "fought": false,
+  "moved": false,
+  "bought_relive": false,
+  "revive_blocked": true,
+  "no_click": true
+ },
+ "resource_delta": {
+  "diamond": 0,
+  "gold": 0,
+  "coin": 0,
+  "level": 0
+ }
+}
