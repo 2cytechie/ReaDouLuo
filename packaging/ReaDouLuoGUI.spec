@@ -35,6 +35,9 @@ if _client.is_dir():
 _links_example = root / "links.example.txt"
 if _links_example.is_file():
     datas.append((str(_links_example), "."))
+_offline_readme = root / "packaging" / "离线使用说明.txt"
+if _offline_readme.is_file():
+    datas.append((str(_offline_readme), "."))
 
 a = Analysis(
     [str(root / "packaging" / "gui_entry.py")],

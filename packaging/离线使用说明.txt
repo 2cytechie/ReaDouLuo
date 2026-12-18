@@ -1,0 +1,45 @@
+ReaDouLuo 桌面版（离线使用说明）
+================================
+
+仅用于本人有权控制的账号；不内嵌厂商密钥、不绕过登录/授权；界面固定禁用钻石/付费/购买/复活。
+
+一、解压与首次运行
+1. 将 zip 解压到可写目录（如 D:\ReaDouLuo），不要在只读目录或 C:\Program Files 下运行。
+2. 把账号直连链接写入程序同目录的 “链接.txt”（UTF-8 编码，每行一条；支持多账号按行切号）。
+   首次可从 links.example.txt 复制改名；不要把 链接.txt 发给他人或提交到仓库。
+3. 模板路径：程序优先读取 exe 同级的 客户端\pic 与 客户端\config.json；
+   若没有，则使用内置的 _internal\客户端。需要更新模板时，把 客户端 文件夹放到 exe 同级即可覆盖。
+4. 启动：
+   - 方式 A（免安装 zip，无内置浏览器）：双击 ReaDouLuo.exe。
+     界面“浏览器”选择“系统 Chrome（channel=chrome）”（需已安装 Google Chrome）；
+     或提前执行一次 playwright install chromium 使用 Playwright 缓存。
+   - 方式 B（带浏览器便携版）：必须双击 启动控制台.bat（它会设置 PLAYWRIGHT_BROWSERS_PATH=%~dp0ms-playwright）；
+     不要直接双击 ReaDouLuo.exe。
+5. 启动后仅监听 127.0.0.1:8760 并自动打开浏览器；被占用时可在 cmd 执行：
+   ReaDouLuo.exe --port 8761
+6. 首次运行若 Windows SmartScreen 提示“已保护你的电脑”，确认来源后选“更多信息 -> 仍要运行”；
+   杀毒软件若拦截，请将程序目录加入信任（未签名自打包 exe 的常见误报）。
+
+二、界面操作要点
+- 链接.txt：编辑后点“保存链接.txt”，下方显示脱敏预览；多账号按行顺序切号。
+- 40 步任务（35+5）：可勾选/取消，拖拽或 ↑/↓ 排序；顺序保存在浏览器 localStorage。
+- Dry-run 预览：只生成计划不启动浏览器；开始真实运行前会二次确认。
+- “多账号切号循环”开关：勾选=按 链接.txt 逐行顺序切号；取消=只执行第 1 条链接。
+- 停止：协作式取消并关闭浏览器上下文；若长时间未结束可在任务管理器结束残留进程。
+- 时间窗口：学院试炼 18:30-24:00、杀戮之都 20:00-21:00；窗口外显示 skipped_out_of_window（正常，不算失败）。
+- 结果输出：open_verify\gui_run_<时间>\（每步 result.json、截图、日志与 summary.json）。
+
+三、分发前校验（构建机执行）
+1. build.bat 构建后执行：
+   .venv\Scripts\python.exe packaging\verify_dist.py dist\ReaDouLuo --manifest
+   生成 SHA256SUMS.txt 并校验目录结构（exe、_internal 静态文件、playwright driver、模板/配置、禁止携带 链接.txt/token）。
+2. 压缩 dist\ReaDouLuo 为 zip，把 SHA256SUMS.txt 的值公布给用户；用户解压后可用
+   certutil -hashfile ReaDouLuo.zip SHA256（Windows）核对 zip，或
+   .venv\Scripts\python.exe packaging\verify_dist.py <解压目录> --check-manifest 核对文件。
+3. 分发包中禁止包含 链接.txt、*token*.txt、open_verify、.venv、*.log。
+
+四、常见问题
+- 提示“链接.txt 为空或不存在”：先在界面粘贴链接并保存，或在 exe 同目录创建 链接.txt。
+- 提示“模板不存在”：确认 客户端\pic 完整，或使用内置模板构建；可运行 selfcheck 检查模板。
+- 系统 Chrome 报 Chromium distribution 'chrome' is not found：安装 Google Chrome 或改用方式 B 的 启动控制台.bat。
+- 便携版双击 exe 提示找不到浏览器：请改用 启动控制台.bat 启动。

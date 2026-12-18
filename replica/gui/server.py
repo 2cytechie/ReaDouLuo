@@ -112,12 +112,14 @@ def links_info(links_path):
 
 
 class Job:
-    def __init__(self, jid, mode, order, meta_by_id, out_dir, headless, channel, links_path):
+    def __init__(self, jid, mode, order, meta_by_id, out_dir, headless, channel, links_path,
+                 account_switch=True):
         self.id = jid
         self.mode = mode
         self.order = list(order)
         self.headless = bool(headless)
         self.channel = channel or None
+        self.account_switch = bool(account_switch)
         self.links_path = Path(links_path)
         self.out_dir = Path(out_dir)
         self.status = "queued"
@@ -242,6 +244,7 @@ class Job:
                 "order": self.order,
                 "headless": self.headless,
                 "channel": self.channel,
+                "account_switch": self.account_switch,
                 "links_file": self.links_path.name,
                 "policy": {"allow_paid": False, "allow_purchase_related": False,
                            "allow_consumable": False},
@@ -261,7 +264,7 @@ class Job:
             self.log_line(
                 f"[gui] 任务启动 mode={self.mode} steps={len(self.order)} "
                 f"accounts={len(links)} headless={self.headless} "
-                f"channel={self.channel or 'chromium'}"
+                f"channel={self.channel or 'chromium'} account_switch={self.account_switch}"
             )
             loop = asyncio.new_event_loop()
             self._loop = loop
@@ -279,6 +282,7 @@ class Job:
                     log=self._log_cb,
                     account_delay_s=1.0,
                     channel=self.channel,
+                    account_switch=self.account_switch,
                 )
 
             try:
@@ -465,6 +469,7 @@ class Job:
             "order": self.order,
             "headless": self.headless,
             "channel": self.channel or "",
+            "account_switch": self.account_switch,
             "started_at": self.created_at,
             "elapsed_s": round((self.finished_ts or time.time()) - self.started_ts, 2),
             "current_account": current_account,
@@ -511,7 +516,7 @@ class JobManager:
                 return None
             return self.jobs[self.order[-1]]
 
-    def create(self, mode, order, headless, channel):
+    def create(self, mode, order, headless, channel, account_switch=True):
         from ..daily.daily_run import select_steps
 
         selected = select_steps(order=order)
@@ -535,7 +540,8 @@ class JobManager:
                 out_dir = Path(f"{base}_{n}")
                 n += 1
             jid = f"{prefix}_{ts}_{self.counter:02d}"
-            job = Job(jid, mode, selected, meta, out_dir, headless, channel, self.links_path)
+            job = Job(jid, mode, selected, meta, out_dir, headless, channel, self.links_path,
+                      account_switch=account_switch)
             self.jobs[jid] = job
             self.order.append(jid)
             if len(self.order) > 30:
@@ -768,12 +774,13 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(400, {"ok": False, "error": "channel 仅支持 chromium 或 chrome"})
                 return
             headless = bool(body.get("headless", True))
+            account_switch = bool(body.get("account_switch", True))
             links = read_links(self.manager.links_path) if self.manager.links_path.exists() else []
             if mode == "real" and not links:
                 self._json(400, {"ok": False, "error": "链接.txt 为空或不存在，请先填入账号链接并保存"})
                 return
             try:
-                job = self.manager.create(mode, order, headless, channel)
+                job = self.manager.create(mode, order, headless, channel, account_switch=account_switch)
             except RuntimeError as e:
                 self._json(409, {"ok": False, "error": str(e)})
                 return

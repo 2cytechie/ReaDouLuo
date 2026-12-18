@@ -29,9 +29,10 @@ python -m replica.daily.selfcheck -v              # 离线回归：py_compile/�
 ```
 
 桌面版打包（PyInstaller onedir，Windows）：`build.bat`（可选 `build.bat bundle` 附带便携 Chromium），
-配置在 `packaging/ReaDouLuoGUI.spec`，分发/体积/首次运行说明见 [docs/14](docs/14-最终使用文档.md) §8。
+配置在 `packaging/ReaDouLuoGUI.spec`，目录/离线 zip 校验脚本 `packaging/verify_dist.py`（`--self-test` 可离线自检），
+分发/体积/首次运行/离线 zip 说明见 [docs/14](docs/14-最终使用文档.md) §8 与 §8.5。
 功能进度盘点（以 docs/13 覆盖表 43 项为准）见 [docs/13](docs/13-全功能复刻覆盖表.md) §9：
-已验证 27/43（62.8%）、未验证 11/43（25.6%）、未实现 5/43（11.6%）；已实现合计 38/43（88.4%）。
+已验证 28/43（65.1%）、未验证 12/43（27.9%）、未实现 3/43（7.0%，均已在 `combat_plan.FEATURE_DECISIONS` 写明 deprecated/付费禁用/依赖 exe 原因）；已实现合计 40/43（93.0%）。
 默认序列已扩展为 **35+5=40 步**（新增斗魂场/杀戮之都/学院试炼/海神九考/魂环分解，含时间窗口、次数门禁、结算等待上限、顶号恢复与失败隔离）。
 
 > ⚠️ 日常的模板图片（`客户端/pic`）**不在此仓库**（游戏素材+体积）。请自备，

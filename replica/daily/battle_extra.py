@@ -35,6 +35,7 @@ _panel_buttons = growth._panel_buttons
 
 RING_MAX_STAR = 2
 RING_MAX_YEAR = 1000
+COMPOSE_BLOCKED_WORDS = ("钻石", "付费", "充值", "购买", "点券", "RMB", "人民币", "元宝", "代金券")
 
 
 def check_time_window(name, now=None):
@@ -393,6 +394,187 @@ def verify_ring_decomposed(before_state, after_state, target_only_id, resource_d
             "problems": problems + safety,
             "reason": ("; ".join(problems + safety) if (problems or safety)
                        else f"魂环分解完成：仅分解低价值目标 onlyId={tgt}（背包 {bl}->{al}），其余魂环数量不变，资源无减少")}
+
+
+def extract_compose_cost(probe):
+    """从 JS_COMPOSE_PROBE 结果提取装备合成消耗（材料/装备、货币、付费文案、免费标记）。"""
+    p = probe or {}
+    cost_items, target_items, money, signals = [], [], {}, []
+    free_flag = False
+    texts = []
+    for x in (p.get("texts") or []):
+        if isinstance(x, dict):
+            texts.append(str(x.get("t") or ""))
+        else:
+            texts.append(str(x or ""))
+
+    def add_item(d, target=False):
+        if not isinstance(d, dict):
+            return
+        iid = d.get("itemModeId", d.get("itemId", d.get("id")))
+        num = d.get("num", d.get("count", d.get("need", d.get("value", d.get("itemNum")))))
+        name = d.get("name") or d.get("chinaname") or ""
+        try:
+            num = int(num) if num is not None else 0
+        except Exception:
+            num = 0
+        if iid is None and not name:
+            return
+        rec = {"itemId": iid, "itemModeId": iid, "num": num, "name": str(name)}
+        (target_items if target else cost_items).append(rec)
+
+    def walk_val(key, val, depth=0, target=False):
+        nonlocal free_flag
+        if depth > 3:
+            return
+        k = str(key or "").lower()
+        if isinstance(val, dict):
+            if any(x in val for x in ("itemModeId", "itemId", "num", "count", "need", "itemNum")):
+                add_item(val, target=target)
+            for kk, vv in val.items():
+                kl = str(kk).lower()
+                if any(w in kl for w in ("cost", "consume", "need", "material", "recipe", "item", "price",
+                                          "money", "diamond", "gold", "coin", "yuan", "rmb", "free",
+                                          "target", "result", "product")):
+                    walk_val(kk, vv, depth + 1, target or (("target" in kl or "result" in kl or "product" in kl)
+                                                           and not any(w in kl for w in ("cost", "consume", "need"))))
+        elif isinstance(val, list):
+            for x in val[:20]:
+                if isinstance(x, dict):
+                    if any(kk in x for kk in ("itemModeId", "itemId", "id")):
+                        add_item(x, target=target)
+                    else:
+                        walk_val(key, x, depth + 1, target=target)
+                elif isinstance(x, (list, tuple)) and len(x) == 2 and all(isinstance(z, (int, float)) for z in x):
+                    add_item({"itemId": int(x[0]), "num": int(x[1])}, target=target)
+        elif isinstance(val, (int, float)) and not isinstance(val, bool):
+            if any(w in k for w in ("diamond", "gold", "coin", "money", "price", "yuan", "rmb", "costnum")):
+                if val > 0:
+                    money[str(key)] = val
+        elif isinstance(val, str):
+            if ("免费" in val or "不消耗" in val) and any(w in k for w in ("free", "text", "desc", "tip")):
+                free_flag = True
+            if any(w in val for w in COMPOSE_BLOCKED_WORDS) and any(
+                    w in k for w in ("cost", "consume", "need", "price", "text", "desc", "tip")):
+                signals.append(val[:100])
+        elif isinstance(val, bool) and "free" in k and val:
+            free_flag = True
+
+    for node in p.get("cost_nodes") or []:
+        if not isinstance(node, dict):
+            continue
+        key = str(node.get("key") or "")
+        kl = key.lower()
+        val = node.get("value")
+        if "free" in kl and val in (True, 1, "true", "1"):
+            free_flag = True
+            continue
+        is_target = any(w in kl for w in ("target", "result", "product")) and not any(
+            w in kl for w in ("cost", "consume", "need", "material"))
+        if is_target or any(w in kl for w in ("cost", "consume", "need", "material", "recipe", "item", "equip",
+                                              "price", "money", "diamond", "gold", "coin", "yuan", "rmb")):
+            walk_val(key, val, target=is_target)
+
+    # 文本：免费标记 + 消耗语境中的付费禁词
+    for t in texts:
+        tn = re.sub(r"\s+", "", t)
+        if "免费" in tn or "不消耗" in tn:
+            free_flag = True
+        if any(w in tn for w in ("消耗", "需要", "花费", "费用", "合成需要")):
+            if any(w in tn for w in COMPOSE_BLOCKED_WORDS):
+                signals.append(t[:100])
+
+    def dedup(items):
+        out, seen = [], set()
+        for it in items:
+            key = (str(it.get("itemId")), str(it.get("name")), int(it.get("num") or 0))
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(it)
+        return out
+
+    return {"cost_items": dedup(cost_items), "target_items": dedup(target_items),
+            "money": money, "paid_signals": list(dict.fromkeys(signals)),
+            "free": bool(free_flag), "texts": texts[:40]}
+
+
+def evaluate_compose_cost(cost):
+    """装备合成门禁：读不到消耗→skipped_no_cost；含钻石/付费/货币→blocked_paid；免费/仅装备材料→放行。
+
+    免费口径：不消耗钻石/付费/货币（diamond/gold/coin/price/钱），允许消耗已读明的游戏内装备/材料。
+    """
+    c = cost or {}
+    paid_signals = list(c.get("paid_signals") or [])
+    blocked_items = [it for it in (c.get("cost_items") or [])
+                     if any(w in str(it.get("name") or "") for w in COMPOSE_BLOCKED_WORDS)]
+    money = {k: v for k, v in (c.get("money") or {}).items()
+             if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0}
+    if paid_signals or blocked_items or money:
+        parts = paid_signals[:4] + [str(it.get("name")) for it in blocked_items[:4]]
+        parts += [f"{k}={v}" for k, v in list(money.items())[:4]]
+        return {"ok": True, "free": False, "status": "blocked_paid",
+                "cost_items": c.get("cost_items") or [], "target_items": c.get("target_items") or [],
+                "money": money,
+                "reason": f"装备合成消耗含钻石/付费/货币（{','.join(parts)[:140]}），按安全边界不执行"}
+    items = [it for it in (c.get("cost_items") or []) if int(it.get("num") or 0) > 0]
+    targets = c.get("target_items") or []
+    if items or c.get("free"):
+        return {"ok": True, "free": True, "status": "free_compose",
+                "cost_items": items, "target_items": targets, "money": money,
+                "free_flag": bool(c.get("free")),
+                "reason": ("装备合成消耗已读明：免费/仅游戏内装备材料（无钻石/付费/货币），允许执行 1 次"
+                           if items else "装备合成读取为免费/零消耗，允许执行 1 次")}
+    return {"ok": True, "free": False, "status": "skipped_no_cost",
+            "cost_items": [], "target_items": targets, "money": {},
+            "reason": "未读到装备合成消耗，无法确认免费/非付费，不执行"}
+
+
+def verify_compose_result(before, after, cost_items=None, target_item_id=None,
+                          resource_delta=None, texts=None):
+    """校验装备合成：资源无减少、材料按消耗扣减、产物增加或成功提示。"""
+    problems, safety = [], []
+    bc = (before or {}).get("bagCounts") or {}
+    ac = (after or {}).get("bagCounts") or {}
+    for k in ("diamond", "gold", "coin"):
+        v = (resource_delta or {}).get(k)
+        if isinstance(v, (int, float)) and v < 0:
+            safety.append(f"装备合成期间资源 {k} 减少 {v}（疑似付费/购买）")
+    checked = 0
+    for it in cost_items or []:
+        iid = it.get("itemId") if it.get("itemId") is not None else it.get("itemModeId")
+        try:
+            num = int(it.get("num") or 0)
+        except Exception:
+            num = 0
+        if iid is None or num <= 0:
+            continue
+        sid = str(iid)
+        if sid not in bc:
+            continue
+        checked += 1
+        b = int(bc.get(sid) or 0)
+        a = int(ac.get(sid) or 0)
+        if a > b - num:
+            problems.append(f"合成材料 {sid} 数量未按消耗减少: {b}->{a}（期望 -{num}）")
+    if cost_items and checked == 0:
+        problems.append("消耗材料 itemId 未在背包数量中找到，无法校验材料扣减")
+    if target_item_id is not None:
+        b = int(bc.get(str(target_item_id)) or 0)
+        a = int(ac.get(str(target_item_id)) or 0)
+        if a <= b:
+            problems.append(f"合成产物 {target_item_id} 未增加: {b}->{a}")
+    else:
+        increased = [k for k, v in ac.items() if int(v or 0) > int(bc.get(k) or 0)]
+        ok_text = any(("合成成功" in str(t) or "获得" in str(t)) for t in (texts or []))
+        if not increased and not ok_text:
+            problems.append("未观察到合成产物数量增加或成功提示")
+    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    return {"ok": status == "executed", "status": status,
+            "materials_checked": checked,
+            "problems": problems + safety,
+            "reason": ("; ".join(problems + safety) if (problems or safety)
+                       else "装备合成完成校验：材料按消耗扣减、产物增加/成功提示、资源无减少")}
 
 
 # ────────────────────────── 运行时 JS（只读/导航） ──────────────────────────
@@ -1562,6 +1744,234 @@ async def ring_decompose_once(page, ts, out_dir, log=print, dry_run=False, now=N
         return _ret(result, out_dir)
 
 
+JS_COMPOSE_PROBE = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const safe=(v,d=0)=>{ if(v==null) return null; if(typeof v==='number'||typeof v==='boolean'||typeof v==='string') return v; if(typeof v==='object'&&typeof v.toNumber==='function') return v.toNumber(); if(d>2) return '[obj]'; if(Array.isArray(v)){ const arr=[]; for(let i=0;i<Math.min(v.length,8);i++){ const x=v[i]; if(x==null||typeof x!=='object') arr.push(x); else { const o={}; let c=0; for(const k of Object.keys(x)){ const y=x[k]; if(y==null||typeof y!=='object'||(y&&typeof y.toNumber==='function')){ o[k]=(y&&typeof y.toNumber==='function')?y.toNumber():y; if(++c>=12) break; } } arr.push(o); } } return arr; } const o={}; let c=0; for(const k of Object.keys(v)){ let x; try{x=v[k];}catch(e){continue} if(x==null||typeof x!=='object'){ o[k]=x; if(++c>=16) break; } else if(typeof x.toNumber==='function'){ o[k]=x.toNumber(); if(++c>=16) break; } } return o; };
+  const out={modules:[], cost_nodes:[], panels:[], texts:[], buttons:[], compose_panel:false};
+  let g=null; try{ g=(typeof com!=='undefined'&&com.game)?com.game:null; }catch(e){}
+  if(g){
+    let keys=[]; try{ keys=Object.keys(g).filter(k=>/compose/i.test(k)); }catch(e){}
+    for(const k of keys){
+      const mod=g[k]; const rec={key:k, entries:[]}; const seen=new Set();
+      const walk=(node,path,depth)=>{ if(!node||depth>2||seen.has(node)||typeof node!=='object') return; seen.add(node);
+        if(node.ins && typeof node.ins==='object'){
+          const ins=node.ins; const p=path+'.ins'; const scalars={}, methods=[];
+          let ks=[]; try{ks=Object.keys(ins);}catch(e){}
+          for(const kk of ks){
+            let v; try{v=ins[kk];}catch(e){continue}
+            if(typeof v==='function'){ if(methods.length<60) methods.push(kk); continue; }
+            if(v==null||typeof v!=='object'||typeof v.toNumber==='function'){
+              if(Object.keys(scalars).length<80) scalars[kk]=safe(v);
+              if(/cost|consume|need|material|recipe|price|gold|coin|diamond|money|yuan|rmb|free|target|result|item|equip/i.test(kk)) out.cost_nodes.push({path:p,key:kk,value:safe(v)});
+            } else if(/cost|consume|need|material|recipe|price|money|item|equip|target|result|product/i.test(kk)){
+              out.cost_nodes.push({path:p,key:kk,value:safe(v)});
+            }
+          }
+          rec.entries.push({path:p, scalars:scalars, methods:methods});
+        } else {
+          let ks=[]; try{ks=Object.keys(node);}catch(e){}
+          for(const kk of ks){ if(kk==='ins') continue; let v; try{v=node[kk];}catch(e){continue}
+            if(v&&typeof v==='object' && depth<2) walk(v,path+'.'+kk,depth+1);
+            else if(/free|cost|consume|need|material|recipe|price|gold|coin|diamond/i.test(kk)) out.cost_nodes.push({path:path,key:kk,value:safe(v)});
+          }
+        }
+      };
+      try{ walk(mod,'com.game.'+k,0); }catch(e){}
+      out.modules.push(rec);
+    }
+  }
+  const L=window.Laya; if(!L||!L.stage) return out;
+  const st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
+  const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  const panels=[]; const sp=new Set(); let composePanel=null;
+  const pw=(n,d)=>{if(!n||sp.has(n)||d>20)return;sp.add(n);let uf='';try{uf=n._uiFileName||'';}catch(e){}if(uf&&effVis(n)&&panels.indexOf(uf)<0)panels.push(uf);if(uf&&/Compose|合成/i.test(uf)&&effVis(n)&&!composePanel)composePanel=n;let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)pw(c,d+1);};
+  pw(st,0); out.panels=panels; out.compose_panel=!!composePanel;
+  const texts=[],buttons=[]; const s2=new Set();
+  const walkUI=(n,d)=>{if(!n||s2.has(n)||d>26)return;s2.add(n);
+    if(effVis(n)){ const t=txt(n), c=pt(n);
+      if(t&&t.length<=100&&c) texts.push({t:t,c:c});
+      if(t&&c){ let a=n; for(let i=0;i<4&&a;i++){ if(hasClick(a)){ const cc=pt(a); if(cc) buttons.push({t:t,c:cc,sk:a.skin||a._skin||''}); break; } a=a.parent; } }
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const x of ch)walkUI(x,d+1);
+  };
+  walkUI(composePanel||st,0);
+  out.texts=texts.slice(0,100); out.buttons=buttons.slice(0,40);
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
+JS_COMPOSE_OPEN = r"""() => { try {
+  if(typeof com==='undefined'||!com.game) return {opened:false, reason:'no com.game'};
+  let keys=[]; try{ keys=Object.keys(com.game).filter(k=>/compose/i.test(k)); }catch(e){}
+  const tried=[];
+  for(const k of keys){
+    const mod=com.game[k]; const seen=new Set();
+    const walk=(node,path,depth)=>{ if(!node||depth>2||seen.has(node)||typeof node!=='object') return {opened:false}; seen.add(node);
+      if(node.ins && typeof node.ins==='object'){
+        for(const m of ['openPanel','openComposePanel','openMainPanel','openEquipCompose','open','show']){
+          try{
+            if(typeof node.ins[m]==='function'){ node.ins[m](); return {opened:true, via:path+'.ins.'+m}; }
+          }catch(e){ tried.push(path+'.ins.'+m+':'+String(e).slice(0,60)); }
+        }
+      }
+      let ks=[]; try{ks=Object.keys(node);}catch(e){}
+      for(const kk of ks){ if(kk==='ins') continue; let v; try{v=node[kk];}catch(e){continue} if(v&&typeof v==='object'&&depth<2){ const r=walk(v,path+'.'+kk,depth+1); if(r&&r.opened) return r; } }
+      return {opened:false};
+    };
+    const r=walk(mod,'com.game.'+k,0);
+    if(r&&r.opened) return r;
+  }
+  return {opened:false, keys:keys, tried:tried.slice(0,10)};
+} catch(e){ return {opened:false, err:String(e)}; } }"""
+
+
+async def equip_compose_once(page, ts, out_dir, log=print, dry_run=False, now=None, max_wait_s=8):
+    """装备合成（可选步骤）：读消耗→免费/仅装备材料才执行 1 次→校验材料扣减/产物/资源Δ0。
+
+    - 时间窗口（全天）；窗口外 skipped_out_of_window；
+    - 未找到合成入口或未读到消耗 → ok=True/skipped_no_cost（不盲点）；
+    - 消耗含钻石/付费/购买/货币 → ok=True/blocked_paid（不执行）；
+    - 只点单次「合成/确认合成/合成装备」，绝不点一键合成/批量/购买/钻石/VIP；
+    - 校验资源无减少、材料按消耗扣减、产物增加或出现成功提示；异常 safety_violation/verify_failed。
+    """
+    step = "equip_compose"
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": step, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
+    win = check_time_window("装备合成", now)
+    result["time_window"] = win
+    if not win["in_window"]:
+        result.update(ok=True, status="skipped_out_of_window", reason=win["reason"])
+        return _ret(result, out_dir)
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=(f"dry_run 计划：{win['reason']}；打开装备合成→读消耗（材料/装备/货币）→"
+                              "仅免费/仅装备材料且无钻石/付费/货币才执行单次「合成」1 次→"
+                              "校验材料扣减/产物增加/资源Δ0；消耗含钻石/付费/货币 blocked_paid，读不到消耗 skipped_no_cost"))
+        return _ret(result, out_dir)
+    try:
+        before_core = await _core(page)
+        try:
+            opened = await page.evaluate(JS_COMPOSE_OPEN)
+        except Exception as e:
+            opened = {"opened": False, "err": str(e)}
+        log(f"[compose] open result={opened}")
+        await page.wait_for_timeout(1500)
+        cue = await _relogin_present(page)
+        if cue:
+            result.update(status="relogin_detected", reason="装备合成打开前检测到顶号提示")
+            return _ret(result, out_dir)
+        probe = await page.evaluate(JS_COMPOSE_PROBE)
+        _write_json(out_dir, "compose_probe.json", probe)
+        vis = await _vis(page)
+        await _shot(page, out_dir, "before.png")
+        texts = _texts(vis) + [str(x.get("t")) for x in (probe.get("texts") or []) if isinstance(x, dict)]
+        probe_cost = dict(probe)
+        probe_cost["texts"] = texts
+        cost = extract_compose_cost(probe_cost)
+        gate = evaluate_compose_cost(cost)
+        result["opened"] = opened
+        result["cost"] = cost
+        result["gate"] = gate
+        log(f"[compose] gate status={gate.get('status')} free={gate.get('free')} "
+            f"items={gate.get('cost_items')} money={gate.get('money')} reason={gate.get('reason')}")
+        if gate.get("status") == "state_error":
+            result.update(status="read_error", reason=gate.get("reason", ""))
+            await _close_all(page, log)
+            return _ret(result, out_dir)
+        if not gate.get("free"):
+            result.update(ok=True, status=gate["status"], reason=gate["reason"])
+            await _close_all(page, log)
+            return _ret(result, out_dir)
+        btns = probe.get("buttons") or _panel_buttons(vis)
+
+        def _bt(b):
+            return re.sub(r"\s+", "", str(b.get("t") if "t" in b else (b.get("txt") or "")))
+
+        cand = next((b for b in btns
+                     if _bt(b) in ("合成", "确认合成", "合成装备")
+                     and not any(w in _bt(b) for w in ("一键", "自动", "批量", "购买", "钻石", "VIP", "取消", "关闭"))),
+                    None)
+        if not cand or not cand.get("c"):
+            result.update(status="no_button",
+                          reason=f"未找到单次「合成」按钮（buttons={[_bt(b) for b in btns[:15]]}）")
+            await _close_all(page, log)
+            return _ret(result, out_dir)
+        bxy = cand["c"]
+        before_core = await _core(page)
+        _write_json(out_dir, "before_core.json", before_core)
+        result["clicked"] = list(bxy)
+        log(f"[compose] click 单次合成 @{bxy} cost_items={gate.get('cost_items')}")
+        await page.mouse.click(bxy[0], bxy[1])
+        await page.wait_for_timeout(900)
+        alert_texts = []
+        for _attempt in range(2):
+            ps_now = await _panels(page)
+            if not any(k in str(p) for p in ps_now for k in ("CueBox", "Alert", "MsgBox", "Confirm")):
+                break
+            vis2 = await _vis(page)
+            t2 = _texts(vis2)
+            b2 = _panel_buttons(vis2)
+            result.setdefault("alerts", []).append({"panels": ps_now, "texts": t2[:30],
+                                                    "buttons": [x.get("txt") for x in b2[:15]]})
+            if any(w in " ".join(t2) for w in COMPOSE_BLOCKED_WORDS):
+                result.update(status="safety_violation",
+                              reason="装备合成确认框出现付费/钻石文案，中止不点击")
+                await _close_all(page, log)
+                return _ret(result, out_dir)
+            ab = next((x for x in b2 if re.sub(r"\s+", "", str(x.get("txt") or "")) in ("确认", "确定", "合成", "确认合成")
+                       and not any(w in str(x.get("txt") or "") for w in ("取消", "购买", "钻石"))), None)
+            axy = ab.get("c") if ab else None
+            if not axy:
+                axy = await growth._click_text_prefix(page, "确定", panel="X5_CueBox", log=log)
+            if not axy:
+                axy = await growth._click_text_prefix(page, "确认", panel="X5_CueBox", log=log)
+            if not axy:
+                break
+            alert_texts.extend(t2)
+            log(f"[compose] click 确认框 @{axy}")
+            await page.mouse.click(axy[0], axy[1])
+            await page.wait_for_timeout(900)
+        after_core = before_core
+        t0 = time.time()
+        while time.time() - t0 <= max_wait_s:
+            await page.wait_for_timeout(600)
+            cue = await _relogin_present(page)
+            if cue:
+                result.update(status="relogin_detected", reason="装备合成等待结果期间检测到顶号提示")
+                return _ret(result, out_dir)
+            after_core = await _core(page)
+            if (after_core.get("bagCounts") or {}) != (before_core.get("bagCounts") or {}):
+                break
+        vis_after = await _vis(page)
+        texts_after = _texts(vis_after) + alert_texts
+        res_delta = {k: (after_core.get("resources") or {}).get(k, 0) - (before_core.get("resources") or {}).get(k, 0)
+                     for k in ("diamond", "gold", "coin", "level")}
+        target_items = gate.get("target_items") or []
+        target_id = target_items[0].get("itemId") if target_items else None
+        result["resource_delta"] = res_delta
+        result["after_texts"] = texts_after[:40]
+        _write_json(out_dir, "after_core.json", after_core)
+        await _shot(page, out_dir, "after.png")
+        sm = verify_compose_result(before_core, after_core, cost_items=gate.get("cost_items") or [],
+                                   target_item_id=target_id, resource_delta=res_delta, texts=texts_after)
+        result["summary"] = sm
+        if sm.get("ok"):
+            result.update(ok=True, status="executed", reason=sm["reason"])
+        else:
+            result.update(ok=False, status=sm.get("status") or "verify_failed", reason=sm.get("reason", ""))
+        await _close_all(page, log)
+        return _ret(result, out_dir)
+    except Exception as e:
+        result.update(ok=False, status="failed", reason=f"异常: {type(e).__name__}: {e}")
+        try:
+            await _close_all(page, log)
+        except Exception:
+            pass
+        return _ret(result, out_dir)
+
+
 # ────────────────────────── 离线自检 ──────────────────────────
 
 def self_test():
@@ -1704,4 +2114,34 @@ def self_test():
           and (not rv_other["ok"]) and (not rv_gold["ok"]) and rv_gold["status"] == "safety_violation"
           and (not rv_none["ok"]),
           "魂环分解校验：仅目标消失+背包-1 通过；误分解其他魂环/资源减少/未分解均拒绝")
+
+    # 8) 装备合成：读消耗→免费/仅装备材料才执行→校验；付费/货币 blocked_paid；无消耗信息 skipped_no_cost
+    c_free = evaluate_compose_cost({"cost_items": [
+        {"itemId": 1001, "num": 3, "name": "玄水护腕"},
+        {"itemId": 1002, "num": 1, "name": "合成符"},
+    ], "target_items": [{"itemId": 2001, "num": 1, "name": "玄水战甲"}], "money": {}, "paid_signals": []})
+    c_paid = evaluate_compose_cost({"cost_items": [{"itemId": 1, "num": 10, "name": "钻石"}],
+                                    "money": {"gold": 50}, "paid_signals": ["消耗50钻石"]})
+    c_none = evaluate_compose_cost({"cost_items": [], "money": {}, "paid_signals": [], "free": False})
+    c_free_flag = evaluate_compose_cost({"cost_items": [], "free": True})
+    check(c_free["free"] and c_free["status"] == "free_compose"
+          and (not c_paid["free"]) and c_paid["status"] == "blocked_paid"
+          and (not c_none["free"]) and c_none["status"] == "skipped_no_cost"
+          and c_free_flag["free"] and c_free_flag["status"] == "free_compose",
+          "装备合成门禁：免费/仅装备材料放行；含钻石/付费/货币 blocked_paid；未读到消耗 skipped_no_cost")
+    cb = {"bagCounts": {"1001": 5, "1002": 2, "900": 4}}
+    ca = {"bagCounts": {"1001": 2, "1002": 1, "900": 4, "2001": 1}}
+    cv_ok = verify_compose_result(cb, ca, cost_items=c_free["cost_items"], target_item_id=2001,
+                                  resource_delta={"diamond": 0, "gold": 0, "coin": 0}, texts=["合成成功"])
+    cv_mat = verify_compose_result(cb, ca, cost_items=c_free["cost_items"], target_item_id=2001,
+                                   resource_delta={"diamond": 0, "gold": -3, "coin": 0}, texts=["合成成功"])
+    cv_unchanged = verify_compose_result(cb, cb, cost_items=c_free["cost_items"], target_item_id=2001,
+                                         resource_delta={"diamond": 0, "gold": 0, "coin": 0}, texts=[])
+    cv_notarget = verify_compose_result(cb, {"bagCounts": {"1001": 2, "1002": 1, "900": 4}}, cost_items=c_free["cost_items"],
+                                        target_item_id=2001, resource_delta={"diamond": 0, "gold": 0, "coin": 0},
+                                        texts=["合成成功"])
+    check(cv_ok["ok"] and cv_ok["status"] == "executed" and cv_ok["materials_checked"] == 2
+          and (not cv_mat["ok"]) and cv_mat["status"] == "safety_violation"
+          and (not cv_unchanged["ok"]) and (not cv_notarget["ok"]),
+          "装备合成校验：材料按消耗扣减+产物+1 通过；资源减少 safety_violation；材料未减/产物未增拒绝")
     return ok, details

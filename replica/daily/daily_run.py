@@ -542,6 +542,22 @@ STEP_DEFS = {
             "确认分解后可能有二次确认（无付费/钻石文案才点确认）；校验背包魂环数 -1、仅目标消失、其余种类数量不变、资源无减少",
         ],
     },
+    "equip_compose": {
+        "label": "装备合成（可选）→ 读消耗 → 仅免费/仅装备材料才执行单次合成 → 校验材料/产物/资源Δ0",
+        "kind": "growth",
+        "gated": False,
+        "verified": False,
+        "experimental": True,
+        "in_default_sequence": False,
+        "time_window": "00:00-24:00",
+        "validation_points": [
+            "可选步骤（不在默认 40 步内；--only equip_compose 显式启用）；时间窗口全天",
+            "运行时/界面读取合成消耗（成本材料/装备/货币/付费文案/免费标记）；读不到消耗 → skipped_no_cost 不执行",
+            "消耗含钻石/付费/购买/充值/货币(gold/coin) → blocked_paid 不执行；仅免费/仅游戏内装备材料才放行",
+            "只点单次「合成/确认合成/合成装备」（绝不点一键合成/批量/购买/钻石/VIP）；确认框无付费禁词才确认",
+            "校验资源无减少、材料按消耗扣减、产物增加或成功提示；异常 safety_violation/verify_failed",
+        ],
+    },
     # 可选步骤（不在默认序列中，需 --only money_tree_free；默认 gated）
     "money_tree_free": {
         "label": "摇钱树 → 免费招财一次（未实机验证，默认 gated）",
@@ -1365,6 +1381,12 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["ring_decompose"] = step_ring_decompose
 
+    async def step_equip_compose(sid):
+        from . import battle_extra
+        return await _run_growth(sid, battle_extra.equip_compose_once)
+
+    executors["equip_compose"] = step_equip_compose
+
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
         d = Path(out_dir) / sid
@@ -1601,11 +1623,13 @@ def summarize_accounts(account_results):
 async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
                           order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                           maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
-                          unlock_gated=False, log=print, account_delay_s=1.0, channel=None):
+                          unlock_gated=False, log=print, account_delay_s=1.0, channel=None,
+                          account_switch=True):
     """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
 
     - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
     - 多账号：单 Chromium，每账号新建 context → 跑完整步骤 → ctx.close() → 延时切下一账号；
+    - account_switch=False（切号循环开关关闭）：仅执行第一条链接，退化为单账号；
     - 单账号异常隔离；每账号输出 account_NN/，根 summary.json 聚合且不含 token。
     """
     norm = _normalize_links(links)
@@ -1613,7 +1637,10 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
         return {"ok": False, "multi_account": False, "accounts_total": 0, "accounts_ok": 0,
                 "accounts_failed": 0, "failed_accounts": [], "steps_total": 0, "steps_ok": 0,
                 "steps_failed": 0, "steps_already_done": 0, "elapsed_s": 0.0, "accounts": [],
-                "reason": "链接为空"}
+                "account_switch": bool(account_switch), "reason": "链接为空"}
+    if not account_switch and len(norm) > 1:
+        log(f"[switch] 切号循环已关闭（account_switch=False）：仅执行第 1 个账号，忽略其余 {len(norm) - 1} 条链接")
+        norm = norm[:1]
     if len(norm) == 1:
         return await run_daily(norm[0], out_dir=out_dir, headless=headless, dry_run=dry_run,
                                only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
@@ -1624,6 +1651,7 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
     root.mkdir(parents=True, exist_ok=True)
     plan = plan_accounts(norm)
     plan["dry_run"] = bool(dry_run)
+    plan["account_switch"] = bool(account_switch)
     (root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     results = []
     if dry_run:
@@ -1807,6 +1835,33 @@ def self_test():
         next(x for x in r_dry if x["id"] == s)["status"] == "planned"
         for s in ("arena", "killcity", "college_trial", "seagod_trial", "ring_decompose")),
         "dry-run 覆盖新增 5 步（40 步全部 planned，不执行/不点击）")
+    check("equip_compose" in STEP_DEFS and "equip_compose" not in expected
+          and not STEP_DEFS["equip_compose"].get("gated")
+          and STEP_DEFS["equip_compose"].get("time_window") == "00:00-24:00"
+          and select_steps(only="equip_compose") == ["equip_compose"],
+          "可选步骤 equip_compose（装备合成）已注册、非 gated、不在默认 40 步内、--only 可选")
+    # 切号循环开关：关闭后仅第 1 账号（单账号结构），开启时多账号 account_NN 聚合
+    import tempfile
+
+    async def _switch_check():
+        with tempfile.TemporaryDirectory() as td:
+            logs_off = []
+            r_off = await run_daily_multi(
+                ["https://a.invalid/?token=1", "https://b.invalid/?token=2"],
+                out_dir=str(Path(td) / "off"), dry_run=True, order=["entry"],
+                account_switch=False, log=logs_off.append)
+            r_on = await run_daily_multi(
+                ["https://a.invalid/?token=1", "https://b.invalid/?token=2"],
+                out_dir=str(Path(td) / "on"), dry_run=True, order=["entry"],
+                account_switch=True, log=lambda *a: None)
+            return (r_off, r_on, (Path(td) / "off" / "account_01").exists(),
+                    (Path(td) / "on" / "account_01").exists(),
+                    any("[switch]" in x for x in logs_off))
+
+    r_off, r_on, off_acct, on_acct, off_log = asyncio.run(_switch_check())
+    check((not r_off.get("multi_account")) and r_off.get("steps_total") == 1 and not off_acct and off_log
+          and r_on.get("multi_account") and r_on.get("accounts_total") == 2 and on_acct,
+          "切号循环开关：account_switch=False 仅执行第 1 账号并记录 [switch]；True 时多账号 account_NN 聚合")
 
     # 5) 失败隔离：某步抛异常/返回失败，后续仍执行
     ran = []

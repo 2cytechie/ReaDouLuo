@@ -113,6 +113,7 @@
       localStorage.setItem(OPTS_KEY, JSON.stringify({
         headless: $("optHeadless").checked,
         channel: $("optChannel").value || "",
+        account_switch: $("optSwitch").checked,
       }));
     } catch (e) { /* ignore */ }
   }
@@ -662,6 +663,7 @@
       order,
       headless: $("optHeadless").checked,
       channel: $("optChannel").value || "",
+      account_switch: $("optSwitch").checked,
     };
     try {
       $("btnDryRun").disabled = true;
@@ -739,6 +741,7 @@
     });
     $("btnClearLogView").addEventListener("click", () => { $("logView").textContent = ""; });
     $("optHeadless").addEventListener("change", saveOpts);
+    $("optSwitch").addEventListener("change", saveOpts);
     $("optChannel").addEventListener("change", saveOpts);
     $("lightbox").addEventListener("click", () => $("lightbox").classList.add("hidden"));
     document.addEventListener("keydown", (e) => {
@@ -780,6 +783,7 @@
         const o = JSON.parse(localStorage.getItem(OPTS_KEY) || "null");
         if (o) {
           $("optHeadless").checked = o.headless !== false;
+          $("optSwitch").checked = o.account_switch !== false;
           if (o.channel !== undefined) sel.value = o.channel || "";
           if (sel.value !== (o.channel || "")) sel.value = "";
         }

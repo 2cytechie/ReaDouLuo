@@ -88,6 +88,10 @@ def _cmd_daily(args):
     ap.add_argument("--skip", default="", help="daily_run 跳过指定步骤（逗号分隔）")
     ap.add_argument("--account-delay", type=float, default=1.0,
                     help="多账号切换时每账号结束后的等待秒数（默认 1.0）")
+    ap.add_argument("--account-switch", dest="account_switch", action="store_true", default=True,
+                    help="切号循环开关：多账号按链接.txt逐行顺序切号（默认开启）")
+    ap.add_argument("--no-account-switch", dest="account_switch", action="store_false",
+                    help="关闭切号循环：仅执行链接.txt 第 1 条链接")
     ap.add_argument("--channel", default="",
                     help="浏览器通道：留空=Playwright Chromium；chrome=使用系统 Chrome（channel=chrome）")
     ap.add_argument("--maintenance-retries", type=int, default=3,
@@ -134,7 +138,8 @@ def _cmd_daily(args):
             maintenance_retries=a.maintenance_retries,
             maintenance_interval_s=a.maintenance_interval,
             policy=pol, unlock_gated=a.unlock_gated,
-            account_delay_s=a.account_delay, channel=(a.channel or None)))
+            account_delay_s=a.account_delay, channel=(a.channel or None),
+            account_switch=a.account_switch))
         out = {"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
                "maintenance": bool(res.get("maintenance")),
                "steps_failed": res.get("steps_failed", 0),
@@ -145,7 +150,8 @@ def _cmd_daily(args):
             out.update({"accounts_total": res.get("accounts_total"),
                         "accounts_ok": res.get("accounts_ok"),
                         "accounts_failed": res.get("accounts_failed"),
-                        "failed_accounts": res.get("failed_accounts")})
+                        "failed_accounts": res.get("failed_accounts"),
+                        "account_switch": bool(a.account_switch)})
         print(json.dumps(out, ensure_ascii=False))
         return
 

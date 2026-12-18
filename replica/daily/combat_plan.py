@@ -233,6 +233,42 @@ TIME_WINDOWS = {
         "start": "00:00", "end": "24:00", "source": "未发现时段限制（分解功能全天开放；按每日次数/低价值目标门禁）",
         "pause_note": "", "title_xy": None, "action_xy": [207, 146], "enabled": False,
     },
+    "装备合成": {
+        "start": "00:00", "end": "24:00", "source": "未发现时段限制（可选步骤：读消耗→免费/仅装备材料才执行→校验）",
+        "pause_note": "", "title_xy": None, "action_xy": None, "enabled": False,
+    },
+}
+
+# 剩余功能项的明确处置（不实现/禁用原因），供进度盘点与自检引用
+FEATURE_DECISIONS = {
+    "mimic_claim": {
+        "name": "拟态领取", "docs_item": 2, "status": "deprecated", "implemented": False,
+        "reason": "旧模板 0.80@(135,377) 复核为金币堆误配，运行时树无拟态入口/按钮；已标记 deprecated 不实现（不盲点 _data 金币图标）",
+    },
+    "auctionbuy": {
+        "name": "中枢拍卖", "docs_item": 35, "status": "blocked_paid", "implemented": False,
+        "reason": "cm_buyOutCrossAuction 一口价属购买/拍卖消费类（货币/钻石），按安全边界默认禁用且不自动执行；不实现购买流程",
+    },
+    "autoswitch": {
+        "name": "自动换区", "docs_item": 43, "status": "not_implemented_exe_dependent",
+        "implemented": False,
+        "reason": "依赖未提供的原 exe/Windows 窗口管理、netstat 端口、links_data.json 与多区服凭据；不复刻杀窗/换区，不绕过登录",
+    },
+    "window_sync": {
+        "name": "窗口同步", "docs_item": None, "status": "not_implemented_exe_dependent",
+        "implemented": False,
+        "reason": "依赖原 exe/Win32 低级钩子、CDP 注入与多窗口同步/平铺；不复刻；多账号改用 Playwright 独立 context 隔离顺序执行",
+    },
+    "equip_compose": {
+        "name": "装备合成", "docs_item": 22, "status": "implemented_controlled",
+        "implemented": True,
+        "reason": "可选步骤 equip_compose：读消耗→仅免费/仅游戏内装备材料（无钻石/付费/货币）才执行单次「合成」→校验材料扣减/产物增加/资源Δ0；含付费/货币 blocked_paid，读不到消耗 skipped_no_cost",
+    },
+    "account_switch": {
+        "name": "切号循环", "docs_item": 42, "status": "implemented_via_multi_account",
+        "implemented": True,
+        "reason": "复用 run_daily_multi 多账号 Playwright context 顺序切号；CLI --no-account-switch / GUI 开关可关闭切号循环；不绕过登录",
+    },
 }
 
 
@@ -323,6 +359,7 @@ def self_test():
         ("杀戮之都", (20, 59), True), ("杀戮之都", (21, 0), False),
         ("斗魂场", (0, 0), True), ("斗魂场", (23, 59), True),
         ("海神九考", (0, 0), True), ("魂环分解", (12, 0), True),
+        ("装备合成", (12, 0), True),
     ]
     bad_tw = []
     for nm, (hh, mm), expect in cases:
@@ -332,4 +369,14 @@ def self_test():
     check(not bad_tw, f"时间窗口条件判定正确（学院试炼18:30-24:00/杀戮之都20:00-21:00/其余全天；异常 {bad_tw}）")
     check(all(not cfg.get("enabled") for cfg in TIME_WINDOWS.values()),
           "时间窗口任务均未启用自动点击（enabled=False）")
+    # 剩余功能项处置：拟态 deprecated / auctionbuy 付费禁用 / 窗口同步与自动换区依赖 exe 不实现 /
+    # 装备合成受控实现 / 切号循环复用多账号能力
+    fd = FEATURE_DECISIONS
+    check(fd["mimic_claim"]["status"] == "deprecated" and not fd["mimic_claim"]["implemented"]
+          and fd["auctionbuy"]["status"] == "blocked_paid" and not fd["auctionbuy"]["implemented"]
+          and fd["autoswitch"]["status"] == "not_implemented_exe_dependent"
+          and fd["window_sync"]["status"] == "not_implemented_exe_dependent"
+          and fd["equip_compose"]["implemented"] and fd["account_switch"]["implemented"]
+          and all(x.get("reason") for x in fd.values()),
+          "剩余功能项处置明确：拟态 deprecated / auctionbuy 付费禁用 / 窗口同步与自动换区依赖 exe 不实现 / 装备合成与切号已实现")
     return ok, details

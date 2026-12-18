@@ -48,11 +48,16 @@ if /i "%~1"=="bundle" (
   echo       如需内置浏览器便携版：重新执行 build.bat bundle
 )
 
+echo [校验] 检查 dist\ReaDouLuo 结构并生成 SHA256SUMS.txt ...
+"%PY%" "packaging\verify_dist.py" "dist\ReaDouLuo" --manifest
+if errorlevel 1 goto :fail
+
 echo.
 echo [完成] 输出目录：dist\ReaDouLuo\
-echo   1. 免安装 zip（需系统 Chrome）：把 dist\ReaDouLuo 整体压缩分发
+echo   1. 免安装 zip（需系统 Chrome）：把 dist\ReaDouLuo 整体压缩分发（含 SHA256SUMS.txt）
 echo   2. 带浏览器便携版：build.bat bundle 后在 dist\ReaDouLuo 生成 ms-playwright 与 启动控制台.bat
 echo   3. 首次运行把 链接.txt 放到 ReaDouLuo.exe 同目录，双击 ReaDouLuo.exe 自动打开控制台
+echo   4. 详细离线说明见 dist\ReaDouLuo\离线使用说明.txt 与 docs\14 第 8.5 节
 pause
 exit /b 0
 
