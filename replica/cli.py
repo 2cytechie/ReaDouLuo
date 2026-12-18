@@ -142,9 +142,12 @@ def _cmd_daily(args):
             account_switch=a.account_switch))
         out = {"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
                "maintenance": bool(res.get("maintenance")),
+               "steps_total": res.get("steps_total"),
+               "steps_ok": res.get("steps_ok"),
                "steps_failed": res.get("steps_failed", 0),
                "failed_ids": res.get("failed_ids", []),
                "steps_already_done": res.get("steps_already_done", 0),
+               "status_counts": res.get("status_counts"),
                "elapsed_s": res.get("elapsed_s")}
         if res.get("multi_account"):
             out.update({"accounts_total": res.get("accounts_total"),

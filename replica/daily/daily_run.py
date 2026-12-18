@@ -678,7 +678,7 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
 
 
 def summarize(results, *, dry_run=False, maintenance=False):
-    bad = [r for r in results if (not r.get("ok")) and r.get("status") not in ("gated", "planned")]
+    bad = [r for r in results if (not r.get("ok")) and r.get("status") not in ("gated", "planned", "skipped_dependency")]
     status_counts = {}
     for r in results:
         stx = r.get("status") or "unknown"
@@ -1526,6 +1526,10 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                                     "reason": "入口未就绪（维护/失败），未执行", "elapsed_s": 0.0})
             summary["steps"] = skipped
             summary["ok"] = False
+            base = summarize(skipped, dry_run=False, maintenance=bool(entry.get("maintenance")))
+            summary.update({k: base[k] for k in ("steps_total", "steps_ok", "steps_failed",
+                                                 "failed_ids", "steps_already_done", "already_done_ids",
+                                                 "status_counts")})
         else:
             executors = _make_executors(page, ts, out, _log, policy, unlock_gated=unlock_gated,
                                         entry_state=entry_state, entry_url=link)
@@ -1887,6 +1891,14 @@ def self_test():
     sum_fail = summarize(res)
     check((not sum_fail["ok"]) and set(sum_fail["failed_ids"]) == {"daily_login", "hunshou"},
           "汇总正确记录失败步骤")
+    sum_dep = summarize([
+        {"id": "entry", "ok": False, "status": "failed"},
+        {"id": "sign", "ok": False, "status": "skipped_dependency"},
+        {"id": "arena", "ok": False, "status": "skipped_dependency"},
+    ])
+    check((not sum_dep["ok"]) and sum_dep["steps_total"] == 3 and sum_dep["failed_ids"] == ["entry"]
+          and sum_dep["steps_failed"] == 1 and sum_dep["status_counts"].get("skipped_dependency") == 2,
+          "入口失败汇总：entry 计失败、skipped_dependency 如实计入状态但不重复计失败")
 
     # 6) gated 门禁：默认不调用执行器；解锁后才执行且状态 gated 不算失败
     ran_g = []
