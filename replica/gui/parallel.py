@@ -1012,6 +1012,39 @@ class ParallelJob:
                 "retile": bool(retile), "windows": details,
                 "plan": entries, "screen": screen, "layout": cfg}
 
+    # ── 快捷隐藏悬浮条（即时生效） ──
+    def quick_hide_floating(self, timeout=15.0):
+        if self.headless:
+            return {"ok": True, "applied": 0, "total_open": 0, "message": "无头模式不涉及网页外壳"}
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return {"ok": True, "applied": 0, "total_open": 0,
+                    "message": "当前没有已打开的游戏窗口（快捷隐藏悬浮条将在下次运行时随纯净模式生效）"}
+        try:
+            fut = asyncio.run_coroutine_threadsafe(self._quick_hide_floating_async(), loop)
+            return fut.result(timeout=timeout)
+        except Exception as e:
+            return {"ok": True, "applied": 0, "total_open": 0,
+                    "error": mask_secrets(f"{type(e).__name__}: {e}")}
+
+    async def _quick_hide_floating_async(self):
+        from .. import pure_view
+        open_runs = [a for a in self.runs
+                     if a.browser_open and a.browser_handle and a.browser_handle.get("page")]
+        applied = 0
+        for a in open_runs:
+            st = await pure_view.quick_hide_page(a.browser_handle["page"])
+            if isinstance(st, dict) and st.get("quickHide"):
+                applied += 1
+                a.log_line("[view] 收到快捷隐藏悬浮条请求：已即时隐藏悬浮条/工具栏/广告等非游戏元素")
+        if open_runs:
+            self.log_line(f"[view] 快捷隐藏悬浮条完成：{applied}/{len(open_runs)} 个窗口")
+        else:
+            self.log_line("[view] 当前没有已打开的游戏窗口；快捷隐藏悬浮条未执行")
+        return {"ok": True, "applied": applied, "total_open": len(open_runs),
+                "message": (f"已即时隐藏 {applied} 个窗口的悬浮条/工具栏" if open_runs
+                            else "当前没有已打开的游戏窗口")}
+
     def _run(self):
         loop = None
         started = time.time()

@@ -389,6 +389,28 @@
         </div>
         <p class="hint">安全边界：未开启拍卖许可不执行；威望不足即停；不超过单价/单日最大威望/最多件数/单场出价次数；不竞拍未勾选道具；每次出价记录时间、道具、价格、威望余额。</p>
       </section>
+
+      <section class="card game-view-card" id="gameViewCard">
+        <div class="card-head">
+          <div>
+            <h2>游戏画面 · 纯净模式</h2>
+            <span id="gvMeta" class="meta">只显示游戏画面（Laya canvas）· 隐藏网页外壳 · 默认开启</span>
+          </div>
+          <span id="gvPill" class="badge badge-ok">纯净模式开启</span>
+        </div>
+        <label class="opt spend-master">
+          <input type="checkbox" id="gvPureMode" checked>
+          <span>纯净模式（只显示游戏画面；关闭用于排查网页外壳/悬浮条）</span>
+        </label>
+        <p class="hint">开启后页面加载即隐藏顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等，仅保留 Laya canvas；canvas 按游戏原始比例 273:519 撑满窗口（不拉伸，必要时居中留黑边，背景纯黑不露网页背景）；所有点击/模板匹配先按 273×519 逻辑坐标匹配，再换算到窗口屏幕坐标（1x/1.5x/2x/留边居中均准确）。保存后下次运行生效。</p>
+        <div id="gvState" class="wl-effective meta">纯净模式：开启（默认）；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标</div>
+        <div class="btn-row wl-actions">
+          <button id="btnSaveGameView" class="btn btn-primary btn-sm">保存画面设置</button>
+          <button id="btnQuickHideFloating" class="btn btn-sm">快捷隐藏悬浮条（即时生效）</button>
+          <span id="gvSaved" class="save-state"></span>
+        </div>
+        <p class="hint">「快捷隐藏悬浮条」对当前已打开的游戏窗口立即生效（即使纯净模式关闭也可用）；其余网页外壳的完整隐藏由纯净模式控制。</p>
+      </section>
     </div>
   </section>
 

@@ -147,7 +147,7 @@ JS_PANELS = r"""() => { try {
 JS_TOP_CLOSE = r"""() => { try {
   const L=window.Laya, st=L.stage;
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
-  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=273/(st.width||576),sy=519/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const panels=[]; const seen=new Set();
   const walk=(n,d)=>{if(!n||seen.has(n)||d>22)return;seen.add(n);let uf='';try{uf=n._uiFileName||'';}catch(e){}if(uf&&effVis(n)){panels.push({uf:uf,node:n});}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)walk(c,d+1);};
   walk(st,0);
@@ -169,7 +169,7 @@ JS_TOP_CLOSE = r"""() => { try {
 
 JS_VIS = r"""() => { try {
   const L=window.Laya; if(!L||!L.stage) return {err:'no laya'};
-  const st=L.stage,sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);
+  const st=L.stage,sx=273/(st.width||576),sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const sink=n=>{try{const ev=n._events;if(!ev||!ev.click)return null;const a=ev.click;const o=[];const add=(it)=>{let f=null;if(typeof it==='function')f=it;else if(it&&typeof it==='object')f=it.method||it.listener||it.handler||it.fn;if(typeof f==='function')o.push(String(f));};if(Array.isArray(a)){for(const it of a)add(it);}else{add(a);}return o.length?o:null;}catch(e){return null;}};
@@ -204,7 +204,7 @@ JS_CLICK_TEXT = r"""(arg) => { try {
   let panel=null;
   if(panelWant){ const seen=new Set(); const find=(n,d)=>{if(!n||seen.has(n)||d>20||panel)return;seen.add(n);try{if(n._uiFileName===panelWant&&effVis(n)){panel=n;return;}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);}; find(st,0); }
   const root=panel||st; const found=[];
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const pickPt=(cl)=>{
     try{
       const a=cl.localToGlobal(new L.Point(0,0)), b=cl.localToGlobal(new L.Point(cl.width||0,cl.height||0));
@@ -215,7 +215,7 @@ JS_CLICK_TEXT = r"""(arg) => { try {
       let fallback=null;
       for(const f of fracs){
         const cx=Math.round(x1+(x2-x1)*f);
-        if(cx<0||cx>window.innerWidth-1||cy<0||cy>window.innerHeight-1) continue;
+        if(cx<0||cx>273-1||cy<0||cy>519-1) continue;
         if(!fallback) fallback=[cx,cy];
         let top=null; try{ top=document.elementFromPoint(cx,cy); }catch(e){ top=null; }
         const tag=top&&top.tagName?String(top.tagName).toUpperCase():'';
@@ -251,7 +251,7 @@ JS_SNAP = r"""() => { try {
 JS_BAG_PAGE = r"""() => { try {
   const L=window.Laya, st=L.stage;
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
-  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=273/(st.width||576),sy=519/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const C=com.game.bag.model.BagCfgObj.ins;
   const panels=[]; const seen=new Set();
   const find=(n,d)=>{if(!n||seen.has(n)||d>22)return;seen.add(n);try{if(n._uiFileName==='X5_Bag'&&effVis(n)){panels.push(n);}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);};
@@ -305,7 +305,7 @@ JS_BAG_PAGE = r"""() => { try {
 JS_RING_STATE = r"""() => { try {
   const L=window.Laya, st=L.stage;
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
-  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=273/(st.width||576),sy=519/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const MM=com.game.wuHun.model.HunHuanStrengthenModel.ins;
   const CFG=com.game.wuHun.model.HunHuanStrengthenCfg.ins;
   const B=com.game.bag.model.BagModel.ins, U=com.game.model.UserObj.ins, BC=com.game.bag.model.BagCfgObj.ins;
@@ -352,7 +352,7 @@ JS_HUNYIN_STATE = r"""() => { try {
 JS_HUNYIN_CELLS = r"""() => { try {
   const L=window.Laya, st=L.stage;
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
-  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=273/(st.width||576),sy=519/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   let panel=null; const seen=new Set();
   const find=(n,d)=>{if(!n||seen.has(n)||d>20||panel)return;seen.add(n);try{if(n._uiFileName==='X5_DemonPowerResolvePanel'&&effVis(n)){panel=n;return;}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);};
   find(st,0); if(!panel) return {found:false};
@@ -366,7 +366,7 @@ JS_HUNYIN_CELLS = r"""() => { try {
 JS_FUSION_STATE = r"""() => { try {
   const L=window.Laya, st=L.stage;
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
-  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=273/(st.width||576),sy=519/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const notext=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(''===s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const sink=n=>{try{const ev=n._events;if(!ev||!ev.click)return false;return true;}catch(e){return false;}};
   const C=com.game.bag.model.BagCfgObj.ins;
@@ -405,7 +405,7 @@ JS_FUSION_STATE = r"""() => { try {
 JS_BATCH_STATE = r"""() => { try {
   const L=window.Laya, st=L.stage;
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
-  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=(window.innerWidth||273)/(st.width||576),sy=(window.innerHeight||519)/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
+  const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));const sx=273/(st.width||576),sy=519/(st.height||1096);return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const notext=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(''===s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const sink=n=>{try{const ev=n._events;if(!ev||!ev.click)return false;return true;}catch(e){return false;}};
   let panel=null; const seen=new Set();
@@ -701,7 +701,7 @@ JS_SAFE_POINT = r"""(arg) => { try {
   const offs = arg.offs || [[0,0],[0,10],[0,12],[0,14],[-10,10],[-10,12],[0,-10],[-8,10],[-8,-10],[-12,10],[-12,-10],[8,10],[8,-10],[-15,12],[0,-14]];
   for(const o of offs){
     const x=arg.x+o[0], y=arg.y+o[1];
-    if(x<1||y<1||x>=window.innerWidth-1||y>=window.innerHeight-1) continue;
+    if(x<1||y<1||x>=273-1||y>=519-1) continue;
     let el=null; try{ el=document.elementFromPoint(x,y); }catch(e){ el=null; }
     const tag=el&&el.tagName?String(el.tagName).toUpperCase():'';
     if(!el || tag==='CANVAS' || tag==='BODY') return {x:x,y:y,ok:true};

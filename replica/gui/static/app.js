@@ -30,6 +30,7 @@
     auctionCatalog: null,
     auctionCalibration: null,
     auctionItemsDraft: [],
+    gameView: null,
     accounts: [],
     groups: [],
     accountStats: { total: 0, enabled: 0, disabled: 0, groups: 0 },
@@ -2135,6 +2136,43 @@
     }
   }
 
+  // ── 游戏画面 · 纯净模式 ──
+  function renderGameViewCard() {
+    const cfg = state.gameView || { pure_mode: true };
+    const on = cfg.pure_mode !== false;
+    if ($("gvPureMode")) $("gvPureMode").checked = on;
+    const pill = $("gvPill");
+    if (pill) { pill.textContent = on ? "纯净模式开启" : "纯净模式关闭（排查）"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
+    const st = $("gvState");
+    if (st) st.textContent = `纯净模式：${on ? "开启（默认）" : "关闭（用于排查网页外壳）"}；仅保留 Laya canvas；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标（1x/1.5x/2x/留边居中）；快捷隐藏悬浮条：对当前已打开窗口即时生效`;
+  }
+
+  async function saveGameView() {
+    const cfg = { pure_mode: !!$("gvPureMode").checked };
+    try {
+      const data = await api("/api/game-view", { method: "POST", body: JSON.stringify({ config: cfg }) });
+      state.gameView = (data && data.config) || cfg;
+      if (state.boot) state.boot.game_view_config = state.gameView;
+      renderGameViewCard();
+      const saved = $("gvSaved");
+      if (saved) saved.textContent = "已保存，下次运行生效";
+      toast(cfg.pure_mode ? "已保存：纯净模式开启（下次运行生效）" : "已保存：纯净模式关闭（用于排查，下次运行生效）", "ok");
+    } catch (e) {
+      toast("保存画面设置失败: " + e.message, "error", 5000);
+    }
+  }
+
+  async function quickHideFloating() {
+    try {
+      const res = await api("/api/game-view/hide-floating", { method: "POST", body: "{}" });
+      const saved = $("gvSaved");
+      if (saved) saved.textContent = res.message || "已即时隐藏悬浮条";
+      toast(res.message || "已即时隐藏悬浮条", res.applied > 0 ? "ok" : "error", 4200);
+    } catch (e) {
+      toast("快捷隐藏悬浮条失败: " + e.message, "error", 5000);
+    }
+  }
+
   // ── 拍卖许可（威望，独立于钻石消费许可） ──
   function aucIntField(id, fallback = 0) {
     const n = parseInt(($(id) && $(id).value) || String(fallback), 10);
@@ -2986,6 +3024,14 @@
     $("btnApplyWindowLayout").addEventListener("click", () => applyWindowLayout(false));
     $("btnRetileWindows").addEventListener("click", () => applyWindowLayout(true));
     if ($("btnParRetile")) $("btnParRetile").addEventListener("click", () => applyWindowLayout(true));
+    // 游戏画面·纯净模式
+    $("btnSaveGameView").addEventListener("click", saveGameView);
+    $("btnQuickHideFloating").addEventListener("click", quickHideFloating);
+    $("gvPureMode").addEventListener("change", () => {
+      const on = $("gvPureMode").checked;
+      const pill = $("gvPill");
+      if (pill) { pill.textContent = on ? "纯净模式开启" : "纯净模式关闭（排查）"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
+    });
     // 拍卖许可（威望）
     $("aucEnabled").addEventListener("change", async () => {
       const want = $("aucEnabled").checked;
@@ -3187,8 +3233,10 @@
       state.windowLayoutPreview = boot.window_layout_preview || null;
       state.auctionPermit = boot.auction_permit_config || null;
       state.auctionPlan = boot.auction_permit_plan || null;
+      state.gameView = boot.game_view_config || { pure_mode: true };
       renderWindowLayoutCard();
       renderAuctionPermitCard();
+      renderGameViewCard();
       const layout = loadLayout();
       const checkedMap = (layout && layout.checked) || {};
       let ordered = boot.steps.slice();
@@ -3234,6 +3282,7 @@
         } else if (v === "settings") {
           renderWindowLayoutCard();
           renderAuctionPermitCard();
+          renderGameViewCard();
           refreshWindowLayoutPreview();
           api("/api/auction-permit").then((d) => {
             if (d && d.config) {

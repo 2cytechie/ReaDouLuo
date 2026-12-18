@@ -14,8 +14,8 @@ RELOGIN_TEMPLATE_THRESH = 0.80
 JS_RELOGIN_CUEBOX = r"""() => { try {
   const L = window.Laya; if (!L || !L.stage) return {present: false, laya: false};
   const st = L.stage;
-  const sx = (window.innerWidth || 273) / (st.width || 576);
-  const sy = (window.innerHeight || 519) / (st.height || 1096);
+  const sx = 273 / (st.width || 576);
+  const sy = 519 / (st.height || 1096);
   const effVis = (n) => { let a = n; while (a && a !== st) { try { if (a.visible === false) return false; } catch(e) {} a = a.parent; } return true; };
   const pt = (n) => { try { const p = n.localToGlobal(new L.Point((n.width||0)/2, (n.height||0)/2)); return [Math.round(p.x*sx), Math.round(p.y*sy)]; } catch(e) { return null; } };
   const seen = new Set(); let box = null;

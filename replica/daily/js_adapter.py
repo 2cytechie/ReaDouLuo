@@ -53,8 +53,8 @@ _JS_DAYTASK_STATE = r"""() => { try {
     try { for (const x of (TM.activeData || [])) out.activeSum += (x.nowActiveValue || 0); } catch(e) {}
   }
   if (!L || !L.stage) return out;
-  const sx = (window.innerWidth || 273) / (L.stage.width || 576);
-  const sy = (window.innerHeight || 519) / (L.stage.height || 1096);
+  const sx = 273 / (L.stage.width || 576);
+  const sy = 519 / (L.stage.height || 1096);
   const seen = new Set(); let panel = null;
   const find = (n, d) => {
     if (!n || seen.has(n) || d > 16 || panel) return; seen.add(n);
@@ -163,8 +163,8 @@ _JS_DIVPVP_STATE = r"""() => { try {
 
 _JS_PANEL_TEXTS = r"""(panelName) => { try {
   const L = window.Laya; if (!L || !L.stage) return {ok: false, laya: false, open: false};
-  const sx = (window.innerWidth || 273) / (L.stage.width || 576);
-  const sy = (window.innerHeight || 519) / (L.stage.height || 1096);
+  const sx = 273 / (L.stage.width || 576);
+  const sy = 519 / (L.stage.height || 1096);
   const seen = new Set(); let panel = null;
   const find = (n, d) => {
     if (!n || seen.has(n) || d > 18 || panel) return; seen.add(n);

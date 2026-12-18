@@ -46,8 +46,8 @@ JS_TREE = r"""(target) => { try {
   find(L.stage,0);
   if(!panel) return null;
   const stage=L.stage;
-  const sx=(window.innerWidth||273)/(stage.width||576);
-  const sy=(window.innerHeight||519)/(stage.height||1096);
+  const sx=273/(stage.width||576);
+  const sy=519/(stage.height||1096);
   const pt=(n,ox,oy)=>{ try{
     const p=n.localToGlobal(new Laya.Point(ox,oy));
     return [Math.round(p.x*sx), Math.round(p.y*sy)];
@@ -87,8 +87,8 @@ JS_SIGN_STATE = r"""() => { try {
   find(L.stage,0);
   if(!panel) return null;
   const stage=L.stage;
-  const sx=(window.innerWidth||273)/(stage.width||576);
-  const sy=(window.innerHeight||519)/(stage.height||1096);
+  const sx=273/(stage.width||576);
+  const sy=519/(stage.height||1096);
   const pt=(n,ox,oy)=>{ try{ const p=n.localToGlobal(new Laya.Point(ox,oy)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
   const sd=panel.curSignData||{};
   const nodeText=(n)=>{ try{ return (typeof n.text==='string'?n.text.trim():''); }catch(e){ return ''; } };

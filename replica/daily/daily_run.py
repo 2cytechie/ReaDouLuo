@@ -865,7 +865,7 @@ def summarize(results, *, dry_run=False, maintenance=False):
 
 JS_MAIL_STATE = r"""() => { try {
   const L=window.Laya; if(!L||!L.stage) return {open:false, actions:[], texts:[]};
-  const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
+  const stage=L.stage; const sx=273/(stage.width||576); const sy=519/(stage.height||1096);
   const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
   const clickable=(n)=>{ try{ const ev=n._events; if(!ev||!ev.click) return false; const a=ev.click; return (Array.isArray(a)&&a.length>0)||typeof a==='function'; }catch(e){ return false; } };
   const seen=new Set(); let panel=null;
@@ -894,7 +894,7 @@ JS_MAIL_STATE = r"""() => { try {
 
 JS_FIND_MAIN_ICON = r"""(iconName) => { try {
   const L=window.Laya; if(!L||!L.stage) return {found:false};
-  const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
+  const stage=L.stage; const sx=273/(stage.width||576); const sy=519/(stage.height||1096);
   const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
   const seen=new Set(); let hit=null;
   const walk=(n,d)=>{ if(!n||seen.has(n)||d>24||hit) return; seen.add(n);
@@ -910,7 +910,7 @@ JS_FIND_MAIN_ICON = r"""(iconName) => { try {
 
 JS_OPENBOX_CONFIRM = r"""() => { try {
   const L=window.Laya; if(!L||!L.stage) return {modal:false, confirm:null};
-  const stage=L.stage; const sx=(window.innerWidth||273)/(stage.width||576); const sy=(window.innerHeight||519)/(stage.height||1096);
+  const stage=L.stage; const sx=273/(stage.width||576); const sy=519/(stage.height||1096);
   const pt=(n)=>{ try{ const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); return [Math.round(p.x*sx),Math.round(p.y*sy)]; }catch(e){ return null; } };
   const clickable=(n)=>{ try{ const ev=n._events; if(!ev||!ev.click) return false; const a=ev.click; return (Array.isArray(a)&&a.length>0)||typeof a==='function'; }catch(e){ return false; } };
   const seen=new Set(); let modal=false; const confirms=[];
@@ -1275,7 +1275,7 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         # ① 先领取每日必做列表内所有可见「领取」行（绝不点前往/购买/一键）
         js_rows = r"""() => { try {
           const L=window.Laya, st=L.stage; if(!L||!st) return [];
-          const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const sx=273/(st.width||576), sy=519/(st.height||1096);
           const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
           const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
           const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -1398,7 +1398,7 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         tab_nodes = {"摇钱树": "moneyTree", "特训": "QUICK_FIGHT", "签到": "signIn"}
         js_tab = r"""(names) => { try {
           const L=window.Laya, st=L.stage; if(!L||!st) return null;
-          const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const sx=273/(st.width||576), sy=519/(st.height||1096);
           const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
           let hit=null; const seen=new Set();
           const walk=(n,d)=>{ if(!n||seen.has(n)||d>28||hit)return; seen.add(n);
@@ -1882,6 +1882,16 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
     try:
         if not use_app:
             page = await ctx.new_page()
+        # 纯净游戏画面模式（默认开启）：隐藏网页外壳、只留 Laya canvas 撑满并换算坐标
+        pure_on = True
+        try:
+            from .. import pure_view as _pv
+            pure_on = bool(_pv.load_config().get("pure_mode", True))
+            await _pv.install_page(page, pure_mode=pure_on)
+            _log("[view] 纯净模式=" + ("开启（只显示游戏画面 canvas，隐藏网页外壳；坐标按 273×519→窗口映射）"
+                                       if pure_on else "关闭（用于排查；网页外壳保持可见）"))
+        except Exception as e:
+            _log(f"[view] 纯净模式注入失败（继续运行）: {type(e).__name__}: {e}")
         if pause_gate is not None:
             await pause_gate()
 

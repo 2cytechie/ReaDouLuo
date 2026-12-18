@@ -687,3 +687,7 @@ body[data-view="settings"] #settingsView { display: block; }
   .wl-grid, .auc-grid { grid-template-columns: minmax(0, 1fr); }
   .wl-grid .opt.wl-check, .auc-grid .opt.auc-check { padding-top: 0; }
 }
+
+/* ── 更多设置：游戏画面·纯净模式 ── */
+.game-view-card { grid-column: 1 / -1; }
+#gvState { margin-top: 8px; }

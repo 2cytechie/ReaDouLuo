@@ -390,6 +390,20 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"window_layout.self_test 异常: {e}")
     try:
+        from .. import pure_view
+        pv_ok, pv_details = pure_view.self_test()
+        if not pv_ok:
+            for d in pv_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"pure_view.self_test 失败: {d}")
+        else:
+            summary.append(f"纯净游戏画面/坐标换算（1x/1.5x/留边居中）离线自检通过（{len(pv_details)} 项）")
+            if verbose:
+                for d in pv_details:
+                    summary.append("  pure_view: " + d)
+    except Exception as e:
+        errors.append(f"pure_view.self_test 异常: {e}")
+    try:
         from . import paid_actions
         pa_ok, pa_details = paid_actions.self_test()
         if not pa_ok:

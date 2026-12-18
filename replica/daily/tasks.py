@@ -55,7 +55,7 @@ JS_CUEBOX_VISIBLE = r"""() => {
     find(L.stage, 0, true);
     if (!box) return {laya: true, box: false};
     let root = box; while (root.parent && root.parent !== L.stage) root = root.parent;
-    const scale = (window.innerWidth || 273) / (root.width || 576);
+    const scale = 273 / (root.width || 576);
     const nodes = [];
     const walk = (n, d, vis, px, py) => {
       if (!n || d > 14) return;
@@ -117,8 +117,8 @@ JS_HINT_POPUP = r"""() => { try {
   const L = window.Laya;
   if (!L || !L.stage) return {laya: false};
   const stage = L.stage;
-  const sx = (window.innerWidth || 273) / (stage.width || 576);
-  const sy = (window.innerHeight || 519) / (stage.height || 1096);
+  const sx = 273 / (stage.width || 576);
+  const sy = 519 / (stage.height || 1096);
   const pt = (n) => { try {
     const p = n.localToGlobal(new Laya.Point((n.width || 0) / 2, (n.height || 0) / 2));
     return [Math.round(p.x * sx), Math.round(p.y * sy)];

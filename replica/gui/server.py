@@ -24,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
+from .. import pure_view as pure_view
 from .. import report as report_mod
 from .. import scheduler as sched_mod
 from .. import window_layout as window_layout
@@ -429,6 +430,32 @@ class Job:
                         except Exception:
                             break
             await asyncio.sleep(0.2)
+
+    def quick_hide_floating(self, timeout=15.0):
+        if self.headless:
+            return {"ok": True, "applied": 0, "total_open": 0, "message": "无头模式不涉及网页外壳"}
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return {"ok": True, "applied": 0, "total_open": 0,
+                    "message": "当前没有已打开的游戏窗口（快捷隐藏悬浮条将在下次运行时随纯净模式生效）"}
+        try:
+            fut = asyncio.run_coroutine_threadsafe(self._quick_hide_floating_async(), loop)
+            return fut.result(timeout=timeout)
+        except Exception as e:
+            return {"ok": True, "applied": 0, "total_open": 0,
+                    "error": mask_secrets(f"{type(e).__name__}: {e}")}
+
+    async def _quick_hide_floating_async(self):
+        h = self.browser_handle
+        page = (h or {}).get("page")
+        if not h or not page or not self.browser_open:
+            return {"ok": True, "applied": 0, "total_open": 0, "message": "当前没有已打开的游戏窗口"}
+        st = await pure_view.quick_hide_page(page)
+        ok = isinstance(st, dict) and bool(st.get("quickHide"))
+        self.log_line("[view] 收到快捷隐藏悬浮条请求：已即时隐藏悬浮条/工具栏/广告等非游戏元素"
+                      if ok else "[view] 快捷隐藏悬浮条未生效（窗口可能已关闭）")
+        return {"ok": True, "applied": 1 if ok else 0, "total_open": 1,
+                "message": "已即时隐藏 1 个窗口的悬浮条/工具栏" if ok else "快捷隐藏未生效"}
 
     def apply_window_layout(self, retile=False, cfg=None, timeout=20.0):
         if self.headless:
@@ -1072,6 +1099,31 @@ class JobManager:
                     return self.jobs[jid]
         return None
 
+    def quick_hide_floating(self):
+        """对当前已打开的游戏窗口即时隐藏悬浮条/工具栏（无需重启任务）。"""
+        with self.lock:
+            jobs = [self.jobs[jid] for jid in reversed(self.order) if jid in self.jobs]
+        total_open = applied = 0
+        details = []
+        for j in jobs:
+            if not hasattr(j, "quick_hide_floating"):
+                continue
+            runs = getattr(j, "runs", None)
+            is_open = bool(getattr(j, "browser_open", False)) or any(
+                bool(getattr(a, "browser_open", False)) for a in (runs or []))
+            if not is_open:
+                continue
+            r = j.quick_hide_floating()
+            details.append({"job_id": j.id, **r})
+            total_open += int(r.get("total_open") or 0)
+            applied += int(r.get("applied") or 0)
+        if not details:
+            return {"applied": 0, "total_open": 0, "jobs": [],
+                    "message": "当前没有已打开的游戏窗口；快捷隐藏悬浮条将在下次运行时随纯净模式生效"}
+        msg = (f"已即时隐藏 {applied}/{total_open} 个窗口的悬浮条/工具栏"
+               if total_open else "当前没有已打开的游戏窗口")
+        return {"applied": applied, "total_open": total_open, "jobs": details, "message": msg}
+
     def apply_window_layout(self, cfg=None, retile=False):
         """把布局设置应用到当前已打开的游戏窗口（支持并发任务/单账号任务）。"""
         with self.lock:
@@ -1375,6 +1427,14 @@ def scan_history(root, limit=50):
     return items[:max(1, int(limit))]
 
 
+def _game_view_response():
+    cfg = pure_view.load_config()
+    return {"ok": True, "config": cfg,
+            "note": ("纯净模式默认开启：只显示游戏画面（Laya canvas），隐藏顶部导航/工具栏/悬浮条/广告/客服/二维码等网页外壳；"
+                     "canvas 按 273:519 比例铺满并换算点击坐标。保存后下次运行生效；关闭用于排查。"),
+            "quick_hide": {"applies_to": "当前已打开的游戏窗口", "selectors": pure_view.QUICK_HIDE_SELECTORS}}
+
+
 def _spending_response():
     from ..daily import spending
     cfg = spending.load_spending()
@@ -1523,6 +1583,9 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/auction-permit":
             self._json(200, _auction_permit_response())
             return
+        if path == "/api/game-view":
+            self._json(200, _game_view_response())
+            return
         if path == "/api/auction-permit/catalog":
             self._json(200, _auction_permit_response())
             return
@@ -1577,6 +1640,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "spending_plan": _spending_response()["plan"],
                 "auction_permit_config": _auction_permit_response()["config"],
                 "auction_permit_plan": _auction_permit_response()["plan"],
+                "game_view_config": pure_view.load_config(),
                 "window_layout_config": window_layout.load_layout(),
                 "window_layout_preview": _window_layout_response(1)["preview"],
                 "window_layout_options": {
@@ -1873,6 +1937,21 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
                 return
             self._json(200, _spending_response())
+            return
+        if path == "/api/game-view":
+            incoming = body.get("config") if isinstance(body.get("config"), dict) else body
+            try:
+                pure_view.save_config(pure_view.normalize_config(incoming))
+            except OSError as e:
+                self._json(500, {"ok": False, "error": f"保存画面设置失败: {type(e).__name__}: {e}"})
+                return
+            self._json(200, _game_view_response())
+            return
+        if path == "/api/game-view/hide-floating":
+            res = self.manager.quick_hide_floating()
+            out = dict(res)
+            out["ok"] = True
+            self._json(200, out)
             return
         if path == "/api/auction-permit":
             from ..daily import auction_permit

@@ -1063,7 +1063,7 @@ JS_SUIT_COST = r"""() => { try {
 } catch(e){ return {err:String(e)}; } }"""
 
 JS_TAGS = r"""() => { try {
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const out=[]; const seen=new Set();
   const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const walk=(n,d)=>{if(!n||seen.has(n)||d>30)return;seen.add(n);
@@ -1109,7 +1109,7 @@ JS_ROLEUP_STATE = r"""() => { try {
 } catch(e){ return {err:String(e)}; } }"""
 
 JS_EXP_POOL_UI = r"""() => { try {
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const btns=[]; const seen=new Set();
@@ -1277,7 +1277,7 @@ async def _close_all(page, log=None):
 JS_SOULROAD_NOTIFY_CLOSE = r"""() => { try {
   const L=window.Laya, st=L.stage;
   if(!L||!st) return {open:false};
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
   const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
@@ -1329,7 +1329,7 @@ async def _find_main_icon(page, keywords, log=None):
     """
     js = r"""(kw) => { try {
       const L=window.Laya; if(!L||!L.stage) return {matches:[],all:[],err:'no laya'};
-      const st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+      const st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
       const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
       const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
       const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -1488,7 +1488,7 @@ async def _open_suit_panel(page, log=print):
     try:
         tabs = await page.evaluate(r"""() => { try {
           const L=window.Laya, st=L.stage; if(!L||!st) return [];
-          const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const sx=273/(st.width||576), sy=519/(st.height||1096);
           const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
           const out=[]; const seen=new Set();
           const walk=(n,d)=>{ if(!n||seen.has(n)||d>28)return; seen.add(n);
@@ -2479,7 +2479,7 @@ JS_CLICK_TEXT_PREFIX = r"""(arg) => { try {
   const L=window.Laya, st=L.stage;
   const prefix=String(arg.prefix||'').replace(/\s+/g,'');
   const panelWant=arg.panel||null;
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -2504,7 +2504,7 @@ JS_CLICK_TEXT_PREFIX = r"""(arg) => { try {
 
 JS_SOULROAD_DETAIL_INFO = r"""() => { try {
   const L=window.Laya, st=L.stage;
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -2539,7 +2539,7 @@ JS_SOULROAD_DETAIL_INFO = r"""() => { try {
 
 JS_SOULROAD_FLOW = r"""() => { try {
   const L=window.Laya, st=L.stage;
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -2592,7 +2592,7 @@ JS_WORLD_BOSS_ENTRY = r"""() => { try {
 
 JS_WORLD_BOSS_PAGE = r"""(target) => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   let panel=null; const seen=new Set();
   const find=(n,d)=>{if(!n||seen.has(n)||d>26||panel)return;seen.add(n);
     try{if(n._uiFileName==='X5_NeutralBossPage'){panel=n;return;}}catch(e){}
@@ -2663,7 +2663,7 @@ JS_WORLD_BOSS_FIGHT = r"""() => { try {
     for(const k of ['m_ownerName','m_ownerAllianceId']){try{o[k]=S(lg[k]);}catch(e){}}
     try{ const mp=lg.m_mainPlayer; o.mainPlayer=(mp&&typeof mp==='object')?(mp.name||mp.nickName||String(mp)):S(mp); }catch(e){}
     out.logic=o; } else out.logic=null; }catch(e){ out.logic={err:String(e)}; }
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
   const vis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const collect=(root)=>{const r={texts:[],buttons:[]};const seen=new Set();
@@ -2713,7 +2713,7 @@ JS_SOULPRAY_STATE = r"""() => { try {
   const PM=com.game.pray.model.PrayModel.ins; const PC=com.game.pray.control.PrayControl.ins;
   const B=com.game.bag.model.BagModel.ins;
   const cnt=(B.bagData||[]).reduce((a,it)=>a+((it&&it.itemModeId==999171)?(it.num||0):0),0);
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const xy=n=>{try{if(!n)return null;const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
   const t=n=>{try{let s='';if(n&&typeof n.text==='string')s=n.text;if(!s&&n&&typeof n.label==='string')s=n.label;return s.trim();}catch(e){return '';}};
   const p=PC._panel, e=PC._endPanel;
@@ -2733,7 +2733,7 @@ JS_SOULTRIAL_STATE = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
   const C=com.game.throneTrain.ThroneTrainControl.ins; const CM=com.game.copy.model.CopyModel.ins;
   const cfg=com.Light37.ResourceSystem.data.ConfigCfgObj.ins;
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const xy=n=>{try{if(!n)return null;const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
   let vo=null; try{vo=CM.getCopyVoByGroupID(174);}catch(e){}
   let endInfo=null; try{ const ei=CM.copyEndInfo; if(ei){ endInfo={};
@@ -2760,7 +2760,7 @@ JS_SOULTRIAL_STATE = r"""() => { try {
 
 JS_COPY_END_CONFIRM = r"""() => { try {
   const L=window.Laya, st=L.stage;
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&typeof n.label==='string')s=n.label.trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -2797,7 +2797,7 @@ JS_COPY_END_CONFIRM = r"""() => { try {
 JS_KFBOSS_STATE = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
   const C=com.game.kfboss.KFBossControl.ins, M=C.model;
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const xy=n=>{try{if(!n)return null;const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
   const out={tired:num(M.tiredValue()), total:num(M.totalTiredTimes), curSelect:num(M.curSelectMapId),
     preMapId:num(M.preMapId), helpMapId:num(M.helpMapId), pathToMapId:num(M.pathToMapId)};
@@ -2850,7 +2850,7 @@ JS_KFBOSS_STATE = r"""() => { try {
 } catch(e){ return {err:String(e)}; } }"""
 
 JS_KFBOSS_FIND_GRAB = r"""() => { try {
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const t=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&n.label)s=String(n.label);return s;}catch(e){return '';}};
@@ -2979,7 +2979,7 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
     # 读面板首格（当前第 45 章第一关卡片）坐标与数据
     items = await page.evaluate(r"""() => { try {
       const C=com.game.soulroad.control.SoulRoadControl.ins; const p=C&&C.panel; if(!p) return {err:'no panel'};
-      const L=window.Laya, st=L.stage; const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+      const L=window.Laya, st=L.stage; const sx=273/(st.width||576), sy=519/(st.height||1096);
       const out=[];
       for(let i=0;i<(p.itemList||[]).length;i++){ const it=p.itemList[i]; const d=it._data||it.data||{};
         let c=null; try{const q=it.localToGlobal(new L.Point((it.width||0)/2,(it.height||0)/2)); c=[Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){}
@@ -4100,7 +4100,7 @@ async def kfboss_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=32
     if "X5_KFBossEnterPanel" not in ps:
         # 按运行时树优先找入口（图标/名称），再回退旧坐标；找不到/开错面板安全跳过不视为失败
         js_find = r"""() => { try {
-          const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
           const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
           const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
           const seen=new Set(); let hit=null;
@@ -4238,7 +4238,7 @@ async def kfboss_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=32
     cc = await page.evaluate(r"""(idx) => { try {
       const p=com.game.kfboss.KFBossControl.ins._enterPanel; const cell=p.list.getCell(idx);
       if(!cell) return null;
-      const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+      const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
       const q=cell.localToGlobal(new L.Point((cell.width||0)/2,(cell.height||0)/2));
       return [Math.round(q.x*sx),Math.round(q.y*sy),!!cell.visible];
     } catch(e){ return null; } }""", idx)
@@ -4588,7 +4588,7 @@ JS_MISC_SNAP = r"""() => { try {
 } catch(e){ return {err:String(e)}; } }"""
 
 JS_HONOR_CARDS = r"""() => { try {
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&n.label)s=String(n.label);return s;}catch(e){return '';}};
   const pathOf=n=>{let p=[];let a=n;while(a&&a!==st&&p.length<10){let q='';try{q=a.name||a._uiFileName||'';}catch(e){};p.unshift(q);a=a.parent;}return p.join('/');};
@@ -4610,7 +4610,7 @@ JS_HONOR_CARDS = r"""() => { try {
 
 JS_FIND_SKINS = r"""(arg) => { try {
   const pat=new RegExp(arg.pattern||'.','i');
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const out=[], seen=new Set();
@@ -4623,7 +4623,7 @@ JS_FIND_SKINS = r"""(arg) => { try {
 } catch(e){ return {err:String(e)}; } }"""
 
 JS_MISC_VIS = r"""() => { try {
-  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const L=window.Laya, st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const pt=n=>{try{const p=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(p.x*sx),Math.round(p.y*sy)];}catch(e){return null;}};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&n.label)s=String(n.label);return s;}catch(e){return '';}};
@@ -5172,7 +5172,7 @@ async def alliance_treasury_box_once(page, ts, out_dir, log=print, dry_run=False
 
 JS_FIND_ACTIVITY_TAB = r"""(name) => { try {
   const L=window.Laya, st=L.stage; if(!L||!st) return null;
-  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   let hit=null; const seen=new Set();
   const walk=(n,d)=>{ if(!n||seen.has(n)||d>28||hit)return; seen.add(n);

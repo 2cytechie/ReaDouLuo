@@ -604,7 +604,7 @@ JS_ARENA_STATE = r"""() => { try {
       buyTime:num(detail.buyTime),useItemTime:num(detail.useItemTime),inCD:!!detail.inCD}};
   try{ out.gold=num(com.game.model.UserObj.ins._playerInfo._gold); }catch(e){}
   const L=window.Laya; if(!L||!L.stage) return out;
-  const st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -647,7 +647,7 @@ JS_SEAGOD_STATE = r"""() => { try {
   try{ if(SC&&typeof SC.MaxTime==='function') out.max=num(SC.MaxTime()); }catch(e){}
   try{ out.mapId=num(com.game.model.UserObj.ins.playerInfo._mapId); }catch(e){}
   const L=window.Laya; if(!L||!L.stage) return out;
-  const stage=L.stage, sx=(window.innerWidth||273)/(stage.width||576), sy=(window.innerHeight||519)/(stage.height||1096);
+  const stage=L.stage, sx=273/(stage.width||576), sy=519/(stage.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==stage){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -699,7 +699,7 @@ JS_RING_STATE = r"""() => { try {
     out.autoSoulLoopResolve=!!M.autoSoulLoopResolve;
   }
   const L=window.Laya; if(!L||!L.stage) return out;
-  const st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
@@ -2017,7 +2017,7 @@ JS_COMPOSE_PROBE = r"""() => { try {
     }
   }
   const L=window.Laya; if(!L||!L.stage) return out;
-  const st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const st=L.stage, sx=273/(st.width||576), sy=519/(st.height||1096);
   const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
   const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
   const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
