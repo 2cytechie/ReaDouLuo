@@ -396,6 +396,104 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"付费步骤 dry-run 检查异常: {e}")
 
+    # 12d) 账号库 / 分组 / 并发引擎 / 并发锁离线自检
+    try:
+        from .. import account_store
+        as_ok, as_details = account_store.self_test()
+        if not as_ok:
+            for d in as_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"account_store.self_test 失败: {d}")
+        else:
+            summary.append(f"账号库（加密/分组/脱敏/导入导出）离线自检通过（{len(as_details)} 项）")
+            if verbose:
+                for d in as_details:
+                    summary.append("  account_store: " + d)
+    except Exception as e:
+        errors.append(f"account_store.self_test 异常: {e}")
+    try:
+        from ..gui import parallel as parallel_mod
+        pl_ok, pl_details = parallel_mod.self_test()
+        if not pl_ok:
+            for d in pl_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"parallel.self_test 失败: {d}")
+        else:
+            summary.append(f"多账号并发引擎离线自检通过（{len(pl_details)} 项）")
+            if verbose:
+                for d in pl_details:
+                    summary.append("  parallel: " + d)
+    except Exception as e:
+        errors.append(f"parallel.self_test 异常: {e}")
+    try:
+        import tempfile
+        from types import SimpleNamespace
+        from ..gui.server import AccountLockError, JobManager
+        from ..gui.parallel import MAX_CONCURRENCY
+        with tempfile.TemporaryDirectory() as td:
+            troot = Path(td)
+            (troot / "链接.txt").write_text(
+                "https://example.invalid/a?token=SELFTEST1\nhttps://example.invalid/b?token=SELFTEST2\n",
+                encoding="utf-8")
+            mgr = JobManager(troot, troot / "链接.txt")
+            accs, _ = mgr.account_store.resolve_for_run(None)
+            fake = SimpleNamespace(
+                status="running", browser_open=True,
+                runs=[SimpleNamespace(account_id=accs[0]["id"], link_fp=accs[0]["link_fp"],
+                                      status="running", browser_open=True,
+                                      check_browser_alive=lambda: True)])
+            mgr.jobs["fake"] = fake
+            mgr.order.append("fake")
+            lock_ok, open_window_ok, dup_ok = False, False, False
+            try:
+                mgr.create_parallel("dry_run", ["entry"], accs, headless=True)
+            except AccountLockError:
+                lock_ok = True
+            fake.status = "done"
+            fake.runs[0].status = "done"
+            try:
+                mgr.create_parallel("dry_run", ["entry"], accs, headless=True)
+            except AccountLockError:
+                open_window_ok = True
+            fake.browser_open = False
+            fake.runs[0].browser_open = False
+            dup = [dict(accs[0]), dict(accs[0], id="other", alias="重复链接")]
+            try:
+                mgr.create_parallel("dry_run", ["entry"], dup, headless=True)
+            except AccountLockError:
+                dup_ok = True
+            if not (lock_ok and open_window_ok and dup_ok):
+                errors.append(f"并发账号锁检查失败: running={lock_ok} open_window={open_window_ok} dup={dup_ok}")
+            else:
+                summary.append(f"并发账号锁通过（活动任务互斥 / 保留窗口占用 / 重复链接拒绝；上限 {MAX_CONCURRENCY}）")
+            # 窗口关闭检测（伪造断开浏览器）
+            acc_run = parallel_mod.AccountRun(
+                {"id": "x", "alias": "测试", "group": "默认分组", "link": "https://example.invalid/?token=T"},
+                1, SimpleNamespace(started_ts=0.0, id="j", headless=True, out_dir=troot,
+                                   root=troot, _aggregate_log=lambda *a: None),
+                ["entry"], {"entry": {"label": "进入游戏"}})
+            class FakeBrowser:
+                def is_connected(self):
+                    return False
+            acc_run.browser_handle = {"browser": FakeBrowser(), "context": None, "pw": None}
+            acc_run.browser_open = True
+            alive = acc_run.check_browser_alive()
+            if alive or acc_run.browser_open or not any("检测到该账号游戏窗口已关闭" in x["line"] for x in acc_run.logs):
+                errors.append("窗口关闭检测失败")
+            else:
+                summary.append("窗口关闭检测通过（浏览器断开 → browser_open=False 并记录日志）")
+    except Exception as e:
+        errors.append(f"并发账号锁/窗口检测自检异常: {e}")
+    try:
+        # 报告 CSV/JSON 含账号分组列
+        from .. import report as report_mod
+        if "account_group" in report_mod.CSV_COLUMNS and "account_alias" in report_mod.CSV_COLUMNS:
+            summary.append("报告 CSV 列含 account_alias/account_group（JSON summary 保留 accounts 分组）")
+        else:
+            errors.append("报告缺少 account_alias/account_group 列")
+    except Exception as e:
+        errors.append(f"报告分组列检查异常: {e}")
+
     # 12b) 状态展示中文化映射自检
     try:
         from .. import status_text

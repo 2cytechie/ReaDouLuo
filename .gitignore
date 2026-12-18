@@ -11,6 +11,10 @@ env/
 *.env
 .env
 链接.txt
+/accounts.json
+/accounts.key
+/accounts*.tmp
+/accounts-export*.json
 链接*.txt
 *links*.txt
 *token*.txt

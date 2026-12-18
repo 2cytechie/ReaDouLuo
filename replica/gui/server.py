@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from .. import report as report_mod
 from .. import scheduler as sched_mod
+from ..account_store import AccountStore, AccountStoreError, DEFAULT_GROUP, link_fingerprint
 from ..links_io import parse_links, read_links
 from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
                            mode_label, status_counts_text, status_from_label, status_label)
@@ -97,6 +98,11 @@ def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None,
 
 
 class _RunStopped(BaseException):
+    pass
+
+
+class AccountLockError(RuntimeError):
+    """同一账号/链接被并发运行或仍有打开窗口时拒绝启动（防顶号）。"""
     pass
 
 
@@ -763,9 +769,15 @@ class Job:
 
 
 class JobManager:
-    def __init__(self, root, links_path):
+    def __init__(self, root, links_path, accounts_path=None):
         self.root = Path(root)
         self.links_path = Path(links_path)
+        self.account_store = AccountStore(root=self.root, accounts_path=accounts_path,
+                                          legacy_links_path=self.links_path)
+        try:
+            self.account_store.load(auto_import=True)
+        except Exception:
+            pass
         self.jobs = {}
         self.order = []
         self.lock = threading.Lock()
@@ -811,15 +823,22 @@ class JobManager:
         active = self.active_job()
         if active is not None:
             return {"ok": False, "error": f"已有运行中的任务 {active.id}，本次定时触发跳过"}
-        if cfg.get("mode") == "real":
-            links = read_links(self.links_path) if self.links_path.exists() else []
-            if not links:
-                return {"ok": False, "error": "链接.txt 为空或不存在，本次定时触发跳过"}
+        mode = cfg.get("mode") or "real"
         order = cfg.get("order") or list(DEFAULT_SEQUENCE)
         try:
-            job = self.create(
-                cfg.get("mode") or "real", order, bool(cfg.get("headless", False)),
-                cfg.get("channel") or None, account_switch=bool(cfg.get("account_switch", True)),
+            accounts, _ = self.account_store.resolve_for_run(None, only_enabled=True)
+            if mode == "real" and not accounts:
+                return {"ok": False, "error": "账号库没有启用的账号，本次定时触发跳过"}
+            if not accounts:
+                accounts = [{"id": "dry_run", "alias": "试运行", "group": DEFAULT_GROUP,
+                             "link": "https://dry-run.invalid/?token=preview",
+                             "link_fp": "dry-run-preview",
+                             "link_masked": "https://dry-run.invalid/?token=***",
+                             "index": 1, "note": ""}]
+            job = self.create_parallel(
+                mode, order, accounts, headless=bool(cfg.get("headless", False)),
+                channel=cfg.get("channel") or None,
+                concurrency=int(cfg.get("concurrency") or 1),
                 step_interval_s=float(cfg.get("step_interval_s") or 0.0),
                 entry_retries=int(cfg.get("entry_retries", 2)),
                 entry_retry_delay_s=float(cfg.get("entry_retry_delay_s", 5.0)),
@@ -859,6 +878,67 @@ class JobManager:
             f"ok={summary.get('ok')} steps_ok={summary.get('steps_ok')} "
             f"steps_failed={summary.get('steps_failed')} out_dir={job._rel_out()}",
         )
+
+    # ── 账号库/并发锁 ──
+    def _account_locks_locked(self):
+        """收集被活动任务或保留窗口占用的账号/链接锁（调用方需持有 self.lock）。"""
+        locks = {}
+        active_fps = set()
+        for jid in self.order:
+            j = self.jobs.get(jid)
+            if j is None:
+                continue
+            runs = getattr(j, "runs", None)
+            if runs is not None:
+                job_active = j.status in ("queued", "running", "paused")
+                for acc in runs:
+                    try:
+                        acc.check_browser_alive()
+                    except Exception:
+                        pass
+                    if (job_active and acc.status in ("queued", "running", "paused")) or acc.browser_open:
+                        locks[("id", acc.account_id)] = jid
+                        locks[("fp", acc.link_fp)] = jid
+                        active_fps.add(acc.link_fp)
+            else:
+                job_active = j.status in ("queued", "running", "paused")
+                if job_active or getattr(j, "browser_open", False):
+                    for fp in getattr(j, "_lock_fps", set()) or set():
+                        locks[("fp", fp)] = jid
+                        active_fps.add(fp)
+        return locks, active_fps
+
+    def account_runtime_map(self):
+        """账号运行态（供账号管理页显示占用/忙碌/上次并行状态），不含链接。"""
+        with self.lock:
+            out = {}
+            for jid in reversed(self.order):
+                j = self.jobs.get(jid)
+                if j is None:
+                    continue
+                runs = getattr(j, "runs", None)
+                if runs is None:
+                    continue
+                job_active = j.status in ("queued", "running", "paused")
+                for acc in runs:
+                    try:
+                        acc.check_browser_alive()
+                    except Exception:
+                        pass
+                    busy = bool((job_active and acc.status in ("queued", "running", "paused"))
+                                or acc.browser_open)
+                    cur = out.get(acc.account_id)
+                    if cur is not None and cur.get("busy") and not busy:
+                        continue
+                    out[acc.account_id] = {
+                        "busy": busy,
+                        "job_id": j.id,
+                        "status": acc.status,
+                        "status_text": acc.status_text_label() if hasattr(acc, "status_text_label") else acc.status,
+                        "browser_open": bool(acc.browser_open),
+                        "out_dir_rel": acc._rel_out(),
+                    }
+            return out
 
     def active_job(self):
         with self.lock:
@@ -917,10 +997,89 @@ class JobManager:
                       entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
                       source=source, on_finish=on_finish, keep_browser_open=keep_browser_open,
                       confirm_spend=confirm_spend)
+            try:
+                legacy_links = read_links(self.links_path) if self.links_path.exists() else []
+                if not account_switch:
+                    legacy_links = legacy_links[:1]
+                job._lock_fps = {link_fingerprint(u) for u in legacy_links} if mode == "real" else set()
+            except Exception:
+                job._lock_fps = set()
             self.jobs[jid] = job
             self.order.append(jid)
             if len(self.order) > 30:
                 old = self.order.pop(0)
+                self.jobs.pop(old, None)
+        job.start()
+        return job
+
+    def create_parallel(self, mode, order, accounts, headless=True, channel=None,
+                        concurrency=2, step_interval_s=0.0, entry_retries=2,
+                        entry_retry_delay_s=5.0, source="manual", on_finish=None,
+                        keep_browser_open=None, confirm_spend=False):
+        """创建多账号并发任务（每账号独立浏览器/窗口/日志/目录）。"""
+        from .parallel import (DEFAULT_CONCURRENCY, MAX_CONCURRENCY, ParallelJob,
+                               concurrency_warning)
+        from ..daily.daily_run import select_steps
+
+        selected = select_steps(order=order)
+        try:
+            conc = int(concurrency if concurrency is not None else DEFAULT_CONCURRENCY)
+        except (TypeError, ValueError):
+            raise ValueError("并发数必须是整数")
+        if conc < 1 or conc > MAX_CONCURRENCY:
+            raise ValueError(f"并发数需在 1~{MAX_CONCURRENCY} 之间")
+        accounts = list(accounts or [])
+        if not accounts:
+            raise ValueError("至少选择 1 个启用的账号")
+        catalog, optional = steps_catalog()
+        meta = {x["id"]: x for x in list(catalog) + list(optional)}
+        with self.lock:
+            locks, active_fps = self._account_locks_locked()
+            seen = {}
+            for a in accounts:
+                fp = a.get("link_fp") or link_fingerprint(a.get("link"))
+                aid = a.get("id")
+                if aid and ("id", aid) in locks:
+                    raise AccountLockError(
+                        f"账号「{a.get('alias')}」正在运行或仍有打开的游戏窗口（任务 {locks[('id', aid)]}），"
+                        f"禁止并发重复运行（防顶号）；请先等待结束或关闭其窗口")
+                if fp in locks:
+                    raise AccountLockError(
+                        f"账号「{a.get('alias')}」的链接正在运行或仍有打开的窗口（任务 {locks[('fp', fp)]}），"
+                        f"禁止并发重复运行（防顶号）")
+                if fp in seen:
+                    raise AccountLockError(
+                        f"所选账号包含相同链接（{seen[fp]} / {a.get('alias')}），禁止并发重复运行（防顶号）")
+                seen[fp] = a.get("alias") or aid
+            if len(active_fps | set(seen.keys())) > MAX_CONCURRENCY:
+                raise AccountLockError(
+                    f"同时运行的账号总数上限 {MAX_CONCURRENCY}（当前已占用 {len(active_fps)} 个），"
+                    f"请先关闭部分窗口或减少本次选择")
+            self.counter += 1
+            ts = time.strftime("%Y%m%d_%H%M%S")
+            prefix = "gui_dry" if mode == "dry_run" else "gui_run"
+            base = self.root / "open_verify" / f"{prefix}_{ts}"
+            out_dir = base
+            n = 2
+            while out_dir.exists():
+                out_dir = Path(f"{base}_{n}")
+                n += 1
+            jid = f"{prefix}_{ts}_{self.counter:02d}"
+            job = ParallelJob(
+                jid, mode, selected, meta, out_dir, headless=headless, channel=channel,
+                accounts_spec=accounts, concurrency=conc, step_interval_s=step_interval_s,
+                entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
+                source=source, on_finish=on_finish, keep_browser_open=keep_browser_open,
+                confirm_spend=confirm_spend, links_path=self.links_path,
+                account_store=self.account_store, root=self.root)
+            self.jobs[jid] = job
+            self.order.append(jid)
+            while len(self.order) > 40:
+                old = self.order[0]
+                oj = self.jobs.get(old)
+                if oj is not None and oj.status in ("queued", "running", "paused"):
+                    break
+                self.order.pop(0)
                 self.jobs.pop(old, None)
         job.start()
         return job
@@ -1179,6 +1338,16 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "job_status_text": JOB_STATUS_TEXT,
                 "mode_text": MODE_TEXT,
                 "task_config": tc,
+                "accounts": {
+                    "stats": self.manager.account_store.stats(),
+                    "groups": self.manager.account_store.groups_summary(),
+                },
+                "parallel": {
+                    "default_concurrency": 2,
+                    "max_concurrency": 6,
+                    "warn_above": 4,
+                    "warning_text": "并发 >4 时每个有头账号为独立 Chromium 进程/窗口，约 350~600MB 内存，可能卡顿或内存不足；建议 ≤4。",
+                },
                 "spending_config": _spending_response()["config"],
                 "spending_plan": _spending_response()["plan"],
                 "schedule": self.manager.scheduler.status(),
@@ -1240,6 +1409,43 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/links":
             self._json(200, {"ok": True, "links": links_info(self.manager.links_path)})
             return
+        if path == "/api/groups":
+            store = self.manager.account_store
+            self._json(200, {"ok": True, "groups": store.groups_summary(), "stats": store.stats()})
+            return
+        if path == "/api/accounts":
+            store = self.manager.account_store
+            group = (qs.get("group") or ["all"])[0]
+            enabled_raw = (qs.get("enabled") or [""])[0]
+            enabled = None if enabled_raw == "" else enabled_raw in ("1", "true", "True")
+            query = (qs.get("q") or [""])[0]
+            try:
+                items = store.list_accounts(group=group if group != "all" else None,
+                                            enabled=enabled, query=query)
+                runtime = self.manager.account_runtime_map()
+                for it in items:
+                    rt = runtime.get(it["id"]) or {"busy": False}
+                    it["runtime"] = rt
+                self._json(200, {
+                    "ok": True, "accounts": items, "groups": store.groups_summary(),
+                    "stats": store.stats(), "filter": {"group": group, "enabled": enabled_raw, "q": query},
+                })
+            except AccountStoreError as e:
+                self._json(400, {"ok": False, "error": str(e)})
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+            return
+        if path == "/api/accounts/export":
+            store = self.manager.account_store
+            try:
+                exp = store.export_masked()
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+                return
+            data = json.dumps(exp, ensure_ascii=False, indent=1).encode("utf-8")
+            self._send_download(200, data, "application/json; charset=utf-8",
+                                "accounts-export-masked.json")
+            return
         if path == "/api/presence":
             self.manager.touch_client()
             self._json(200, {"ok": True, "recent_clients": self.manager.has_recent_client(10.0)})
@@ -1272,6 +1478,28 @@ class GuiHandler(BaseHTTPRequestHandler):
                 except ValueError:
                     since = 0
                 self._json(200, {"ok": True, "job": job.snapshot(since=since)})
+                return
+            if len(parts) == 2 and parts[1] == "accounts":
+                if not hasattr(job, "account_snapshot"):
+                    self._json(200, {"ok": True, "accounts": []})
+                    return
+                self._json(200, {"ok": True, "accounts": [
+                    a.snapshot(include_logs=False, include_shots=False, include_steps=False)
+                    for a in job.runs]})
+                return
+            if len(parts) == 3 and parts[1] == "accounts":
+                if not hasattr(job, "account_snapshot"):
+                    self._json(404, {"ok": False, "error": "该任务不含账号级详情"})
+                    return
+                try:
+                    since = int((qs.get("since") or ["0"])[0])
+                except ValueError:
+                    since = 0
+                asnap = job.account_snapshot(parts[2], since=since)
+                if asnap is None:
+                    self._json(404, {"ok": False, "error": "任务中不存在该账号"})
+                    return
+                self._json(200, {"ok": True, "account": asnap})
                 return
             if len(parts) == 2 and parts[1] == "shot":
                 rel = (qs.get("path") or [""])[0]
@@ -1416,6 +1644,86 @@ class GuiHandler(BaseHTTPRequestHandler):
                 return
             self._json(200, _spending_response())
             return
+        if path in ("/api/accounts", "/api/accounts/batch", "/api/accounts/import-links",
+                    "/api/accounts/update", "/api/accounts/delete", "/api/accounts/delete-batch",
+                    "/api/accounts/set-enabled", "/api/groups"):
+            store = self.manager.account_store
+            try:
+                if path == "/api/accounts":
+                    created = store.add_account(
+                        body.get("link"), alias=body.get("alias") or "",
+                        group=body.get("group") or DEFAULT_GROUP,
+                        enabled=bool(body.get("enabled", True)), note=body.get("note") or "")
+                    self._json(201, {"ok": True, "account": created, "groups": store.groups_summary(),
+                                     "stats": store.stats()})
+                    return
+                if path == "/api/accounts/batch":
+                    text = body.get("text")
+                    if not isinstance(text, str) or not text.strip():
+                        self._json(400, {"ok": False, "error": "请粘贴至少一行账号（每行链接或 别名|链接|分组）"})
+                        return
+                    res = store.batch_add(text, default_group=body.get("group") or DEFAULT_GROUP,
+                                          default_note=body.get("note") or "")
+                    res.update({"ok": True, "groups": store.groups_summary(), "stats": store.stats()})
+                    self._json(200, res)
+                    return
+                if path == "/api/accounts/import-links":
+                    text = body.get("text")
+                    res = store.import_legacy_links(path=None if text is None else self.manager.links_path,
+                                                    text=text)
+                    res.update({"ok": True, "groups": store.groups_summary(), "stats": store.stats()})
+                    self._json(200, res)
+                    return
+                if path == "/api/accounts/update":
+                    aid = str(body.get("id") or "")
+                    kw = {}
+                    for k in ("alias", "group", "note", "link"):
+                        if k in body:
+                            kw[k] = body.get(k)
+                    if "enabled" in body:
+                        kw["enabled"] = bool(body.get("enabled"))
+                    upd = store.update_account(aid, **kw)
+                    self._json(200, {"ok": True, "account": upd, "groups": store.groups_summary(),
+                                     "stats": store.stats()})
+                    return
+                if path == "/api/accounts/delete":
+                    deleted = store.delete_account(str(body.get("id") or ""))
+                    self._json(200, {"ok": True, "deleted": 1 if deleted else 0,
+                                     "groups": store.groups_summary(), "stats": store.stats()})
+                    return
+                if path == "/api/accounts/delete-batch":
+                    n = store.delete_accounts(body.get("ids") or [])
+                    self._json(200, {"ok": True, "deleted": n, "groups": store.groups_summary(),
+                                     "stats": store.stats()})
+                    return
+                if path == "/api/accounts/set-enabled":
+                    n = store.set_enabled(body.get("ids") or [], bool(body.get("enabled", True)))
+                    self._json(200, {"ok": True, "updated": n, "groups": store.groups_summary(),
+                                     "stats": store.stats()})
+                    return
+                if path == "/api/groups":
+                    action = str(body.get("action") or "").strip()
+                    if action == "add":
+                        g = store.add_group(body.get("name"))
+                        msg = f"已新增分组「{g}」"
+                    elif action == "rename":
+                        g = store.rename_group(body.get("name"), body.get("new_name"))
+                        msg = f"已重命名分组为「{g}」"
+                    elif action == "delete":
+                        moved = store.delete_group(body.get("name"))
+                        msg = f"已删除分组，{moved} 个账号移回默认分组"
+                    else:
+                        self._json(400, {"ok": False, "error": "action 仅支持 add / rename / delete"})
+                        return
+                    self._json(200, {"ok": True, "message": msg, "groups": store.groups_summary(),
+                                     "stats": store.stats()})
+                    return
+            except AccountStoreError as e:
+                self._json(400, {"ok": False, "error": str(e)})
+                return
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+                return
         if path == "/api/links":
             content = body.get("content")
             if not isinstance(content, str):
@@ -1471,6 +1779,23 @@ class GuiHandler(BaseHTTPRequestHandler):
                 return
             headless = bool(body.get("headless", False))
             account_switch = bool(body.get("account_switch", True))
+            raw_account_ids = body.get("account_ids")
+            group = body.get("group")
+            use_parallel = (raw_account_ids is not None) or bool(group) or bool(body.get("parallel"))
+            if use_parallel and raw_account_ids is not None and not isinstance(raw_account_ids, list):
+                self._json(400, {"ok": False, "error": "account_ids 必须是账号 id 数组"})
+                return
+            from .parallel import DEFAULT_CONCURRENCY, MAX_CONCURRENCY, concurrency_warning
+            try:
+                concurrency = int(body.get("concurrency", DEFAULT_CONCURRENCY)
+                                  if body.get("concurrency") is not None else DEFAULT_CONCURRENCY)
+            except (TypeError, ValueError):
+                self._json(400, {"ok": False, "error": "并发数必须是整数"})
+                return
+            if concurrency < 1 or concurrency > MAX_CONCURRENCY:
+                self._json(400, {"ok": False, "error": f"并发数需在 1~{MAX_CONCURRENCY} 之间"})
+                return
+            conc_warning = concurrency_warning(concurrency) if use_parallel else ""
             try:
                 step_interval = float(body.get("step_interval_s", 0.0) or 0.0)
             except (TypeError, ValueError):
@@ -1495,10 +1820,11 @@ class GuiHandler(BaseHTTPRequestHandler):
             if entry_retry_delay < 0 or entry_retry_delay > 600:
                 self._json(400, {"ok": False, "error": "入口重试间隔需在 0~600 秒之间"})
                 return
-            links = read_links(self.manager.links_path) if self.manager.links_path.exists() else []
-            if mode == "real" and not links:
-                self._json(400, {"ok": False, "error": "链接.txt 为空或不存在，请先填入账号链接并保存"})
-                return
+            if not use_parallel:
+                links = read_links(self.manager.links_path) if self.manager.links_path.exists() else []
+                if mode == "real" and not links:
+                    self._json(400, {"ok": False, "error": "链接.txt 为空或不存在，请先填入账号链接并保存"})
+                    return
             # 钻石消费许可：付费步骤在真实运行前需确认；总开关关闭时照常跳过
             from ..daily import spending
             from ..daily.daily_run import STEP_DEFS
@@ -1510,6 +1836,36 @@ class GuiHandler(BaseHTTPRequestHandler):
                                  "error": "运行前确认：所选付费步骤需先在确认弹窗核对消费项与总价上限（confirm_spend=true）"})
                 return
             effective_confirm = bool(confirm_spend and spend_cfg.get("enabled") and selected_paid)
+            if use_parallel:
+                try:
+                    accounts, disabled = self.manager.account_store.resolve_for_run(
+                        account_ids=raw_account_ids if raw_account_ids is not None else None,
+                        group=group if group else None, only_enabled=True)
+                except AccountStoreError as e:
+                    self._json(400, {"ok": False, "error": str(e)})
+                    return
+                if not accounts:
+                    self._json(400, {"ok": False, "error": "所选账号为空或全部已停用，请先在账号管理启用账号"})
+                    return
+                try:
+                    job = self.manager.create_parallel(
+                        mode, order, accounts, headless=headless, channel=channel,
+                        concurrency=concurrency, step_interval_s=step_interval,
+                        entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay,
+                        source="manual", confirm_spend=effective_confirm)
+                except AccountLockError as e:
+                    self._json(409, {"ok": False, "error": str(e)})
+                    return
+                except ValueError as e:
+                    self._json(400, {"ok": False, "error": str(e)})
+                    return
+                except Exception as e:
+                    self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+                    return
+                self._json(201, {"ok": True, "job_id": job.id, "job": job.snapshot(since=0),
+                                 "warning": conc_warning, "disabled_skipped": disabled,
+                                 "accounts_total": len(accounts)})
+                return
             try:
                 job = self.manager.create(
                     mode, order, headless, channel, account_switch=account_switch,
@@ -1555,6 +1911,83 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path.startswith("/api/job/"):
             tail = path[len("/api/job/"):].strip("/")
             parts = [p for p in tail.split("/") if p]
+            if len(parts) == 4 and parts[1] == "accounts" and parts[3] in (
+                    "pause", "resume", "stop", "close_browser", "retry"):
+                jid, aid, action = parts[0], parts[2], parts[3]
+                job = self.manager.get(jid)
+                if job is None:
+                    self._json(404, {"ok": False, "error": "任务不存在"})
+                    return
+                if not hasattr(job, "get_account"):
+                    self._json(404, {"ok": False, "error": "该任务不含账号级控制"})
+                    return
+                acc = job.get_account(aid)
+                if acc is None:
+                    self._json(404, {"ok": False, "error": "任务中不存在该账号"})
+                    return
+                if action == "pause":
+                    ok = job.account_pause(aid)
+                    self._json(200, {"ok": True, "requested": ok,
+                                     "account": job.account_snapshot(aid, since=acc.next_seq)})
+                    return
+                if action == "resume":
+                    ok = job.account_resume(aid)
+                    self._json(200, {"ok": True, "requested": ok,
+                                     "account": job.account_snapshot(aid, since=acc.next_seq)})
+                    return
+                if action == "stop":
+                    ok = job.account_stop(aid)
+                    self._json(200, {"ok": True, "requested": ok,
+                                     "account": job.account_snapshot(aid, since=acc.next_seq)})
+                    return
+                if action == "close_browser":
+                    ok = job.account_close_browser(aid)
+                    self._json(200, {"ok": True, "requested": ok, "browser_open": acc.browser_open})
+                    return
+                # retry：为该账号创建单账号新任务（防顶号：原窗口关闭且账号不在运行中）
+                acc.check_browser_alive()
+                if acc.status in ("queued", "running", "paused"):
+                    self._json(409, {"ok": False, "error": "该账号正在运行，请先停止后再重跑"})
+                    return
+                if acc.browser_open:
+                    self._json(409, {"ok": False, "error": "该账号仍有打开的游戏窗口，请先关闭该账号窗口后再重跑（防顶号）"})
+                    return
+                try:
+                    accounts, disabled = self.manager.account_store.resolve_for_run(
+                        account_ids=[aid], only_enabled=True)
+                except AccountStoreError as e:
+                    self._json(400, {"ok": False, "error": str(e)})
+                    return
+                if not accounts:
+                    self._json(400, {"ok": False, "error": f"账号「{acc.alias}」已停用或不存在，无法重跑"})
+                    return
+                from ..daily import spending as _spending
+                from ..daily.daily_run import STEP_DEFS as _STEP_DEFS
+                spend_cfg = _spending.load_spending()
+                selected_paid = [sid for sid in job.order if (_STEP_DEFS.get(sid) or {}).get("spend_key")]
+                confirm_retry = bool(body.get("confirm_spend"))
+                if job.mode == "real" and selected_paid and spend_cfg.get("enabled") and not confirm_retry:
+                    self._json(400, {"ok": False,
+                                     "error": "重跑前确认：所选付费步骤需在确认弹窗核对消费项与总价上限（confirm_spend=true）"})
+                    return
+                eff_confirm = bool(confirm_retry and spend_cfg.get("enabled") and selected_paid)
+                try:
+                    new_job = self.manager.create_parallel(
+                        job.mode, job.order, accounts, headless=job.headless, channel=job.channel,
+                        concurrency=1, step_interval_s=job.step_interval_s,
+                        entry_retries=job.entry_retries,
+                        entry_retry_delay_s=job.entry_retry_delay_s, source="retry",
+                        keep_browser_open=job.keep_browser_open, confirm_spend=eff_confirm)
+                except AccountLockError as e:
+                    self._json(409, {"ok": False, "error": str(e)})
+                    return
+                except Exception as e:
+                    self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+                    return
+                self._json(201, {"ok": True, "job_id": new_job.id, "job": new_job.snapshot(since=0),
+                                 "retry_of": {"job_id": job.id, "account_id": aid,
+                                              "alias": acc.alias, "group": acc.group}})
+                return
             if len(parts) == 2 and parts[1] in ("stop", "pause", "resume", "close_browser"):
                 jid, action = parts
                 job = self.manager.get(jid)
@@ -1566,12 +1999,14 @@ class GuiHandler(BaseHTTPRequestHandler):
                     self._json(200, {"ok": True, "stop_requested": ok, "status": job.status})
                 elif action == "pause":
                     ok = job.pause()
+                    paused_now = bool(getattr(job, "paused", job.status == "paused"))
                     self._json(200, {"ok": True, "pause_requested": ok, "status": job.status,
-                                     "paused": job.status == "paused"})
+                                     "paused": paused_now})
                 elif action == "resume":
                     ok = job.resume()
+                    paused_now = bool(getattr(job, "paused", job.status == "paused"))
                     self._json(200, {"ok": True, "resume_requested": ok, "status": job.status,
-                                     "paused": job.status == "paused"})
+                                     "paused": paused_now})
                 else:
                     ok = job.close_browser()
                     self._json(200, {"ok": True, "close_requested": ok,

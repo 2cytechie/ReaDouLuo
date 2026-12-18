@@ -1752,7 +1752,7 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                              channel=None, step_interval_s=STEP_INTERVAL_DEFAULT_S,
                              entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                              keep_browser_open=False, on_browser=None, pause_gate=None,
-                             pw_instance=None, confirm_spend=False):
+                             pw_instance=None, confirm_spend=False, browser_args=None):
     """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
     selected = select_steps(only=only, skip=skip, order=order)
     if out_dir is None:
@@ -1808,6 +1808,8 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
         launch_kw = {"headless": headless}
         if channel:
             launch_kw["channel"] = channel
+        if browser_args:
+            launch_kw["args"] = [str(x) for x in browser_args if x]
         browser = await pw.chromium.launch(**launch_kw)
     else:
         pw = pw_instance
@@ -1915,7 +1917,7 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
                     step_interval_s=STEP_INTERVAL_DEFAULT_S, entry_retries=ENTRY_MAX_RETRIES,
                     entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                     keep_browser_open=False, on_browser=None, pause_gate=None,
-                    pw_instance=None, confirm_spend=False):
+                    pw_instance=None, confirm_spend=False, browser_args=None):
     """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
     return await _run_daily_session(
         link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
@@ -1924,7 +1926,7 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
         unlock_gated=unlock_gated, log=log, channel=channel, step_interval_s=step_interval_s,
         entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
         keep_browser_open=keep_browser_open, on_browser=on_browser, pause_gate=pause_gate,
-        pw_instance=pw_instance, confirm_spend=confirm_spend)
+        pw_instance=pw_instance, confirm_spend=confirm_spend, browser_args=browser_args)
 
 
 def _normalize_links(links):

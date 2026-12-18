@@ -4,6 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const LAYOUT_KEY = "replica_gui_layout_v1";
   const OPTS_KEY = "replica_gui_opts_v1";
+  const ACC_SEL_KEY = "replica_gui_account_sel_v1";
 
   const state = {
     boot: null,
@@ -22,6 +23,18 @@
     lastJobStatus: null,
     spending: null,
     spendingPlan: null,
+    accounts: [],
+    groups: [],
+    accountStats: { total: 0, enabled: 0, disabled: 0, groups: 0 },
+    selectedAccountIds: new Set(),
+    accFilterGroup: "all",
+    accFilterEnabled: "",
+    accQuery: "",
+    concurrency: 2,
+    editingAccountId: null,
+    parDetailAccountId: "",
+    parDetailNextSeq: 0,
+    parDetailLoading: false,
   };
 
   const STATUS_TEXT = {
@@ -187,12 +200,18 @@
     return Number.isFinite(v) ? v : fallback;
   }
 
+  function clampConcurrency(v) {
+    const n = parseInt(v, 10);
+    if (!Number.isFinite(n)) return 2;
+    return Math.max(1, Math.min(6, n));
+  }
+
   function saveOpts() {
     try {
       localStorage.setItem(OPTS_KEY, JSON.stringify({
         show_window: showWindowChecked(),
         channel: $("optChannel").value || "",
-        account_switch: $("optSwitch").checked,
+        concurrency: state.concurrency,
         step_interval_s: numVal("optStepInterval", 0),
         entry_retries: Math.round(numVal("optEntryRetries", 2)),
         entry_retry_delay_s: numVal("optEntryDelay", 5),
@@ -200,81 +219,592 @@
     } catch (e) { /* ignore */ }
   }
 
-  // ── 链接文件 ──
-  function renderAccounts(accounts) {
+  function concurrencyWarnText(n) {
+    const base = (state.boot && state.boot.parallel && state.boot.parallel.warning_text)
+      || `并发 >4 时每个有头账号为独立 Chromium 进程/窗口，约 350~600MB 内存，可能卡顿或内存不足；建议 ≤4。`;
+    return `当前并发数 ${n}：${base}`;
+  }
+
+  function syncConcurrencyUI() {
+    const n = clampConcurrency(state.concurrency);
+    state.concurrency = n;
+    for (const id of ["optConcurrencyOv", "optConcurrency", "parConcurrency"]) {
+      const el = $(id);
+      if (el && document.activeElement !== el) el.value = String(n);
+    }
+    const text = n > 4 ? concurrencyWarnText(n) : "";
+    for (const id of ["accConcWarn", "parConcurrencyWarn"]) {
+      const el = $(id);
+      if (!el) continue;
+      el.textContent = text;
+      el.classList.toggle("hidden", !text);
+    }
+    const cm = $("parConcMeta");
+    if (cm) cm.textContent = `并发 ${n} / 上限 6`;
+    updateAccSelectionMeta();
+  }
+
+  function askConcWarn(n) {
+    if (n <= 4) return Promise.resolve(true);
+    const body = $("concWarnBody");
+    if (body) body.textContent = concurrencyWarnText(n);
+    const modal = $("concWarnModal");
+    if (!modal) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      modal.classList.remove("hidden");
+      const done = (v) => {
+        modal.classList.add("hidden");
+        $("concWarnCancel").onclick = null;
+        $("concWarnOk").onclick = null;
+        resolve(v);
+      };
+      $("concWarnCancel").onclick = () => done(false);
+      $("concWarnOk").onclick = () => done(true);
+    });
+  }
+
+  // ── 账号库（accounts.json；脱敏视图，链接不进入前端存储） ──
+  function loadSavedSelection() {
+    try {
+      const raw = localStorage.getItem(ACC_SEL_KEY);
+      if (raw === null) return null;
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? new Set(arr.map(String)) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveAccountSelection() {
+    try { localStorage.setItem(ACC_SEL_KEY, JSON.stringify(Array.from(state.selectedAccountIds))); }
+    catch (e) { /* ignore */ }
+  }
+
+  function visibleAccounts() {
+    const q = String(state.accQuery || "").trim().toLowerCase();
+    return state.accounts.filter((a) => {
+      if (state.accFilterGroup !== "all" && a.group !== state.accFilterGroup) return false;
+      if (state.accFilterEnabled === "1" && !a.enabled) return false;
+      if (state.accFilterEnabled === "0" && a.enabled) return false;
+      if (q) {
+        const hay = `${a.alias} ${a.group} ${a.note || ""} ${a.link_masked || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function selectedAccounts() {
+    return state.accounts.filter((a) => state.selectedAccountIds.has(a.id));
+  }
+
+  function enabledSelectedAccounts() {
+    return selectedAccounts().filter((a) => a.enabled);
+  }
+
+  function selectedGroupName() {
+    const inAccounts = $("accGroupFilter") && $("accGroupFilter").value;
+    const inPar = $("parGroupSelect") && $("parGroupSelect").value;
+    // 账号管理页优先用其分组筛选；并行页无筛选时用并行页本组选择
+    if (document.body.dataset.view === "parallel") return inPar || "all";
+    return inAccounts || state.accFilterGroup || "all";
+  }
+
+  function fillUserGroupSelect(el, value, includeAll, allLabel) {
+    if (!el) return;
+    const prev = value !== undefined ? value : el.value;
+    el.textContent = "";
+    if (includeAll) {
+      const o = document.createElement("option");
+      o.value = "all";
+      o.textContent = allLabel || "全部分组";
+      el.appendChild(o);
+    }
+    const names = [];
+    for (const g of state.groups || []) {
+      if (g && g.name && !names.includes(g.name)) names.push(g.name);
+    }
+    if (!names.includes("默认分组")) names.unshift("默认分组");
+    for (const name of names) {
+      const o = document.createElement("option");
+      o.value = name;
+      o.textContent = name;
+      el.appendChild(o);
+    }
+    if (prev && Array.from(el.options).some((o) => o.value === prev)) el.value = prev;
+  }
+
+  function syncAccountSelects() {
+    const gf = $("accGroupFilter");
+    if (gf) {
+      fillUserGroupSelect(gf, state.accFilterGroup, true, "全部分组");
+      gf.value = state.accFilterGroup;
+    }
+    const ps = $("parGroupSelect");
+    if (ps) {
+      const prev = ps.value || "all";
+      ps.textContent = "";
+      const oa = document.createElement("option");
+      oa.value = "all";
+      oa.textContent = "全部启用账号";
+      ps.appendChild(oa);
+      const groups = state.groups || [];
+      for (const g of groups) {
+        const o = document.createElement("option");
+        o.value = g.name;
+        o.textContent = `${g.name}（启用 ${g.enabled}/${g.total}）`;
+        ps.appendChild(o);
+      }
+      if (prev && Array.from(ps.options).some((o) => o.value === prev)) ps.value = prev;
+    }
+  }
+
+  function renderOverviewAccounts() {
     const ul = $("accountsList");
+    if (!ul) return;
     ul.textContent = "";
-    if (!accounts || !accounts.length) {
+    const sel = selectedAccounts();
+    const enabledSel = sel.filter((a) => a.enabled);
+    const enabledAll = state.accounts.filter((a) => a.enabled).length;
+    const meta = $("linksMeta");
+    if (meta) {
+      meta.textContent = `账号库 ${state.accounts.length} 个 · 启用 ${enabledAll} · 已选 ${sel.length}（启用 ${enabledSel.length}）· 并发 ${state.concurrency}`;
+    }
+    if (!sel.length) {
       const li = document.createElement("li");
       li.className = "empty-line";
-      li.textContent = "未解析到链接（每行一条以 https:// 开头）";
+      li.textContent = state.accounts.length ? "未选择账号（请到「账号管理」勾选）" : "账号库为空（可导入 链接.txt 或新增账号）";
       ul.appendChild(li);
       return;
     }
-    for (const a of accounts) {
+    const show = sel.slice(0, 8);
+    for (const a of show) {
       const li = document.createElement("li");
       const idx = document.createElement("span");
       idx.className = "acc-idx";
-      idx.textContent = accountLabel(a.label || `account_${String(a.index).padStart(2, "0")}`);
+      idx.textContent = a.alias + (a.enabled ? "" : "（停用）");
+      idx.title = `${a.alias} · ${a.group}`;
       const url = document.createElement("span");
       url.className = "acc-url";
-      url.textContent = a.masked || maskLink(a.url || "");
+      url.textContent = a.link_masked || "";
+      url.title = a.link_masked || "";
       li.append(idx, url);
+      ul.appendChild(li);
+    }
+    if (sel.length > show.length) {
+      const li = document.createElement("li");
+      li.className = "empty-line";
+      li.textContent = `… 另有 ${sel.length - show.length} 个已选账号`;
       ul.appendChild(li);
     }
   }
 
-  function renderAccountsFromText(text) {
-    const urls = parseLinksClient(text);
-    renderAccounts(urls.map((u, i) => ({
-      index: i + 1,
-      label: `account_${String(i + 1).padStart(2, "0")}`,
-      masked: maskLink(u),
-    })));
-    $("linksMeta").textContent = `等待保存 · ${urls.length} 个账号`;
-  }
-
-  function applyLinks(links, keepSavedLabel = false) {
-    state.links = links;
-    $("linksInput").value = links.content || "";
-    state.dirty = false;
-    state.links = links;
-    $("linksMeta").textContent = links.exists
-      ? `${links.name} · ${links.accounts_total} 个账号`
-      : `${links.name}（尚未创建）`;
-    renderAccounts(links.accounts || []);
-    if (!keepSavedLabel) {
-      const el = $("linksSaved");
-      el.textContent = links.exists ? "已加载" : "未创建";
-      el.className = "save-state";
+  function updateAccSelectionMeta() {
+    const sel = selectedAccounts();
+    const enabledSel = sel.filter((a) => a.enabled);
+    const vis = visibleAccounts();
+    const em = $("accSelectedMeta");
+    if (em) em.textContent = `已选 ${sel.length} 个账号（启用 ${enabledSel.length}）`;
+    const pm = $("parSelectedMeta");
+    if (pm) pm.textContent = `已选 ${enabledSel.length} 个启用账号 · 当前并发 ${state.concurrency}`;
+    const tm = $("accTableMeta");
+    if (tm) tm.textContent = `显示 ${vis.length} / ${state.accounts.length} 个`;
+    const ids = Array.from(state.selectedAccountIds);
+    for (const [id, needEnabled] of [["btnAccRunSelected", true], ["btnAccDrySelected", true]]) {
+      const b = $(id);
+      if (b) b.disabled = needEnabled && !enabledSel.length;
+    }
+    for (const id of ["btnAccEnable", "btnAccDisable", "btnAccDelete"]) {
+      const b = $(id);
+      if (b) b.disabled = !ids.length;
     }
   }
 
-  async function saveLinks(silent = false) {
+  function lastRunText(a) {
+    const r = a.last_run;
+    const rt = a.runtime || {};
+    if (rt.busy) {
+      return `占用中 · ${rt.status_text || rt.status || "运行中"}`;
+    }
+    if (!r) return "未运行";
+    let st = r.status || "";
+    if (st === "done") st = "已完成";
+    else if (st === "failed") st = "存在失败";
+    else if (st === "stopped") st = "已停止";
+    return `${r.ok ? "通过" : "失败"} · ${Number(r.elapsed_s || 0).toFixed(1)}s · ${r.spend_total_diamonds || 0} 钻`;
+  }
+
+  function badgeClassForRun(status) {
+    if (status === "running") return "badge-run";
+    if (status === "paused") return "badge-paused";
+    if (status === "done") return "badge-ok";
+    if (status === "failed" || status === "stopped") return "badge-bad";
+    if (status === "queued") return "badge-warn";
+    return "badge-muted";
+  }
+
+  function renderAccountsTable() {
+    const wrap = $("accTableWrap");
+    if (!wrap) return;
+    const stats = state.accountStats || { total: 0, enabled: 0, disabled: 0, groups: 0 };
+    const st = $("accStats");
+    if (st) st.textContent = `共 ${stats.total} 个账号 · 启用 ${stats.enabled} · 停用 ${stats.disabled} · ${stats.groups} 个分组`;
+    const vis = visibleAccounts();
+    wrap.textContent = "";
+    if (!vis.length) {
+      const p = document.createElement("p");
+      p.className = "acc-empty";
+      p.textContent = state.accounts.length
+        ? "当前筛选条件没有账号（可切换分组/启用状态或清空搜索）。"
+        : "账号库为空：点击「导入 链接.txt」或「新增账号 / 批量粘贴」添加账号。";
+      wrap.appendChild(p);
+      updateAccSelectionMeta();
+      return;
+    }
+    const allVisibleSelected = vis.every((a) => state.selectedAccountIds.has(a.id));
+    const table = document.createElement("table");
+    table.className = "acc-table";
+    const thead = document.createElement("thead");
+    const trh = document.createElement("tr");
+    const thCheck = document.createElement("th");
+    thCheck.className = "acc-check-col";
+    const cbAll = document.createElement("input");
+    cbAll.type = "checkbox";
+    cbAll.checked = allVisibleSelected && vis.length > 0;
+    cbAll.title = "全选/取消当前显示的账号";
+    cbAll.addEventListener("change", () => {
+      for (const a of vis) {
+        if (cbAll.checked) state.selectedAccountIds.add(a.id);
+        else state.selectedAccountIds.delete(a.id);
+      }
+      saveAccountSelection();
+      renderAccountsTable();
+      renderOverviewAccounts();
+    });
+    thCheck.appendChild(cbAll);
+    trh.appendChild(thCheck);
+    for (const h of ["别名", "分组", "链接（脱敏）", "启用", "备注", "最近运行", "操作"]) {
+      const th = document.createElement("th");
+      th.textContent = h;
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    for (const a of vis) {
+      const tr = document.createElement("tr");
+      if (state.selectedAccountIds.has(a.id)) tr.className = "selected";
+      const tdCb = document.createElement("td");
+      tdCb.className = "acc-check-col";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = state.selectedAccountIds.has(a.id);
+      cb.setAttribute("aria-label", `选择账号 ${a.alias}`);
+      cb.addEventListener("click", (e) => e.stopPropagation());
+      cb.addEventListener("change", () => {
+        if (cb.checked) state.selectedAccountIds.add(a.id);
+        else state.selectedAccountIds.delete(a.id);
+        saveAccountSelection();
+        tr.classList.toggle("selected", cb.checked);
+        updateAccSelectionMeta();
+        renderOverviewAccounts();
+      });
+      tdCb.appendChild(cb);
+      tr.appendChild(tdCb);
+
+      const tdAlias = document.createElement("td");
+      const al = document.createElement("span");
+      al.className = "acc-alias";
+      al.textContent = a.alias;
+      tdAlias.appendChild(al);
+      if (a.runtime && a.runtime.busy) {
+        const busy = document.createElement("span");
+        busy.className = "acc-busy";
+        busy.textContent = "占用中";
+        busy.title = "正在运行或仍有打开的游戏窗口，禁止并发重复运行";
+        tdAlias.appendChild(busy);
+      }
+      tr.appendChild(tdAlias);
+
+      const tdGroup = document.createElement("td");
+      const gb = document.createElement("span");
+      gb.className = "acc-group-badge";
+      gb.textContent = a.group || "默认分组";
+      tdGroup.appendChild(gb);
+      tr.appendChild(tdGroup);
+
+      const tdLink = document.createElement("td");
+      const lk = document.createElement("code");
+      lk.className = "acc-link";
+      lk.textContent = a.link_masked || "-";
+      lk.title = a.link_masked || "";
+      tdLink.appendChild(lk);
+      tr.appendChild(tdLink);
+
+      const tdEn = document.createElement("td");
+      const w = document.createElement("label");
+      w.className = "acc-inline-toggle";
+      const en = document.createElement("input");
+      en.type = "checkbox";
+      en.checked = !!a.enabled;
+      en.addEventListener("change", async () => {
+        try {
+          await api("/api/accounts/update", { method: "POST", body: JSON.stringify({ id: a.id, enabled: en.checked }) });
+          await loadAccounts();
+          toast(en.checked ? `已启用「${a.alias}」` : `已停用「${a.alias}」`, "ok");
+        } catch (e) {
+          en.checked = !en.checked;
+          toast("更新失败: " + e.message, "error", 4500);
+        }
+      });
+      w.append(en, document.createTextNode("启用"));
+      tdEn.appendChild(w);
+      tr.appendChild(tdEn);
+
+      const tdNote = document.createElement("td");
+      const nt = document.createElement("span");
+      nt.className = "acc-note";
+      nt.textContent = a.note || "-";
+      nt.title = a.note || "";
+      tdNote.appendChild(nt);
+      tr.appendChild(tdNote);
+
+      const tdLast = document.createElement("td");
+      const lr = document.createElement("span");
+      lr.className = "acc-last";
+      lr.textContent = lastRunText(a);
+      const info = [a.last_run && a.last_run.finished_at, a.last_run && a.last_run.out_dir_rel].filter(Boolean).join(" · ");
+      lr.title = info || (a.runtime && a.runtime.out_dir_rel) || "";
+      tdLast.appendChild(lr);
+      tr.appendChild(tdLast);
+
+      const tdOps = document.createElement("td");
+      const ops = document.createElement("div");
+      ops.className = "acc-actions";
+      const be = document.createElement("button");
+      be.className = "btn btn-sm";
+      be.textContent = "编辑";
+      be.addEventListener("click", () => openAccountEdit(a.id));
+      const bd = document.createElement("button");
+      bd.className = "btn btn-sm btn-stop";
+      bd.textContent = "删除";
+      bd.addEventListener("click", () => deleteAccount(a));
+      ops.append(be, bd);
+      tdOps.appendChild(ops);
+      tr.appendChild(tdOps);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    updateAccSelectionMeta();
+  }
+
+  function renderAccountWidgets() {
+    const stats = state.accountStats || { total: 0, enabled: 0, disabled: 0, groups: 0 };
+    const st = $("accStats");
+    if (st) st.textContent = `共 ${stats.total} 个账号 · 启用 ${stats.enabled} · 停用 ${stats.disabled} · ${stats.groups} 个分组`;
+    syncAccountSelects();
+    renderAccountsTable();
+    renderOverviewAccounts();
+    syncConcurrencyUI();
+  }
+
+  async function loadAccounts(showToast = false) {
     try {
-      const content = $("linksInput").value;
-      const data = await api("/api/links", { method: "POST", body: JSON.stringify({ content }) });
-      applyLinks(data.links);
-      const el = $("linksSaved");
-      el.textContent = `已保存 · ${data.links.accounts_total} 个账号`;
-      el.className = "save-state saved";
-      if (!silent) toast(`链接.txt 已保存，解析 ${data.links.accounts_total} 个账号`, "ok");
-      return true;
+      const data = await api("/api/accounts");
+      state.accounts = data.accounts || [];
+      state.groups = data.groups || [];
+      state.accountStats = data.stats || { total: 0, enabled: 0, disabled: 0, groups: 0 };
+      const valid = new Set(state.accounts.map((a) => a.id));
+      const saved = loadSavedSelection();
+      if (saved === null) {
+        state.selectedAccountIds = new Set(state.accounts.filter((a) => a.enabled).map((a) => a.id));
+        saveAccountSelection();
+      } else {
+        state.selectedAccountIds = new Set(Array.from(saved).filter((id) => valid.has(id)));
+      }
+      if (state.accFilterGroup !== "all" && !(state.groups || []).some((g) => g.name === state.accFilterGroup)) {
+        state.accFilterGroup = "all";
+      }
+      renderAccountWidgets();
+      if (showToast) toast("账号库已刷新", "ok");
+      return data;
+    } catch (e) {
+      toast("加载账号库失败: " + e.message, "error", 5000);
+      return null;
+    }
+  }
+
+  async function importLegacyLinks() {
+    try {
+      const data = await api("/api/accounts/import-links", { method: "POST", body: "{}" });
+      await loadAccounts();
+      if (!data.found) toast("未找到 链接.txt，可改用「新增账号 / 批量粘贴」", "error", 4500);
+      else toast(`已从 链接.txt 导入 ${data.imported} 个账号，跳过重复 ${data.skipped} 个` + ((data.errors || []).length ? `，无效行 ${data.errors.length}` : ""), "ok", 4500);
+      return data;
+    } catch (e) {
+      toast("导入 链接.txt 失败: " + e.message, "error", 5000);
+      return null;
+    }
+  }
+
+  async function deleteAccount(a) {
+    if (!confirm(`确认删除账号「${a.alias}」（${a.group}）？链接密文将一并从本机账号库移除，不可恢复。`)) return;
+    try {
+      await api("/api/accounts/delete", { method: "POST", body: JSON.stringify({ id: a.id }) });
+      state.selectedAccountIds.delete(a.id);
+      saveAccountSelection();
+      await loadAccounts();
+      toast(`已删除账号「${a.alias}」`, "ok");
+    } catch (e) {
+      toast("删除失败: " + e.message, "error", 5000);
+    }
+  }
+
+  function openAccountEdit(id) {
+    const acc = id ? state.accounts.find((a) => a.id === id) : null;
+    state.editingAccountId = acc ? acc.id : null;
+    $("accEditTitle").textContent = acc ? `编辑账号 · ${acc.alias}` : "新增账号";
+    $("accEditAlias").value = acc ? acc.alias : "";
+    $("accEditLink").value = "";
+    $("accEditLink").placeholder = acc
+      ? "留空表示保持当前链接不变（当前仅显示脱敏链接）"
+      : "https://...（仅保存在本机加密账号库，不支持明文导出）";
+    $("accEditMasked").textContent = acc ? `当前链接（脱敏）：${acc.link_masked || "-"}` : "";
+    $("accEditEnabled").checked = acc ? !!acc.enabled : true;
+    $("accEditNote").value = acc ? (acc.note || "") : "";
+    const gs = $("accEditGroup");
+    fillUserGroupSelect(gs, acc ? acc.group : (state.accFilterGroup !== "all" ? state.accFilterGroup : "默认分组"), false);
+    if (acc && acc.group) {
+      if (!Array.from(gs.options).some((o) => o.value === acc.group)) {
+        const o = document.createElement("option");
+        o.value = acc.group; o.textContent = acc.group; gs.appendChild(o);
+      }
+      gs.value = acc.group;
+    }
+    $("accEditModal").classList.remove("hidden");
+    setTimeout(() => ($("accEditAlias").focus()), 30);
+  }
+
+  async function saveAccountEdit() {
+    const id = state.editingAccountId;
+    const alias = $("accEditAlias").value.trim();
+    const link = $("accEditLink").value.trim();
+    const group = $("accEditGroup").value || "默认分组";
+    const enabled = $("accEditEnabled").checked;
+    const note = $("accEditNote").value.trim();
+    if (!id && !link) { toast("新增账号必须填写链接（https:// 开头）", "error"); return; }
+    try {
+      let data;
+      if (id) {
+        const body = { id, alias: alias || undefined, group, enabled, note };
+        if (link) body.link = link;
+        data = await api("/api/accounts/update", { method: "POST", body: JSON.stringify(body) });
+      } else {
+        data = await api("/api/accounts", { method: "POST", body: JSON.stringify({ alias, link, group, enabled, note }) });
+      }
+      $("accEditModal").classList.add("hidden");
+      await loadAccounts();
+      toast(id ? "账号已更新" : `已新增账号「${(data.account && data.account.alias) || alias || "账号"}」`, "ok");
     } catch (e) {
       toast("保存失败: " + e.message, "error", 5000);
-      return false;
     }
   }
 
-  async function reloadLinks() {
-    if (state.dirty && !confirm("放弃未保存修改并从磁盘重新载入链接.txt？")) return;
+  function openBatchModal() {
+    $("accBatchText").value = "";
+    $("accBatchNote").value = "";
+    $("accBatchResult").textContent = "";
+    const gs = $("accBatchGroup");
+    fillUserGroupSelect(gs, state.accFilterGroup !== "all" ? state.accFilterGroup : "默认分组", false);
+    $("accBatchModal").classList.remove("hidden");
+    setTimeout(() => ($("accBatchText").focus()), 30);
+  }
+
+  async function importBatchAccounts() {
+    const text = $("accBatchText").value;
+    if (!text.trim()) { toast("请粘贴至少一行账号", "error"); return; }
     try {
-      const data = await api("/api/links");
-      applyLinks(data.links);
-      toast("已重新载入链接.txt", "ok");
+      const data = await api("/api/accounts/batch", {
+        method: "POST",
+        body: JSON.stringify({ text, group: $("accBatchGroup").value || "默认分组", note: $("accBatchNote").value.trim() }),
+      });
+      const lines = [`成功导入 ${data.created_count} 个，跳过 ${data.skipped_count} 个`];
+      for (const s of (data.skipped || []).slice(0, 6)) lines.push(`· 跳过「${s.alias || s.link_masked}」：${s.reason}`);
+      for (const e of (data.errors || []).slice(0, 6)) lines.push(`· ${e}`);
+      $("accBatchResult").textContent = lines.join("\n");
+      await loadAccounts();
+      toast(`批量导入完成：新增 ${data.created_count}，跳过 ${data.skipped_count}`, "ok", 4500);
     } catch (e) {
-      toast("载入失败: " + e.message, "error");
+      toast("批量导入失败: " + e.message, "error", 5000);
     }
+  }
+
+  function renderGroupModal() {
+    const box = $("accGroupList");
+    if (!box) return;
+    box.textContent = "";
+    for (const g of (state.groups || [])) {
+      const row = document.createElement("div");
+      row.className = "acc-group-row";
+      const left = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = g.name;
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = `共 ${g.total} · 启用 ${g.enabled}`;
+      left.append(name, meta);
+      const ops = document.createElement("div");
+      ops.className = "acc-actions";
+      if (g.name !== "默认分组") {
+        const rn = document.createElement("button");
+        rn.className = "btn btn-sm"; rn.textContent = "重命名";
+        rn.addEventListener("click", async () => {
+          const v = prompt(`将分组「${g.name}」重命名为：`, g.name);
+          if (!v || !v.trim() || v.trim() === g.name) return;
+          try {
+            await api("/api/groups", { method: "POST", body: JSON.stringify({ action: "rename", name: g.name, new_name: v.trim() }) });
+            if (state.accFilterGroup === g.name) state.accFilterGroup = v.trim();
+            await loadAccounts();
+            renderGroupModal();
+            toast("分组已重命名", "ok");
+          } catch (e) { toast("重命名失败: " + e.message, "error", 4500); }
+        });
+        const del = document.createElement("button");
+        del.className = "btn btn-sm btn-stop"; del.textContent = "删除";
+        del.addEventListener("click", async () => {
+          if (!confirm(`删除分组「${g.name}」？组内 ${g.total} 个账号将移回默认分组。`)) return;
+          try {
+            const r = await api("/api/groups", { method: "POST", body: JSON.stringify({ action: "delete", name: g.name }) });
+            if (state.accFilterGroup === g.name) state.accFilterGroup = "all";
+            await loadAccounts();
+            renderGroupModal();
+            toast(r.message || "分组已删除", "ok");
+          } catch (e) { toast("删除分组失败: " + e.message, "error", 4500); }
+        });
+        ops.append(rn, del);
+      }
+      row.append(left, ops);
+      box.appendChild(row);
+    }
+  }
+
+  async function addGroupFromModal() {
+    const inp = $("accNewGroupName");
+    const name = inp.value.trim();
+    if (!name) { toast("请输入分组名称", "error"); return; }
+    try {
+      await api("/api/groups", { method: "POST", body: JSON.stringify({ action: "add", name }) });
+      inp.value = "";
+      await loadAccounts();
+      renderGroupModal();
+      toast(`已新增分组「${name}」`, "ok");
+    } catch (e) {
+      toast("新增分组失败: " + e.message, "error", 4500);
+    }
+  }
+
+  function openGroupModal() {
+    renderGroupModal();
+    $("accGroupModal").classList.remove("hidden");
   }
 
   // ── 步骤勾选与排序 ──
@@ -677,12 +1207,12 @@
       box.appendChild(wrap);
     }
     const accounts = Array.isArray(s.accounts) ? s.accounts : [];
-    if (accounts.length > 1) {
+    if (accounts.length > 1 || (job.parallel && accounts.length)) {
       const table = document.createElement("table");
       table.className = "acc-table";
       const thead = document.createElement("thead");
       const trh = document.createElement("tr");
-      for (const h of ["账号", "结果", "步骤", "失败", "已领过", "耗时", "失败项"]) {
+      for (const h of ["账号", "分组", "结果", "成功/跳过/失败", "耗时", "钻石消费", "失败项"]) {
         const th = document.createElement("th");
         th.textContent = h;
         trh.appendChild(th);
@@ -691,18 +1221,23 @@
       const tbody = document.createElement("tbody");
       for (const a of accounts) {
         const tr = document.createElement("tr");
+        const c = a.counts || {};
+        const succ = a.steps_success !== undefined ? a.steps_success : (c.success ?? a.steps_ok ?? 0);
+        const skip = a.steps_skipped !== undefined ? a.steps_skipped : (c.skipped ?? 0);
+        const fail = a.steps_failed !== undefined ? a.steps_failed : (c.failed ?? 0);
         const cells = [
-          accountLabel(a.label || "-"),
-          a.ok ? "通过" : "失败",
-          `${a.steps_ok ?? 0}/${a.steps_total ?? 0}`,
-          String(a.steps_failed ?? 0),
-          String(a.steps_already_done ?? 0),
+          a.alias || accountLabel(a.label || "-"),
+          a.group || "-",
+          a.ok ? "通过" : (a.status === "stopped" ? "已停止" : "失败"),
+          `${succ}/${skip}/${fail}`,
           `${Number(a.elapsed_s ?? 0).toFixed(1)}s`,
+          String(a.spend_total_diamonds ?? 0),
           (a.failed_ids || []).map(stepLabel).join("、") || "-",
         ];
-        for (const c of cells) {
+        for (const cell of cells) {
           const td = document.createElement("td");
-          td.textContent = c;
+          td.textContent = cell;
+          if (cell.length > 24) td.title = cell;
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
@@ -772,7 +1307,6 @@
       order,
       headless: !showWindowChecked(),
       channel: $("optChannel").value || "",
-      account_switch: $("optSwitch").checked,
       step_interval_s: numVal("optStepInterval", 0),
       entry_retries: Math.round(numVal("optEntryRetries", 2)),
       entry_retry_delay_s: numVal("optEntryDelay", 5),
@@ -1194,6 +1728,10 @@
       const prevStatus = state.lastJobStatus;
       state.lastJobStatus = job.status;
       renderJob(job);
+      if (job.parallel) {
+        renderParallel(job);
+        if (state.parDetailAccountId) await pollParallelDetail();
+      }
       if (job.running) {
         state.pollTimer = setTimeout(pollJob, job.paused ? 500 : 700);
       } else if (job.browser_open) {
@@ -1203,6 +1741,7 @@
         if (prevStatus !== job.status) {
           loadHistory();
           loadSchedule();
+          loadAccounts();
         }
       }
     } catch (e) {
@@ -1213,15 +1752,26 @@
 
   async function attachJob(jobId, resetView, preJob = null) {
     if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+    const changed = state.jobId && state.jobId !== jobId;
     state.jobId = jobId;
     state.job = preJob;
     state.nextSeq = preJob ? preJob.next_seq : 0;
     state.shotsKey = "";
+    if (changed || resetView) {
+      state.parDetailAccountId = "";
+      state.parDetailNextSeq = 0;
+      clearParallelDetail();
+    }
     if (resetView) {
       $("logView").textContent = "";
     }
     if (preJob) {
+      if (preJob.parallel && preJob.concurrency) {
+        state.concurrency = clampConcurrency(preJob.concurrency);
+        syncConcurrencyUI();
+      }
       renderJob(preJob);
+      if (preJob.parallel) renderParallel(preJob);
     }
     await pollJob();
   }
@@ -1426,9 +1976,382 @@
     });
   }
 
-  async function startRun(mode, opts = {}) {
+  // ── 并行运行页 / 账号级控制 ──
+  function setBadge(el, text, cls) {
+    if (!el) return;
+    el.textContent = text;
+    el.className = "badge " + (cls || "badge-muted");
+  }
+
+  function clearParallelDetail() {
+    const log = $("parDetailLog");
+    if (log) log.textContent = "";
+    const steps = $("parDetailSteps");
+    if (steps) steps.textContent = "";
+    const alias = $("parDetailAlias");
+    if (alias) alias.textContent = "未选择账号";
+    const top = $("parDetailTop");
+    if (top) top.textContent = "点击任一账号卡片查看独立日志、步骤与最近截图。";
+    const wrap = $("parDetailShotWrap");
+    if (wrap) wrap.classList.add("hidden");
+    document.querySelectorAll("#parCards .par-card").forEach((el) => el.classList.remove("active"));
+  }
+
+  function renderParallelCards(job) {
+    const box = $("parCards");
+    if (!box) return;
+    box.textContent = "";
+    const accounts = job.accounts || [];
+    if (!job.parallel) {
+      const p = document.createElement("p");
+      p.className = "par-empty";
+      p.textContent = "当前任务不是账号并发任务（可能是旧版单账号/定时顺序任务）。请到「账号管理」勾选账号后点击「运行选中」。";
+      box.appendChild(p);
+      return;
+    }
+    if (!accounts.length) {
+      const p = document.createElement("p");
+      p.className = "par-empty";
+      p.textContent = "本次任务没有账号。";
+      box.appendChild(p);
+      return;
+    }
+    for (const a of accounts) {
+      const card = document.createElement("div");
+      card.className = "par-card" + (state.parDetailAccountId === a.account_id ? " active" : "");
+      card.dataset.accountId = a.account_id;
+      card.addEventListener("click", () => selectParallelAccount(a.account_id));
+
+      const head = document.createElement("div");
+      head.className = "par-card-head";
+      const title = document.createElement("div");
+      title.className = "par-card-title";
+      const strong = document.createElement("strong");
+      strong.textContent = a.alias || a.label;
+      strong.title = `${a.alias} · ${a.group} · ${a.label}`;
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = `${a.group} · ${a.label}`;
+      title.append(strong, meta);
+      const badge = document.createElement("span");
+      setBadge(badge, a.status_text || statusLabel(a.status), badgeClassForRun(a.status));
+      if (a.paused) { badge.textContent = "已暂停 · 接管中"; badge.className = "badge badge-paused"; }
+      head.append(title, badge);
+      card.appendChild(head);
+
+      const body = document.createElement("div");
+      body.className = "par-card-body";
+      const shot = document.createElement("div");
+      shot.className = "par-card-shot";
+      if (a.latest_shot && a.latest_shot.url) {
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.src = a.latest_shot.url;
+        img.alt = `最近截图 ${a.latest_shot.name || ""}`;
+        img.title = "点击查看大图";
+        img.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openLightbox(a.latest_shot);
+        });
+        shot.appendChild(img);
+      } else {
+        shot.textContent = job.mode === "dry_run" ? "试运行\n无截图" : "暂无截图";
+      }
+      const info = document.createElement("div");
+      info.className = "par-card-info";
+      const stepLine = document.createElement("div");
+      stepLine.className = "par-card-step";
+      stepLine.textContent = a.current_step ? stepLabel(a.current_step) : (a.status === "queued" ? "排队等待中" : "—");
+      stepLine.title = a.current_step || "";
+      const prog = document.createElement("div");
+      prog.className = "par-card-progress";
+      const track = document.createElement("div");
+      track.className = "par-progress-track";
+      const bar = document.createElement("div");
+      bar.className = "par-progress-bar" + ((a.step_counts && a.step_counts.failed > 0) ? " failed" : "");
+      bar.style.width = `${(a.progress && a.progress.pct) || 0}%`;
+      track.appendChild(bar);
+      const ptext = document.createElement("span");
+      ptext.textContent = `${(a.progress && a.progress.done) || 0}/${(a.progress && a.progress.total) || 0}`;
+      prog.append(track, ptext);
+      const line1 = document.createElement("div");
+      line1.className = "par-card-line";
+      const c = a.step_counts || { success: 0, skipped: 0, failed: 0 };
+      line1.innerHTML = "";
+      const s1 = document.createElement("span"); s1.textContent = `成功 ${c.success}`;
+      const s2 = document.createElement("span"); s2.textContent = `跳过 ${c.skipped}`;
+      const s3 = document.createElement("span"); s3.textContent = `失败 ${c.failed}`;
+      line1.append(s1, s2, s3);
+      const line2 = document.createElement("div");
+      line2.className = "par-card-line";
+      const el1 = document.createElement("span"); el1.textContent = `耗时 ${Number(a.elapsed_s || 0).toFixed(1)}s`;
+      const el2 = document.createElement("span"); el2.textContent = `钻石 ${a.spend_total_diamonds || 0}`;
+      line2.append(el1, el2);
+      const line3 = document.createElement("div");
+      line3.className = "par-card-line";
+      line3.textContent = a.reason || a.error || a.last_log || "";
+      line3.title = line3.textContent;
+      line3.style.whiteSpace = "nowrap";
+      line3.style.overflow = "hidden";
+      line3.style.textOverflow = "ellipsis";
+      line3.style.display = "block";
+      info.append(stepLine, prog, line1, line2, line3);
+      body.append(shot, info);
+      card.appendChild(body);
+
+      const actions = document.createElement("div");
+      actions.className = "par-card-actions";
+      const addBtn = (label, cls, fn, title) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm" + (cls ? " " + cls : "");
+        b.textContent = label;
+        if (title) b.title = title;
+        b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+        actions.appendChild(b);
+        return b;
+      };
+      if (a.status === "paused" || a.pause_requested) {
+        addBtn("继续", "", () => accountAction(a.account_id, "resume", `已请求继续「${a.alias}」`));
+      } else if (a.status === "running" || a.status === "queued") {
+        addBtn("暂停", "", () => accountAction(a.account_id, "pause", `已请求暂停「${a.alias}」`));
+      }
+      if (a.status === "running" || a.status === "queued" || a.status === "paused") {
+        addBtn("停止", "btn-stop", () => accountAction(a.account_id, "stop", `已请求停止「${a.alias}」`));
+      }
+      if (a.browser_open) {
+        addBtn("关闭窗口", "", () => accountAction(a.account_id, "close_browser", `已请求关闭「${a.alias}」窗口`));
+      }
+      if (["done", "failed", "stopped", "skipped"].includes(a.status)) {
+        addBtn("重跑", "", () => retryAccount(a.account_id), "为该账号创建单账号重跑任务（原窗口需先关闭）");
+      }
+      addBtn("详情", "btn-link", () => selectParallelAccount(a.account_id));
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  }
+
+  function renderParallel(job) {
+    if (!job) return;
+    state.parallelJob = job;
+    const running = !!job.running;
+    const paused = !!job.paused || job.status === "paused";
+    setBadge($("parPill"), paused ? "已暂停 · 接管中" : (job.status_text || jobStatusLabel(job.status)),
+      paused ? "badge-paused" : badgeClassForRun(job.status));
+    $("parMeta").textContent = `${job.mode_text || modeLabel(job.mode)} · 并发 ${job.concurrency || state.concurrency} · ${job.parallel ? "独立窗口/日志/报告" : "顺序任务"}`;
+    $("parJobId").textContent = job.id || "-";
+    $("parOutDir").textContent = job.out_dir_rel || "-";
+    const stopReq = !!job.stop_requested;
+    $("btnParPauseAll").disabled = !running || paused || stopReq;
+    $("btnParResumeAll").disabled = !paused && !((job.accounts || []).some((a) => a.paused || a.pause_requested));
+    $("btnParStopAll").disabled = !running;
+    $("btnParCloseAll").disabled = !job.browser_open;
+    const jidEnc = job.id ? encodeURIComponent(job.id) : "";
+    for (const [id, url] of [["btnParExport", `/api/job/${jidEnc}/report?format=json`], ["btnParExportCsv", `/api/job/${jidEnc}/report?format=csv`]]) {
+      const a = $(id);
+      if (!a) continue;
+      a.className = "btn btn-sm" + (jidEnc ? "" : " disabled-link");
+      a.setAttribute("aria-disabled", jidEnc ? "false" : "true");
+      if (jidEnc) { a.href = url; a.setAttribute("download", ""); }
+      else { a.removeAttribute("href"); a.removeAttribute("download"); }
+    }
+    const accounts = job.accounts || [];
+    const total = accounts.length;
+    const runningCount = accounts.filter((a) => ["queued", "running", "paused"].includes(a.status)).length;
+    const doneCount = accounts.filter((a) => a.status === "done").length;
+    const failedCount = accounts.filter((a) => ["failed", "stopped"].includes(a.status)).length;
+    const pausedCount = accounts.filter((a) => a.paused || a.status === "paused").length;
+    const sumC = { success: 0, skipped: 0, failed: 0 };
+    for (const a of accounts) {
+      const c = a.step_counts || {};
+      sumC.success += c.success || 0; sumC.skipped += c.skipped || 0; sumC.failed += c.failed || 0;
+    }
+    $("parTotal").textContent = String(total);
+    $("parStatusBreak").textContent = total ? `完成 ${doneCount} · 运行 ${runningCount} · 失败 ${failedCount}` : "—";
+    $("parRunning").textContent = String(runningCount);
+    $("parDone").textContent = String(doneCount);
+    $("parDoneMeta").textContent = pausedCount ? `其中暂停 ${pausedCount}` : "运行结束";
+    $("parFailed").textContent = String(failedCount);
+    $("parFailMeta").textContent = (job.summary && job.summary.failed_accounts && job.summary.failed_accounts.length)
+      ? `失败：${job.summary.failed_accounts.slice(0, 2).join("、")}` : "无";
+    $("parSteps").textContent = `${sumC.success}/${sumC.skipped}/${sumC.failed}`;
+    $("parSpend").textContent = String(job.spend_total_diamonds || 0);
+    $("parElapsed").textContent = `${Number(job.elapsed_s || 0).toFixed(1)}s`;
+    $("parConcMeta").textContent = `并发 ${job.concurrency || state.concurrency} / 上限 6`;
+    $("parCardsMeta").textContent = total ? `${total} 个账号 · 点击卡片查看详情` : "—";
+    renderParallelCards(job);
+    if (state.parDetailAccountId) {
+      const cur = accounts.find((a) => a.account_id === state.parDetailAccountId);
+      if (!cur) { state.parDetailAccountId = ""; clearParallelDetail(); }
+      else updateParallelDetailHead(cur);
+    }
+  }
+
+  function updateParallelDetailHead(acc) {
+    $("parDetailAlias").textContent = `${acc.alias} · ${acc.group || "默认分组"} · ${acc.label || ""}`;
+    const bits = [];
+    bits.push(acc.status_text || statusLabel(acc.status));
+    if (acc.paused) bits.push("已暂停（可在该账号窗口手动操作）");
+    bits.push(`进度 ${acc.progress ? acc.progress.done : 0}/${acc.progress ? acc.progress.total : 0}`);
+    bits.push(`耗时 ${Number(acc.elapsed_s || 0).toFixed(1)}s`);
+    bits.push(`成功 ${(acc.step_counts && acc.step_counts.success) || 0} / 跳过 ${(acc.step_counts && acc.step_counts.skipped) || 0} / 失败 ${(acc.step_counts && acc.step_counts.failed) || 0}`);
+    bits.push(`钻石 ${acc.spend_total_diamonds || 0}`);
+    if (acc.browser_open) bits.push("窗口已打开（跑完不自动关）");
+    if (acc.current_step) bits.push(`当前：${stepLabel(acc.current_step)}`);
+    $("parDetailTop").textContent = bits.join(" · ");
+    $("parDetailTop").title = bits.join(" · ");
+    const wrap = $("parDetailShotWrap");
+    const img = $("parDetailShot");
+    if (acc.latest_shot && acc.latest_shot.url) {
+      wrap.classList.remove("hidden");
+      const key = `${acc.latest_shot.url}|${acc.latest_shot.mtime}`;
+      if (img.dataset.key !== key) {
+        img.dataset.key = key;
+        img.src = acc.latest_shot.url;
+        img.alt = acc.latest_shot.name || "最近截图";
+        img.title = acc.latest_shot.path || "";
+      }
+    } else {
+      wrap.classList.add("hidden");
+    }
+    document.querySelectorAll("#parCards .par-card").forEach((el) => {
+      el.classList.toggle("active", el.dataset.accountId === state.parDetailAccountId);
+    });
+  }
+
+  function renderParallelDetailSteps(steps) {
+    const box = $("parDetailSteps");
+    if (!box) return;
+    box.textContent = "";
+    if (!steps || !steps.length) {
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = "暂无步骤状态";
+      box.appendChild(p);
+      return;
+    }
+    for (const st of steps) {
+      const row = document.createElement("div");
+      row.className = "par-detail-step";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = `${st.label || st.id}`;
+      name.title = `${st.id} · ${st.reason || ""}`;
+      const elapsed = document.createElement("span");
+      elapsed.className = "meta";
+      elapsed.textContent = st.elapsed_s === null || st.elapsed_s === undefined ? "" : `${Number(st.elapsed_s).toFixed(1)}s`;
+      const b = document.createElement("span");
+      const status = st.status || "pending";
+      b.className = "badge " + (status === "success" ? "badge-ok" :
+        (status === "failed" || status === "timeout" || status === "verify_failed" || status === "safety_violation") ? "badge-bad" :
+        status === "running" ? "badge-run" : status === "pending" ? "badge-muted" : "badge-warn");
+      b.textContent = st.status_text || statusLabel(status);
+      row.append(name, elapsed, b);
+      box.appendChild(row);
+    }
+  }
+
+  function appendParallelDetailLogs(logs) {
+    if (!logs || !logs.length) return;
+    const pre = $("parDetailLog");
+    if (!pre) return;
+    const lines = logs.map((x) => `${typeof x.t === "number" ? x.t.toFixed(1) + "s" : "-"}  ${x.line || ""}`);
+    pre.textContent += (pre.textContent ? "\n" : "") + lines.join("\n");
+    pre.scrollTop = pre.scrollHeight;
+  }
+
+  async function pollParallelDetail() {
+    if (!state.jobId || !state.job || !state.job.parallel || !state.parDetailAccountId) return;
+    if (state.parDetailLoading) return;
+    state.parDetailLoading = true;
+    try {
+      const jid = encodeURIComponent(state.jobId);
+      const aid = encodeURIComponent(state.parDetailAccountId);
+      const data = await api(`/api/job/${jid}/accounts/${aid}?since=${state.parDetailNextSeq}`);
+      const acc = data.account;
+      if (!acc) return;
+      state.parDetailNextSeq = acc.next_seq || 0;
+      appendParallelDetailLogs(acc.logs || []);
+      renderParallelDetailSteps(acc.steps || []);
+      updateParallelDetailHead(acc);
+    } catch (e) {
+      /* 任务切换/网络抖动忽略，下一轮继续 */
+    } finally {
+      state.parDetailLoading = false;
+    }
+  }
+
+  async function selectParallelAccount(aid) {
+    if (state.parDetailAccountId !== aid) {
+      state.parDetailAccountId = aid;
+      state.parDetailNextSeq = 0;
+      const log = $("parDetailLog");
+      if (log) log.textContent = "";
+      const steps = $("parDetailSteps");
+      if (steps) steps.textContent = "";
+    }
+    await pollParallelDetail();
+    const accounts = (state.parallelJob && state.parallelJob.accounts) || [];
+    const cur = accounts.find((a) => a.account_id === aid);
+    if (cur) updateParallelDetailHead(cur);
+  }
+
+  async function accountAction(aid, action, okMsg) {
+    if (!state.jobId) return;
+    try {
+      await api(`/api/job/${encodeURIComponent(state.jobId)}/accounts/${encodeURIComponent(aid)}/${action}`,
+        { method: "POST", body: "{}" });
+      if (okMsg) toast(okMsg, "ok");
+      if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+      state.pollTimer = setTimeout(pollJob, 250);
+    } catch (e) {
+      toast("账号操作失败: " + e.message, "error", 4500);
+    }
+  }
+
+  async function retryAccount(aid) {
+    if (!state.jobId || !state.job) return;
+    const acc = (state.job.accounts || []).find((a) => a.account_id === aid);
+    if (!acc) return;
+    const paid = state.steps.filter((s) => s.checked && s.paid);
+    let confirmSpend = false;
+    if (state.job.mode === "real" && paid.length) {
+      const ok = await askSpendConfirm(paid);
+      if (!ok) return;
+      confirmSpend = true;
+    }
+    try {
+      const data = await api(`/api/job/${encodeURIComponent(state.jobId)}/accounts/${encodeURIComponent(aid)}/retry`, {
+        method: "POST",
+        body: JSON.stringify({ confirm_spend: confirmSpend }),
+      });
+      toast(`已创建重跑任务：${acc.alias}（1 个账号）`, "ok");
+      await attachJob(data.job_id, true, data.job);
+      if (window.setGuiView) window.setGuiView("parallel");
+      loadAccounts();
+    } catch (e) {
+      toast("重跑失败: " + e.message, "error", 5000);
+    }
+  }
+
+  function updatedConcurrencyFrom(el) {
+    state.concurrency = clampConcurrency(el.value);
+    syncConcurrencyUI();
+    saveOpts();
+  }
+
+  function syncShowWindow(fromPar) {
+    const a = $("optShowWindow");
+    const b = $("parShowWindow");
+    if (!a || !b) return;
+    if (fromPar) a.checked = b.checked;
+    else b.checked = a.checked;
+    saveOpts();
+  }
+
+  async function runAccounts(mode, opts = {}) {
     if (state.job && state.job.running) {
-      toast("已有运行中的任务，请先等待结束或点击停止", "error");
+      toast("已有运行中的任务，请先等待结束或点击「全部停止」", "error");
       return;
     }
     const order = selectedIds();
@@ -1436,36 +2359,79 @@
       toast("请至少勾选 1 个步骤", "error");
       return;
     }
-    if (state.dirty) {
-      const ok = await saveLinks(true);
+    let ids = opts.accountIds || Array.from(state.selectedAccountIds);
+    const accounts = state.accounts.filter((a) => ids.includes(a.id) && a.enabled);
+    if (!accounts.length) {
+      toast("请先在「账号管理」勾选至少 1 个启用的账号", "error", 4500);
+      return;
+    }
+    const concurrency = clampConcurrency(state.concurrency);
+    state.concurrency = concurrency;
+    syncConcurrencyUI();
+    if (concurrency > 4) {
+      const ok = await askConcWarn(concurrency);
       if (!ok) return;
+    }
+    const paid = state.steps.filter((s) => s.checked && s.paid);
+    let confirmSpend = false;
+    if (mode === "real") {
+      if (paid.length) {
+        const ok = await askSpendConfirm(paid);
+        if (!ok) return;
+        confirmSpend = true;
+      } else {
+        const winTxt = showWindowChecked() ? "显示各自独立游戏窗口（并排/错开）" : "无头模式（不显示窗口）";
+        if (!confirm(`确认开始并发真实运行？\n账号：${accounts.length} 个（启用）\n并发：${concurrency}\n窗口：${winTxt}\n按勾选步骤执行（未勾选付费步骤，不会消费钻石）。`)) return;
+      }
     }
     const body = {
       mode,
       order,
+      account_ids: accounts.map((a) => a.id),
+      concurrency,
+      parallel: true,
       headless: !showWindowChecked(),
       channel: $("optChannel").value || "",
-      account_switch: $("optSwitch").checked,
       step_interval_s: numVal("optStepInterval", 0),
       entry_retries: Math.round(numVal("optEntryRetries", 2)),
       entry_retry_delay_s: numVal("optEntryDelay", 5),
-      confirm_spend: !!opts.confirm_spend,
+      confirm_spend: confirmSpend,
     };
     try {
-      $("btnDryRun").disabled = true;
-      $("btnRealRun").disabled = true;
+      for (const id of ["btnDryRun", "btnRealRun", "btnAccRunSelected", "btnAccDrySelected", "btnAccRunGroup", "btnParRunSelected", "btnParDryRun", "btnParRunGroup"]) {
+        if ($(id)) $(id).disabled = true;
+      }
       const data = await api("/api/run", { method: "POST", body: JSON.stringify(body) });
       $("logView").textContent = "";
       $("summaryBody").textContent = "";
       $("summaryBody").className = "summary-body empty";
       $("shotsGrid").textContent = "";
       await attachJob(data.job_id, true, data.job);
-      toast(mode === "dry_run" ? "已启动试运行预览" : "已启动真实运行", "ok");
+      if (opts.switchToParallel && window.setGuiView) window.setGuiView("parallel");
+      toast(`已启动${mode === "dry_run" ? "试运行" : "真实运行"}：${accounts.length} 个账号，并发 ${concurrency}`
+        + (data.disabled_skipped && data.disabled_skipped.length ? `（已跳过停用 ${data.disabled_skipped.length} 个）` : ""), "ok", 4200);
+      if (data.warning) toast(data.warning, "error", 6000);
+      loadAccounts();
     } catch (e) {
-      $("btnDryRun").disabled = false;
-      $("btnRealRun").disabled = false;
-      toast("启动失败: " + e.message, "error", 5000);
+      toast("启动失败: " + e.message, "error", 5500);
+      for (const id of ["btnDryRun", "btnRealRun", "btnAccRunSelected", "btnAccDrySelected", "btnAccRunGroup", "btnParRunSelected", "btnParDryRun", "btnParRunGroup"]) {
+        if ($(id)) $(id).disabled = false;
+      }
     }
+  }
+
+  async function runGroup(mode, groupName, switchToParallel) {
+    const g = groupName || "all";
+    const accounts = state.accounts.filter((a) => a.enabled && (g === "all" || a.group === g));
+    if (!accounts.length) {
+      toast(g === "all" ? "没有启用的账号" : `分组「${g}」没有启用的账号`, "error");
+      return;
+    }
+    await runAccounts(mode, { accountIds: accounts.map((a) => a.id), switchToParallel });
+  }
+
+  async function startRun(mode, opts = {}) {
+    return runAccounts(mode, opts);
   }
 
   async function stopRun() {
@@ -1481,33 +2447,115 @@
   }
 
   function wireEvents() {
-    $("linksInput").addEventListener("input", () => {
-      state.dirty = true;
-      const el = $("linksSaved");
-      el.textContent = "未保存";
-      el.className = "save-state dirty";
-      renderAccountsFromText($("linksInput").value);
+    $("btnDryRun").addEventListener("click", () => runAccounts("dry_run", { switchToParallel: false }));
+    $("btnRealRun").addEventListener("click", () => runAccounts("real", { switchToParallel: false }));
+    $("btnGoAccounts").addEventListener("click", () => { if (window.setGuiView) window.setGuiView("accounts"); });
+    $("btnImportLegacyOverview").addEventListener("click", importLegacyLinks);
+    $("btnOverviewSelectAll").addEventListener("click", () => {
+      state.selectedAccountIds = new Set(state.accounts.filter((a) => a.enabled).map((a) => a.id));
+      saveAccountSelection();
+      renderAccountsTable();
+      renderOverviewAccounts();
+      updateAccSelectionMeta();
+      toast("已选择全部启用账号", "ok");
     });
-    $("btnSaveLinks").addEventListener("click", () => saveLinks(false));
-    $("btnReloadLinks").addEventListener("click", reloadLinks);
-    $("btnDryRun").addEventListener("click", () => startRun("dry_run"));
-    $("btnRealRun").addEventListener("click", async () => {
-      if (state.job && state.job.running) {
-        toast("已有运行中的任务，请先等待结束或点击停止", "error");
-        return;
-      }
-      const order = selectedIds();
-      if (!order.length) { toast("请至少勾选 1 个步骤", "error"); return; }
-      const paid = state.steps.filter((s) => s.checked && s.paid);
-      if (paid.length) {
-        const ok = await askSpendConfirm(paid);
-        if (!ok) return;
-        startRun("real", { confirm_spend: true });
-      } else {
-        if (!confirm("确认开始真实运行？将读取已保存的 链接.txt，在游戏中按勾选步骤执行（未勾选付费步骤，不会消费钻石）。")) return;
-        startRun("real");
-      }
+
+    // 账号管理页
+    $("btnAccAdd").addEventListener("click", () => openAccountEdit(null));
+    $("btnAccBatch").addEventListener("click", openBatchModal);
+    $("btnAccImport").addEventListener("click", importLegacyLinks);
+    $("btnAccGroups").addEventListener("click", openGroupModal);
+    $("btnAccExport").addEventListener("click", () => toast("导出脱敏 JSON（不含链接明文）", "ok"));
+    $("accGroupFilter").addEventListener("change", (e) => {
+      state.accFilterGroup = e.target.value || "all";
+      renderAccountsTable();
+      renderOverviewAccounts();
+      updateAccSelectionMeta();
     });
+    $("accEnabledFilter").addEventListener("change", (e) => {
+      state.accFilterEnabled = e.target.value || "";
+      renderAccountsTable();
+    });
+    $("accSearch").addEventListener("input", (e) => {
+      state.accQuery = e.target.value || "";
+      renderAccountsTable();
+    });
+    $("btnAccSelectVisible").addEventListener("click", () => {
+      for (const a of visibleAccounts()) state.selectedAccountIds.add(a.id);
+      saveAccountSelection();
+      renderAccountsTable();
+      renderOverviewAccounts();
+      updateAccSelectionMeta();
+      toast("已全选当前分组显示的账号", "ok");
+    });
+    $("btnAccSelectNone").addEventListener("click", () => {
+      state.selectedAccountIds.clear();
+      saveAccountSelection();
+      renderAccountsTable();
+      renderOverviewAccounts();
+      updateAccSelectionMeta();
+    });
+    $("btnAccEnable").addEventListener("click", async () => {
+      const ids = Array.from(state.selectedAccountIds);
+      if (!ids.length) return;
+      try {
+        const r = await api("/api/accounts/set-enabled", { method: "POST", body: JSON.stringify({ ids, enabled: true }) });
+        await loadAccounts();
+        toast(`已启用 ${r.updated} 个账号`, "ok");
+      } catch (e) { toast("启用失败: " + e.message, "error", 4500); }
+    });
+    $("btnAccDisable").addEventListener("click", async () => {
+      const ids = Array.from(state.selectedAccountIds);
+      if (!ids.length) return;
+      try {
+        const r = await api("/api/accounts/set-enabled", { method: "POST", body: JSON.stringify({ ids, enabled: false }) });
+        await loadAccounts();
+        toast(`已停用 ${r.updated} 个账号`, "ok");
+      } catch (e) { toast("停用失败: " + e.message, "error", 4500); }
+    });
+    $("btnAccDelete").addEventListener("click", async () => {
+      const ids = Array.from(state.selectedAccountIds);
+      if (!ids.length) return;
+      if (!confirm(`确认删除选中的 ${ids.length} 个账号？链接密文将一并移除，不可恢复。`)) return;
+      try {
+        const r = await api("/api/accounts/delete-batch", { method: "POST", body: JSON.stringify({ ids }) });
+        for (const id of ids) state.selectedAccountIds.delete(id);
+        saveAccountSelection();
+        await loadAccounts();
+        toast(`已删除 ${r.deleted} 个账号`, "ok");
+      } catch (e) { toast("删除失败: " + e.message, "error", 4500); }
+    });
+    $("accEditCancel").addEventListener("click", () => $("accEditModal").classList.add("hidden"));
+    $("accEditSave").addEventListener("click", saveAccountEdit);
+    $("accBatchCancel").addEventListener("click", () => $("accBatchModal").classList.add("hidden"));
+    $("accBatchImport").addEventListener("click", importBatchAccounts);
+    $("accGroupClose").addEventListener("click", () => $("accGroupModal").classList.add("hidden"));
+    $("accAddGroup").addEventListener("click", addGroupFromModal);
+    $("btnAccRunSelected").addEventListener("click", () => runAccounts("real", { switchToParallel: true }));
+    $("btnAccDrySelected").addEventListener("click", () => runAccounts("dry_run", { switchToParallel: true }));
+    $("btnAccRunGroup").addEventListener("click", () => runGroup("real", selectedGroupName(), true));
+
+    // 并行运行页
+    $("btnParGoAccounts").addEventListener("click", () => { if (window.setGuiView) window.setGuiView("accounts"); });
+    $("btnParRunSelected").addEventListener("click", () => runAccounts("real", { switchToParallel: true }));
+    $("btnParRunGroup").addEventListener("click", () => runGroup("real", selectedGroupName(), true));
+    $("btnParDryRun").addEventListener("click", () => runAccounts("dry_run", { switchToParallel: true }));
+    $("btnParPauseAll").addEventListener("click", () => jobAction("pause", "已请求全部暂停：各账号在步骤边界进入接管等待"));
+    $("btnParResumeAll").addEventListener("click", () => jobAction("resume", "已请求全部继续：各账号从下一步重新读取状态"));
+    $("btnParStopAll").addEventListener("click", () => jobAction("stop", "已请求全部停止"));
+    $("btnParCloseAll").addEventListener("click", () => jobAction("close_browser", "已请求全部关闭账号窗口"));
+    $("btnParRefreshDetail").addEventListener("click", async () => {
+      if (!state.parDetailAccountId) { toast("请先点击账号卡片选择账号", "error"); return; }
+      state.parDetailNextSeq = 0;
+      const log = $("parDetailLog"); if (log) log.textContent = "";
+      const steps = $("parDetailSteps"); if (steps) steps.textContent = "";
+      await pollParallelDetail();
+    });
+    for (const id of ["btnParExport", "btnParExportCsv"]) {
+      $(id).addEventListener("click", (e) => {
+        if ($(id).getAttribute("aria-disabled") === "true") e.preventDefault();
+      });
+    }
     $("spendEnabled").addEventListener("change", async () => {
       const want = $("spendEnabled").checked;
       if (want && !(state.spending && state.spending.risk_ack)) {
@@ -1575,8 +2623,12 @@
       toast("已恢复默认顺序（勾选状态保留）", "ok");
     });
     $("btnClearLogView").addEventListener("click", () => { $("logView").textContent = ""; });
-    $("optShowWindow").addEventListener("change", saveOpts);
-    $("optSwitch").addEventListener("change", saveOpts);
+    $("optShowWindow").addEventListener("change", () => syncShowWindow(false));
+    $("parShowWindow").addEventListener("change", () => syncShowWindow(true));
+    for (const id of ["optConcurrencyOv", "optConcurrency", "parConcurrency"]) {
+      const el = $(id);
+      if (el) el.addEventListener("change", () => updatedConcurrencyFrom(el));
+    }
     $("optChannel").addEventListener("change", saveOpts);
     $("optStepInterval").addEventListener("change", saveOpts);
     $("optEntryRetries").addEventListener("change", saveOpts);
@@ -1641,7 +2693,7 @@
           $("optShowWindow").checked = o.show_window !== undefined
             ? !!o.show_window
             : (o.headless !== undefined ? !o.headless : true);
-          $("optSwitch").checked = o.account_switch !== false;
+          if (o.concurrency !== undefined) state.concurrency = clampConcurrency(o.concurrency);
           if (o.channel !== undefined) sel.value = o.channel || "";
           if (sel.value !== (o.channel || "")) sel.value = "";
           $("optStepInterval").value = o.step_interval_s !== undefined ? o.step_interval_s : 0;
@@ -1678,13 +2730,28 @@
         const checked = has ? !!checkedMap[s.id] : (!!s.in_default_sequence && !s.optional);
         return Object.assign({}, s, { checked });
       });
+      state.concurrency = clampConcurrency(state.concurrency || 2);
+      syncConcurrencyUI();
+      $("parShowWindow").checked = $("optShowWindow").checked;
       renderSteps();
       renderStepsCount();
       renderStatusPreview();
-      applyLinks(boot.links);
+      await loadAccounts();
       renderTaskConfig(boot.task_config);
       renderSchedule(boot.schedule);
       await loadHistory();
+      window.onGuiViewChange = (v) => {
+        if (!state.boot) return;
+        if (v === "accounts") {
+          loadAccounts().then(() => { if (!$("accGroupModal").classList.contains("hidden")) renderGroupModal(); });
+        } else if (v === "parallel") {
+          if (state.job) {
+            if (state.job.parallel) renderParallel(state.job);
+            if (state.parDetailAccountId) pollParallelDetail();
+          }
+          updateAccSelectionMeta();
+        }
+      };
 
       if (boot.latest_job_id) {
         await attachJob(boot.latest_job_id, true);

@@ -30,9 +30,9 @@ from pathlib import Path
 
 REQUIRED_STATIC = ("index.html", "app.js", "style.css")
 REQUIRED_TEMPLATES = ("活动福利.bmp", "每日必做.bmp", "签到.bmp")
-FORBIDDEN_NAMES = ("链接.txt",)
+FORBIDDEN_NAMES = ("链接.txt", "accounts.json", "accounts.key")
 FORBIDDEN_DIRS = ("open_verify", ".venv", "venv")
-FORBIDDEN_GLOBS = ("*token*.txt", "*.log")
+FORBIDDEN_GLOBS = ("*token*.txt", "*.log", "accounts*.json", "accounts*.key")
 
 
 def _sha256(path):

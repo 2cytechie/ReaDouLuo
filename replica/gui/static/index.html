@@ -20,6 +20,8 @@
     </div>
     <nav class="viewnav" aria-label="视图切换">
       <button type="button" class="nav-pill active" data-nav="overview">概览</button>
+      <button type="button" class="nav-pill" data-nav="accounts">账号管理</button>
+      <button type="button" class="nav-pill" data-nav="parallel">并行运行</button>
       <button type="button" class="nav-pill" data-nav="history">历史</button>
     </nav>
     <div class="top-status">
@@ -74,7 +76,10 @@
         <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
         <div class="opts">
           <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式，273×519；默认开启，可手动操作）</label>
-          <label class="opt"><input type="checkbox" id="optSwitch" checked> 多账号切号循环（按 链接.txt 逐行顺序切号）</label>
+          <label class="opt">并发账号数
+            <input type="number" id="optConcurrencyOv" min="1" max="6" step="1" value="2">
+            <span class="meta">（默认 2，上限 6；&gt;4 会提醒内存/CPU）</span>
+          </label>
           <label class="opt">浏览器
             <select id="optChannel"></select>
           </label>
@@ -90,7 +95,7 @@
             </label>
           </div>
         </div>
-        <p class="hint">暂停后自动化在步骤边界进入「接管中」，此时可直接在游戏窗口手动操作；继续后从下一步重新读取界面状态。真实运行默认显示游戏窗口且跑完不自动关窗。</p>
+        <p class="hint">按「账号管理」中选中/启用的账号并发运行（并发数默认 2，上限 6）；每个账号独立浏览器窗口/日志/截图/报告。暂停/继续/停止作用于当前任务全部账号，单账号控制见「并行运行」页。真实运行默认显示游戏窗口且跑完不自动关窗。</p>
       </section>
 
       <div class="live-grid">
@@ -167,26 +172,20 @@
       <section class="card links-card">
         <div class="card-head">
           <div>
-            <h2>当前账号</h2>
+            <h2>账号库</h2>
             <span id="linksMeta" class="meta">加载中...</span>
           </div>
+          <button id="btnGoAccounts" class="btn btn-sm">账号管理</button>
         </div>
         <div class="accounts-box">
-          <div class="subhead">解析结果（脱敏预览）</div>
+          <div class="subhead">已选账号（脱敏预览）</div>
           <ul id="accountsList" class="accounts-list"></ul>
         </div>
-        <details class="links-edit">
-          <summary>管理 链接.txt</summary>
-          <p class="hint">每行一条账号直连链接（多账号按行顺序切号）。保存为 UTF-8；完全相同自动去重。链接不会进文档或发布包。</p>
-          <textarea id="linksInput" spellcheck="false" wrap="off" placeholder="链接.txt（敏感，仅保留在本机）"></textarea>
-          <div class="row between">
-            <div class="btn-row">
-              <button id="btnSaveLinks" class="btn btn-primary btn-sm">保存 链接.txt</button>
-              <button id="btnReloadLinks" class="btn btn-sm">重新载入</button>
-            </div>
-            <span id="linksSaved" class="save-state"></span>
-          </div>
-        </details>
+        <div class="btn-row overview-acc-actions">
+          <button id="btnImportLegacyOverview" class="btn btn-sm">导入 链接.txt</button>
+          <button id="btnOverviewSelectAll" class="btn btn-sm">选全部启用</button>
+        </div>
+        <p class="hint">链接以本地密钥加密保存在 accounts.json（不进 git/发布包），仅脱敏显示；导出默认不含链接明文。</p>
       </section>
 
       <section class="card safety-card" id="safetyBanner">
@@ -309,6 +308,134 @@
     </aside>
   </div>
 
+  <section id="accountsView" class="view accounts-view">
+    <div class="card view-head-card">
+      <div class="card-head">
+        <div>
+          <h2>账号管理</h2>
+          <span id="accStats" class="meta">加载中...</span>
+        </div>
+        <div class="card-tools wrap">
+          <button id="btnAccAdd" class="btn btn-primary btn-sm">新增账号</button>
+          <button id="btnAccBatch" class="btn btn-sm">批量粘贴</button>
+          <button id="btnAccImport" class="btn btn-sm">导入 链接.txt</button>
+          <button id="btnAccGroups" class="btn btn-sm">分组管理</button>
+          <a id="btnAccExport" class="btn btn-sm" href="/api/accounts/export" download>导出脱敏 JSON</a>
+        </div>
+      </div>
+      <p class="hint">链接使用本地密钥加密保存，页面与导出仅显示脱敏链接（token/sign 为 ***）；兼容旧 链接.txt 自动/手动导入。同一账号或相同链接不允许并发重复运行（防顶号）；窗口关闭后自动释放占用。</p>
+      <div class="acc-toolbar">
+        <label class="opt">分组筛选
+          <select id="accGroupFilter"><option value="all">全部分组</option></select>
+        </label>
+        <label class="opt">启用状态
+          <select id="accEnabledFilter"><option value="">全部</option><option value="1">仅启用</option><option value="0">仅停用</option></select>
+        </label>
+        <label class="opt acc-search">搜索
+          <input type="text" id="accSearch" placeholder="别名 / 分组 / 备注 / 脱敏链接">
+        </label>
+        <div class="acc-toolbar-actions">
+          <button id="btnAccSelectVisible" class="btn btn-sm">全选本组</button>
+          <button id="btnAccSelectNone" class="btn btn-sm">清空选择</button>
+          <button id="btnAccEnable" class="btn btn-sm">启用</button>
+          <button id="btnAccDisable" class="btn btn-sm">停用</button>
+          <button id="btnAccDelete" class="btn btn-sm btn-stop">删除选中</button>
+        </div>
+      </div>
+      <div class="acc-runbar">
+        <span id="accSelectedMeta" class="meta">已选 0 个账号</span>
+        <div class="acc-runbar-right">
+          <label class="opt">并发数 <input type="number" id="optConcurrency" min="1" max="6" step="1" value="2"></label>
+          <button id="btnAccRunSelected" class="btn btn-primary btn-sm">运行选中（真实）</button>
+          <button id="btnAccDrySelected" class="btn btn-secondary btn-sm">试运行选中</button>
+          <button id="btnAccRunGroup" class="btn btn-sm">运行本组</button>
+        </div>
+      </div>
+      <div id="accConcWarn" class="warn-banner hidden"></div>
+    </div>
+    <div class="card acc-table-card">
+      <div class="card-head">
+        <h2>账号列表</h2>
+        <span id="accTableMeta" class="meta">0 个</span>
+      </div>
+      <div id="accTableWrap" class="acc-table-wrap"></div>
+    </div>
+  </section>
+
+  <section id="parallelView" class="view parallel-view">
+    <div class="card view-head-card">
+      <div class="card-head">
+        <div>
+          <h2>并行运行</h2>
+          <span id="parMeta" class="meta">等待运行</span>
+        </div>
+        <div class="card-tools wrap">
+          <span id="parPill" class="badge badge-muted">空闲</span>
+          <span id="parJobId" class="meta">-</span>
+          <span id="parOutDir" class="meta">-</span>
+        </div>
+      </div>
+      <div class="par-controls">
+        <div class="par-selection">
+          <span id="parSelectedMeta" class="meta">已选 0 个启用账号</span>
+          <button id="btnParGoAccounts" class="btn btn-sm">选择账号</button>
+        </div>
+        <div class="par-run-settings">
+          <label class="opt">并发数 <input type="number" id="parConcurrency" min="1" max="6" step="1" value="2"></label>
+          <label class="opt"><input type="checkbox" id="parShowWindow" checked> 显示独立游戏窗口（并排/错开）</label>
+          <button id="btnParRunSelected" class="btn btn-primary btn-sm">运行选中</button>
+          <button id="btnParRunGroup" class="btn btn-sm">运行本组</button>
+          <button id="btnParDryRun" class="btn btn-secondary btn-sm">试运行</button>
+          <label class="opt">本组
+            <select id="parGroupSelect"><option value="all">全部启用账号</option></select>
+          </label>
+        </div>
+        <div class="par-job-controls">
+          <button id="btnParPauseAll" class="btn btn-sm" disabled>全部暂停</button>
+          <button id="btnParResumeAll" class="btn btn-sm" disabled>全部继续</button>
+          <button id="btnParStopAll" class="btn btn-sm btn-stop" disabled>全部停止</button>
+          <button id="btnParCloseAll" class="btn btn-sm" disabled>关闭全部窗口</button>
+          <a id="btnParExport" class="btn btn-sm disabled-link" aria-disabled="true">导出汇总 JSON</a>
+          <a id="btnParExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出汇总 CSV</a>
+        </div>
+      </div>
+      <div id="parConcurrencyWarn" class="warn-banner hidden"></div>
+    </div>
+    <div class="par-summary-grid" id="parSummary">
+      <div class="card stat-card"><span class="k">账号</span><strong id="parTotal">0</strong><span class="meta" id="parStatusBreak">—</span></div>
+      <div class="card stat-card"><span class="k">运行中 / 排队</span><strong id="parRunning">0</strong><span class="meta">含已暂停</span></div>
+      <div class="card stat-card"><span class="k">已完成</span><strong id="parDone">0</strong><span class="meta" id="parDoneMeta">—</span></div>
+      <div class="card stat-card"><span class="k">失败 / 停止</span><strong id="parFailed">0</strong><span class="meta" id="parFailMeta">—</span></div>
+      <div class="card stat-card"><span class="k">步骤 成功/跳过/失败</span><strong id="parSteps">0/0/0</strong><span class="meta">按账号独立统计</span></div>
+      <div class="card stat-card"><span class="k">钻石消费</span><strong id="parSpend">0</strong><span class="meta">账本汇总</span></div>
+      <div class="card stat-card"><span class="k">耗时</span><strong id="parElapsed">0.0s</strong><span class="meta" id="parConcMeta">并发 2</span></div>
+    </div>
+    <div class="par-main-grid">
+      <div class="par-accounts-panel">
+        <div class="card-head">
+          <h2>账号运行卡片</h2>
+          <span id="parCardsMeta" class="meta">—</span>
+        </div>
+        <div id="parCards" class="par-cards"><p class="hint">在「账号管理」勾选账号后点击「运行选中」；每个账号独立浏览器 context/窗口、独立日志/步骤/截图/报告，失败互不影响。</p></div>
+      </div>
+      <aside class="card par-detail-card">
+        <div class="card-head">
+          <div>
+            <h2>账号详情</h2>
+            <span id="parDetailAlias" class="meta">未选择账号</span>
+          </div>
+          <button id="btnParRefreshDetail" class="btn btn-sm">刷新</button>
+        </div>
+        <div id="parDetailTop" class="par-detail-top meta">点击任一账号卡片查看独立日志、步骤与最近截图。</div>
+        <div id="parDetailShotWrap" class="par-detail-shot-wrap hidden"><img id="parDetailShot" alt="该账号最近截图"></div>
+        <div class="subhead">步骤状态</div>
+        <div id="parDetailSteps" class="par-detail-steps"></div>
+        <div class="subhead">独立日志</div>
+        <pre id="parDetailLog" class="par-detail-log"></pre>
+      </aside>
+    </div>
+  </section>
+
   <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 钻石消费默认关闭，仅在「钻石消费许可」开启并受逐项上限约束时执行</footer>
 </div>
 <div id="lightbox" class="lightbox hidden">
@@ -360,22 +487,118 @@
   </div>
 </div>
 
+<div id="accEditModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="accEditTitle">新增账号</h3>
+      <span class="badge badge-muted">链接加密保存</span>
+    </div>
+    <div class="modal-body acc-form">
+      <input type="hidden" id="accEditId">
+      <label class="opt">别名
+        <input type="text" id="accEditAlias" maxlength="60" placeholder="例如：主号 / 小号1">
+      </label>
+      <label class="opt">分组
+        <select id="accEditGroup"></select>
+      </label>
+      <label class="opt">链接（保存后仅显示脱敏；编辑时留空表示保持不变）
+        <textarea id="accEditLink" rows="3" spellcheck="false" placeholder="https://...（仅保存在本机加密账号库）"></textarea>
+      </label>
+      <div id="accEditMasked" class="hint"></div>
+      <label class="opt"><input type="checkbox" id="accEditEnabled" checked> 启用该账号</label>
+      <label class="opt">备注
+        <input type="text" id="accEditNote" maxlength="200" placeholder="可选备注">
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button id="accEditCancel" class="btn btn-sm">取消</button>
+      <button id="accEditSave" class="btn btn-primary btn-sm">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="accBatchModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>批量粘贴账号</h3>
+      <span class="badge badge-muted">每行一个账号</span>
+    </div>
+    <div class="modal-body acc-form">
+      <p class="hint">支持：<code>别名|链接|分组|备注</code>（竖线或 Tab 分隔）、<code>别名 链接</code> 或每行纯链接；重复链接自动跳过。</p>
+      <textarea id="accBatchText" rows="8" spellcheck="false" placeholder="主号 | https://... | 主号组 | 备注&#10;小号 | https://... | 小号组"></textarea>
+      <div class="spend-row">
+        <label class="opt">默认分组 <select id="accBatchGroup"></select></label>
+        <label class="opt">默认备注 <input type="text" id="accBatchNote" maxlength="200" placeholder="可选"></label>
+      </div>
+      <div id="accBatchResult" class="hint"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="accBatchCancel" class="btn btn-sm">取消</button>
+      <button id="accBatchImport" class="btn btn-primary btn-sm">导入账号</button>
+    </div>
+  </div>
+</div>
+
+<div id="accGroupModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>分组管理</h3>
+      <span class="badge badge-muted">默认分组不可删除</span>
+    </div>
+    <div class="modal-body">
+      <div class="acc-group-add">
+        <input type="text" id="accNewGroupName" maxlength="40" placeholder="新分组名称">
+        <button id="accAddGroup" class="btn btn-primary btn-sm">新增分组</button>
+      </div>
+      <div id="accGroupList" class="acc-group-list"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="accGroupClose" class="btn btn-sm">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="concWarnModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>并发数较高 · 资源提醒</h3>
+      <span class="badge badge-warn">内存 / CPU</span>
+    </div>
+    <div class="modal-body">
+      <p id="concWarnBody"></p>
+      <p class="hint">每个有头账号都是独立 Chromium 进程与窗口；建议并发数 ≤4。若机器内存较小可改为 2 或 3。</p>
+    </div>
+    <div class="modal-actions">
+      <button id="concWarnCancel" class="btn btn-sm">取消</button>
+      <button id="concWarnOk" class="btn btn-primary btn-sm">仍要开始</button>
+    </div>
+  </div>
+</div>
+
 <script src="/static/app.js"></script>
 <script>
 (function () {
   var pills = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
   function setView(v) {
+    if (["overview", "accounts", "parallel", "history"].indexOf(v) < 0) v = "overview";
     document.body.dataset.view = v;
     pills.forEach(function (b) { b.classList.toggle("active", b.dataset.nav === v); });
     if (v === "history") {
       var h = document.getElementById("historySection");
       if (h && h.scrollIntoView) h.scrollIntoView({ block: "start" });
+    } else if (v === "accounts" || v === "parallel") {
+      try { history.replaceState(null, "", "#" + v); } catch (e) {}
+      window.scrollTo(0, 0);
     } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
     }
+    if (window.onGuiViewChange) { try { window.onGuiViewChange(v); } catch (e) {} }
   }
+  window.setGuiView = setView;
   pills.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.nav); }); });
   if (location.hash === "#history") setView("history");
+  else if (location.hash === "#accounts") setView("accounts");
+  else if (location.hash === "#parallel") setView("parallel");
 })();
 </script>
 </body>

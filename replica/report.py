@@ -18,7 +18,8 @@ from .status_text import status_counts_text, status_label
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 SECRET_RE = re.compile(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+", re.I)
 CSV_COLUMNS = ["account", "step", "label", "status", "ok", "elapsed_s", "reason",
-               "screenshot_paths", "screenshot_count", "result_path", "status_text"]
+               "screenshot_paths", "screenshot_count", "result_path", "status_text",
+               "account_alias", "account_group"]
 
 
 def mask_secrets(text):
@@ -144,10 +145,22 @@ def build_report(out_dir):
             for st in steps:
                 if isinstance(st, dict):
                     rows.append(_make_row(out, "", st))
+    acc_meta = {}
+    for acc in (root_summary.get("accounts") or []):
+        if isinstance(acc, dict) and acc.get("label"):
+            acc_meta[acc["label"]] = acc
+    for r in rows:
+        meta = acc_meta.get(r.get("account") or "")
+        r["account_alias"] = (meta or {}).get("alias") or ""
+        r["account_group"] = (meta or {}).get("group") or ""
+        if r.get("account") and not r.get("account_alias"):
+            r["account_alias"] = r.get("account")
     keep_keys = ("ok", "dry_run", "multi_account", "maintenance", "steps_total", "steps_ok",
                  "steps_failed", "failed_ids", "steps_already_done", "already_done_ids",
                  "status_counts", "elapsed_s", "accounts_total", "accounts_ok", "accounts_failed",
-                 "failed_accounts", "selected", "reason", "spend_total_diamonds", "spend_entries")
+                 "failed_accounts", "accounts", "selected", "reason", "spend_total_diamonds",
+                 "spend_entries", "steps_skipped", "steps_success", "parallel", "concurrency",
+                 "concurrency_warning")
     summary_subset = {k: root_summary[k] for k in keep_keys if k in root_summary}
     if isinstance(summary_subset.get("status_counts"), dict):
         summary_subset["status_counts_text"] = status_counts_text(summary_subset["status_counts"])

@@ -329,6 +329,8 @@ def verify_green_package(zip_path: Path):
                 bad.append(n)
             if base.endswith(".txt") and (base.startswith("链接") or base == "links.example.txt" or "token" in base or base.startswith("links")):
                 bad.append(n)
+            if base in ("accounts.json", "accounts.key") or (base.startswith("accounts") and base.endswith((".json", ".key", ".tmp"))):
+                bad.append(n)
             if low.endswith(".log") or ".venv/" in low or low.startswith("open_verify/") or ".attachments/" in low or "/__pycache__/" in low:
                 bad.append(n)
         checks["no_forbidden"] = not bad
