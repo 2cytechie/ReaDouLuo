@@ -478,3 +478,38 @@ body[data-view="history"] #historySection .history-table td { white-space: norma
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ── 钻石消费许可卡片与弹窗 ─────────────────── */
+.spending-card .spend-master { font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.spend-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.spend-block { background: var(--panel-2); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.spend-block .subhead { margin: 0; }
+.spend-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.spend-block .opt { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 11.5px; color: var(--muted); min-width: 0; }
+.spend-block .opt input[type="text"], .spend-block .opt input[type="number"] { width: 100%; min-width: 0; }
+.spend-actions { margin-top: 8px; }
+.spend-ledger { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--panel-2); overflow-wrap: anywhere; line-height: 1.55; }
+.spend-ledger strong { color: var(--ink-2); }
+.step-item.paid .step-note { font-size: 10.5px; line-height: 14px; color: var(--warn); white-space: normal; overflow-wrap: break-word; margin-top: 2px; }
+.step-item.paid.unchecked .step-note { color: var(--muted); }
+.step-item.paid.unchecked.opacity-low .step-note { opacity: .85; }
+.tag.t-paid { background: var(--warn-soft); color: var(--warn); }
+.modal { position: fixed; inset: 0; z-index: 85; background: rgba(24, 38, 31, .5); display: grid; place-items: center; padding: 24px; }
+.modal-box { width: min(560px, 94vw); max-height: 88vh; overflow: auto; background: var(--panel); border-radius: 12px; padding: 16px; box-shadow: 0 24px 60px rgba(20, 40, 30, .28); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.modal-head h3 { margin: 0; font-size: 15px; color: var(--ink); }
+.modal-body { font-size: 13px; color: var(--ink-2); line-height: 1.65; }
+.modal-body p { margin: 0 0 8px; }
+.risk-list { margin: 0 0 8px; padding-left: 20px; color: var(--ink-2); }
+.risk-list li { margin: 2px 0; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+[data-view="history"] .col-left, [data-view="history"] .col-right { display: none; }
+
+.spend-confirm-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.spend-confirm-row { background: var(--panel-2); border-radius: 8px; padding: 8px; }
+.spend-confirm-title { font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.spend-confirm-total { background: var(--warn-soft); color: var(--warn); padding: 8px; border-radius: 8px; font-weight: 600; }
+#spendConfirmModal .opt { margin-top: 8px; align-items: flex-start; }
+
+.steps-list > * { flex-shrink: 0; }
+.step-main { min-width: 0; }

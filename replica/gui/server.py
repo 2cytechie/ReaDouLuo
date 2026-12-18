@@ -113,6 +113,11 @@ def steps_catalog():
             "read_only": bool(d.get("read_only")),
             "in_default_sequence": bool(d.get("in_default_sequence", sid in DEFAULT_SEQUENCE)),
             "prerequisite": sid == "entry",
+            "optional": bool(sid not in DEFAULT_SEQUENCE),
+            "paid": bool(d.get("paid")),
+            "spend_key": d.get("spend_key") or "",
+            "note": d.get("note") or "",
+            "requires_budget": bool(d.get("paid")),
         }
         if sid in DEFAULT_SEQUENCE:
             main_steps.append(item)
@@ -152,7 +157,7 @@ class Job:
     def __init__(self, jid, mode, order, meta_by_id, out_dir, headless, channel, links_path,
                  account_switch=True, step_interval_s=0.0, entry_retries=2,
                  entry_retry_delay_s=5.0, source="manual", on_finish=None,
-                 keep_browser_open=None):
+                 keep_browser_open=None, confirm_spend=False):
         self.id = jid
         self.mode = mode
         self.order = list(order)
@@ -170,6 +175,7 @@ class Job:
         self.created_at = time.time()
         self.started_ts = self.created_at
         self.finished_ts = None
+        self.confirm_spend = bool(confirm_spend)
         self.logs = []
         self.next_seq = 1
         self.lock = threading.RLock()
@@ -437,6 +443,7 @@ class Job:
                 "entry_retries": self.entry_retries,
                 "entry_retry_delay_s": self.entry_retry_delay_s,
                 "source": self.source,
+                "confirm_spend": self.confirm_spend,
                 "links_file": self.links_path.name,
                 "policy": {"allow_paid": False, "allow_purchase_related": False,
                            "allow_consumable": False},
@@ -459,7 +466,8 @@ class Job:
                 f"keep_browser_open={self.keep_browser_open} "
                 f"channel={self.channel or 'chromium'} account_switch={self.account_switch} "
                 f"step_interval_s={self.step_interval_s:g} entry_retries={self.entry_retries} "
-                f"entry_retry_delay_s={self.entry_retry_delay_s:g} source={self.source}"
+                f"entry_retry_delay_s={self.entry_retry_delay_s:g} source={self.source} "
+                f"confirm_spend={self.confirm_spend}"
             )
             loop = asyncio.new_event_loop()
             self._loop = loop
@@ -484,6 +492,7 @@ class Job:
                     keep_browser_open=self.keep_browser_open,
                     on_browser=self._on_browser_handle if self.keep_browser_open else None,
                     pause_gate=self._pause_gate,
+                    confirm_spend=self.confirm_spend,
                 )
 
             try:
@@ -687,6 +696,24 @@ class Job:
             if isinstance(st, dict):
                 st["status_text"] = status_label(st.get("status"))
         shots = self.list_screenshots()
+        spend_entries, spend_total = [], 0
+        try:
+            sp = self.out_dir / "spend_entries.json"
+            if sp.is_file():
+                arr = json.loads(sp.read_text(encoding="utf-8"))
+                if isinstance(arr, list):
+                    spend_entries = [e for e in arr if isinstance(e, dict)]
+                    spend_total = sum(int(round(float(e.get("total") or 0))) for e in spend_entries)
+        except Exception:
+            spend_entries, spend_total = [], 0
+        if isinstance(self.summary, dict):
+            if not spend_entries and self.summary.get("spend_entries"):
+                spend_entries = list(self.summary.get("spend_entries") or [])
+            if not spend_total:
+                try:
+                    spend_total = int(self.summary.get("spend_total_diamonds") or 0)
+                except (TypeError, ValueError):
+                    spend_total = 0
         return {
             "id": self.id,
             "mode": self.mode,
@@ -723,6 +750,9 @@ class Job:
             "screenshots": shots,
             "latest_shot": shots[-1] if shots else None,
             "shot_count": len(shots),
+            "confirm_spend": self.confirm_spend,
+            "spend_entries": spend_entries,
+            "spend_total_diamonds": spend_total,
         }
 
     def _rel_out(self):
@@ -849,7 +879,7 @@ class JobManager:
 
     def create(self, mode, order, headless, channel, account_switch=True,
                step_interval_s=0.0, entry_retries=2, entry_retry_delay_s=5.0,
-               source="manual", on_finish=None, keep_browser_open=None):
+               source="manual", on_finish=None, keep_browser_open=None, confirm_spend=False):
         from ..daily.daily_run import select_steps
 
         selected = select_steps(order=order)
@@ -885,7 +915,8 @@ class JobManager:
             job = Job(jid, mode, selected, meta, out_dir, headless, channel, self.links_path,
                       account_switch=account_switch, step_interval_s=step_interval_s,
                       entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
-                      source=source, on_finish=on_finish, keep_browser_open=keep_browser_open)
+                      source=source, on_finish=on_finish, keep_browser_open=keep_browser_open,
+                      confirm_spend=confirm_spend)
             self.jobs[jid] = job
             self.order.append(jid)
             if len(self.order) > 30:
@@ -977,6 +1008,28 @@ def scan_history(root, limit=50):
         except Exception:
             rel = d.name
         qkey = quote(d.name, safe="")
+        spend_entries = []
+        try:
+            sp = d / "spend_entries.json"
+            if sp.is_file():
+                arr = json.loads(sp.read_text(encoding="utf-8"))
+                if isinstance(arr, list):
+                    spend_entries = [e for e in arr if isinstance(e, dict)]
+        except Exception:
+            spend_entries = []
+        if not spend_entries and summary.get("spend_entries"):
+            spend_entries = list(summary.get("spend_entries") or [])
+        spend_total = 0
+        for e in spend_entries:
+            try:
+                spend_total += int(round(float(e.get("total") or 0)))
+            except (TypeError, ValueError):
+                pass
+        if not spend_total:
+            try:
+                spend_total = int(summary.get("spend_total_diamonds") or 0)
+            except (TypeError, ValueError):
+                spend_total = 0
         items.append({
             "key": d.name,
             "out_dir_rel": rel,
@@ -1001,9 +1054,20 @@ def scan_history(root, limit=50):
             "report_json_url": f"/api/history/{qkey}/report?format=json",
             "report_csv_url": f"/api/history/{qkey}/report?format=csv",
             "log_url": f"/api/history/{qkey}/log",
+            "spend_total_diamonds": spend_total,
+            "spend_count": len(spend_entries),
         })
     items.sort(key=lambda x: (x["mtime"], x["key"]), reverse=True)
     return items[:max(1, int(limit))]
+
+
+def _spending_response():
+    from ..daily import spending
+    cfg = spending.load_spending()
+    plan = spending.plan_for_steps(cfg)
+    return {"ok": True, "config": cfg, "plan": plan,
+            "permit_text": plan.get("permit_text"),
+            "ledger": plan.get("ledger")}
 
 
 # ────────────────────────── HTTP 服务 ──────────────────────────
@@ -1082,6 +1146,18 @@ class GuiHandler(BaseHTTPRequestHandler):
                 ctype = "text/html; charset=utf-8"
             self._send_bytes(200, fp.read_bytes(), ctype)
             return
+        if path == "/api/spending-config":
+            self._json(200, _spending_response())
+            return
+        if path == "/api/spending-plan":
+            from ..daily import spending
+            qs = parse_qs(parsed.query)
+            keys_raw = (qs.get("keys") or [""])[0]
+            keys = [k.strip() for k in keys_raw.split(",") if k.strip()] or list(spending.SPEND_KEYS)
+            cfg = spending.load_spending()
+            plan = spending.plan_for_steps(cfg, keys)
+            self._json(200, {"ok": True, "config": cfg, "plan": plan})
+            return
         if path == "/api/bootstrap":
             catalog, optional = steps_catalog()
             from ..daily.daily_run import DEFAULT_SEQUENCE
@@ -1103,14 +1179,16 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "job_status_text": JOB_STATUS_TEXT,
                 "mode_text": MODE_TEXT,
                 "task_config": tc,
+                "spending_config": _spending_response()["config"],
+                "spending_plan": _spending_response()["plan"],
                 "schedule": self.manager.scheduler.status(),
                 "safety": {
                     "locked": [
-                        {"key": "allow_paid", "label": "钻石 / 付费 / 购买 / 复活", "enabled": False},
+                        {"key": "allow_paid", "label": "钻石消费许可总闸（默认关闭，需风险确认与逐项上限）", "enabled": False},
                         {"key": "allow_purchase_related", "label": "购买相关礼包领取", "enabled": False},
                         {"key": "allow_consumable", "label": "消耗活跃值/次数类动作", "enabled": False},
                     ],
-                    "note": "界面不提供开启入口；日志中的令牌/签名统一脱敏；仅监听本机。",
+                    "note": "付费操作仅在「钻石消费许可」开启且不超过逐项上限时执行；日志中的令牌/签名统一脱敏；仅监听本机。",
                 },
                 "channel_options": [
                     {"value": "", "label": "内置 Chromium（Playwright）"},
@@ -1293,6 +1371,51 @@ class GuiHandler(BaseHTTPRequestHandler):
         except ValueError as e:
             self._json(400, {"ok": False, "error": str(e)})
             return
+        if path == "/api/spending-config":
+            from ..daily import spending
+            cur = spending.load_spending()
+            incoming = body.get("config") if isinstance(body.get("config"), dict) else body
+            merged = copy.deepcopy(cur)
+            was_enabled = bool(cur.get("enabled"))
+            # 仅接受允许字段，忽略未知字段；账本由服务端维护
+            if "enabled" in incoming:
+                merged["enabled"] = bool(incoming.get("enabled"))
+            if body.get("risk_ack") or incoming.get("risk_ack"):
+                merged["risk_ack"] = True
+            if merged.get("enabled") and not was_enabled and not body.get("risk_ack") and not incoming.get("risk_ack"):
+                self._json(400, {"ok": False, "error": "首次开启钻石消费许可需先确认中文风险提示（risk_ack=true）"})
+                return
+            for key in spending.SPEND_KEYS:
+                if isinstance(incoming.get(key), dict):
+                    src = incoming[key]
+                    dst = merged.setdefault(key, {})
+                    if key == "auction" and "whitelist" in src:
+                        dst["whitelist"] = spending._norm_whitelist(src.get("whitelist"))
+                    for k in list(dst.keys()):
+                        if k == "whitelist":
+                            continue
+                        if k in src:
+                            dst[k] = spending._as_int(src.get(k))
+            if not merged.get("enabled"):
+                merged["risk_ack"] = False
+            norm = spending.normalize_config(merged)
+            try:
+                saved = spending.save_spending(norm)
+            except OSError as e:
+                self._json(500, {"ok": False, "error": f"保存配置失败: {type(e).__name__}: {e}"})
+                return
+            resp = _spending_response()
+            self._json(200, resp)
+            return
+        if path == "/api/spending-reset":
+            from ..daily import spending
+            try:
+                saving = spending.reset_all()
+            except OSError as e:
+                self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
+                return
+            self._json(200, _spending_response())
+            return
         if path == "/api/links":
             content = body.get("content")
             if not isinstance(content, str):
@@ -1376,11 +1499,23 @@ class GuiHandler(BaseHTTPRequestHandler):
             if mode == "real" and not links:
                 self._json(400, {"ok": False, "error": "链接.txt 为空或不存在，请先填入账号链接并保存"})
                 return
+            # 钻石消费许可：付费步骤在真实运行前需确认；总开关关闭时照常跳过
+            from ..daily import spending
+            from ..daily.daily_run import STEP_DEFS
+            spend_cfg = spending.load_spending()
+            selected_paid = [sid for sid in order if (STEP_DEFS.get(sid) or {}).get("spend_key")]
+            confirm_spend = bool(body.get("confirm_spend"))
+            if mode == "real" and selected_paid and spend_cfg.get("enabled") and not confirm_spend:
+                self._json(400, {"ok": False,
+                                 "error": "运行前确认：所选付费步骤需先在确认弹窗核对消费项与总价上限（confirm_spend=true）"})
+                return
+            effective_confirm = bool(confirm_spend and spend_cfg.get("enabled") and selected_paid)
             try:
                 job = self.manager.create(
                     mode, order, headless, channel, account_switch=account_switch,
                     step_interval_s=step_interval, entry_retries=entry_retries,
-                    entry_retry_delay_s=entry_retry_delay, source="manual")
+                    entry_retry_delay_s=entry_retry_delay, source="manual",
+                    confirm_spend=effective_confirm)
             except RuntimeError as e:
                 self._json(409, {"ok": False, "error": str(e)})
                 return

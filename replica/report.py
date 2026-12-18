@@ -147,10 +147,39 @@ def build_report(out_dir):
     keep_keys = ("ok", "dry_run", "multi_account", "maintenance", "steps_total", "steps_ok",
                  "steps_failed", "failed_ids", "steps_already_done", "already_done_ids",
                  "status_counts", "elapsed_s", "accounts_total", "accounts_ok", "accounts_failed",
-                 "failed_accounts", "selected", "reason")
+                 "failed_accounts", "selected", "reason", "spend_total_diamonds", "spend_entries")
     summary_subset = {k: root_summary[k] for k in keep_keys if k in root_summary}
     if isinstance(summary_subset.get("status_counts"), dict):
         summary_subset["status_counts_text"] = status_counts_text(summary_subset["status_counts"])
+    # 付费/钻石消费明细汇总（来自各步骤/根目录 spend_entries.json）
+    spend_entries = []
+    seen_spend = set()
+    for sp in [out / "spend_entries.json"] + sorted(out.glob("account_*/spend_entries.json")):
+        try:
+            arr = json.loads(sp.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            arr = []
+        if isinstance(arr, list):
+            for e in arr:
+                if not isinstance(e, dict):
+                    continue
+                sig = json.dumps(e, ensure_ascii=False, sort_keys=True)
+                if sig not in seen_spend:
+                    seen_spend.add(sig)
+                    spend_entries.append(e)
+    if not spend_entries:
+        spend_entries = list(root_summary.get("spend_entries") or [])
+    spend_total = 0
+    for e in spend_entries:
+        try:
+            spend_total += int(round(float(e.get("total") or 0)))
+        except (TypeError, ValueError):
+            pass
+    if not spend_total:
+        try:
+            spend_total = int(root_summary.get("spend_total_diamonds") or 0)
+        except (TypeError, ValueError):
+            pass
     return {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "out_dir": str(out),
@@ -160,6 +189,8 @@ def build_report(out_dir):
         "summary": summary_subset,
         "rows_total": len(rows),
         "screenshots_total": sum(r["screenshot_count"] for r in rows),
+        "spend_entries": spend_entries,
+        "spend_total_diamonds": spend_total,
         "rows": rows,
     }
 

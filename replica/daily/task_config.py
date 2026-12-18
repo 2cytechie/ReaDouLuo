@@ -65,7 +65,7 @@ TASK_STEP_MAP = {
     "斗罗之路困难": ["soul_road_hard"],
     "角色升级2": ["role_up"],
     "kfboss": ["kfboss"],
-    "auctionbuy": [],
+    "auctionbuy": ["auction_buy"],
     "soulpray": ["soulpray"],
     "soultrial": ["soultrial"],
     "divpvp": ["divpvp"],
@@ -82,11 +82,6 @@ UNMAPPED_REASONS = {
         "reason": "已废弃（不实现）：旧模板为金币堆误配且运行时树无拟态入口",
         "decision_key": "mimic_claim",
         "status": "deprecated",
-    },
-    "auctionbuy": {
-        "reason": "付费/拍卖禁用（不实现）：cm_buyOutCrossAuction 属购买消费类，按安全边界拒绝",
-        "decision_key": "auctionbuy",
-        "status": "blocked_paid",
     },
     "切号循环": {
         "reason": "非独立步骤：由“多账号切号循环”开关控制，按链接文件逐行切号",
@@ -293,10 +288,11 @@ def self_test():
           and TASK_STEP_MAP["进入游戏"] == ["entry", "clear_popups"],
           "关键 task_checked 映射到对应步骤（含 35+5 与可选 equip_compose）")
     check(UNMAPPED_REASONS["拟态领取"]["status"] == "deprecated"
-          and UNMAPPED_REASONS["auctionbuy"]["status"] == "blocked_paid"
+          and "auctionbuy" not in UNMAPPED_REASONS
+          and TASK_STEP_MAP["auctionbuy"] == ["auction_buy"]
           and UNMAPPED_REASONS["autoswitch"]["status"] == "not_implemented_exe_dependent"
           and UNMAPPED_REASONS["切号循环"].get("control_flag") == "account_switch",
-          "未映射项原因与决策一致（deprecated/blocked_paid/exe 依赖/切号开关）")
+          "未映射项原因与决策一致（拟态 deprecated / 中枢拍卖改为可选步骤 auction_buy / exe 依赖 / 切号开关）")
     check(all(UNMAPPED_REASONS[k].get("reason") for k in UNMAPPED_REASONS),
           "所有未映射项都有明确原因文本")
 
@@ -304,10 +300,10 @@ def self_test():
     r = resolve_task_config(task_checked=["进入游戏", "签到", "拟态领取", "auctionbuy",
                                           "切号循环", "未知任务X", "进入游戏"])
     check(r["found"] and r["task_checked_total"] == 6
-          and [m["task"] for m in r["mapped"]] == ["进入游戏", "签到"]
-          and r["order"] == ["entry", "clear_popups", "sign"]
-          and [u["task"] for u in r["unmapped"]] == ["拟态领取", "auctionbuy", "切号循环", "未知任务X"],
-          "子集映射保序去重、未映射/未知项明确列出不静默丢弃")
+          and [m["task"] for m in r["mapped"]] == ["进入游戏", "签到", "auctionbuy"]
+          and r["order"] == ["entry", "clear_popups", "sign", "auction_buy"]
+          and [u["task"] for u in r["unmapped"]] == ["拟态领取", "切号循环", "未知任务X"],
+          "子集映射保序去重（auctionbuy 映射到可选 auction_buy）、未映射/未知项明确列出不静默丢弃")
     unk = next(u for u in r["unmapped"] if u["task"] == "未知任务X")
     check(unk["status"] == "unmapped" and "未注册映射" in unk["reason"],
           "未知 task_checked 标记 unmapped 并说明原因")
@@ -330,9 +326,10 @@ def self_test():
           and all(s in STEP_DEFS for s in r3["order"])
           and len(r3["order"]) == len(set(r3["order"])),
           "全量 43 项映射保留可选步骤并去重")
-    check(len(r3["unmapped"]) == 4
-          and {u["task"] for u in r3["unmapped"]} == {"拟态领取", "auctionbuy", "切号循环", "autoswitch"},
-          "全量 43 项中 4 项未映射均明确列出")
+    check(len(r3["unmapped"]) == 3
+          and {u["task"] for u in r3["unmapped"]} == {"拟态领取", "切号循环", "autoswitch"}
+          and "auction_buy" in r3["order"],
+          "全量 43 项中 auctionbuy 映射为可选 auction_buy，剩余 3 项未映射明确列出")
     default_in_order = [s for s in DEFAULT_SEQUENCE if s in set(r3["order"])]
     check([s for s in r3["order"] if s in set(DEFAULT_SEQUENCE)] == default_in_order,
           "全量映射中默认序列步骤保持默认先后顺序")
@@ -359,9 +356,9 @@ def self_test():
                      encoding="utf-8")
         rf = resolve_task_config(config_path=str(p))
         check(rf["found"] and rf["config_path"] == str(p) and rf["task_checked_total"] == 3
-              and rf["order"] == ["sign", "equip_compose"]
-              and rf["unmapped"][0]["task"] == "auctionbuy",
-              "按指定 config.json 读取 task_checked 并映射")
+              and rf["order"] == ["sign", "equip_compose", "auction_buy"]
+              and not rf["unmapped"],
+              "按指定 config.json 读取 task_checked 并映射（含 auctionbuy→auction_buy 可选步骤）")
         p2 = Path(td) / "nocfg.json"
         rm = resolve_task_config(config_path=str(p2))
         check((not rm["found"]) and rm["task_checked_total"] == 0 and rm["order"] == []

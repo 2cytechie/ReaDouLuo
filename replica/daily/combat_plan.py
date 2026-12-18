@@ -246,8 +246,8 @@ FEATURE_DECISIONS = {
         "reason": "旧模板 0.80@(135,377) 复核为金币堆误配，运行时树无拟态入口/按钮；已标记 deprecated 不实现（不盲点 _data 金币图标）",
     },
     "auctionbuy": {
-        "name": "中枢拍卖", "docs_item": 35, "status": "blocked_paid", "implemented": False,
-        "reason": "cm_buyOutCrossAuction 一口价属购买/拍卖消费类（货币/钻石），按安全边界默认禁用且不自动执行；不实现购买流程",
+        "name": "中枢拍卖", "docs_item": 35, "status": "optional_paid_gated", "implemented": True,
+        "reason": "已按说明书 §11 与原版拍卖字段复刻为可选步骤 auction_buy（默认不勾选）：白名单+单件最高价+单日预算+最多件数+运行前确认，受默认关闭的钻石消费许可总闸约束；超过上限写「预算超限」；真实协议/确认框待实机校准",
     },
     "autoswitch": {
         "name": "自动换区", "docs_item": 43, "status": "not_implemented_exe_dependent",
@@ -411,12 +411,12 @@ def self_test():
     # 装备合成受控实现 / 切号循环复用多账号能力
     fd = FEATURE_DECISIONS
     check(fd["mimic_claim"]["status"] == "deprecated" and not fd["mimic_claim"]["implemented"]
-          and fd["auctionbuy"]["status"] == "blocked_paid" and not fd["auctionbuy"]["implemented"]
+          and fd["auctionbuy"]["status"] == "optional_paid_gated" and fd["auctionbuy"]["implemented"]
           and fd["autoswitch"]["status"] == "not_implemented_exe_dependent"
           and fd["window_sync"]["status"] == "not_implemented_exe_dependent"
           and fd["equip_compose"]["implemented"] and fd["account_switch"]["implemented"]
           and all(x.get("reason") for x in fd.values()),
-          "剩余功能项处置明确：拟态 deprecated / auctionbuy 付费禁用 / 窗口同步与自动换区依赖 exe 不实现 / 装备合成与切号已实现")
+          "剩余功能项处置明确：拟态 deprecated / auctionbuy 受控可选步骤 / 窗口同步与自动换区依赖 exe 不实现 / 装备合成与切号已实现")
     # 占位模板清理：4 个占位 BMP 有 hash/状态/来源记录；无法重裁的已移除并禁用回退
     tcl = TEMPLATE_CLEANUP
     check(set(tcl) == {"奖励弹窗X", "资源找回", "重登录确定", "维护中"}

@@ -20,6 +20,8 @@
     schedule: null,
     history: [],
     lastJobStatus: null,
+    spending: null,
+    spendingPlan: null,
   };
 
   const STATUS_TEXT = {
@@ -299,6 +301,9 @@
     hunyin_decompose: ["growth", "装备养成"], ring_enhance: ["growth", "装备养成"],
     honor_exchange: ["benefit", "权益领取"], allowance_subsidy: ["benefit", "权益领取"],
     daily_gift: ["benefit", "权益领取"], alliance_treasury_box: ["benefit", "权益领取"],
+    auction_buy: ["paidopt", "付费可选（默认关闭）"], buy_challenge_times: ["paidopt", "付费可选（默认关闭）"],
+    paid_revive: ["paidopt", "付费可选（默认关闭）"], buy_fatigue: ["paidopt", "付费可选（默认关闭）"],
+    pay_pray: ["paidopt", "付费可选（默认关闭）"],
   };
   function stepGroup(id) {
     const g = STEP_GROUPS[id] || ["other", "其它"];
@@ -378,7 +383,7 @@
         ol.appendChild(gh);
       }
       const li = document.createElement("li");
-      li.className = "step-item" + (s.checked ? "" : " unchecked");
+      li.className = "step-item" + (s.checked ? "" : " unchecked") + (s.paid ? " paid" : "");
       li.draggable = true;
       li.dataset.index = String(i);
       li.dataset.stepId = s.id;
@@ -438,6 +443,19 @@
         title.appendChild(t);
       }
       main.append(title);
+      if (s.paid) {
+        const note = document.createElement("div");
+        note.className = "step-note";
+        const cfg = state.spending;
+        let gate = "需开启钻石消费许可";
+        if (cfg && cfg.enabled) {
+          const it = ((state.spendingPlan && state.spendingPlan.items) || []).find((x) => x.key === s.spend_key);
+          gate = (it && !it.configured) ? ("需配置：" + ((it.missing || []).join("、") || "上限")) : "可启用（受上限约束）";
+        }
+        note.textContent = `付费项，需设置预算 · ${gate}`;
+        note.title = `${s.note || "付费项，需设置预算"} · ${gate}`;
+        main.appendChild(note);
+      }
 
       const move = document.createElement("div");
       move.className = "step-move";
@@ -911,7 +929,7 @@
     table.className = "acc-table history-table";
     const thead = document.createElement("thead");
     const trh = document.createElement("tr");
-    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "导出"]) {
+    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "钻石消费", "导出"]) {
       const th = document.createElement("th");
       th.textContent = h;
       trh.appendChild(th);
@@ -928,6 +946,9 @@
         `${it.steps_ok ?? 0}/${it.steps_total ?? 0}`,
         String(it.steps_failed ?? 0),
         `${Number(it.elapsed_s ?? 0).toFixed(1)}s`,
+        (it.spend_total_diamonds || it.spend_count)
+          ? `${it.spend_total_diamonds || 0} 钻 / ${it.spend_count || 0} 笔`
+          : "0 钻",
       ];
       cells.forEach((c, idx) => {
         const td = document.createElement("td");
@@ -1205,7 +1226,207 @@
     await pollJob();
   }
 
-  async function startRun(mode) {
+  // ── 钻石消费许可（总开关默认关闭 + 逐项上限 + 风险提示 + 运行前确认） ──
+  function intField(id) {
+    const n = parseInt(($(id) && $(id).value) || "0", 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function fillSpendingForm(cfg) {
+    if (!cfg) return;
+    const a = cfg.auction || {};
+    $("spAuctionWhitelist").value = (a.whitelist || []).join(",");
+    $("spAuctionMaxUnit").value = a.max_unit_price || 0;
+    $("spAuctionBudget").value = a.daily_budget || 0;
+    $("spAuctionMaxItems").value = a.max_items || 0;
+    const c = cfg.challenge_times || {};
+    $("spChallengeTimes").value = c.max_times_per_day || 0;
+    $("spChallengeDiamonds").value = c.max_diamonds || 0;
+    const r = cfg.revive || {};
+    $("spReviveTimes").value = r.max_times_per_day || 0;
+    $("spReviveOnce").value = r.max_diamonds_once || 0;
+    const f = cfg.fatigue || {};
+    $("spFatiguePoints").value = f.max_points_per_day || 0;
+    $("spFatiguePrice").value = f.price_per_point || 0;
+    const pp = cfg.pay_pray || {};
+    $("spPrayTimes").value = pp.max_times_per_day || 0;
+    $("spPrayPrice").value = pp.price_per_time || 0;
+  }
+
+  function collectSpendingConfig() {
+    const cur = state.spending || {};
+    const wl = $("spAuctionWhitelist").value.split(/[,，\n]/).map((x) => x.trim()).filter(Boolean);
+    return {
+      enabled: !!$("spendEnabled").checked,
+      risk_ack: !!cur.risk_ack,
+      auction: {
+        whitelist: wl,
+        max_unit_price: intField("spAuctionMaxUnit"),
+        daily_budget: intField("spAuctionBudget"),
+        max_items: intField("spAuctionMaxItems"),
+      },
+      challenge_times: {
+        max_times_per_day: intField("spChallengeTimes"),
+        max_diamonds: intField("spChallengeDiamonds"),
+      },
+      revive: { max_times_per_day: intField("spReviveTimes"), max_diamonds_once: intField("spReviveOnce") },
+      fatigue: { max_points_per_day: intField("spFatiguePoints"), price_per_point: intField("spFatiguePrice") },
+      pay_pray: { max_times_per_day: intField("spPrayTimes"), price_per_time: intField("spPrayPrice") },
+    };
+  }
+
+  function renderSpendingCard() {
+    const cfg = state.spending;
+    if (!cfg) return;
+    fillSpendingForm(cfg);
+    const on = !!cfg.enabled;
+    $("spendEnabled").checked = on;
+    const pill = $("spendingPill");
+    pill.textContent = on ? "已开启" : "未开启";
+    pill.className = "badge " + (on ? "badge-ok" : "badge-muted");
+    $("spendingMeta").textContent = on ? "已开启 · 受逐项上限约束" : "总开关默认关闭 · 不消费钻石";
+    const plan = state.spendingPlan || {};
+    const led = plan.ledger || {};
+    const box = $("spendingLedger");
+    box.textContent = "";
+    const line = document.createElement("div");
+    line.textContent = `${led.date || "今日"} 已消费 ${led.total_diamonds || 0} 钻石 / ${led.entry_count || 0} 笔；总开关：${on ? "开启（受上限约束）" : "关闭（付费步骤只读/跳过）"}`;
+    box.appendChild(line);
+    for (const e of (led.entries || []).slice(-3)) {
+      const row = document.createElement("div");
+      row.textContent = `· ${e.label || e.key}：${e.item || ""} ×${e.qty} 单价 ${e.unit_price} 总价 ${e.total} 钻（余额 ${e.balance_before}→${e.balance_after}）`;
+      box.appendChild(row);
+    }
+    if (on) {
+      const total = plan.estimated_max_total_diamonds;
+      const sum = document.createElement("div");
+      sum.textContent = `按当前上限预计最大总消费：${plan.estimated_max_total_known ? (total || 0) + " 钻石" : (total || 0) + " 钻石 + 以游戏内价格为准项"}`;
+      box.appendChild(sum);
+    }
+  }
+
+  function applySpending(data) {
+    state.spending = data.config || state.spending;
+    state.spendingPlan = data.plan || state.spendingPlan;
+    if (state.boot) {
+      state.boot.spending_config = state.spending;
+      state.boot.spending_plan = state.spendingPlan;
+    }
+    renderSpendingCard();
+    renderSteps();
+    renderStepsCount();
+    if (!state.job || !state.job.running) renderStatusPreview();
+  }
+
+  async function saveSpending(opts = {}) {
+    const cfg = collectSpendingConfig();
+    if (opts.enabled !== undefined) cfg.enabled = !!opts.enabled;
+    const riskAck = !!opts.risk_ack;
+    try {
+      const data = await api("/api/spending-config", {
+        method: "POST",
+        body: JSON.stringify({ config: cfg, risk_ack: riskAck }),
+      });
+      applySpending(data);
+      const saved = $("spendingSaved");
+      saved.textContent = "已保存到本地配置";
+      saved.className = "save-state";
+      toast(cfg.enabled ? "已保存并开启钻石消费许可（受逐项上限约束）" : "已保存（总开关关闭）", "ok");
+      return true;
+    } catch (e) {
+      toast("保存许可失败: " + e.message, "error", 5000);
+      fillSpendingForm(state.spending);
+      if (state.spending) $("spendEnabled").checked = !!state.spending.enabled;
+      return false;
+    }
+  }
+
+  function askRiskConfirm() {
+    return new Promise((resolve) => {
+      const modal = $("riskModal");
+      modal.classList.remove("hidden");
+      const done = (v) => {
+        modal.classList.add("hidden");
+        $("riskCancel").onclick = null;
+        $("riskConfirm").onclick = null;
+        resolve(v);
+      };
+      $("riskCancel").onclick = () => done(false);
+      $("riskConfirm").onclick = () => done(true);
+    });
+  }
+
+  async function askSpendConfirm(paidSteps) {
+    const keys = [...new Set(paidSteps.map((s) => s.spend_key).filter(Boolean))];
+    let data = null;
+    try {
+      data = await api("/api/spending-plan?keys=" + encodeURIComponent(keys.join(",")));
+    } catch (e) {
+      toast("读取消费计划失败: " + e.message, "error", 5000);
+      return false;
+    }
+    const plan = (data && data.plan) || {};
+    const cfg = (data && data.config) || state.spending || {};
+    const body = $("spendConfirmBody");
+    body.textContent = "";
+    const enabled = !!cfg.enabled;
+    const p0 = document.createElement("p");
+    if (enabled) {
+      p0.textContent = "钻石消费许可已开启。以下为所选付费步骤的配置上限与预计最大总价（实际以运行前读取的当前钻石余额和游戏内实时价格为准）：";
+    } else {
+      p0.textContent = "当前钻石消费许可未开启（总开关关闭）：所选付费步骤将只读/跳过，不会消耗钻石。如要消费请先在右侧开启许可并配置上限。";
+    }
+    body.appendChild(p0);
+    const list = document.createElement("div");
+    list.className = "spend-confirm-list";
+    for (const it of (plan.items || [])) {
+      const row = document.createElement("div");
+      row.className = "spend-confirm-row";
+      const title = document.createElement("div");
+      title.className = "spend-confirm-title";
+      title.textContent = `${it.label}：${it.enabled ? "可执行（受上限约束）" : it.gate_text}`;
+      row.appendChild(title);
+      const det = document.createElement("div");
+      det.className = "meta";
+      det.textContent = `${(it.detail || []).join("；")}；预计最大总价：${it.max_spend_text}`;
+      row.appendChild(det);
+      list.appendChild(row);
+    }
+    body.appendChild(list);
+    if (enabled) {
+      const tot = document.createElement("p");
+      tot.className = "spend-confirm-total";
+      tot.textContent = `所选付费步骤预计本次最大总消费：${plan.estimated_max_total_diamonds || 0} 钻石`
+        + (plan.estimated_max_total_known ? "" : " + 以游戏内价格为准项") + "（超过任一上限将立即停止并记「预算超限」）";
+      body.appendChild(tot);
+    }
+    const ackWrap = $("spendConfirmAckWrap");
+    const ack = $("spendConfirmAck");
+    ack.checked = false;
+    ackWrap.classList.toggle("hidden", !enabled);
+    const go = $("spendConfirmGo");
+    go.disabled = !!enabled && !ack.checked;
+    ack.onchange = () => { go.disabled = !!enabled && !ack.checked; };
+    go.textContent = enabled ? "确认并开始" : "继续（付费步骤将跳过）";
+    return await new Promise((resolve) => {
+      const modal = $("spendConfirmModal");
+      modal.classList.remove("hidden");
+      const done = (v) => {
+        modal.classList.add("hidden");
+        $("spendConfirmCancel").onclick = null;
+        $("spendConfirmGo").onclick = null;
+        ack.onchange = null;
+        resolve(v);
+      };
+      $("spendConfirmCancel").onclick = () => done(false);
+      $("spendConfirmGo").onclick = () => {
+        if (enabled && !ack.checked) { toast("请先勾选确认已核对消费项与总价上限", "error"); return; }
+        done(true);
+      };
+    });
+  }
+
+  async function startRun(mode, opts = {}) {
     if (state.job && state.job.running) {
       toast("已有运行中的任务，请先等待结束或点击停止", "error");
       return;
@@ -1228,6 +1449,7 @@
       step_interval_s: numVal("optStepInterval", 0),
       entry_retries: Math.round(numVal("optEntryRetries", 2)),
       entry_retry_delay_s: numVal("optEntryDelay", 5),
+      confirm_spend: !!opts.confirm_spend,
     };
     try {
       $("btnDryRun").disabled = true;
@@ -1269,9 +1491,55 @@
     $("btnSaveLinks").addEventListener("click", () => saveLinks(false));
     $("btnReloadLinks").addEventListener("click", reloadLinks);
     $("btnDryRun").addEventListener("click", () => startRun("dry_run"));
-    $("btnRealRun").addEventListener("click", () => {
-      if (!confirm("确认开始真实运行？将读取已保存的 链接.txt，在游戏中按勾选步骤执行（固定不点钻石/付费/购买/复活）。")) return;
-      startRun("real");
+    $("btnRealRun").addEventListener("click", async () => {
+      if (state.job && state.job.running) {
+        toast("已有运行中的任务，请先等待结束或点击停止", "error");
+        return;
+      }
+      const order = selectedIds();
+      if (!order.length) { toast("请至少勾选 1 个步骤", "error"); return; }
+      const paid = state.steps.filter((s) => s.checked && s.paid);
+      if (paid.length) {
+        const ok = await askSpendConfirm(paid);
+        if (!ok) return;
+        startRun("real", { confirm_spend: true });
+      } else {
+        if (!confirm("确认开始真实运行？将读取已保存的 链接.txt，在游戏中按勾选步骤执行（未勾选付费步骤，不会消费钻石）。")) return;
+        startRun("real");
+      }
+    });
+    $("spendEnabled").addEventListener("change", async () => {
+      const want = $("spendEnabled").checked;
+      if (want && !(state.spending && state.spending.risk_ack)) {
+        const ok = await askRiskConfirm();
+        if (!ok) { $("spendEnabled").checked = false; return; }
+        await saveSpending({ enabled: true, risk_ack: true });
+      } else {
+        await saveSpending({ enabled: want });
+      }
+    });
+    $("btnSaveSpending").addEventListener("click", async () => {
+      const want = $("spendEnabled").checked;
+      if (want && !(state.spending && state.spending.risk_ack)) {
+        const ok = await askRiskConfirm();
+        if (!ok) return;
+        await saveSpending({ enabled: true, risk_ack: true });
+      } else {
+        await saveSpending({ enabled: want });
+      }
+    });
+    $("btnResetSpending").addEventListener("click", async () => {
+      if (!confirm("恢复默认（全关）？将关闭钻石消费许可并清空所有上限（保留今日消费账本）。")) return;
+      try {
+        const data = await api("/api/spending-reset", { method: "POST", body: "{}" });
+        applySpending(data);
+        const saved = $("spendingSaved");
+        saved.textContent = "已恢复默认（全关）";
+        saved.className = "save-state";
+        toast("已恢复默认：钻石消费许可全关、上限清零", "ok");
+      } catch (e) {
+        toast("恢复默认失败: " + e.message, "error", 5000);
+      }
     });
     $("btnStop").addEventListener("click", stopRun);
     $("btnPause").addEventListener("click", () => jobAction("pause", "已请求暂停：当前步骤结束后进入接管等待"));
@@ -1385,6 +1653,9 @@
         sel.value = "chrome";
       }
 
+      state.spending = boot.spending_config || null;
+      state.spendingPlan = boot.spending_plan || null;
+      renderSpendingCard();
       const layout = loadLayout();
       const checkedMap = (layout && layout.checked) || {};
       let ordered = boot.steps.slice();

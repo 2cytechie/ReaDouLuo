@@ -192,7 +192,7 @@
       <section class="card safety-card" id="safetyBanner">
         <div class="card-head">
           <h2>安全边界</h2>
-          <span class="meta">固定禁用 · 不可开启</span>
+          <span class="meta">默认关闭 · 受控开启</span>
         </div>
         <div class="locks" id="safetyLocks">
           <span class="lock-chip">钻石</span>
@@ -200,7 +200,69 @@
           <span class="lock-chip">购买</span>
           <span class="lock-chip">复活</span>
         </div>
-        <p id="safetyNote" class="hint">日志中的令牌/签名统一脱敏；服务仅监听本机 127.0.0.1。</p>
+        <p id="safetyNote" class="hint">钻石/付费操作改由下方「钻石消费许可」独立总闸控制（默认关闭、开启需风险确认与逐项上限）；其余固定禁用，日志令牌脱敏，服务仅监听本机。</p>
+      </section>
+
+      <section class="card spending-card" id="spendingCard">
+        <div class="card-head">
+          <div>
+            <h2>钻石消费许可</h2>
+            <span id="spendingMeta" class="meta">总开关默认关闭 · 不消费钻石</span>
+          </div>
+          <span id="spendingPill" class="badge badge-muted">未开启</span>
+        </div>
+        <label class="opt spend-master">
+          <input type="checkbox" id="spendEnabled">
+          <span>允许在配置上限内消费钻石（总开关）</span>
+        </label>
+        <p class="hint">关闭时所有付费步骤只读/跳过。开启后按项目上限执行：消费前读取钻石余额并与预算核对，超限立即停止并写「预算超限」；每次消费记录项目/单价/数量/总价/余额前后到报告与历史。</p>
+        <div class="spend-grid">
+          <div class="spend-block">
+            <div class="subhead">中枢拍卖（跨服一口价）</div>
+            <label class="opt">物品白名单（名称或ID，逗号分隔）
+              <input type="text" id="spAuctionWhitelist" placeholder="例如：金龙百锻礼包,1001">
+            </label>
+            <div class="spend-row">
+              <label class="opt">单件最高价(钻)<input type="number" id="spAuctionMaxUnit" min="0" step="1" value="0"></label>
+              <label class="opt">单日预算(钻)<input type="number" id="spAuctionBudget" min="0" step="1" value="0"></label>
+              <label class="opt">最多件数<input type="number" id="spAuctionMaxItems" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">购买挑战次数</div>
+            <div class="spend-row">
+              <label class="opt">每日最多次数<input type="number" id="spChallengeTimes" min="0" step="1" value="0"></label>
+              <label class="opt">每日最多钻石<input type="number" id="spChallengeDiamonds" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">付费复活</div>
+            <div class="spend-row">
+              <label class="opt">每日最多次数<input type="number" id="spReviveTimes" min="0" step="1" value="0"></label>
+              <label class="opt">单次上限(钻)<input type="number" id="spReviveOnce" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">购买疲劳</div>
+            <div class="spend-row">
+              <label class="opt">每日最多点数<input type="number" id="spFatiguePoints" min="0" step="1" value="0"></label>
+              <label class="opt">预计单价(钻/点，可空)<input type="number" id="spFatiguePrice" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">付费祈愿</div>
+            <div class="spend-row">
+              <label class="opt">每日最多次数<input type="number" id="spPrayTimes" min="0" step="1" value="0"></label>
+              <label class="opt">预计单价(钻/次，可空)<input type="number" id="spPrayPrice" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row spend-actions">
+          <button id="btnSaveSpending" class="btn btn-primary btn-sm">保存许可设置</button>
+          <button id="btnResetSpending" class="btn btn-sm">恢复默认（全关）</button>
+          <span id="spendingSaved" class="save-state"></span>
+        </div>
+        <div id="spendingLedger" class="spend-ledger meta"></div>
       </section>
 
       <section class="card schedule-card">
@@ -247,7 +309,7 @@
     </aside>
   </div>
 
-  <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 不点击钻石 / 付费 / 购买 / 复活</footer>
+  <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 钻石消费默认关闭，仅在「钻石消费许可」开启并受逐项上限约束时执行</footer>
 </div>
 <div id="lightbox" class="lightbox hidden">
   <div class="lightbox-inner">
@@ -256,6 +318,48 @@
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div id="riskModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="riskModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="riskModalTitle">开启钻石消费许可 · 风险提示</h3>
+      <span class="badge badge-bad">高风险</span>
+    </div>
+    <div class="modal-body">
+      <p>开启后，脚本将在你配置的逐项上限内<strong>真实消耗钻石</strong>执行以下付费操作：</p>
+      <ul class="risk-list">
+        <li>中枢拍卖：按物品白名单与单价/预算/件数上限一口价购买</li>
+        <li>购买挑战次数：按每日最多次数与最多钻石上限购买</li>
+        <li>付费复活：按每日最多次数与单次上限复活</li>
+        <li>购买疲劳：按每日最多点数购买疲劳</li>
+        <li>付费祈愿：按每日最多次数祈愿</li>
+      </ul>
+      <p>可能造成钻石余额减少/账号资源损失，请在充分了解风险并确认上限后开启；超限会立即停止并写入报告「预算超限」。可随时点击「恢复默认（全关）」关闭。</p>
+      <p class="hint">仅用于你本人有权控制的账号；游戏自动化通常违反用户协议，风险自担。</p>
+    </div>
+    <div class="modal-actions">
+      <button id="riskCancel" class="btn btn-sm">取消</button>
+      <button id="riskConfirm" class="btn btn-primary btn-sm">我已了解风险，开启许可</button>
+    </div>
+  </div>
+</div>
+
+<div id="spendConfirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="spendConfirmTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="spendConfirmTitle">运行前确认 · 付费步骤与预计总价</h3>
+      <span class="badge badge-warn">需确认</span>
+    </div>
+    <div class="modal-body">
+      <div id="spendConfirmBody"></div>
+    </div>
+    <label class="opt" id="spendConfirmAckWrap"><input type="checkbox" id="spendConfirmAck"> <span>我已核对上述将执行的付费步骤、物品与总价上限，确认按此执行</span></label>
+    <div class="modal-actions">
+      <button id="spendConfirmCancel" class="btn btn-sm">取消</button>
+      <button id="spendConfirmGo" class="btn btn-primary btn-sm">确认并开始</button>
+    </div>
+  </div>
+</div>
+
 <script src="/static/app.js"></script>
 <script>
 (function () {

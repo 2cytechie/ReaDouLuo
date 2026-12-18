@@ -576,6 +576,88 @@ STEP_DEFS = {
             "校验次数 -1 或魂币增加、钻石/金币未减少；异常 safety_violation/unverified",
         ],
     },
+    # ── 付费/钻石消费可选步骤（默认不勾选；未开启钻石消费许可时只读/skipped） ──
+    "auction_buy": {
+        "label": "中枢拍卖",
+        "kind": "paid",
+        "gated": False,
+        "verified": False,
+        "optional": True,
+        "paid": True,
+        "spend_key": "auction",
+        "in_default_sequence": False,
+        "note": "付费项，需设置预算（需开启钻石消费许可）",
+        "validation_points": [
+            "原版依据：说明书 §11 中枢拍卖（跨服一口价）；原版任务 auctionbuy/38.中枢拍卖；协议 cm_buyOutCrossAuction，可买判据 bindEndType==0",
+            "默认不勾选；未开启钻石消费许可时只读跳过，不点击任何购买/出价按钮",
+            "必须配置 物品白名单 + 单件最高价 + 单日预算 + 最多件数；超任一上限立即停止并写「预算超限」",
+            "dry-run 只列候选商品与预计总价（不点击）；真实运行前需确认，逐件核对钻石余额，消费后记账（物品/单价/数量/总价/余额前后）",
+        ],
+    },
+    "buy_challenge_times": {
+        "label": "购买挑战次数",
+        "kind": "paid",
+        "gated": False,
+        "verified": False,
+        "optional": True,
+        "paid": True,
+        "spend_key": "challenge_times",
+        "in_default_sequence": False,
+        "note": "付费项，需开启钻石消费许可（每日最多次数/最多钻石）",
+        "validation_points": [
+            "默认不勾选；未开启钻石消费许可时只读跳过；上限未配置则 blocked_limits_unset",
+            "每日最多次数 + 每日最多钻石双上限，超限立即停止并写「预算超限」；消费前读钻石余额",
+            "dry-run 只列计划次数与预计总价；真实运行需确认并记录账本明细",
+        ],
+    },
+    "paid_revive": {
+        "label": "付费复活",
+        "kind": "paid",
+        "gated": False,
+        "verified": False,
+        "optional": True,
+        "paid": True,
+        "spend_key": "revive",
+        "in_default_sequence": False,
+        "note": "付费项，需开启钻石消费许可（每日最多次数/单次上限）",
+        "validation_points": [
+            "默认不勾选；仅在出现复活面板时评估；单次钻石 ≤ 单次上限且每日次数 ≤ 上限才允许",
+            "未开启许可/未配置上限/无复活面板时只读跳过，绝不自动点复活",
+            "dry-run 列出单次上限与每日次数上限；真实消费前读余额、后记账",
+        ],
+    },
+    "buy_fatigue": {
+        "label": "购买疲劳",
+        "kind": "paid",
+        "gated": False,
+        "verified": False,
+        "optional": True,
+        "paid": True,
+        "spend_key": "fatigue",
+        "in_default_sequence": False,
+        "note": "付费项，需开启钻石消费许可（每日最多点数）",
+        "validation_points": [
+            "默认不勾选；读取神界首领疲劳状态；每日购买点数 ≤ max_points_per_day",
+            "超限/未开启许可/未配置上限时只读跳过；dry-run 列计划点数与预计总价",
+            "真实消费前读钻石余额、后记账（点数/钻石/余额前后）",
+        ],
+    },
+    "pay_pray": {
+        "label": "付费祈愿",
+        "kind": "paid",
+        "gated": False,
+        "verified": False,
+        "optional": True,
+        "paid": True,
+        "spend_key": "pay_pray",
+        "in_default_sequence": False,
+        "note": "付费项，需开启钻石消费许可（每日最多次数）",
+        "validation_points": [
+            "默认不勾选；免费祈愿仍由 soulpray 负责，本步骤只处理付费次数",
+            "每日付费次数 ≤ max_times_per_day；超限/未开启许可/未配置上限时只读跳过",
+            "dry-run 列计划次数与预计总价；真实消费前读余额、后记账",
+        ],
+    },
 }
 
 
@@ -646,11 +728,26 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
         if dry_run:
             gated = bool(d.get("gated"))
             status = "gated" if gated else "planned"
+            reason = ("未实机验证，默认 gated（dry-run 仅计划）" if gated else "dry-run 计划步骤")
             res = {"id": sid, "label": label, "ok": True, "status": status,
-                   "reason": ("未实机验证，默认 gated（dry-run 仅计划）" if gated else "dry-run 计划步骤"),
-                   "elapsed_s": 0.0}
+                   "reason": reason, "elapsed_s": 0.0}
+            skey = d.get("spend_key")
+            if skey:
+                try:
+                    from . import spending as _sp
+                    cfg = _sp.load_spending()
+                    item = _sp.plan_for_steps(cfg, [skey])["items"][0]
+                    res["spend_plan"] = item
+                    if cfg.get("enabled"):
+                        res["reason"] = (f"dry-run 计划消费：{label}；{ '；'.join(item.get('detail') or []) }；"
+                                         f"预计最大总价 {item.get('max_spend_text')}（不点击购买）")
+                    else:
+                        res["reason"] = (f"dry-run：{_sp.PERMIT_OFF_TEXT}（总开关关闭，本次不会消费）；"
+                                         f"如开启并按当前上限，预计最大 {item.get('max_spend_text')}（不点击购买）")
+                except Exception as e:
+                    res["reason"] = f"dry-run 计划步骤（消费计划计算失败: {e}）"
             if log:
-                log(f"[dry-run] 步骤 {sid}: {label} -> {status}（{status_label(status)}）")
+                log(f"[dry-run] 步骤 {sid}: {label} -> {status}（{status_label(status)}） {res['reason']}")
             results.append(res)
             continue
         if d.get("gated") and not unlock_gated:
@@ -702,6 +799,16 @@ def summarize(results, *, dry_run=False, maintenance=False):
         stx = r.get("status") or "unknown"
         status_counts[stx] = status_counts.get(stx, 0) + 1
     already_ids = [r["id"] for r in results if r.get("status") in ("already_done", "already_clean")]
+    spend_entries, spend_total = [], 0
+    for r in results:
+        det = r.get("detail") if isinstance(r.get("detail"), dict) else {}
+        entries = det.get("spend_entries") or []
+        if isinstance(entries, list) and entries:
+            spend_entries.extend([e for e in entries if isinstance(e, dict)])
+        try:
+            spend_total += int(det.get("spend_total_diamonds") or 0)
+        except (TypeError, ValueError):
+            pass
     return {
         "ok": len(bad) == 0,
         "dry_run": bool(dry_run),
@@ -713,6 +820,8 @@ def summarize(results, *, dry_run=False, maintenance=False):
         "steps_already_done": len(already_ids),
         "already_done_ids": already_ids,
         "status_counts": status_counts,
+        "spend_entries": spend_entries,
+        "spend_total_diamonds": spend_total,
         "steps": results,
     }
 
@@ -912,7 +1021,7 @@ async def _click_tab_validated(page, ts, tpl, out_dir, log, x_range=(90, 245), y
     return {"ok": True, "click_xy": [cx, cy], "score": m["score"]}
 
 
-def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_state=None, entry_url=None):
+def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_state=None, entry_url=None, confirm_spend=False):
     executors = {}
 
     async def step_entry(sid):
@@ -1589,6 +1698,48 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["resource_recover"] = step_resource_recover
 
+    # ── 付费/钻石消费可选步骤（受 spending 总开关/上限约束；需 confirm_spend 才真实购买） ──
+    async def step_auction_buy(sid):
+        from . import paid_actions
+        d = _step_dir(out_dir, sid)
+        r = await paid_actions.auction_buy_once(page, ts, d, log=log, dry_run=False,
+                                                confirmed=bool(confirm_spend))
+        return r
+
+    executors["auction_buy"] = step_auction_buy
+
+    async def step_buy_challenge_times(sid):
+        from . import paid_actions
+        d = _step_dir(out_dir, sid)
+        return await paid_actions.buy_challenge_times_once(page, ts, d, log=log, dry_run=False,
+                                                            confirmed=bool(confirm_spend))
+
+    executors["buy_challenge_times"] = step_buy_challenge_times
+
+    async def step_paid_revive(sid):
+        from . import paid_actions
+        d = _step_dir(out_dir, sid)
+        return await paid_actions.paid_revive_once(page, ts, d, log=log, dry_run=False,
+                                                   confirmed=bool(confirm_spend))
+
+    executors["paid_revive"] = step_paid_revive
+
+    async def step_buy_fatigue(sid):
+        from . import paid_actions
+        d = _step_dir(out_dir, sid)
+        return await paid_actions.buy_fatigue_once(page, ts, d, log=log, dry_run=False,
+                                                   confirmed=bool(confirm_spend))
+
+    executors["buy_fatigue"] = step_buy_fatigue
+
+    async def step_pay_pray(sid):
+        from . import paid_actions
+        d = _step_dir(out_dir, sid)
+        return await paid_actions.pay_pray_once(page, ts, d, log=log, dry_run=False,
+                                                confirmed=bool(confirm_spend))
+
+    executors["pay_pray"] = step_pay_pray
+
     return executors
 
 
@@ -1601,7 +1752,7 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                              channel=None, step_interval_s=STEP_INTERVAL_DEFAULT_S,
                              entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                              keep_browser_open=False, on_browser=None, pause_gate=None,
-                             pw_instance=None):
+                             pw_instance=None, confirm_spend=False):
     """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
     selected = select_steps(only=only, skip=skip, order=order)
     if out_dir is None:
@@ -1628,6 +1779,7 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
         "entry_retries": int(entry_retries),
         "entry_retry_delay_s": float(entry_retry_delay_s),
         "step_interval_s": float(step_interval_s),
+        "confirm_spend": bool(confirm_spend),
     }
     if account_label:
         plan["account_label"] = account_label
@@ -1703,7 +1855,8 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                                                  "status_counts")})
         else:
             executors = _make_executors(page, ts, out, _log, policy, unlock_gated=unlock_gated,
-                                        entry_state=entry_state, entry_url=link)
+                                        entry_state=entry_state, entry_url=link,
+                                        confirm_spend=bool(confirm_spend))
             results = await orchestrate_steps(selected, executors, dry_run=False,
                                               unlock_gated=unlock_gated, log=_log,
                                               step_interval_s=step_interval_s,
@@ -1762,7 +1915,7 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
                     step_interval_s=STEP_INTERVAL_DEFAULT_S, entry_retries=ENTRY_MAX_RETRIES,
                     entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                     keep_browser_open=False, on_browser=None, pause_gate=None,
-                    pw_instance=None):
+                    pw_instance=None, confirm_spend=False):
     """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
     return await _run_daily_session(
         link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
@@ -1771,7 +1924,7 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
         unlock_gated=unlock_gated, log=log, channel=channel, step_interval_s=step_interval_s,
         entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
         keep_browser_open=keep_browser_open, on_browser=on_browser, pause_gate=pause_gate,
-        pw_instance=pw_instance)
+        pw_instance=pw_instance, confirm_spend=confirm_spend)
 
 
 def _normalize_links(links):
@@ -1836,7 +1989,8 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                           unlock_gated=False, log=print, account_delay_s=1.0, channel=None,
                           account_switch=True, step_interval_s=STEP_INTERVAL_DEFAULT_S,
                           entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
-                          keep_browser_open=False, on_browser=None, pause_gate=None):
+                          keep_browser_open=False, on_browser=None, pause_gate=None,
+                          confirm_spend=False):
     """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
 
     - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
@@ -1864,7 +2018,7 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                                maintenance_interval_s=maintenance_interval_s, policy=policy,
                                unlock_gated=unlock_gated, log=log, channel=channel,
                                keep_browser_open=keep_browser_open, on_browser=on_browser,
-                               pause_gate=pause_gate, **stability_kw)
+                               pause_gate=pause_gate, confirm_spend=confirm_spend, **stability_kw)
     root = Path(out_dir) if out_dir else (Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
     root.mkdir(parents=True, exist_ok=True)
     plan = plan_accounts(norm)
@@ -1932,7 +2086,7 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                         unlock_gated=unlock_gated, log=acct_log, browser=browser,
                         account_label=label, channel=channel, **stability_kw,
                         keep_browser_open=keep_i, on_browser=_keep_cb if keep_i else None,
-                        pause_gate=pause_gate, pw_instance=pw)
+                        pause_gate=pause_gate, pw_instance=pw, confirm_spend=confirm_spend)
                 except Exception as e:
                     res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
                            "failed_ids": ["exception"], "steps_already_done": 0,

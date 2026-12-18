@@ -346,6 +346,56 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"growth.self_test 异常: {e}")
 
+    # 12c) 钻石消费许可 + 付费可选步骤离线自检
+    try:
+        from . import spending
+        sp_ok, sp_details = spending.self_test()
+        if not sp_ok:
+            for d in sp_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"spending.self_test 失败: {d}")
+        else:
+            summary.append(f"钻石消费许可离线自检通过（{len(sp_details)} 项）")
+            if verbose:
+                for d in sp_details:
+                    summary.append("  spending: " + d)
+    except Exception as e:
+        errors.append(f"spending.self_test 异常: {e}")
+    try:
+        from . import paid_actions
+        pa_ok, pa_details = paid_actions.self_test()
+        if not pa_ok:
+            for d in pa_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"paid_actions.self_test 失败: {d}")
+        else:
+            summary.append(f"付费可选步骤离线自检通过（{len(pa_details)} 项）")
+    except Exception as e:
+        errors.append(f"paid_actions.self_test 异常: {e}")
+    try:
+        from . import daily_run
+        paid_steps = [sid for sid, d in daily_run.STEP_DEFS.items() if d.get("paid")]
+        ok_paid = (set(paid_steps) == {"auction_buy", "buy_challenge_times", "paid_revive", "buy_fatigue", "pay_pray"}
+                   and all(not daily_run.STEP_DEFS[sid].get("in_default_sequence") for sid in paid_steps)
+                   and all(sid not in daily_run.DEFAULT_SEQUENCE for sid in paid_steps)
+                   and all(daily_run.STEP_DEFS[sid].get("spend_key") for sid in paid_steps))
+        if not ok_paid:
+            errors.append(f"付费可选步骤定义检查失败: {paid_steps}")
+        else:
+            summary.append("付费可选步骤定义通过（5 项均为可选、默认不在 40 步序列、带 spend_key）")
+        # dry-run 计划消费：默认关闭时只读计划、不消费，且输出计划总价
+        import asyncio
+        sel = daily_run.select_steps(order=["auction_buy", "buy_challenge_times", "entry"])
+        plan = asyncio.run(daily_run.orchestrate_steps(sel, {}, dry_run=True, log=None))
+        items = plan["steps"] if isinstance(plan, dict) else plan
+        dry_ok = all("dry-run" in (x.get("reason") or "") for x in items if x.get("id") in ("auction_buy", "buy_challenge_times"))
+        if not dry_ok:
+            errors.append(f"dry-run 付费计划缺少 dry-run 说明: {items}")
+        else:
+            summary.append("付费步骤 dry-run 仅输出计划与预计总价（不启动浏览器、不点击购买）")
+    except Exception as e:
+        errors.append(f"付费步骤 dry-run 检查异常: {e}")
+
     # 12b) 状态展示中文化映射自检
     try:
         from .. import status_text
