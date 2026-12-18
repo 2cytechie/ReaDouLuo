@@ -22,6 +22,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .. import report as report_mod
+from .. import window_layout
 from ..report import IMAGE_SUFFIXES, mask_secrets
 from ..status_text import (JOB_STATUS_TEXT, mode_label, status_from_label, status_label)
 
@@ -123,12 +124,16 @@ class AccountRun:
         self._browser_close_event = threading.Event()
         self.browser_open = False
         self.browser_handle = None
+        self.window = None
+        self.window_actual = None
         self._window_closed_logged = False
         self.task = None
         self.loop = None
         self.summary = None
         self._spend_entries = []
         self._spend_total = 0
+        self._prestige_entries = []
+        self._prestige_total = 0
 
     # ── 日志 ──
     def log_line(self, *args):
@@ -260,20 +265,33 @@ class AccountRun:
             self.browser_handle = handle
             self.browser_open = True
             self._window_closed_logged = False
-        self.log_line(f"[gui] 游戏窗口保持打开（headless={self.job.headless}）：可单独暂停/停止/关闭该账号窗口，或直接手动关闭")
+            m = (handle or {}).get("metrics") or {}
+            if m.get("inner_w") and m.get("inner_h"):
+                self.window_actual = {
+                    "x": int(m.get("x") or 0), "y": int(m.get("y") or 0),
+                    "inner_w": int(m.get("inner_w") or 0), "inner_h": int(m.get("inner_h") or 0),
+                    "outer_w": int(m.get("outer_w") or 0), "outer_h": int(m.get("outer_h") or 0),
+                    "dpr": float(m.get("dpr") or 1),
+                }
+        mode_txt = "独立 app 窗口（无地址栏/标签栏）" if (handle or {}).get("app_mode") else "浏览器窗口"
+        self.log_line(f"[gui] 游戏窗口保持打开（headless={self.job.headless}，{mode_txt}）："
+                      f"可单独暂停/停止/关闭该账号窗口，或直接手动关闭")
 
     def check_browser_alive(self):
         """窗口关闭检测：浏览器断开/用户手动关窗时更新 browser_open。"""
         handle = self.browser_handle
         if not self.browser_open or not handle:
             return True
-        b = handle.get("browser")
-        alive = True
-        try:
-            if hasattr(b, "is_connected"):
-                alive = bool(b.is_connected())
-        except Exception:
-            alive = False
+        if handle.get("app_mode"):
+            alive = window_layout.handle_alive(handle)
+        else:
+            b = handle.get("browser")
+            alive = True
+            try:
+                if hasattr(b, "is_connected"):
+                    alive = bool(b.is_connected())
+            except Exception:
+                alive = False
         if not alive and self.browser_open:
             with self.lock:
                 self.browser_open = False
@@ -298,25 +316,31 @@ class AccountRun:
         browser = handle.get("browser")
         pw = handle.get("pw")
         owned = bool(handle.get("owned", True))
-        try:
-            if ctx is not None:
-                await ctx.close()
-        except Exception:
-            pass
-        if owned:
+        if handle.get("app_mode"):
             try:
-                if browser is not None:
-                    await browser.close()
+                await window_layout.close_browser_handle(handle, log=self.log_line)
             except Exception:
                 pass
+        else:
             try:
-                if pw is not None:
-                    await pw.stop()
+                if ctx is not None:
+                    await ctx.close()
             except Exception:
                 pass
+            if owned:
+                try:
+                    if browser is not None:
+                        await browser.close()
+                except Exception:
+                    pass
+                try:
+                    if pw is not None:
+                        await pw.stop()
+                except Exception:
+                    pass
         with self.lock:
             self.browser_handle = None
-        if was_open:
+        if was_open and not handle.get("app_mode"):
             self.log_line("[window] 该账号游戏窗口已关闭")
 
     async def _wait_window(self):
@@ -437,6 +461,31 @@ class AccountRun:
                 pass
         self._spend_entries = entries
         self._spend_total = total
+        p_entries, p_total = [], 0
+        try:
+            ap = self.out_dir / "auction_entries.json"
+            if ap.is_file():
+                arr = json.loads(ap.read_text(encoding="utf-8"))
+                if isinstance(arr, list):
+                    p_entries = [e for e in arr if isinstance(e, dict)]
+        except Exception:
+            p_entries = []
+        if not p_entries and isinstance(self.summary, dict):
+            pe = self.summary.get("prestige_entries")
+            if isinstance(pe, list):
+                p_entries = [e for e in pe if isinstance(e, dict)]
+        for e in p_entries:
+            try:
+                p_total += int(round(float(e.get("total") or 0)))
+            except (TypeError, ValueError):
+                pass
+        if not p_total and isinstance(self.summary, dict):
+            try:
+                p_total = int(self.summary.get("spend_total_prestige") or 0)
+            except (TypeError, ValueError):
+                p_total = 0
+        self._prestige_entries = p_entries
+        self._prestige_total = p_total
 
     def _rel_out(self):
         try:
@@ -504,6 +553,8 @@ class AccountRun:
             browser_open = self.browser_open
             spend_entries = list(self._spend_entries)
             spend_total = self._spend_total
+            prestige_entries = list(self._prestige_entries)
+            prestige_total = self._prestige_total
         for st in steps:
             st["status_text"] = st.get("status_text") or status_label(st.get("status"))
         counts = _step_counts(steps)
@@ -528,6 +579,8 @@ class AccountRun:
             "pause_requested": pause_requested,
             "stop_requested": stop_requested,
             "browser_open": browser_open,
+            "window": copy.deepcopy(self.window),
+            "window_actual": copy.deepcopy(self.window_actual),
             "current_step": current_step,
             "current_step_label": current_step_label,
             "elapsed_s": elapsed_s,
@@ -543,6 +596,9 @@ class AccountRun:
             "spend_entries": spend_entries,
             "spend_total_diamonds": spend_total,
             "spend_entries_count": len(spend_entries),
+            "prestige_entries": prestige_entries,
+            "spend_total_prestige": prestige_total,
+            "prestige_entries_count": len(prestige_entries),
             "shot_count": len(shots),
             "last_log": logs[-1]["line"] if logs else "",
             "last_log_t": logs[-1]["t"] if logs else None,
@@ -577,6 +633,8 @@ class AccountRun:
             "status_counts": self._status_counts(),
             "spend_total_diamonds": snap["spend_total_diamonds"],
             "spend_entries_count": snap["spend_entries_count"],
+            "spend_total_prestige": snap["spend_total_prestige"],
+            "prestige_entries_count": snap["prestige_entries_count"],
             "out_dir_rel": snap["out_dir_rel"],
             "counts": snap["counts"],
         }
@@ -597,7 +655,7 @@ class ParallelJob:
                  accounts_spec=None, concurrency=DEFAULT_CONCURRENCY, step_interval_s=0.0,
                  entry_retries=2, entry_retry_delay_s=5.0, source="manual", on_finish=None,
                  keep_browser_open=None, confirm_spend=False, links_path=None,
-                 account_store=None, root=None):
+                 account_store=None, root=None, layout_cfg=None):
         from .server import app_root
         self.id = jid
         self.mode = mode
@@ -639,6 +697,24 @@ class ParallelJob:
         self.runs = [AccountRun(s, i, self, self.order, self.meta_by_id)
                      for i, s in enumerate(specs, 1)]
         self.run_by_id = {r.account_id: r for r in self.runs}
+        # 独立 app 窗口布局（无头模式不涉及布局）
+        from .. import window_layout as _wl
+        self.layout_cfg = _wl.normalize_layout(
+            layout_cfg if layout_cfg is not None else _wl.load_layout())
+        self.screen = _wl.detect_work_area(self.layout_cfg)
+        self.window_plan = []
+        if not self.headless and self.runs:
+            keys = [r.account_id for r in self.runs]
+            saved = _wl.load_positions(self.root) if self.layout_cfg.get("remember_positions") else {}
+            entries = _wl.layout_for_accounts(len(self.runs), self.layout_cfg, self.screen,
+                                              keys=keys, saved=saved)
+            self.window_plan = entries
+            for r, e in zip(self.runs, entries):
+                r.window = {k: e[k] for k in ("key", "x", "y", "width", "height",
+                                              "row", "column", "index", "source")}
+            if self.layout_cfg.get("remember_positions"):
+                _wl.save_positions(self.root, self.screen,
+                                   {e["key"]: e for e in entries})
         self._window_waiters = []
         self.steps = [
             {"id": sid, "label": (self.meta_by_id.get(sid) or {}).get("label", sid),
@@ -796,12 +872,18 @@ class ParallelJob:
             "selected": self.order, "step_interval_s": self.step_interval_s,
             "entry_retries": self.entry_retries, "entry_retry_delay_s": self.entry_retry_delay_s,
             "confirm_spend": self.confirm_spend,
+            "app_mode": not self.headless,
+            "window_layout": self.layout_cfg,
+            "screen": self.screen,
+            "window_plan": self.window_plan,
         }
         _write_json(self.out_dir / "plan.json", plan)
         _write_json(self.out_dir / "accounts_plan.json", plan_accounts)
         _write_json(self.out_dir / "request.json", {
             "mode": self.mode, "order": self.order, "headless": self.headless,
             "show_window": not self.headless, "keep_browser_open": self.keep_browser_open,
+            "app_mode": not self.headless, "window_layout": self.layout_cfg,
+            "window_plan": self.window_plan,
             "channel": self.channel, "concurrency": self.concurrency,
             "concurrency_warning": self.concurrency_warning,
             "account_ids": [a.account_id for a in self.runs],
@@ -817,12 +899,15 @@ class ParallelJob:
         })
 
     def _window_args(self, acc):
-        if self.headless:
+        """兼容保留：app 模式不再通过 Playwright launch args 传窗口位置（由 app_window 控制）。"""
+        return None
+
+    def _app_window(self, acc):
+        if self.headless or not acc.window:
             return None
-        i = max(0, acc.index - 1)
-        x = 24 + (i % 4) * 292
-        y = 48 + ((i // 4) % 3) * 548
-        return [f"--window-position={x},{y}"]
+        return {"x": int(acc.window.get("x") or 0), "y": int(acc.window.get("y") or 0),
+                "width": int(acc.window.get("width") or 273),
+                "height": int(acc.window.get("height") or 519)}
 
     async def _run_account(self, acc):
         from ..daily import daily_run
@@ -843,8 +928,89 @@ class ParallelJob:
             keep_browser_open=keep_i,
             on_browser=acc._on_browser_handle if keep_i else None,
             pause_gate=acc._pause_gate, confirm_spend=self.confirm_spend,
-            browser_args=self._window_args(acc),
+            browser_args=None, app_window=self._app_window(acc),
         )
+
+    # ── 窗口布局应用 / 重新平铺 ──
+    def apply_window_layout(self, retile=False, cfg=None, timeout=20.0):
+        """把当前「窗口布局」设置应用到已打开窗口；retile=True 忽略记住位置重新计算网格。"""
+        if self.headless:
+            return {"ok": False, "applied": 0, "error": "无头模式不涉及窗口布局"}
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return {"ok": False, "applied": 0, "error": "当前没有可操作的运行事件循环（窗口可能已关闭）"}
+        try:
+            fut = asyncio.run_coroutine_threadsafe(self._apply_window_layout_async(retile, cfg), loop)
+            return fut.result(timeout=timeout)
+        except Exception as e:
+            return {"ok": False, "applied": 0, "error": mask_secrets(f"{type(e).__name__}: {e}")}
+
+    async def _apply_window_layout_async(self, retile=False, cfg=None):
+        cfg = window_layout.normalize_layout(cfg if cfg is not None else self.layout_cfg)
+        open_runs = [a for a in self.runs
+                     if a.browser_open and a.browser_handle and a.browser_handle.get("page")]
+        # 优先用已打开窗口实测的屏幕可用区域与外框尺寸
+        screen = dict(self.screen or {})
+        frame = None
+        if open_runs:
+            try:
+                m = await window_layout.page_metrics(open_runs[0].browser_handle["page"])
+                if m.get("avail_w", 0) > 0 and m.get("avail_h", 0) > 0:
+                    screen = {"x": 0, "y": 0, "width": int(m["avail_w"]),
+                              "height": int(m["avail_h"]), "source": "window-metrics"}
+                frame = window_layout.frame_from_metrics(m)
+            except Exception:
+                pass
+        keys = [a.account_id for a in self.runs]
+        saved = window_layout.load_positions(self.root) if (cfg.get("remember_positions") and not retile) else {}
+        entries = window_layout.layout_for_accounts(len(self.runs), cfg, screen, keys=keys,
+                                                    saved=saved, force_grid=bool(retile),
+                                                    frame=frame)
+        by_id = {e["key"]: e for e in entries}
+        self.layout_cfg = cfg
+        self.screen = screen
+        self.window_plan = entries
+        for a in self.runs:
+            e = by_id.get(a.account_id)
+            if e:
+                a.window = {k: e[k] for k in ("key", "x", "y", "width", "height",
+                                              "row", "column", "index", "source")}
+        if not cfg.get("remember_positions") and not retile:
+            self.log_line("[window] 未开启「记住上次位置」：本次按网格重新应用，不写入上次位置")
+        applied = 0
+        details = []
+        for a in open_runs:
+            e = by_id.get(a.account_id)
+            if not e:
+                continue
+            self.log_line(f"[window] {'重新平铺' if retile else '应用布局'}：{a.alias} -> ({e['x']},{e['y']}) "
+                          f"内容目标 {e['width']}×{e['height']}")
+            res = await window_layout.apply_bounds_to_handle(
+                a.browser_handle, e["x"], e["y"], e["width"], e["height"], log=a.log_line)
+            m = res.get("metrics") or {}
+            if m.get("inner_w") and m.get("inner_h"):
+                a.window_actual = {"x": int(m.get("x") or 0), "y": int(m.get("y") or 0),
+                                   "inner_w": int(m.get("inner_w") or 0),
+                                   "inner_h": int(m.get("inner_h") or 0),
+                                   "outer_w": int(m.get("outer_w") or 0),
+                                   "outer_h": int(m.get("outer_h") or 0),
+                                   "dpr": float(m.get("dpr") or 1)}
+            if res.get("ok"):
+                applied += 1
+            details.append({"account_id": a.account_id, "alias": a.alias,
+                            "x": e["x"], "y": e["y"], "width": e["width"], "height": e["height"],
+                            "ok": bool(res.get("ok")), "error": res.get("error", ""),
+                            "metrics": m})
+        if cfg.get("remember_positions"):
+            window_layout.save_positions(self.root, screen,
+                                         {e["key"]: e for e in entries})
+        if not open_runs:
+            self.log_line("[window] 当前没有已打开的游戏窗口；布局设置已保存，下次运行生效")
+        else:
+            self.log_line(f"[window] {'重新平铺' if retile else '应用布局'}完成：{applied}/{len(open_runs)} 个窗口")
+        return {"ok": True, "applied": applied, "total_open": len(open_runs),
+                "retile": bool(retile), "windows": details,
+                "plan": entries, "screen": screen, "layout": cfg}
 
     def _run(self):
         loop = None
@@ -862,6 +1028,17 @@ class ParallelJob:
             )
             if self.concurrency_warning:
                 self.log_line("[gui] 注意：" + self.concurrency_warning)
+            if not self.headless:
+                wl = self.layout_cfg
+                sz = window_layout.effective_size(wl)
+                self.log_line(
+                    f"[window] 窗口布局：app 模式（无地址栏/标签栏），内容 {sz[0]}×{sz[1]}（{wl['width']}×{wl['height']}×{wl['scale']:g}），"
+                    f"间距 {wl['gap']}，边距 {wl['margin']}，列数 {wl['columns'] or '自动'}，方向 {window_layout.DIRECTIONS.get(wl['direction'], wl['direction'])}，"
+                    f"记住位置={'是' if wl['remember_positions'] else '否'}，屏幕可用区 {self.screen.get('width')}×{self.screen.get('height')}，"
+                    f"共 {len(self.window_plan)} 个窗口")
+                for e in self.window_plan:
+                    self.log_line(f"[window] 预分配位置：{e['index']} -> ({e['x']},{e['y']}) {e['width']}×{e['height']} "
+                                  f"第{e['row'] + 1}行第{e['column'] + 1}列（{e.get('source')}）")
 
             async def _main():
                 self._task = asyncio.current_task()
@@ -979,12 +1156,22 @@ class ParallelJob:
         results = [a.result_record() for a in self.runs]
         entries = []
         seen = set()
+        p_entries = []
+        seen_p = set()
         for a in self.runs:
             for e in a._spend_entries:
                 sig = json.dumps(e, ensure_ascii=False, sort_keys=True)
                 if sig not in seen:
                     seen.add(sig)
                     entries.append(e)
+            for e in a._prestige_entries:
+                ee = dict(e)
+                ee.setdefault("currency", "prestige")
+                ee.setdefault("currency_label", "威望")
+                sig = json.dumps(ee, ensure_ascii=False, sort_keys=True)
+                if sig not in seen_p:
+                    seen_p.add(sig)
+                    p_entries.append(ee)
         status_counts = {}
         for r in results:
             for k, v in (r.get("status_counts") or {}).items():
@@ -1018,6 +1205,8 @@ class ParallelJob:
             "accounts": results,
             "spend_entries": entries,
             "spend_total_diamonds": sum(int(r.get("spend_total_diamonds") or 0) for r in results),
+            "prestige_entries": p_entries,
+            "spend_total_prestige": sum(int(r.get("spend_total_prestige") or 0) for r in results),
             "selected": self.order,
             "reason": "已停止" if stopped else ("" if not failed else f"{len(failed)} 个账号存在失败/停止"),
         }
@@ -1025,6 +1214,7 @@ class ParallelJob:
         try:
             _write_json(self.out_dir / "summary.json", agg)
             _write_json(self.out_dir / "spend_entries.json", entries)
+            _write_json(self.out_dir / "auction_entries.json", p_entries)
             report_mod.write_reports(self.out_dir)
         except Exception as e:
             self.log_line(f"[gui] 写汇总/报告失败: {type(e).__name__}: {mask_secrets(e)}")
@@ -1121,6 +1311,23 @@ class ParallelJob:
                 total_spend = int(summary.get("spend_total_diamonds") or 0)
             except (TypeError, ValueError):
                 total_spend = 0
+        p_entries = []
+        seen_p = set()
+        for a in self.runs:
+            for e in a._prestige_entries:
+                ee = dict(e)
+                ee.setdefault("currency", "prestige")
+                ee.setdefault("currency_label", "威望")
+                sig = json.dumps(ee, ensure_ascii=False, sort_keys=True)
+                if sig not in seen_p:
+                    seen_p.add(sig)
+                    p_entries.append(ee)
+        p_total = sum(int(a._prestige_total or 0) for a in self.runs)
+        if not p_total and isinstance(summary, dict):
+            try:
+                p_total = int(summary.get("spend_total_prestige") or 0)
+            except (TypeError, ValueError):
+                p_total = 0
         return {
             "id": self.id,
             "parallel": True,
@@ -1137,6 +1344,10 @@ class ParallelJob:
             "order": self.order,
             "headless": self.headless,
             "show_window": not self.headless,
+            "app_mode": not self.headless,
+            "window_layout": self.layout_cfg,
+            "window_plan": self.window_plan,
+            "screen": self.screen,
             "channel": self.channel or "",
             "account_switch": True,
             "step_interval_s": self.step_interval_s,
@@ -1161,6 +1372,8 @@ class ParallelJob:
             "confirm_spend": self.confirm_spend,
             "spend_entries": entries,
             "spend_total_diamonds": total_spend,
+            "prestige_entries": p_entries,
+            "spend_total_prestige": p_total,
             "accounts": accounts,
             "accounts_total": len(accounts),
             "accounts_ok": sum(1 for a in accounts if a.get("ok")),
@@ -1265,6 +1478,40 @@ def self_test():
         empty._thread.join(timeout=5)
         check(empty.summary is not None and empty.summary["accounts_total"] == 0,
               "空账号列表也能安全结束不报错")
+        # 窗口布局/自动平铺（无头不涉及布局；有头按屏幕可用区与配置分配 x/y）
+        headless_snap = job.snapshot()
+        check(headless_snap.get("window_plan") == [] and headless_snap.get("app_mode") is False
+              and headless_snap.get("window_layout", {}).get("width") == 273,
+              "无头并发任务不分配窗口布局（window_plan 为空）")
+        lcfg = {"width": 273, "height": 519, "scale": 1.0, "gap": 10, "margin": 10,
+                "columns": 2, "direction": "grid", "remember_positions": False,
+                "screen_width": 1366, "screen_height": 1200}
+        ljob = ParallelJob("gui_layout_test", "real", order, meta, root / "layout_out",
+                           headless=False, accounts_spec=specs, concurrency=2, root=root,
+                           layout_cfg=lcfg)
+        wp = ljob.window_plan
+        lfw, lfh = window_layout.default_frame_extents()
+        check(len(wp) == 3 and wp[0]["x"] == 10 and wp[0]["y"] == 10
+              and wp[1]["x"] == 10 + 273 + lfw + 10 and wp[1]["y"] == 10
+              and wp[2]["x"] == 10 and wp[2]["y"] == 10 + 519 + lfh + 10
+              and all(a.window and a.window["width"] == 273 for a in ljob.runs),
+              "有头并发按布局配置分配窗口位置（2 列网格：第 3 个账号自动换行，步进含外框不重叠）")
+        ls = ljob.snapshot()
+        check(ls.get("app_mode") is True and len(ls.get("window_plan") or []) == 3
+              and ls.get("window_layout", {}).get("columns") == 2
+              and ls["accounts"][0].get("window", {}).get("x") == 10,
+              "并发任务快照包含 app 模式/窗口布局/每账号窗口位置")
+        lcfg2 = dict(lcfg, width=273, height=519, scale=1.5, columns=0, remember_positions=True)
+        ljob2 = ParallelJob("gui_layout_scale", "real", order, meta, root / "layout_out2",
+                            headless=False, accounts_spec=specs, concurrency=2, root=root,
+                            layout_cfg=lcfg2)
+        check(all(e["width"] == 410 and e["height"] == 779 for e in ljob2.window_plan)
+              and ljob2.window_plan[0]["x"] == 10,
+              "缩放 1.5x 时窗口布局按 410×779 排版")
+        # 重新平铺/应用到当前窗口在无打开窗口时安全返回（不抛异常）
+        chk = ljob.apply_window_layout(retile=True)
+        check(isinstance(chk, dict) and ("applied" in chk or "error" in chk),
+              "重新平铺接口在无事件循环/无窗口时安全返回")
     return ok, details
 
 

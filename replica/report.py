@@ -19,7 +19,8 @@ IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 SECRET_RE = re.compile(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+", re.I)
 CSV_COLUMNS = ["account", "step", "label", "status", "ok", "elapsed_s", "reason",
                "screenshot_paths", "screenshot_count", "result_path", "status_text",
-               "account_alias", "account_group"]
+               "account_alias", "account_group",
+               "spend_currency", "spend_total", "balance_before", "balance_after"]
 
 
 def mask_secrets(text):
@@ -65,6 +66,17 @@ def _make_row(out_dir, account, st):
         shots = [f"{account}/{s}" for s in shots]
     rel_dir = f"{account}/{sid}" if account else sid
     result_json = Path(out_dir) / rel_dir / "result.json"
+    detail = _load_json(result_json) if result_json.is_file() else {}
+    detail = detail if isinstance(detail, dict) else {}
+    auc = (sid == "auction_buy") or (detail.get("currency") == "prestige")
+    spend_currency = ""
+    spend_total = ""
+    if auc and detail:
+        spend_currency = "威望"
+        spend_total = detail.get("spend_total_prestige", detail.get("spend_total"))
+    elif detail and sid in ("buy_challenge_times", "paid_revive", "buy_fatigue", "pay_pray"):
+        spend_currency = "钻石"
+        spend_total = detail.get("spend_total_diamonds", detail.get("spend_total"))
     return {
         "account": account,
         "step": sid,
@@ -78,6 +90,10 @@ def _make_row(out_dir, account, st):
         "screenshot_paths": ";".join(shots),
         "screenshot_count": len(shots),
         "result_path": (f"{rel_dir}/result.json" if result_json.is_file() else ""),
+        "spend_currency": spend_currency,
+        "spend_total": "" if spend_total is None else spend_total,
+        "balance_before": "" if detail.get("balance_before") is None else detail.get("balance_before"),
+        "balance_after": "" if detail.get("balance_after") is None else detail.get("balance_after"),
     }
 
 
@@ -159,7 +175,8 @@ def build_report(out_dir):
                  "steps_failed", "failed_ids", "steps_already_done", "already_done_ids",
                  "status_counts", "elapsed_s", "accounts_total", "accounts_ok", "accounts_failed",
                  "failed_accounts", "accounts", "selected", "reason", "spend_total_diamonds",
-                 "spend_entries", "steps_skipped", "steps_success", "parallel", "concurrency",
+                 "spend_entries", "prestige_entries", "spend_total_prestige",
+                 "steps_skipped", "steps_success", "parallel", "concurrency",
                  "concurrency_warning")
     summary_subset = {k: root_summary[k] for k in keep_keys if k in root_summary}
     if isinstance(summary_subset.get("status_counts"), dict):
@@ -193,6 +210,53 @@ def build_report(out_dir):
             spend_total = int(root_summary.get("spend_total_diamonds") or 0)
         except (TypeError, ValueError):
             pass
+    # 拍卖（威望）明细汇总：独立币种，不与钻石混算
+    prestige_entries = []
+    seen_p = set()
+    for ap in [out / "auction_entries.json"] + sorted(out.glob("account_*/auction_entries.json")):
+        try:
+            arr = json.loads(ap.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            arr = []
+        if isinstance(arr, list):
+            for e in arr:
+                if not isinstance(e, dict):
+                    continue
+                ee = dict(e)
+                ee.setdefault("currency", "prestige")
+                ee.setdefault("currency_label", "威望")
+                sig = json.dumps(ee, ensure_ascii=False, sort_keys=True)
+                if sig not in seen_p:
+                    seen_p.add(sig)
+                    prestige_entries.append(ee)
+    if not prestige_entries:
+        for e in list(root_summary.get("prestige_entries") or []):
+            if isinstance(e, dict):
+                ee = dict(e)
+                ee.setdefault("currency", "prestige")
+                ee.setdefault("currency_label", "威望")
+                sig = json.dumps(ee, ensure_ascii=False, sort_keys=True)
+                if sig not in seen_p:
+                    seen_p.add(sig)
+                    prestige_entries.append(ee)
+    # 兼容曾写入 spend_entries 的旧拍卖条目：按 key/currency 拆出
+    if not prestige_entries:
+        from_old = [e for e in spend_entries if e.get("currency") == "prestige" or e.get("key") == "auction"]
+        if from_old:
+            prestige_entries = from_old
+            spend_entries = [e for e in spend_entries if e not in from_old]
+            spend_total = sum(int(round(float(e.get("total") or 0))) for e in spend_entries)
+    prestige_total = 0
+    for e in prestige_entries:
+        try:
+            prestige_total += int(round(float(e.get("total") or 0)))
+        except (TypeError, ValueError):
+            pass
+    if not prestige_total:
+        try:
+            prestige_total = int(root_summary.get("spend_total_prestige") or 0)
+        except (TypeError, ValueError):
+            pass
     return {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "out_dir": str(out),
@@ -204,6 +268,11 @@ def build_report(out_dir):
         "screenshots_total": sum(r["screenshot_count"] for r in rows),
         "spend_entries": spend_entries,
         "spend_total_diamonds": spend_total,
+        "prestige_entries": prestige_entries,
+        "spend_total_prestige": prestige_total,
+        "currencies": {"diamond": {"label": "钻石", "entries": len(spend_entries), "total": spend_total},
+                       "prestige": {"label": "威望", "entries": len(prestige_entries),
+                                    "total": prestige_total}},
         "rows": rows,
     }
 

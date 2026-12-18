@@ -1,13 +1,13 @@
-"""钻石消费许可（Diamond Spending Permit）与消费账本。
+"""钻石消费许可（Diamond Spending Permit）与消费账本（仅保留真正消耗钻石的项目）。
 
 设计目标（默认安全）：
 - 总开关 `enabled` 默认关闭（False）；关闭时所有付费步骤只读/skipped，不点击任何消费按钮；
 - 打开后按项目独立上限：
-    auction          中枢拍卖：max_unit_price 单件最高价 / daily_budget 单日预算 / max_items 最多件数 / whitelist 物品白名单
     challenge_times  购买挑战次数：max_times_per_day 每日最多次数 / max_diamonds 每日最多钻石
     revive           付费复活：max_times_per_day 每日最多次数 / max_diamonds_once 单次上限
     fatigue          购买疲劳：max_points_per_day 每日最多点数（可选 price_per_point 预计单价）
     pay_pray         付费祈愿：max_times_per_day 每日最多次数（可选 price_per_time 预计单价）
+- 中枢拍卖消耗游戏内「威望」而非钻石，已剥离到独立模块 `auction_permit.py`（独立总开关/上限/账本）；
 - 每次消费前读取当前钻石余额并与本项上限/余额核对；超限立即停止并写「预算超限」；
 - 消费后记录 项目/物品/单价/数量/总价/余额前/余额后 到账本并汇总进步骤结果与报告；
 - 设置保存在本地 `客户端/config.json` 的 `diamond_spend_cfg`（纯标准库，不联网）。
@@ -23,16 +23,14 @@ import os
 import tempfile
 from pathlib import Path
 
-SPEND_KEYS = ("auction", "challenge_times", "revive", "fatigue", "pay_pray")
+SPEND_KEYS = ("challenge_times", "revive", "fatigue", "pay_pray")
 SPEND_LABELS = {
-    "auction": "中枢拍卖",
     "challenge_times": "购买挑战次数",
     "revive": "付费复活",
     "fatigue": "购买疲劳",
     "pay_pray": "付费祈愿",
 }
 SPEND_STEP_IDS = {
-    "auction": "auction_buy",
     "challenge_times": "buy_challenge_times",
     "revive": "paid_revive",
     "fatigue": "buy_fatigue",
@@ -45,7 +43,6 @@ OVER_BUDGET_TEXT = "预算超限"
 DEFAULT_SPENDING = {
     "enabled": False,
     "risk_ack": False,
-    "auction": {"whitelist": [], "max_unit_price": 0, "daily_budget": 0, "max_items": 0},
     "challenge_times": {"max_times_per_day": 0, "max_diamonds": 0},
     "revive": {"max_times_per_day": 0, "max_diamonds_once": 0},
     "fatigue": {"max_points_per_day": 0, "price_per_point": 0},
@@ -103,13 +100,6 @@ def normalize_config(raw):
         return d
     d["enabled"] = bool(raw.get("enabled"))
     d["risk_ack"] = bool(raw.get("risk_ack"))
-    a = raw.get("auction") if isinstance(raw.get("auction"), dict) else {}
-    d["auction"] = {
-        "whitelist": _norm_whitelist(a.get("whitelist")),
-        "max_unit_price": _as_int(a.get("max_unit_price")),
-        "daily_budget": _as_int(a.get("daily_budget")),
-        "max_items": _as_int(a.get("max_items")),
-    }
     c = raw.get("challenge_times") if isinstance(raw.get("challenge_times"), dict) else {}
     d["challenge_times"] = {
         "max_times_per_day": _as_int(c.get("max_times_per_day")),
@@ -224,15 +214,8 @@ def reset_all(path=None, now=None):
 
 
 def _key_limits(cfg, key):
-    c = cfg.get(key) if isinstance(cfg.get(key), dict) else {}
-    ps = {k: m for k, m in c.items() if k != "whitelist"}
-    if key == "auction":
-        return {
-            "max_unit_price": _as_int(c.get("max_unit_price")),
-            "daily_budget": _as_int(c.get("daily_budget")),
-            "max_items": _as_int(c.get("max_items")),
-            "whitelist": _norm_whitelist(c.get("whitelist")),
-        }
+    if key not in SPEND_KEYS:
+        return {}
     return {k: _as_int(v) for k, v in (cfg.get(key) or {}).items()} if isinstance(cfg.get(key), dict) else {}
 
 
@@ -240,13 +223,7 @@ def limits_status(cfg, key):
     """返回 (configured_ok, missing_fields) 判断该项上限是否已配置完整。"""
     lim = _key_limits(cfg, key)
     missing = []
-    if key == "auction":
-        if not lim.get("whitelist"):
-            missing.append("物品白名单")
-        for k, label in (("max_unit_price", "单件最高价"), ("daily_budget", "单日预算"), ("max_items", "最多件数")):
-            if (lim.get(k) or 0) <= 0:
-                missing.append(label)
-    elif key == "challenge_times":
+    if key == "challenge_times":
         for k, label in (("max_times_per_day", "每日最多次数"), ("max_diamonds", "最多钻石")):
             if (lim.get(k) or 0) <= 0:
                 missing.append(label)
@@ -326,46 +303,7 @@ def evaluate_spend(cfg, key, *, unit_price=None, qty=1, points=1, balance=None,
         return res
     price = None if unit_price is None else _as_num(unit_price, 0)
     res["unit_price"] = price
-    if key == "auction":
-        if not whitelist_matches(lim.get("whitelist"), item_name=item_name, item_id=item_id):
-            res.update(status="blocked_not_whitelisted",
-                       reason=f"不在拍卖物品白名单内（item={item_name or item_id}），不购买")
-            return res
-        if price is None or price <= 0:
-            res.update(status="blocked_price_unknown", reason="拍卖商品单价不可读（<=0），不购买")
-            return res
-        if price > lim["max_unit_price"]:
-            res.update(status="blocked_budget_exceeded", over_budget=True,
-                       reason=f"{OVER_BUDGET_TEXT}：单价 {price:.0f} > 单件最高价 {lim['max_unit_price']}")
-            return res
-        remain_items = lim["max_items"] - used["items"]
-        remain_budget = lim["daily_budget"] - used["diamonds"]
-        if remain_items <= 0:
-            res.update(status="blocked_budget_exceeded", over_budget=True,
-                       reason=f"{OVER_BUDGET_TEXT}：今日已购件数 {used['items']} 达到最多件数 {lim['max_items']}")
-            return res
-        by_budget_items = min(q, remain_items, int(remain_budget // price) if price > 0 else 0)
-        if by_budget_items <= 0:
-            res.update(status="blocked_budget_exceeded", over_budget=True,
-                       reason=(f"{OVER_BUDGET_TEXT}：今日已花 {used['diamonds']}/{lim['daily_budget']} 钻石，"
-                               f"剩余预算 {max(0, remain_budget)}，单价 {price:.0f} 无法再买"))
-            return res
-        total = price * q
-        if balance is not None and total > float(balance):
-            res.update(status="blocked_insufficient_balance",
-                       reason=f"钻石余额不足：余额 {balance} < 需要 {total:.0f}")
-            return res
-        if by_budget_items < q:
-            res.update(ok=False, status="blocked_budget_exceeded", over_budget=True,
-                       qty=by_budget_items, total=price * by_budget_items,
-                       reason=(f"{OVER_BUDGET_TEXT}：请求 {q} 件超过允许 {by_budget_items} 件"
-                               f"（剩余件数 {remain_items} / 剩余预算 {remain_budget}）"))
-            return res
-        res.update(ok=True, status="ok", qty=q, total=total, remaining={
-            "items": remain_items - q, "budget": remain_budget - total})
-        res["reason"] = f"校验通过：{item_name or item_id} x{q} 单价 {price:.0f} 总价 {total:.0f}"
-        return res
-    # 其它四项
+    # 钻石消费项目（购买挑战次数 / 付费复活 / 购买疲劳 / 付费祈愿）；拍卖已移至 auction_permit（威望）
     if key == "challenge_times":
         remain_times = lim["max_times_per_day"] - used["times"]
         remain_diamonds = lim["max_diamonds"] - used["diamonds"]
@@ -490,9 +428,7 @@ def record_spend(cfg, key, *, item, unit_price, qty=1, total=None, balance_befor
         led = {"date": day, "total_diamonds": 0, "entries": [], "counts": {}}
         c["ledger"] = led
     cnt = led.setdefault("counts", {}).setdefault(key, {})
-    if key in ("auction",):
-        cnt["items"] = _as_int(cnt.get("items")) + q
-    elif key == "fatigue":
+    if key == "fatigue":
         cnt["points"] = _as_int(cnt.get("points")) + _as_int(points if points is not None else q)
     else:
         cnt["times"] = _as_int(cnt.get("times")) + q
@@ -527,16 +463,7 @@ def plan_for_steps(cfg, keys=None, now=None):
         label = SPEND_LABELS.get(key, key)
         max_spend = 0
         detail = []
-        if key == "auction":
-            rem_items = max(0, lim.get("max_items", 0) - used["items"])
-            rem_budget = max(0, lim.get("daily_budget", 0) - used["diamonds"])
-            cap_by_price = (lim.get("max_unit_price", 0) or 0) * rem_items
-            max_spend = min(rem_budget, cap_by_price) if ok_cfg else 0
-            detail = [f"白名单: {', '.join(lim.get('whitelist') or []) or '未配置'}",
-                      f"单件最高价 ≤ {lim.get('max_unit_price', 0)}",
-                      f"单日预算 ≤ {lim.get('daily_budget', 0)}（今日已花 {used['diamonds']}）",
-                      f"最多件数 ≤ {lim.get('max_items', 0)}（今日已购 {used['items']}）"]
-        elif key == "challenge_times":
+        if key == "challenge_times":
             rem = max(0, lim.get("max_times_per_day", 0) - used["times"])
             max_spend = max(0, lim.get("max_diamonds", 0) - used["diamonds"]) if ok_cfg else 0
             detail = [f"每日最多次数 ≤ {lim.get('max_times_per_day', 0)}（今日已购 {used['times']}）",
@@ -612,7 +539,7 @@ def step_gate_text(cfg, key):
 
 
 def self_test():
-    """离线自检：默认关闭、上限/白名单/预算/余额、账本、跨天与计划汇总。"""
+    """离线自检：钻石许可只含 4 个钻石项目、默认关闭、上限/预算/余额、账本、跨天与计划汇总。"""
     import tempfile
     details, ok = [], True
 
@@ -625,39 +552,37 @@ def self_test():
             details.append("FAIL " + msg)
 
     d = normalize_config({})
-    check(d["enabled"] is False and all(d[k].get(v, 0) == 0 for k, v, in (
-        ("auction", "max_unit_price"), ("challenge_times", "max_diamonds"),
-        ("revive", "max_diamonds_once"), ("fatigue", "max_points_per_day"),
-        ("pay_pray", "max_times_per_day"))), "默认全关且上限为 0")
-    g0 = evaluate_spend(d, "auction", unit_price=100, qty=1, item_name="金龙百锻礼包", item_id="1001")
+    check(d["enabled"] is False and all(d[k].get(v, 0) == 0 for k, v in (
+        ("challenge_times", "max_diamonds"), ("revive", "max_diamonds_once"),
+        ("fatigue", "max_points_per_day"), ("pay_pray", "max_times_per_day")))
+        and "auction" not in SPEND_KEYS and "auction" not in SPEND_LABELS
+        and set(SPEND_KEYS) == {"challenge_times", "revive", "fatigue", "pay_pray"},
+          "钻石消费许可仅保留购买挑战次数/复活/疲劳/付费祈愿；拍卖已剥离（默认全关且上限为 0）")
+    legacy = normalize_config({"enabled": True, "auction": {"max_unit_price": 200, "whitelist": ["x"]}})
+    check("auction" not in legacy, "旧配置里的拍卖字段不会留在钻石许可配置")
+    ga = evaluate_spend(d, "auction", unit_price=100, qty=1, item_name="金龙百锻礼包")
+    check((not ga["ok"]) and ga["status"] == "blocked_unknown_key",
+          "钻石许可不再处理中枢拍卖（由独立拍卖许可/威望处理）")
+    g0 = evaluate_spend(d, "challenge_times", unit_price=60, qty=1, balance=1000)
     check((not g0["ok"]) and g0["status"] == "skipped_permit_off" and PERMIT_OFF_TEXT in g0["reason"],
-          "总开关关闭 → 付费步骤 skipped 且提示「需开启钻石消费许可」")
+          "总开关关闭 → 钻石付费步骤 skipped 且提示「需开启钻石消费许可」")
     d_on = normalize_config({"enabled": True})
-    g1 = evaluate_spend(d_on, "auction", unit_price=100, qty=1, item_name="金龙百锻礼包")
+    g1 = evaluate_spend(d_on, "challenge_times", unit_price=60, qty=1)
     check(g1["status"] == "blocked_limits_unset", "开启总开关但未配置上限 → blocked_limits_unset")
     cfg = normalize_config({
         "enabled": True, "risk_ack": True,
-        "auction": {"whitelist": ["金龙百锻礼包", "1002"], "max_unit_price": 200, "daily_budget": 300, "max_items": 2},
         "challenge_times": {"max_times_per_day": 2, "max_diamonds": 100},
         "revive": {"max_times_per_day": 2, "max_diamonds_once": 50},
         "fatigue": {"max_points_per_day": 4, "price_per_point": 10},
         "pay_pray": {"max_times_per_day": 2, "price_per_time": 30},
     })
-    a1 = evaluate_spend(cfg, "auction", unit_price=150, qty=1, balance=1000, item_name="金龙百锻礼包")
-    check(a1["ok"] and a1["total"] == 150, "拍卖白名单内且单价/预算/余额满足 → 放行")
-    a2 = evaluate_spend(cfg, "auction", unit_price=150, qty=1, balance=1000, item_name="未知物品")
-    check(a2["status"] == "blocked_not_whitelisted", "拍卖不在白名单 → 拒绝")
-    a3 = evaluate_spend(cfg, "auction", unit_price=250, qty=1, balance=1000, item_name="金龙百锻礼包")
-    check(a3["status"] == "blocked_budget_exceeded" and OVER_BUDGET_TEXT in a3["reason"],
-          "拍卖单价超单件最高价 → 预算超限")
-    a4 = evaluate_spend(cfg, "auction", unit_price=150, qty=3, balance=1000, item_name="1002")
-    check((not a4["ok"]) and a4["status"] == "blocked_budget_exceeded", "拍卖件数/预算超限 → 立即拒绝")
-    a5 = evaluate_spend(cfg, "auction", unit_price=150, qty=1, balance=100, item_name="金龙百锻礼包")
-    check(a5["status"] == "blocked_insufficient_balance", "钻石余额不足 → 拒绝")
     c1 = evaluate_spend(cfg, "challenge_times", unit_price=60, qty=1, balance=1000)
     check(c1["ok"] and c1["total"] == 60, "购买挑战次数 60≤100 放行")
     c2 = evaluate_spend(cfg, "challenge_times", unit_price=60, qty=2, balance=1000)
     check((not c2["ok"]) and c2["status"] == "blocked_budget_exceeded", "购买挑战次数两笔 120>100 预算超限")
+    c3 = evaluate_spend(cfg, "challenge_times", unit_price=60, qty=1, balance=30)
+    check(c3["status"] == "blocked_insufficient_balance" and "钻石余额不足" in c3["reason"],
+          "购买挑战次数钻石余额不足 → 拒绝")
     r1 = evaluate_spend(cfg, "revive", unit_price=60, qty=1, balance=1000)
     check((not r1["ok"]) and r1["status"] == "blocked_budget_exceeded", "复活单次 60>50 上限拒绝")
     r2 = evaluate_spend(cfg, "revive", unit_price=40, qty=1, balance=1000)
@@ -670,22 +595,25 @@ def self_test():
     check(p1["ok"], "付费祈愿 1 次放行")
     # 账本记录与累计上限
     day = "2026-12-18"
-    cfg_l = record_spend(cfg, "auction", item="金龙百锻礼包", unit_price=150, qty=1, total=150,
-                         balance_before=1000, balance_after=850, source="auction_buy", now=day)
+    cfg_l = record_spend(cfg, "challenge_times", item="斗魂场挑战次数", unit_price=60, qty=1, total=60,
+                         balance_before=1000, balance_after=940, source="buy_challenge_times", now=day)
     led = ledger_summary(cfg_l, now=day)
-    check(led["total_diamonds"] == 150 and led["entries"][-1]["balance_before"] == 1000
-          and led["entries"][-1]["balance_after"] == 850 and led["by_key"]["auction"]["items"] == 1,
-          "消费账本记录 项目/单价/数量/总价/余额前后")
-    a6 = evaluate_spend(cfg_l, "auction", unit_price=151, qty=1, balance=850, item_name="金龙百锻礼包", now=day)
-    check((not a6["ok"]) and a6["status"] == "blocked_budget_exceeded", "累计 150+151>300 预算 → 超限停止")
-    a7 = evaluate_spend(cfg_l, "auction", unit_price=100, qty=1, balance=850, item_name="金龙百锻礼包", now=day)
-    check(a7["ok"] and a7["total"] == 100, "累计 150+100≤300 仍放行")
+    check(led["total_diamonds"] == 60 and led["entries"][-1]["balance_before"] == 1000
+          and led["entries"][-1]["balance_after"] == 940 and led["by_key"]["challenge_times"]["times"] == 1,
+          "消费账本记录 项目/单价/数量/总价/余额前后（钻石）")
+    c4 = evaluate_spend(cfg_l, "challenge_times", unit_price=60, qty=1, balance=940, now=day)
+    check((not c4["ok"]) and c4["status"] == "blocked_budget_exceeded", "累计 60+60>100 预算 → 超限停止")
+    c5 = evaluate_spend(cfg_l, "challenge_times", unit_price=40, qty=1, balance=940, now=day)
+    check(c5["ok"] and c5["total"] == 40, "累计 60+40≤100 仍放行")
     day2 = "2026-12-19"
-    a8 = evaluate_spend(cfg_l, "auction", unit_price=150, qty=1, balance=850, item_name="金龙百锻礼包", now=day2)
-    check(a8["ok"] and spent_today(cfg_l, "auction", now=day2)["diamonds"] == 0, "跨天重置当日计数")
-    plan = plan_for_steps(cfg, ["auction", "challenge_times", "revive", "fatigue", "pay_pray"], now=day)
-    check(plan["estimated_max_total_diamonds"] == 300 + 100 + 100 + 40 + 60,
-          "运行前计划汇总预计最大总价（拍卖 min(300,200*2)=300 等）")
+    c6 = evaluate_spend(cfg_l, "challenge_times", unit_price=60, qty=1, balance=940, now=day2)
+    check(c6["ok"] and spent_today(cfg_l, "challenge_times", now=day2)["diamonds"] == 0,
+          "跨天重置当日计数")
+    plan = plan_for_steps(cfg, ["challenge_times", "revive", "fatigue", "pay_pray"], now=day)
+    keys = [it["key"] for it in plan["items"]]
+    check(plan["estimated_max_total_diamonds"] == 100 + 100 + 40 + 60
+          and "auction" not in keys and len(keys) == 4,
+          "运行前计划汇总仅含 4 个钻石项目（100+100+40+60=300 钻石）")
     # 保存/读取/恢复默认（临时配置文件）
     with tempfile.TemporaryDirectory() as td:
         fp = Path(td) / "config.json"
@@ -695,11 +623,11 @@ def self_test():
         check(raw.get("other") == 1 and raw.get(CONFIG_KEY, {}).get("enabled") is True,
               "保存配置保留其它键且写入 diamond_spend_cfg")
         loaded = load_spending(path=fp, now=day)
-        check(loaded["enabled"] and loaded["auction"]["whitelist"] == ["金龙百锻礼包", "1002"],
+        check(loaded["enabled"] and loaded["challenge_times"]["max_diamonds"] == 100,
               "重新读取配置一致")
         reset = reset_all(path=fp, now=day)
-        check((not reset["enabled"]) and reset["auction"]["max_unit_price"] == 0
-              and ledger_summary(reset, now=day)["total_diamonds"] == 150,
+        check((not reset["enabled"]) and reset["revive"]["max_diamonds_once"] == 0
+              and ledger_summary(reset, now=day)["total_diamonds"] == 60,
               "恢复默认（全关）清空上限与总开关、保留消费账本")
     return ok, details
 

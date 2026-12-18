@@ -51,6 +51,34 @@ DEFAULT_WINDOW_LAYOUT = {
 }
 
 
+def default_frame_extents():
+    """窗口标题栏/边框额外占用的外框尺寸估计（内容尺寸→外框尺寸，用于平铺不重叠）。
+
+    - Linux Xfwm/常见 WM：左右边框约 4px、标题栏约 28px（app 窗口无地址栏/工具栏）；
+    - Windows Chromium app 窗口：左右边框 + 标题栏按 16×48 保守估计（运行时还会按实测外框校正尺寸）；
+    - macOS：标题栏约 28px。
+    """
+    if sys.platform.startswith("win"):
+        return 16, 48
+    if sys.platform == "darwin":
+        return 0, 28
+    return 4, 28
+
+
+def frame_from_metrics(metrics, default=None):
+    """从实测 inner/outer 差得到外框额外尺寸；若 JS 看不到 WM 标题栏（差为 0）则退回平台默认值。"""
+    d = default or default_frame_extents()
+    m = metrics or {}
+    try:
+        fw = int(round(float(m.get("outer_w") or 0) - float(m.get("inner_w") or 0)))
+        fh = int(round(float(m.get("outer_h") or 0) - float(m.get("inner_h") or 0)))
+    except (TypeError, ValueError):
+        return d
+    fw = fw if 0 < fw <= 120 else d[0]
+    fh = fh if 0 < fh <= 200 else d[1]
+    return fw, fh
+
+
 def _as_int(v, lo=0, hi=None):
     try:
         n = int(float(v))
@@ -270,9 +298,11 @@ def detect_work_area(cfg=None, screen_override=None):
 
 # ────────────────────────── 平铺布局算法 ──────────────────────────
 
-def compute_layout(count, cfg, screen=None):
-    """按屏幕可用区域计算 count 个窗口的位置与尺寸（返回列表，顺序=账号顺序）。
+def compute_layout(count, cfg, screen=None, frame=None):
+    """按屏幕可用区域计算 count 个窗口的外框位置与内容尺寸（返回列表，顺序=账号顺序）。
 
+    - x/y 为窗口外框（标题栏+边框）左上角，宽/高为设定内容尺寸；排版步进按 外框尺寸+间距
+      计算，避免标题栏/边框导致相邻窗口重叠；
     - grid：按列从左到右、行从上到下（列数=配置列数或自动容纳列数，行满自动换行）；
     - horizontal：从左到右排列，一行满后自动换行；
     - vertical：从上到下排列（列满后换下一列）；配置列数>0 时按列均分（列优先）。
@@ -281,15 +311,18 @@ def compute_layout(count, cfg, screen=None):
     n = max(0, int(count or 0))
     if n == 0:
         return []
+    fw, fh = frame if frame else default_frame_extents()
+    fw, fh = max(0, int(fw)), max(0, int(fh))
     wa = detect_work_area(c, screen)
     w, h = effective_size(c)
+    ow, oh = w + fw, h + fh
     gap, margin = c["gap"], c["margin"]
     area_x, area_y = wa["x"], wa["y"]
     sw, sh = wa["width"], wa["height"]
     avail_w = max(1, sw - 2 * margin)
     avail_h = max(1, sh - 2 * margin)
-    fit_cols = max(1, int((avail_w + gap) // (w + gap)))
-    fit_rows = max(1, int((avail_h + gap) // (h + gap)))
+    fit_cols = max(1, int((avail_w + gap) // (ow + gap)))
+    fit_rows = max(1, int((avail_h + gap) // (oh + gap)))
     explicit_cols = c["columns"] if c["columns"] > 0 else 0
     direction = c["direction"]
     slots = []
@@ -309,43 +342,51 @@ def compute_layout(count, cfg, screen=None):
         for i in range(n):
             slots.append((i // cols, i % cols))
     out = []
-    max_x = area_x + sw - w
-    max_y = area_y + sh - h
+    max_x = area_x + sw - ow
+    max_y = area_y + sh - oh
     for i, (row, col) in enumerate(slots):
-        x = area_x + margin + col * (w + gap)
-        y = area_y + margin + row * (h + gap)
+        x = area_x + margin + col * (ow + gap)
+        y = area_y + margin + row * (oh + gap)
         # 超出屏幕右侧/底部时夹回可用区域，避免窗口完全不可见
         if x > max_x and max_x >= area_x:
             x = max_x
         if y > max_y and max_y >= area_y:
             y = max_y
-        out.append({"index": i + 1, "x": int(x), "y": int(y), "width": int(w), "height": int(h),
+        out.append({"index": i + 1, "x": int(x), "y": int(y),
+                    "width": int(w), "height": int(h),
+                    "outer_width": int(ow), "outer_height": int(oh),
+                    "frame_w": fw, "frame_h": fh,
                     "row": int(row), "column": int(col), "screen": dict(wa)})
     return out
 
 
-def layout_preview(count, cfg, screen=None):
+def layout_preview(count, cfg, screen=None, frame=None):
     c = normalize_layout(cfg)
+    fw, fh = frame if frame else default_frame_extents()
     wa = detect_work_area(c, screen)
     w, h = effective_size(c)
-    positions = compute_layout(count, c, wa)
+    positions = compute_layout(count, c, wa, frame=(fw, fh))
     rows = (max((p["row"] for p in positions), default=-1) + 1) if positions else 0
     cols = (max((p["column"] for p in positions), default=-1) + 1) if positions else 0
     fits = True
     for p in positions:
-        if p["x"] + p["width"] > wa["x"] + wa["width"] + 2 or p["y"] + p["height"] > wa["y"] + wa["height"] + 2:
+        if (p["x"] + p["outer_width"] > wa["x"] + wa["width"] + 2
+                or p["y"] + p["outer_height"] > wa["y"] + wa["height"] + 2):
             fits = False
             break
     return {
         "count": max(0, int(count or 0)),
         "screen": wa,
         "size": {"width": w, "height": h},
+        "outer_size": {"width": w + int(fw), "height": h + int(fh)},
+        "frame": {"width": int(fw), "height": int(fh)},
         "gap": c["gap"], "margin": c["margin"], "columns": c["columns"],
         "direction": c["direction"], "direction_label": DIRECTIONS.get(c["direction"], c["direction"]),
         "rows": rows, "cols": cols, "fits_screen": fits,
         "positions": positions,
-        "summary": (f"{max(0, int(count or 0))} 个窗口：{w}×{h}，{rows} 行 × {cols} 列，"
-                    f"间距 {c['gap']}，边距 {c['margin']}，屏幕可用区 {wa['width']}×{wa['height']}"
+        "summary": (f"{max(0, int(count or 0))} 个窗口：内容 {w}×{h}（外框约 {w + int(fw)}×{h + int(fh)}），"
+                    f"{rows} 行 × {cols} 列，间距 {c['gap']}，边距 {c['margin']}，"
+                    f"屏幕可用区 {wa['width']}×{wa['height']}"
                     + ("" if fits else "（部分窗口超出屏幕，可缩小尺寸/缩放或调整列数）")),
     }
 
@@ -393,16 +434,20 @@ def _clamp_pos(x, y, w, h, wa):
     return int(max(ax, min(int(x), maxx))), int(max(ay, min(int(y), maxy)))
 
 
-def layout_for_accounts(count, cfg, screen=None, keys=None, saved=None, force_grid=False):
+def layout_for_accounts(count, cfg, screen=None, keys=None, saved=None, force_grid=False, frame=None):
     """为 count 个账号分配位置；remember_positions 且保存位置有效时优先复用（尺寸取当前配置）。
 
     keys: 账号键（如 account_id），与返回顺序一致；saved: load_positions(root) 的结构。
     force_grid=True 时忽略上次位置，强制按当前配置重新计算网格（用于重新平铺）。
+    frame: (frame_w, frame_h) 外框额外尺寸；None 用平台默认值（避免标题栏/边框重叠）。
     """
     c = normalize_layout(cfg)
+    fw, fh = frame if frame else default_frame_extents()
+    fw, fh = max(0, int(fw)), max(0, int(fh))
     wa = detect_work_area(c, screen)
     w, h = effective_size(c)
-    base = compute_layout(count, c, wa)
+    ow, oh = w + fw, h + fh
+    base = compute_layout(count, c, wa, frame=(fw, fh))
     keys = list(keys or [])
     saved_pos = {}
     if (not force_grid) and c["remember_positions"] and isinstance(saved, dict):
@@ -418,8 +463,8 @@ def layout_for_accounts(count, cfg, screen=None, keys=None, saved=None, force_gr
             try:
                 sx, sy = int(s.get("x")), int(s.get("y"))
                 ax, ay = wa["x"], wa["y"]
-                if (ax - 40 <= sx <= ax + wa["width"] - 40) and (ay - 40 <= sy <= ay + wa["height"] - 40):
-                    sx, sy = _clamp_pos(sx, sy, w, h, wa)
+                if (ax - 60 <= sx <= ax + wa["width"] - 40) and (ay - 60 <= sy <= ay + wa["height"] - 40):
+                    sx, sy = _clamp_pos(sx, sy, ow, oh, wa)
                     chosen = {"x": sx, "y": sy, "source": "remembered"}
             except (TypeError, ValueError):
                 chosen = None
@@ -429,6 +474,8 @@ def layout_for_accounts(count, cfg, screen=None, keys=None, saved=None, force_gr
             "key": key, "account_id": key, "index": i + 1,
             "x": int(chosen["x"]), "y": int(chosen["y"]),
             "width": int(w), "height": int(h),
+            "outer_width": int(ow), "outer_height": int(oh),
+            "frame_w": fw, "frame_h": fh,
             "row": int(slot["row"]), "column": int(slot["column"]),
             "source": chosen["source"], "requested_x": int(slot["x"]), "requested_y": int(slot["y"]),
         })
@@ -478,6 +525,7 @@ APP_BASE_ARGS = [
     "--no-default-browser-check",
     "--disable-background-networking",
     "--disable-sync",
+    "--disable-infobars",
     "--disable-features=TranslateUI,Translate",
     "--disable-session-crashed-bubble",
     "--force-device-scale-factor=1",
@@ -635,7 +683,8 @@ async def launch_app_window(pw, link, out_dir, width, height, x, y, channel=None
                         u = pg.url or ""
                     except Exception:
                         u = ""
-                    if u and not u.startswith("about:"):
+                    if u and not u.startswith(("about:", "chrome://", "chrome-extension://",
+                                                "devtools://")):
                         ctx, page = c, pg
                         break
                 if page is not None:
@@ -648,8 +697,15 @@ async def launch_app_window(pw, link, out_dir, width, height, x, y, channel=None
     if page is None:
         try:
             for c in browser.contexts:
-                if c.pages:
-                    ctx, page = c, c.pages[0]
+                for pg in c.pages:
+                    try:
+                        u = pg.url or ""
+                    except Exception:
+                        u = ""
+                    if u and not u.startswith("about:"):
+                        ctx, page = c, pg
+                        break
+                if page is not None:
                     break
         except Exception:
             pass
@@ -663,7 +719,7 @@ async def launch_app_window(pw, link, out_dir, width, height, x, y, channel=None
         except Exception:
             pass
         shutil.rmtree(profile_dir, ignore_errors=True)
-        raise RuntimeError("app 窗口未找到可连接的页面")
+        raise RuntimeError("app 窗口未打开目标页面（链接无效或被浏览器拦截）")
     try:
         await page.wait_for_load_state("domcontentloaded", timeout=15000)
     except Exception:
@@ -686,7 +742,7 @@ async def launch_app_window(pw, link, out_dir, width, height, x, y, channel=None
 
 def handle_alive(handle):
     """app/normal 句柄存活检测（浏览器连接断开或 app 进程退出 → False）。"""
-    if not handle:
+    if not handle or handle.get("closed"):
         return False
     proc = handle.get("proc")
     if proc is not None:
@@ -696,8 +752,10 @@ def handle_alive(handle):
         except Exception:
             pass
     b = handle.get("browser")
+    if b is None:
+        return (not handle.get("app_mode")) and (proc is None or proc.poll() is None)
     try:
-        if b is not None and hasattr(b, "is_connected"):
+        if hasattr(b, "is_connected"):
             return bool(b.is_connected())
     except Exception:
         return False
@@ -746,7 +804,8 @@ async def close_browser_handle(handle, log=None):
         pdir = handle.get("profile_dir")
         if pdir:
             shutil.rmtree(pdir, ignore_errors=True)
-        handle.update({"browser": None, "context": None, "page": None, "pw": None, "proc": None})
+        handle.update({"browser": None, "context": None, "page": None, "pw": None,
+                       "proc": None, "closed": True})
         if log and was_open:
             log("[window] 该账号 app 窗口已关闭")
         return
@@ -817,9 +876,12 @@ def self_test():
           and bad["remember_positions"] is False, "布局配置范围会被规范化（非法值回退/夹紧）")
     scr = {"x": 0, "y": 0, "width": 1920, "height": 1040, "source": "test"}
     pos4 = compute_layout(4, {"width": 273, "height": 519, "gap": 12, "margin": 16}, scr)
+    fw0, fh0 = default_frame_extents()
     check(len(pos4) == 4 and pos4[0]["x"] == 16 and pos4[0]["y"] == 16
-          and pos4[1]["x"] == 16 + 273 + 12 and pos4[2]["row"] == 0 and pos4[3]["column"] == 3,
-          "网格自动列：1920 宽一行排 4 个 273 宽窗口（x=16,301,586,871）")
+          and pos4[1]["x"] == 16 + 273 + fw0 + 12 and pos4[2]["row"] == 0 and pos4[3]["column"] == 3
+          and pos4[0]["width"] == 273 and pos4[0]["height"] == 519
+          and pos4[0]["outer_width"] == 273 + fw0 and pos4[0]["outer_height"] == 519 + fh0,
+          "网格自动列：1920 宽一行排 4 个 273 宽窗口（步进含外框标题栏/边框避免重叠）")
     pos6 = compute_layout(6, {"width": 273, "height": 519, "gap": 12, "margin": 16}, scr)
     pos7 = compute_layout(7, {"width": 273, "height": 519, "gap": 12, "margin": 16}, scr)
     check(len(pos6) == 6 and all(p["row"] == 0 for p in pos6)
@@ -840,10 +902,10 @@ def self_test():
           and pos_h[3]["column"] == 0, "横排方向：一行 3 个后自动换行")
     check(compute_layout(0, {}, scr) == [], "0 个窗口布局返回空列表")
     # 记住上次位置
-    saved = {"positions": {"acc_a": {"x": 700, "y": 500, "width": 273, "height": 519}}}
+    saved = {"positions": {"acc_a": {"x": 700, "y": 300, "width": 273, "height": 519}}}
     lay = layout_for_accounts(2, {"remember_positions": True}, scr, keys=["acc_a", "acc_b"],
                               saved=saved)
-    check(lay[0]["source"] == "remembered" and lay[0]["x"] == 700 and lay[0]["y"] == 500
+    check(lay[0]["source"] == "remembered" and lay[0]["x"] == 700 and lay[0]["y"] == 300
           and lay[1]["source"] == "layout", "记住上次位置：已有有效位置复用，新账号按网格分配")
     lay2 = layout_for_accounts(2, {"remember_positions": True}, scr, keys=["acc_a", "acc_b"],
                                saved=saved, force_grid=True)

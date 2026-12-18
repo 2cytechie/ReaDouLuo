@@ -23,6 +23,13 @@
     lastJobStatus: null,
     spending: null,
     spendingPlan: null,
+    windowLayout: null,
+    windowLayoutPreview: null,
+    auctionPermit: null,
+    auctionPlan: null,
+    auctionCatalog: null,
+    auctionCalibration: null,
+    auctionItemsDraft: [],
     accounts: [],
     groups: [],
     accountStats: { total: 0, enabled: 0, disabled: 0, groups: 0 },
@@ -429,7 +436,7 @@
     if (st === "done") st = "已完成";
     else if (st === "failed") st = "存在失败";
     else if (st === "stopped") st = "已停止";
-    return `${r.ok ? "通过" : "失败"} · ${Number(r.elapsed_s || 0).toFixed(1)}s · ${r.spend_total_diamonds || 0} 钻`;
+    return `${r.ok ? "通过" : "失败"} · ${Number(r.elapsed_s || 0).toFixed(1)}s · ${r.spend_total_diamonds || 0} 钻 / ${r.spend_total_prestige || 0} 威望`;
   }
 
   function badgeClassForRun(status) {
@@ -976,13 +983,24 @@
       if (s.paid) {
         const note = document.createElement("div");
         note.className = "step-note";
-        const cfg = state.spending;
         let gate = "需开启钻石消费许可";
-        if (cfg && cfg.enabled) {
-          const it = ((state.spendingPlan && state.spendingPlan.items) || []).find((x) => x.key === s.spend_key);
-          gate = (it && !it.configured) ? ("需配置：" + ((it.missing || []).join("、") || "上限")) : "可启用（受上限约束）";
+        let prefix = "付费项，需设置预算";
+        if (s.spend_key === "auction") {
+          prefix = "拍卖项（威望，不动钻石）";
+          const acfg = state.auctionPermit;
+          gate = "需开启拍卖许可";
+          if (acfg && acfg.enabled) {
+            const ap = state.auctionPlan || {};
+            gate = (ap.configured === false) ? ("需配置：" + ((ap.missing || []).join("、") || "上限")) : "可启用（受威望上限约束）";
+          }
+        } else {
+          const cfg = state.spending;
+          if (cfg && cfg.enabled) {
+            const it = ((state.spendingPlan && state.spendingPlan.items) || []).find((x) => x.key === s.spend_key);
+            gate = (it && !it.configured) ? ("需配置：" + ((it.missing || []).join("、") || "上限")) : "可启用（受上限约束）";
+          }
         }
-        note.textContent = `付费项，需设置预算 · ${gate}`;
+        note.textContent = `${prefix} · ${gate}`;
         note.title = `${s.note || "付费项，需设置预算"} · ${gate}`;
         main.appendChild(note);
       }
@@ -1212,7 +1230,7 @@
       table.className = "acc-table";
       const thead = document.createElement("thead");
       const trh = document.createElement("tr");
-      for (const h of ["账号", "分组", "结果", "成功/跳过/失败", "耗时", "钻石消费", "失败项"]) {
+      for (const h of ["账号", "分组", "结果", "成功/跳过/失败", "耗时", "钻石/威望消费", "失败项"]) {
         const th = document.createElement("th");
         th.textContent = h;
         trh.appendChild(th);
@@ -1231,7 +1249,7 @@
           a.ok ? "通过" : (a.status === "stopped" ? "已停止" : "失败"),
           `${succ}/${skip}/${fail}`,
           `${Number(a.elapsed_s ?? 0).toFixed(1)}s`,
-          String(a.spend_total_diamonds ?? 0),
+          `${a.spend_total_diamonds ?? 0} 钻 / ${a.spend_total_prestige ?? 0} 威望`,
           (a.failed_ids || []).map(stepLabel).join("、") || "-",
         ];
         for (const cell of cells) {
@@ -1784,11 +1802,6 @@
 
   function fillSpendingForm(cfg) {
     if (!cfg) return;
-    const a = cfg.auction || {};
-    $("spAuctionWhitelist").value = (a.whitelist || []).join(",");
-    $("spAuctionMaxUnit").value = a.max_unit_price || 0;
-    $("spAuctionBudget").value = a.daily_budget || 0;
-    $("spAuctionMaxItems").value = a.max_items || 0;
     const c = cfg.challenge_times || {};
     $("spChallengeTimes").value = c.max_times_per_day || 0;
     $("spChallengeDiamonds").value = c.max_diamonds || 0;
@@ -1805,16 +1818,9 @@
 
   function collectSpendingConfig() {
     const cur = state.spending || {};
-    const wl = $("spAuctionWhitelist").value.split(/[,，\n]/).map((x) => x.trim()).filter(Boolean);
     return {
       enabled: !!$("spendEnabled").checked,
       risk_ack: !!cur.risk_ack,
-      auction: {
-        whitelist: wl,
-        max_unit_price: intField("spAuctionMaxUnit"),
-        daily_budget: intField("spAuctionBudget"),
-        max_items: intField("spAuctionMaxItems"),
-      },
       challenge_times: {
         max_times_per_day: intField("spChallengeTimes"),
         max_diamonds: intField("spChallengeDiamonds"),
@@ -1907,34 +1913,42 @@
   }
 
   async function askSpendConfirm(paidSteps) {
-    const keys = [...new Set(paidSteps.map((s) => s.spend_key).filter(Boolean))];
+    const keys = [...new Set(paidSteps.map((s) => s.spend_key).filter((k) => k && k !== "auction"))];
+    const hasAuction = paidSteps.some((s) => s.spend_key === "auction");
     let data = null;
+    let aucData = null;
     try {
-      data = await api("/api/spending-plan?keys=" + encodeURIComponent(keys.join(",")));
+      if (keys.length) data = await api("/api/spending-plan?keys=" + encodeURIComponent(keys.join(",")));
+      if (hasAuction) aucData = await api("/api/auction-permit");
     } catch (e) {
       toast("读取消费计划失败: " + e.message, "error", 5000);
       return false;
     }
     const plan = (data && data.plan) || {};
     const cfg = (data && data.config) || state.spending || {};
+    const aucPlan = (aucData && aucData.plan) || state.auctionPlan || {};
+    const aucCfg = (aucData && aucData.config) || state.auctionPermit || {};
+    const diamondEnabled = !!(cfg.enabled && keys.length);
+    const auctionEnabled = !!(hasAuction && aucCfg.enabled);
+    const enabled = diamondEnabled || auctionEnabled;
     const body = $("spendConfirmBody");
     body.textContent = "";
-    const enabled = !!cfg.enabled;
     const p0 = document.createElement("p");
     if (enabled) {
-      p0.textContent = "钻石消费许可已开启。以下为所选付费步骤的配置上限与预计最大总价（实际以运行前读取的当前钻石余额和游戏内实时价格为准）：";
+      p0.textContent = "所选消费许可已开启：以下为配置上限与预计最大消耗（钻石与威望分开计算，实际以运行前读取的当前余额和游戏内实时价格为准）：";
     } else {
-      p0.textContent = "当前钻石消费许可未开启（总开关关闭）：所选付费步骤将只读/跳过，不会消耗钻石。如要消费请先在右侧开启许可并配置上限。";
+      p0.textContent = "当前所选付费/拍卖步骤对应的许可未开启（总开关关闭）：这些步骤将只读/跳过，不会消耗钻石或威望。";
     }
     body.appendChild(p0);
     const list = document.createElement("div");
     list.className = "spend-confirm-list";
     for (const it of (plan.items || [])) {
+      if (keys.length === 0) break;
       const row = document.createElement("div");
       row.className = "spend-confirm-row";
       const title = document.createElement("div");
       title.className = "spend-confirm-title";
-      title.textContent = `${it.label}：${it.enabled ? "可执行（受上限约束）" : it.gate_text}`;
+      title.textContent = `${it.label}（钻石）：${it.enabled ? "可执行（受上限约束）" : it.gate_text}`;
       row.appendChild(title);
       const det = document.createElement("div");
       det.className = "meta";
@@ -1942,12 +1956,34 @@
       row.appendChild(det);
       list.appendChild(row);
     }
+    if (hasAuction) {
+      const row = document.createElement("div");
+      row.className = "spend-confirm-row";
+      const title = document.createElement("div");
+      title.className = "spend-confirm-title";
+      const canAuc = auctionEnabled && aucPlan.configured !== false;
+      title.textContent = `中枢拍卖（威望）：${aucCfg.enabled ? (canAuc ? "可执行（受威望上限约束）" : (aucPlan.gate_text || "需配置上限")) : (aucPlan.gate_text || "需开启拍卖许可")}`;
+      row.appendChild(title);
+      const det = document.createElement("div");
+      det.className = "meta";
+      const detail = (aucPlan.detail || []).join("；");
+      det.textContent = `${detail}；预计最大总价：${aucPlan.max_spend_text || "需先配置上限"}（币种：威望，不动钻石；未校准按钮/弹窗时不盲点）`;
+      row.appendChild(det);
+      list.appendChild(row);
+    }
     body.appendChild(list);
     if (enabled) {
       const tot = document.createElement("p");
       tot.className = "spend-confirm-total";
-      tot.textContent = `所选付费步骤预计本次最大总消费：${plan.estimated_max_total_diamonds || 0} 钻石`
-        + (plan.estimated_max_total_known ? "" : " + 以游戏内价格为准项") + "（超过任一上限将立即停止并记「预算超限」）";
+      const parts = [];
+      if (diamondEnabled) {
+        parts.push(`钻石 ${plan.estimated_max_total_diamonds || 0} 钻石`
+          + (plan.estimated_max_total_known ? "" : " + 以游戏内价格为准项"));
+      }
+      if (auctionEnabled) {
+        parts.push(`拍卖威望 ${aucPlan.max_spend_prestige || 0} 威望`);
+      }
+      tot.textContent = `所选步骤预计本次最大消耗：${parts.join("；")}（超过任一上限/余额不足将立即停止并记录原因）`;
       body.appendChild(tot);
     }
     const ackWrap = $("spendConfirmAckWrap");
@@ -1957,7 +1993,7 @@
     const go = $("spendConfirmGo");
     go.disabled = !!enabled && !ack.checked;
     ack.onchange = () => { go.disabled = !!enabled && !ack.checked; };
-    go.textContent = enabled ? "确认并开始" : "继续（付费步骤将跳过）";
+    go.textContent = enabled ? "确认并开始" : "继续（消费步骤将跳过）";
     return await new Promise((resolve) => {
       const modal = $("spendConfirmModal");
       modal.classList.remove("hidden");
@@ -1974,6 +2010,382 @@
         done(true);
       };
     });
+  }
+
+  // ── 窗口布局（app 模式 + 自动平铺） ──
+  function wlSelectedCount() {
+    const n = enabledSelectedAccounts().length || selectedAccounts().length || 1;
+    return Math.max(1, Math.min(64, n));
+  }
+
+  function fillWindowLayoutForm(cfg) {
+    if (!cfg) return;
+    $("wlWidth").value = cfg.width || 273;
+    $("wlHeight").value = cfg.height || 519;
+    const sc = String(cfg.scale !== undefined ? cfg.scale : 1);
+    const sel = $("wlScale");
+    let found = false;
+    for (const o of sel.options) { if (Number(o.value) === Number(sc)) { sel.value = o.value; found = true; break; } }
+    if (!found) {
+      const opt = document.createElement("option");
+      opt.value = sc; opt.textContent = sc + "x";
+      sel.appendChild(opt); sel.value = sc;
+    }
+    $("wlDirection").value = cfg.direction || "grid";
+    $("wlGap").value = cfg.gap !== undefined ? cfg.gap : 12;
+    $("wlMargin").value = cfg.margin !== undefined ? cfg.margin : 16;
+    $("wlColumns").value = cfg.columns !== undefined ? cfg.columns : 0;
+    $("wlRemember").checked = cfg.remember_positions !== false;
+  }
+
+  function collectWindowLayoutConfig() {
+    const cur = state.windowLayout || {};
+    const w = Math.max(120, Math.min(1600, Math.round(numVal("wlWidth", 273))));
+    const h = Math.max(160, Math.min(3000, Math.round(numVal("wlHeight", 519))));
+    const scale = Math.max(0.5, Math.min(4, Number($("wlScale").value) || 1));
+    return {
+      width: w, height: h, scale: scale,
+      gap: Math.max(0, Math.min(200, Math.round(numVal("wlGap", 12)))),
+      margin: Math.max(0, Math.min(400, Math.round(numVal("wlMargin", 16)))),
+      columns: Math.max(0, Math.min(12, Math.round(numVal("wlColumns", 0)))),
+      direction: $("wlDirection").value || "grid",
+      remember_positions: !!$("wlRemember").checked,
+      screen_width: cur.screen_width || 0,
+      screen_height: cur.screen_height || 0,
+    };
+  }
+
+  function updateWlEffective() {
+    const w = Math.round(Math.max(120, Math.min(1600, numVal("wlWidth", 273))) * (Number($("wlScale").value) || 1));
+    const h = Math.round(Math.max(160, Math.min(3000, numVal("wlHeight", 519))) * (Number($("wlScale").value) || 1));
+    const el = $("wlEffective");
+    if (el) el.textContent = `实际内容尺寸（缩放后）：${w}×${h}（目标内容区；外框按实测标题栏/边框与 DPR 自动校正）`;
+  }
+
+  function renderWindowLayoutPreview(preview) {
+    const plan = preview || state.windowLayoutPreview;
+    if (!plan) return;
+    const scr = plan.screen || {};
+    $("wlScreenInfo").textContent = `屏幕可用区域：${scr.width || "?"}×${scr.height || "?"}（来源：${scr.source || "自动检测"}）`;
+    $("wlPlanInfo").textContent = plan.summary || "";
+    const pos = plan.positions || [];
+    if (pos.length) {
+      const first = pos.slice(0, 8).map((p) => `#${p.index}(${p.x},${p.y}) ${p.width}×${p.height}`).join("；");
+      $("wlPlanInfo").textContent += `；前几个位置：${first}${pos.length > 8 ? " …" : ""}`;
+    }
+  }
+
+  function renderWindowLayoutCard() {
+    fillWindowLayoutForm(state.windowLayout || {});
+    updateWlEffective();
+    renderWindowLayoutPreview(state.windowLayoutPreview);
+    const cfg = state.windowLayout || {};
+    const meta = $("wlMeta");
+    if (meta) meta.textContent = "独立 app 窗口（Chromium --app，无地址栏/标签栏/工具栏）· 自动平铺";
+    const pill = $("wlPill");
+    if (pill) pill.textContent = (cfg.remember_positions === false ? "每次按网格" : "记住位置");
+  }
+
+  async function refreshWindowLayoutPreview() {
+    try {
+      const data = await api("/api/window-layout?count=" + wlSelectedCount());
+      state.windowLayoutPreview = data.preview || state.windowLayoutPreview;
+      renderWindowLayoutPreview(state.windowLayoutPreview);
+    } catch (e) { /* ignore preview refresh errors */ }
+  }
+
+  async function saveWindowLayout(opts = {}) {
+    const cfg = collectWindowLayoutConfig();
+    try {
+      const data = await api("/api/window-layout", {
+        method: "POST", body: JSON.stringify({ config: cfg, count: wlSelectedCount() }),
+      });
+      state.windowLayout = data.config || cfg;
+      state.windowLayoutPreview = data.preview || state.windowLayoutPreview;
+      renderWindowLayoutCard();
+      if (!opts.silent) {
+        const saved = $("wlSaved");
+        if (saved) saved.textContent = "已保存，下次运行生效";
+        toast("窗口布局已保存，下次运行生效", "ok");
+      }
+      return data;
+    } catch (e) {
+      toast("保存窗口布局失败: " + e.message, "error", 5000);
+      return null;
+    }
+  }
+
+  async function applyWindowLayout(retile) {
+    const saved = await saveWindowLayout({ silent: true });
+    if (!saved) return;
+    try {
+      const res = await api("/api/window-layout/apply", {
+        method: "POST", body: JSON.stringify({ config: state.windowLayout, retile: !!retile }),
+      });
+      const el = $("wlSaved");
+      if (el) el.textContent = res.message || (res.total_open ? `已处理 ${res.applied}/${res.total_open} 个窗口` : "当前没有已打开窗口");
+      if (res.plan && res.plan.length) {
+        state.windowLayoutPreview = Object.assign({}, state.windowLayoutPreview || {}, { positions: res.plan });
+        renderWindowLayoutPreview(state.windowLayoutPreview);
+      }
+      if (res.error) toast("窗口布局应用失败: " + res.error, "error", 5000);
+      else toast(res.message || (retile ? "已重新平铺已打开窗口" : "已应用布局到已打开窗口"), "ok", 4000);
+    } catch (e) {
+      toast("应用窗口布局失败: " + e.message, "error", 5000);
+    }
+  }
+
+  // ── 拍卖许可（威望，独立于钻石消费许可） ──
+  function aucIntField(id, fallback = 0) {
+    const n = parseInt(($(id) && $(id).value) || String(fallback), 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function normalizeDraftItems(cfg) {
+    const items = [];
+    if (cfg && Array.isArray(cfg.items) && cfg.items.length) {
+      for (const it of cfg.items) {
+        items.push({
+          item_id: String(it.item_id || it.itemId || ""),
+          name: String(it.name || it.item_name || ""),
+          category: String(it.category || "未分类"),
+          enabled: it.enabled !== false,
+          max_unit_price: Number(it.max_unit_price || 0) || 0,
+          priority: Number(it.priority || 0) || 0,
+        });
+      }
+    } else if (cfg && Array.isArray(cfg.whitelist) && cfg.whitelist.length) {
+      cfg.whitelist.forEach((w, i) => {
+        items.push({ item_id: "", name: String(w), category: "未分类", enabled: true,
+          max_unit_price: Number(cfg.max_unit_price || 0) || 0, priority: i + 1 });
+      });
+    }
+    return items;
+  }
+
+  function fillAuctionForm(cfg) {
+    if (!cfg) return;
+    $("aucEnabled").checked = !!cfg.enabled;
+    $("aucMaxUnit").value = cfg.max_unit_price || 0;
+    $("aucDailyBudget").value = cfg.daily_budget || 0;
+    $("aucMaxItems").value = cfg.max_items || 0;
+    $("aucMaxBids").value = cfg.max_bids_per_session || 0;
+    $("aucInterval").value = cfg.bid_interval_ms || 8;
+    $("aucRepeat").checked = !!cfg.allow_repeat_item;
+    state.auctionItemsDraft = normalizeDraftItems(cfg);
+    renderAuctionItemsTable();
+  }
+
+  function renderAuctionItemsTable() {
+    const body = $("aucItemsBody");
+    if (!body) return;
+    body.textContent = "";
+    const items = state.auctionItemsDraft || [];
+    if (!items.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6;
+      td.className = "meta";
+      td.textContent = "暂无道具规则：点击「添加道具规则」或「刷新运行时清单」读取真实道具后勾选。";
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+    items.forEach((it, idx) => {
+      const tr = document.createElement("tr");
+      const tdCk = document.createElement("td");
+      const ck = document.createElement("input");
+      ck.type = "checkbox"; ck.checked = !!it.enabled;
+      ck.addEventListener("change", () => { it.enabled = ck.checked; });
+      tdCk.appendChild(ck);
+      tr.appendChild(tdCk);
+      const mkInput = (key, type, placeholder) => {
+        const td = document.createElement("td");
+        const inp = document.createElement("input");
+        inp.type = type; inp.value = it[key] !== undefined ? it[key] : "";
+        if (placeholder) inp.placeholder = placeholder;
+        inp.addEventListener("input", () => {
+          it[key] = type === "number" ? Math.max(0, parseInt(inp.value || "0", 10) || 0) : inp.value;
+        });
+        td.appendChild(inp); tr.appendChild(td);
+      };
+      mkInput("name", "text", "道具名称");
+      mkInput("category", "text", "类别");
+      mkInput("max_unit_price", "number");
+      mkInput("priority", "number");
+      const tdDel = document.createElement("td");
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-sm auc-del"; del.textContent = "×";
+      del.title = "删除该道具规则";
+      del.addEventListener("click", () => { items.splice(idx, 1); renderAuctionItemsTable(); });
+      tdDel.appendChild(del); tr.appendChild(tdDel);
+      body.appendChild(tr);
+    });
+  }
+
+  function collectAuctionPermitConfig() {
+    const cur = state.auctionPermit || {};
+    const items = (state.auctionItemsDraft || []).map((it, idx) => ({
+      item_id: String(it.item_id || ""),
+      name: String(it.name || "").trim(),
+      category: String(it.category || "未分类").trim() || "未分类",
+      enabled: !!it.enabled,
+      max_unit_price: Math.max(0, parseInt(it.max_unit_price || 0, 10) || 0),
+      priority: Math.max(0, parseInt(it.priority || 0, 10) || (idx + 1)),
+    })).filter((it) => it.name || it.item_id);
+    return {
+      enabled: !!$("aucEnabled").checked,
+      risk_ack: !!cur.risk_ack,
+      items: items,
+      whitelist: items.filter((it) => it.enabled).map((it) => it.name || it.item_id),
+      max_unit_price: aucIntField("aucMaxUnit", 0),
+      daily_budget: aucIntField("aucDailyBudget", 0),
+      max_items: aucIntField("aucMaxItems", 0),
+      max_bids_per_session: aucIntField("aucMaxBids", 0),
+      bid_interval_ms: Math.max(4, Math.min(16, Math.round(numVal("aucInterval", 8)))) || 8,
+      allow_repeat_item: !!$("aucRepeat").checked,
+      preheat_lead_s: cur.preheat_lead_s !== undefined ? cur.preheat_lead_s : 30,
+      start_early_ms: cur.start_early_ms !== undefined ? cur.start_early_ms : 1000,
+      protect_lead_ms: cur.protect_lead_ms !== undefined ? cur.protect_lead_ms : 1000,
+    };
+  }
+
+  function renderAuctionCatalogInfo() {
+    const el = $("aucCatalogInfo");
+    if (!el) return;
+    const cal = state.auctionCalibration || {};
+    const cat = state.auctionCatalog || {};
+    const bits = [];
+    if (cal.items_refreshed_at) bits.push(`最近读取道具清单：${cal.items_refreshed_at}（${(cal.items_catalog || []).length} 件）`);
+    if (cal.prestige_field) bits.push(`威望字段：${cal.prestige_field}${cal.prestige_balance_sample !== null && cal.prestige_balance_sample !== undefined ? "（样例余额 " + cal.prestige_balance_sample + "）" : ""}`);
+    else bits.push("威望字段：尚未实机探测确认（运行时只读探测后写入）");
+    if (cat.goods_sample && cat.goods_sample.length) {
+      const g = cat.goods_sample[0];
+      bits.push(`真实商品样例：${g.name || g.itemId} 价格 ${g.unit_price}（bindEndType=${g.bindEndType}）`);
+    }
+    if (cal.calibrated) bits.push("按钮/列表校准：已完成");
+    else bits.push(`未校准项：${(cal.missing || []).join("、") || "需在拍卖开启后实机探测"}（未校准前只读探测，不盲点购买）`);
+    el.textContent = bits.join("；");
+  }
+
+  function renderAuctionLedger() {
+    const box = $("auctionLedger");
+    if (!box) return;
+    const plan = state.auctionPlan || {};
+    const led = plan.ledger || {};
+    const counts = led.counts || {};
+    const lines = [];
+    lines.push(`${led.date || "今日"}：出价 ${counts.bids || 0} 次 / 共 ${led.total_prestige || 0} 威望；抢到 ${counts.wins || 0} 件，未中 ${counts.losses || 0} 次，待结算 ${counts.bids ? Math.max(0, (counts.bids || 0) - (counts.wins || 0) - (counts.losses || 0)) : 0}`);
+    const stats = led.item_stats_list || [];
+    for (const s of stats.slice(0, 6)) {
+      lines.push(`· ${s.item}：出价 ${s.bids} 次，中签 ${s.won}，未中 ${s.lost}，共 ${s.total_prestige} 威望`);
+    }
+    for (const e of (led.entries || []).slice(-4)) {
+      lines.push(`· ${e.ts || ""} ${e.item || ""} 单价 ${e.unit_price} 威望 余额 ${e.balance_before ?? "-"}→${e.balance_after ?? "-"} 结果 ${e.outcome || "pending"}`);
+    }
+    box.textContent = lines.join("\n");
+  }
+
+  function renderAuctionPermitCard() {
+    const cfg = state.auctionPermit || {};
+    const plan = state.auctionPlan || {};
+    fillAuctionForm(cfg);
+    const on = !!cfg.enabled;
+    const pill = $("aucPermitPill");
+    if (pill) { pill.textContent = on ? "已开启" : "未开启"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
+    $("aucMeta").textContent = on ? "独立许可已开启 · 受威望上限约束（不动钻石）" : "独立许可 · 消耗游戏内「威望」，不动钻石 · 总开关默认关闭";
+    const sess = (plan.session || {});
+    const phaseEl = $("aucPhase");
+    if (phaseEl) {
+      const bits = [`当前阶段：${sess.phase_text || "未到拍卖时间"}`, sess.message || ""];
+      if (sess.next && sess.next.preheat_at && !String(sess.message || "").includes("下次")) {
+        bits.push(`下次预热 ${sess.next.preheat_at} / 开抢 ${sess.next.start_at}`);
+      }
+      bits.push(`固定场次：${sess.weekday_text || "每周二、四、六 20:31:00"}（20:30:30 预热 / 20:30:59 提前 1 秒）`);
+      phaseEl.textContent = bits.filter(Boolean).join("；");
+    }
+    renderAuctionCatalogInfo();
+    renderAuctionLedger();
+  }
+
+  async function saveAuctionPermit(opts = {}) {
+    const cfg = collectAuctionPermitConfig();
+    if (opts.enabled !== undefined) cfg.enabled = !!opts.enabled;
+    if (opts.risk_ack) cfg.risk_ack = true;
+    try {
+      const data = await api("/api/auction-permit", {
+        method: "POST", body: JSON.stringify({ config: cfg, risk_ack: !!opts.risk_ack }),
+      });
+      state.auctionPermit = data.config || cfg;
+      state.auctionPlan = data.plan || state.auctionPlan;
+      state.auctionCalibration = data.calibration || state.auctionCalibration;
+      state.auctionCatalog = data.catalog || state.auctionCatalog;
+      if (state.boot) {
+        state.boot.auction_permit_config = state.auctionPermit;
+        state.boot.auction_permit_plan = state.auctionPlan;
+      }
+      renderAuctionPermitCard();
+      renderSteps();
+      if (!opts.silent) {
+        const saved = $("aucSaved");
+        if (saved) saved.textContent = "已保存并生效";
+        toast(cfg.enabled ? "已保存拍卖许可（受威望上限约束）" : "已保存拍卖许可（总开关关闭）", "ok");
+      }
+      return data;
+    } catch (e) {
+      toast("保存拍卖许可失败: " + e.message, "error", 5000);
+      renderAuctionPermitCard();
+      return null;
+    }
+  }
+
+  function askAuctionRiskConfirm() {
+    return new Promise((resolve) => {
+      const modal = $("auctionRiskModal");
+      modal.classList.remove("hidden");
+      const done = (v) => {
+        modal.classList.add("hidden");
+        $("auctionRiskCancel").onclick = null;
+        $("auctionRiskConfirm").onclick = null;
+        resolve(v);
+      };
+      $("auctionRiskCancel").onclick = () => done(false);
+      $("auctionRiskConfirm").onclick = () => done(true);
+    });
+  }
+
+  async function refreshAuctionCatalog() {
+    try {
+      const data = await api("/api/auction-permit/catalog");
+      state.auctionCalibration = data.calibration || null;
+      state.auctionCatalog = data.catalog || null;
+      if (data.config) state.auctionPermit = data.config;
+      if (data.plan) state.auctionPlan = data.plan;
+      const cal = data.calibration || {};
+      const catalog = cal.items_catalog || ((data.catalog || {}).goods_sample || []);
+      let added = 0;
+      const draft = state.auctionItemsDraft || (state.auctionItemsDraft = []);
+      const have = new Set(draft.map((x) => String(x.name || "") + "|" + String(x.item_id || "")));
+      for (const g of catalog) {
+        const name = String(g.name || g.item_name || "");
+        const iid = String(g.item_id || g.itemId || g.goods_id || "");
+        if (!name && !iid) continue;
+        const sig = name + "|" + iid;
+        if (have.has(sig)) continue;
+        draft.push({ item_id: iid, name: name || iid, category: String(g.category || "未分类"),
+          enabled: false, max_unit_price: Number((data.config || {}).max_unit_price || 0) || 0,
+          priority: draft.length + 1 });
+        have.add(sig); added++;
+      }
+      renderAuctionItemsTable();
+      renderAuctionCatalogInfo();
+      renderAuctionLedger();
+      if (added) toast(`已从运行时清单加入 ${added} 个道具（默认未勾选，请勾选并设置每件最高威望）`, "ok", 5000);
+      else if (catalog.length) toast("运行时清单已是最新", "ok");
+      else toast("暂无运行时道具清单：需在拍卖开放时间运行只读探测（更多设置 → 刷新运行时清单/只读探测）", "error", 5500);
+    } catch (e) {
+      toast("刷新运行时清单失败: " + e.message, "error", 5000);
+    }
   }
 
   // ── 并行运行页 / 账号级控制 ──
@@ -2085,7 +2497,7 @@
       const line2 = document.createElement("div");
       line2.className = "par-card-line";
       const el1 = document.createElement("span"); el1.textContent = `耗时 ${Number(a.elapsed_s || 0).toFixed(1)}s`;
-      const el2 = document.createElement("span"); el2.textContent = `钻石 ${a.spend_total_diamonds || 0}`;
+      const el2 = document.createElement("span"); el2.textContent = `钻石 ${a.spend_total_diamonds || 0} / 威望 ${a.spend_total_prestige || 0}`;
       line2.append(el1, el2);
       const line3 = document.createElement("div");
       line3.className = "par-card-line";
@@ -2175,7 +2587,7 @@
     $("parFailMeta").textContent = (job.summary && job.summary.failed_accounts && job.summary.failed_accounts.length)
       ? `失败：${job.summary.failed_accounts.slice(0, 2).join("、")}` : "无";
     $("parSteps").textContent = `${sumC.success}/${sumC.skipped}/${sumC.failed}`;
-    $("parSpend").textContent = String(job.spend_total_diamonds || 0);
+    $("parSpend").textContent = `${job.spend_total_diamonds || 0} 钻 / ${job.spend_total_prestige || 0} 威望`;
     $("parElapsed").textContent = `${Number(job.elapsed_s || 0).toFixed(1)}s`;
     $("parConcMeta").textContent = `并发 ${job.concurrency || state.concurrency} / 上限 6`;
     $("parCardsMeta").textContent = total ? `${total} 个账号 · 点击卡片查看详情` : "—";
@@ -2196,6 +2608,7 @@
     bits.push(`耗时 ${Number(acc.elapsed_s || 0).toFixed(1)}s`);
     bits.push(`成功 ${(acc.step_counts && acc.step_counts.success) || 0} / 跳过 ${(acc.step_counts && acc.step_counts.skipped) || 0} / 失败 ${(acc.step_counts && acc.step_counts.failed) || 0}`);
     bits.push(`钻石 ${acc.spend_total_diamonds || 0}`);
+    bits.push(`威望 ${acc.spend_total_prestige || 0}`);
     if (acc.browser_open) bits.push("窗口已打开（跑完不自动关）");
     if (acc.current_step) bits.push(`当前：${stepLabel(acc.current_step)}`);
     $("parDetailTop").textContent = bits.join(" · ");
@@ -2380,7 +2793,7 @@
         if (!ok) return;
         confirmSpend = true;
       } else {
-        const winTxt = showWindowChecked() ? "显示各自独立游戏窗口（并排/错开）" : "无头模式（不显示窗口）";
+        const winTxt = showWindowChecked() ? "显示各自独立 app 游戏窗口（无地址栏/标签栏，按「窗口布局」自动平铺）" : "无头模式（不显示窗口，不涉及布局）";
         if (!confirm(`确认开始并发真实运行？\n账号：${accounts.length} 个（启用）\n并发：${concurrency}\n窗口：${winTxt}\n按勾选步骤执行（未勾选付费步骤，不会消费钻石）。`)) return;
       }
     }
@@ -2556,6 +2969,68 @@
         if ($(id).getAttribute("aria-disabled") === "true") e.preventDefault();
       });
     }
+    // 窗口布局
+    for (const id of ["wlWidth", "wlHeight", "wlScale", "wlGap", "wlMargin", "wlColumns", "wlRemember"]) {
+      const el = $(id);
+      if (el) el.addEventListener("change", () => {
+        updateWlEffective();
+        if (state.wlPreviewTimer) clearTimeout(state.wlPreviewTimer);
+        state.wlPreviewTimer = setTimeout(refreshWindowLayoutPreview, 250);
+      });
+    }
+    $("wlDirection").addEventListener("change", () => {
+      if (state.wlPreviewTimer) clearTimeout(state.wlPreviewTimer);
+      state.wlPreviewTimer = setTimeout(refreshWindowLayoutPreview, 250);
+    });
+    $("btnSaveWindowLayout").addEventListener("click", () => saveWindowLayout());
+    $("btnApplyWindowLayout").addEventListener("click", () => applyWindowLayout(false));
+    $("btnRetileWindows").addEventListener("click", () => applyWindowLayout(true));
+    if ($("btnParRetile")) $("btnParRetile").addEventListener("click", () => applyWindowLayout(true));
+    // 拍卖许可（威望）
+    $("aucEnabled").addEventListener("change", async () => {
+      const want = $("aucEnabled").checked;
+      if (want && !(state.auctionPermit && state.auctionPermit.risk_ack)) {
+        const ok = await askAuctionRiskConfirm();
+        if (!ok) { $("aucEnabled").checked = false; return; }
+        await saveAuctionPermit({ enabled: true, risk_ack: true });
+      } else {
+        await saveAuctionPermit({ enabled: want });
+      }
+    });
+    $("btnSaveAuctionPermit").addEventListener("click", async () => {
+      const want = $("aucEnabled").checked;
+      if (want && !(state.auctionPermit && state.auctionPermit.risk_ack)) {
+        const ok = await askAuctionRiskConfirm();
+        if (!ok) { $("aucEnabled").checked = false; return; }
+        await saveAuctionPermit({ enabled: true, risk_ack: true });
+      } else {
+        await saveAuctionPermit({ enabled: want });
+      }
+    });
+    $("btnResetAuctionPermit").addEventListener("click", async () => {
+      if (!confirm("恢复默认（全关）？将关闭拍卖许可并清空道具规则/上限（保留今日拍卖威望账本）。")) return;
+      try {
+        const data = await api("/api/auction-permit/reset", { method: "POST", body: "{}" });
+        state.auctionPermit = data.config;
+        state.auctionPlan = data.plan;
+        state.auctionCalibration = data.calibration || state.auctionCalibration;
+        state.auctionCatalog = data.catalog || state.auctionCatalog;
+        state.auctionItemsDraft = [];
+        renderAuctionPermitCard();
+        renderSteps();
+        const saved = $("aucSaved");
+        if (saved) saved.textContent = "已恢复默认（全关）";
+        toast("已恢复默认：拍卖许可全关、道具与上限清零", "ok");
+      } catch (e) { toast("恢复默认失败: " + e.message, "error", 5000); }
+    });
+    $("btnAucAddItem").addEventListener("click", () => {
+      if (!state.auctionItemsDraft) state.auctionItemsDraft = [];
+      state.auctionItemsDraft.push({ item_id: "", name: "", category: "未分类", enabled: true,
+        max_unit_price: aucIntField("aucMaxUnit", 0), priority: state.auctionItemsDraft.length + 1 });
+      renderAuctionItemsTable();
+    });
+    $("btnAucRefreshCatalog").addEventListener("click", refreshAuctionCatalog);
+
     $("spendEnabled").addEventListener("change", async () => {
       const want = $("spendEnabled").checked;
       if (want && !(state.spending && state.spending.risk_ack)) {
@@ -2708,6 +3183,12 @@
       state.spending = boot.spending_config || null;
       state.spendingPlan = boot.spending_plan || null;
       renderSpendingCard();
+      state.windowLayout = boot.window_layout_config || null;
+      state.windowLayoutPreview = boot.window_layout_preview || null;
+      state.auctionPermit = boot.auction_permit_config || null;
+      state.auctionPlan = boot.auction_permit_plan || null;
+      renderWindowLayoutCard();
+      renderAuctionPermitCard();
       const layout = loadLayout();
       const checkedMap = (layout && layout.checked) || {};
       let ordered = boot.steps.slice();
@@ -2750,6 +3231,20 @@
             if (state.parDetailAccountId) pollParallelDetail();
           }
           updateAccSelectionMeta();
+        } else if (v === "settings") {
+          renderWindowLayoutCard();
+          renderAuctionPermitCard();
+          refreshWindowLayoutPreview();
+          api("/api/auction-permit").then((d) => {
+            if (d && d.config) {
+              state.auctionPermit = d.config;
+              state.auctionPlan = d.plan || state.auctionPlan;
+              state.auctionCalibration = d.calibration || state.auctionCalibration;
+              state.auctionCatalog = d.catalog || state.auctionCatalog;
+              renderAuctionPermitCard();
+              renderSteps();
+            }
+          }).catch(() => {});
         }
       };
 

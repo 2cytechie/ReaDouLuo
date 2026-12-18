@@ -653,3 +653,37 @@ body[data-view="parallel"] #parallelView { display: block; }
   .par-detail-card { position: static; max-height: none; }
   .par-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── 更多设置：窗口布局 / 拍卖许可（威望） ── */
+body[data-view="settings"] .layout { display: none; }
+body[data-view="settings"] #settingsView { display: block; }
+.settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 16px; align-items: start; }
+.settings-grid .card { min-width: 0; }
+.wl-grid, .auc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 8px; }
+.wl-grid .opt, .auc-grid .opt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; margin: 0; }
+.wl-grid .opt input, .wl-grid .opt select, .auc-grid .opt input, .auc-grid .opt select { width: 100%; min-width: 0; box-sizing: border-box; }
+.wl-grid .opt.wl-check, .auc-grid .opt.auc-check { flex-direction: row; align-items: center; gap: 6px; padding-top: 20px; }
+.wl-grid .opt.wl-check input, .auc-grid .opt.auc-check input { width: auto; }
+.wl-effective, .wl-plan, .auc-phase { margin-top: 8px; padding: 8px; background: var(--panel-2); border-radius: 8px; overflow-wrap: anywhere; line-height: 1.55; }
+.wl-actions, .spend-actions { flex-wrap: wrap; }
+.auc-items-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.auc-items-head .subhead { margin: 0; }
+.auc-items-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; background: var(--panel); }
+.auc-items-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+.auc-items-table th, .auc-items-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.auc-items-table th { background: var(--panel-2); color: var(--muted); font-weight: 600; }
+.auc-items-table th:nth-child(1), .auc-items-table td:nth-child(1) { width: 42px; text-align: center; }
+.auc-items-table th:nth-child(4), .auc-items-table td:nth-child(4) { width: 92px; }
+.auc-items-table th:nth-child(5), .auc-items-table td:nth-child(5) { width: 66px; }
+.auc-items-table th:nth-child(6), .auc-items-table td:nth-child(6) { width: 42px; text-align: center; }
+.auc-items-table input[type="text"], .auc-items-table input[type="number"] { width: 100%; min-width: 0; box-sizing: border-box; padding: 3px 5px; font-size: 12px; }
+.auc-items-table .auc-del { padding: 2px 6px; font-size: 12px; }
+.auc-ledger { margin-top: 8px; padding: 8px; background: var(--panel-2); border-radius: 8px; overflow-wrap: anywhere; line-height: 1.6; white-space: pre-wrap; }
+#aucCatalogInfo { margin-top: 6px; overflow-wrap: anywhere; line-height: 1.5; }
+@media (max-width: 1100px) {
+  .settings-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wl-grid, .auc-grid { grid-template-columns: minmax(0, 1fr); }
+  .wl-grid .opt.wl-check, .auc-grid .opt.auc-check { padding-top: 0; }
+}

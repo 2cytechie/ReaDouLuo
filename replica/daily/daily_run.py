@@ -576,7 +576,7 @@ STEP_DEFS = {
             "校验次数 -1 或魂币增加、钻石/金币未减少；异常 safety_violation/unverified",
         ],
     },
-    # ── 付费/钻石消费可选步骤（默认不勾选；未开启钻石消费许可时只读/skipped） ──
+    # ── 付费/消费可选步骤（默认不勾选；拍卖=独立拍卖许可/威望，其余=钻石消费许可） ──
     "auction_buy": {
         "label": "中枢拍卖",
         "kind": "paid",
@@ -586,12 +586,13 @@ STEP_DEFS = {
         "paid": True,
         "spend_key": "auction",
         "in_default_sequence": False,
-        "note": "付费项，需设置预算（需开启钻石消费许可）",
+        "note": "独立拍卖许可（币种：威望，不动钻石）；周二/四/六 20:31；需设置道具清单/每件最高威望/单日最大威望/单场次数",
         "validation_points": [
             "原版依据：说明书 §11 中枢拍卖（跨服一口价）；原版任务 auctionbuy/38.中枢拍卖；协议 cm_buyOutCrossAuction，可买判据 bindEndType==0",
-            "默认不勾选；未开启钻石消费许可时只读跳过，不点击任何购买/出价按钮",
-            "必须配置 物品白名单 + 单件最高价 + 单日预算 + 最多件数；超任一上限立即停止并写「预算超限」",
-            "dry-run 只列候选商品与预计总价（不点击）；真实运行前需确认，逐件核对钻石余额，消费后记账（物品/单价/数量/总价/余额前后）",
+            "开放时间：每周二、四、六 20:31:00；20:30:30 预热（提前打开面板/刷新商品表/读威望余额）；支持提前 1 秒与保护期结束前 1 秒节奏；错过给出提示",
+            "消耗币种为游戏内「威望」：运行时只读探测威望字段/余额与商品价格单位并记录实际字段路径；未开启拍卖许可只读跳过",
+            "实例规则：同一件最多 5 人抢，一口价后约 5 秒随机选一人发放；按勾选道具/优先级/每件最高威望/单日最大威望/最多件数/单场最大出价次数/是否重复抢/4~16ms 间隔执行",
+            "威望不足即停；不超单价/日预算/单场上限；不竞拍未勾选道具；出价记录时间/道具/价格/余额与中签/未中；按钮/确认弹窗未校准前不盲点",
         ],
     },
     "buy_challenge_times": {
@@ -734,16 +735,30 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
             skey = d.get("spend_key")
             if skey:
                 try:
-                    from . import spending as _sp
-                    cfg = _sp.load_spending()
-                    item = _sp.plan_for_steps(cfg, [skey])["items"][0]
-                    res["spend_plan"] = item
-                    if cfg.get("enabled"):
-                        res["reason"] = (f"dry-run 计划消费：{label}；{ '；'.join(item.get('detail') or []) }；"
-                                         f"预计最大总价 {item.get('max_spend_text')}（不点击购买）")
+                    if skey == "auction":
+                        from . import auction_permit as _ap
+                        cfg = _ap.load_permit()
+                        item = _ap.plan_summary(cfg)
+                        item["key"] = "auction"
+                        res["spend_plan"] = item
+                        res["prestige_plan"] = item
+                        if cfg.get("enabled"):
+                            res["reason"] = (f"dry-run 计划（威望）：{label}；{'；'.join(item.get('detail') or [])}；"
+                                             f"预计最大总价 {item.get('max_spend_text')}（不点击购买）")
+                        else:
+                            res["reason"] = (f"dry-run：{_ap.PERMIT_OFF_TEXT}（拍卖许可总开关关闭，本次不会竞拍；币种：威望，不动钻石）；"
+                                             f"如开启并按当前上限，预计最大 {item.get('max_spend_text')}（不点击购买）")
                     else:
-                        res["reason"] = (f"dry-run：{_sp.PERMIT_OFF_TEXT}（总开关关闭，本次不会消费）；"
-                                         f"如开启并按当前上限，预计最大 {item.get('max_spend_text')}（不点击购买）")
+                        from . import spending as _sp
+                        cfg = _sp.load_spending()
+                        item = _sp.plan_for_steps(cfg, [skey])["items"][0]
+                        res["spend_plan"] = item
+                        if cfg.get("enabled"):
+                            res["reason"] = (f"dry-run 计划消费：{label}；{ '；'.join(item.get('detail') or []) }；"
+                                             f"预计最大总价 {item.get('max_spend_text')}（不点击购买）")
+                        else:
+                            res["reason"] = (f"dry-run：{_sp.PERMIT_OFF_TEXT}（总开关关闭，本次不会消费）；"
+                                             f"如开启并按当前上限，预计最大 {item.get('max_spend_text')}（不点击购买）")
                 except Exception as e:
                     res["reason"] = f"dry-run 计划步骤（消费计划计算失败: {e}）"
             if log:
@@ -799,16 +814,34 @@ def summarize(results, *, dry_run=False, maintenance=False):
         stx = r.get("status") or "unknown"
         status_counts[stx] = status_counts.get(stx, 0) + 1
     already_ids = [r["id"] for r in results if r.get("status") in ("already_done", "already_clean")]
-    spend_entries, spend_total = [], 0
+    spend_entries, prestige_entries, spend_total, prestige_total = [], [], 0, 0
     for r in results:
         det = r.get("detail") if isinstance(r.get("detail"), dict) else {}
         entries = det.get("spend_entries") or []
-        if isinstance(entries, list) and entries:
-            spend_entries.extend([e for e in entries if isinstance(e, dict)])
+        if isinstance(entries, list):
+            for e in entries:
+                if not isinstance(e, dict):
+                    continue
+                if e.get("currency") == "prestige" or e.get("key") == "auction":
+                    prestige_entries.append(e)
+                else:
+                    spend_entries.append(e)
+        p_entries = det.get("prestige_entries") or []
+        if isinstance(p_entries, list):
+            prestige_entries.extend([e for e in p_entries if isinstance(e, dict)])
         try:
-            spend_total += int(det.get("spend_total_diamonds") or 0)
+            if r.get("id") == "auction_buy":
+                prestige_total += int(det.get("spend_total_prestige") or 0)
+            else:
+                spend_total += int(det.get("spend_total_diamonds") or 0)
         except (TypeError, ValueError):
             pass
+    if not prestige_total and prestige_entries:
+        for e in prestige_entries:
+            try:
+                prestige_total += int(round(float(e.get("total") or 0)))
+            except (TypeError, ValueError):
+                pass
     return {
         "ok": len(bad) == 0,
         "dry_run": bool(dry_run),
@@ -822,6 +855,8 @@ def summarize(results, *, dry_run=False, maintenance=False):
         "status_counts": status_counts,
         "spend_entries": spend_entries,
         "spend_total_diamonds": spend_total,
+        "prestige_entries": prestige_entries,
+        "spend_total_prestige": prestige_total,
         "steps": results,
     }
 
@@ -1913,7 +1948,27 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
     finally:
         summary["elapsed_s"] = round(time.time() - t_start, 2)
         keep = bool(keep_browser_open and not aborted and ctx is not None)
-        if keep:
+        if use_app:
+            if keep and app_handle is not None:
+                handle = app_handle
+                handle["pw"] = pw
+                handle["owned"] = True
+                handle["browser_open"] = True
+                _log("[keep] 独立 app 游戏窗口保持打开（不自动关闭）；可手动操作或点「关闭游戏窗口」")
+                if on_browser is not None:
+                    try:
+                        on_browser(handle)
+                    except Exception as e:
+                        _log(f"[keep] 注册窗口句柄失败: {e}")
+            else:
+                if app_handle is not None:
+                    try:
+                        await window_layout.close_browser_handle(app_handle, log=_log)
+                    except Exception:
+                        pass
+                if account_label:
+                    _log("context closed (window closed)")
+        elif keep:
             handle = {"browser": browser, "context": ctx, "page": page,
                       "pw": pw, "owned": owned}
             _log("[keep] 游戏窗口保持打开（不自动关闭）；可手动操作或点「关闭游戏窗口」")
@@ -1953,7 +2008,7 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
                     step_interval_s=STEP_INTERVAL_DEFAULT_S, entry_retries=ENTRY_MAX_RETRIES,
                     entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                     keep_browser_open=False, on_browser=None, pause_gate=None,
-                    pw_instance=None, confirm_spend=False, browser_args=None):
+                    pw_instance=None, confirm_spend=False, browser_args=None, app_window=None):
     """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
     return await _run_daily_session(
         link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
@@ -1962,7 +2017,8 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
         unlock_gated=unlock_gated, log=log, channel=channel, step_interval_s=step_interval_s,
         entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
         keep_browser_open=keep_browser_open, on_browser=on_browser, pause_gate=pause_gate,
-        pw_instance=pw_instance, confirm_spend=confirm_spend, browser_args=browser_args)
+        pw_instance=pw_instance, confirm_spend=confirm_spend, browser_args=browser_args,
+        app_window=app_window)
 
 
 def _normalize_links(links):
@@ -2028,7 +2084,7 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                           account_switch=True, step_interval_s=STEP_INTERVAL_DEFAULT_S,
                           entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                           keep_browser_open=False, on_browser=None, pause_gate=None,
-                          confirm_spend=False):
+                          confirm_spend=False, app_windows=None):
     """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
 
     - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
@@ -2056,7 +2112,8 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                                maintenance_interval_s=maintenance_interval_s, policy=policy,
                                unlock_gated=unlock_gated, log=log, channel=channel,
                                keep_browser_open=keep_browser_open, on_browser=on_browser,
-                               pause_gate=pause_gate, confirm_spend=confirm_spend, **stability_kw)
+                               pause_gate=pause_gate, confirm_spend=confirm_spend,
+                               app_window=(app_windows[0] if app_windows else None), **stability_kw)
     root = Path(out_dir) if out_dir else (Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
     root.mkdir(parents=True, exist_ok=True)
     plan = plan_accounts(norm)
@@ -2088,11 +2145,15 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                             "elapsed_s": res.get("elapsed_s", 0)})
     else:
         from playwright.async_api import async_playwright
-        pw = await async_playwright().start()
-        launch_kw = {"headless": headless}
-        if channel:
-            launch_kw["channel"] = channel
-        browser = await pw.chromium.launch(**launch_kw)
+        use_app_windows = bool(app_windows) and (not headless)
+        pw = None
+        browser = None
+        if not use_app_windows:
+            pw = await async_playwright().start()
+            launch_kw = {"headless": headless}
+            if channel:
+                launch_kw["channel"] = channel
+            browser = await pw.chromium.launch(**launch_kw)
         keep_any = False
         aborted = False
         try:
@@ -2104,7 +2165,12 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                 def acct_log(*a, _label=label, _i=i + 1):
                     log(f"[account {_i}/{len(norm)}] " + " ".join(str(x) for x in a))
 
-                acct_log("context opened (isolated Playwright context)")
+                aw = None
+                if use_app_windows:
+                    aw = (app_windows[i] if i < len(app_windows) else app_windows[-1])
+                    acct_log("app window opened (Chromium app mode, no address bar/tabs)")
+                else:
+                    acct_log("context opened (isolated Playwright context)")
                 t0 = time.time()
                 last = (i == len(norm) - 1)
                 keep_i = bool(keep_browser_open and last)
@@ -2124,7 +2190,8 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                         unlock_gated=unlock_gated, log=acct_log, browser=browser,
                         account_label=label, channel=channel, **stability_kw,
                         keep_browser_open=keep_i, on_browser=_keep_cb if keep_i else None,
-                        pause_gate=pause_gate, pw_instance=pw, confirm_spend=confirm_spend)
+                        pause_gate=pause_gate, pw_instance=pw, confirm_spend=confirm_spend,
+                        app_window=aw)
                 except Exception as e:
                     res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
                            "failed_ids": ["exception"], "steps_already_done": 0,
@@ -2153,11 +2220,12 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
             aborted = True
             raise
         finally:
-            if not (keep_any and not aborted):
+            if browser is not None and not (keep_any and not aborted):
                 try:
                     await browser.close()
                 except Exception:
                     pass
+            if pw is not None and not (keep_any and not aborted):
                 try:
                     await pw.stop()
                 except Exception:

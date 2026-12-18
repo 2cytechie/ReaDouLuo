@@ -22,6 +22,7 @@
       <button type="button" class="nav-pill active" data-nav="overview">概览</button>
       <button type="button" class="nav-pill" data-nav="accounts">账号管理</button>
       <button type="button" class="nav-pill" data-nav="parallel">并行运行</button>
+      <button type="button" class="nav-pill" data-nav="settings">更多设置</button>
       <button type="button" class="nav-pill" data-nav="history">历史</button>
     </nav>
     <div class="top-status">
@@ -75,7 +76,7 @@
         </div>
         <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
         <div class="opts">
-          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式，273×519；默认开启，可手动操作）</label>
+          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式：独立 app 窗口，无地址栏/标签栏；尺寸与平铺见「更多设置 → 窗口布局」，默认 273×519）</label>
           <label class="opt">并发账号数
             <input type="number" id="optConcurrencyOv" min="1" max="6" step="1" value="2">
             <span class="meta">（默认 2，上限 6；&gt;4 会提醒内存/CPU）</span>
@@ -214,19 +215,8 @@
           <input type="checkbox" id="spendEnabled">
           <span>允许在配置上限内消费钻石（总开关）</span>
         </label>
-        <p class="hint">关闭时所有付费步骤只读/跳过。开启后按项目上限执行：消费前读取钻石余额并与预算核对，超限立即停止并写「预算超限」；每次消费记录项目/单价/数量/总价/余额前后到报告与历史。</p>
+        <p class="hint">仅包含真正消耗钻石的项目（购买挑战次数/付费复活/购买疲劳/付费祈愿）。关闭时只读/跳过；开启后按项目上限执行，超限立即停止并写「预算超限」。<strong>中枢拍卖消耗游戏内「威望」而非钻石，已移至「更多设置 → 拍卖许可（威望）」。</strong></p>
         <div class="spend-grid">
-          <div class="spend-block">
-            <div class="subhead">中枢拍卖（跨服一口价）</div>
-            <label class="opt">物品白名单（名称或ID，逗号分隔）
-              <input type="text" id="spAuctionWhitelist" placeholder="例如：金龙百锻礼包,1001">
-            </label>
-            <div class="spend-row">
-              <label class="opt">单件最高价(钻)<input type="number" id="spAuctionMaxUnit" min="0" step="1" value="0"></label>
-              <label class="opt">单日预算(钻)<input type="number" id="spAuctionBudget" min="0" step="1" value="0"></label>
-              <label class="opt">最多件数<input type="number" id="spAuctionMaxItems" min="0" step="1" value="0"></label>
-            </div>
-          </div>
           <div class="spend-block">
             <div class="subhead">购买挑战次数</div>
             <div class="spend-row">
@@ -308,6 +298,100 @@
     </aside>
   </div>
 
+  <section id="settingsView" class="view settings-view">
+    <div class="settings-grid">
+      <section class="card window-layout-card" id="windowLayoutCard">
+        <div class="card-head">
+          <div>
+            <h2>窗口布局</h2>
+            <span id="wlMeta" class="meta">独立 app 窗口（Chromium --app，无地址栏/标签栏/工具栏）· 自动平铺</span>
+          </div>
+          <span id="wlPill" class="badge badge-ok">app 模式</span>
+        </div>
+        <p class="hint">有头真实运行时每个账号打开独立 app 窗口，按屏幕可用区域自动平铺；无头模式不涉及布局。保存后下次运行生效，也可应用到当前已打开窗口或重新平铺。Windows 125%/150% 缩放时按 devicePixelRatio 与实测窗口外框校正，保证内容区接近设定尺寸。</p>
+        <div class="wl-grid">
+          <label class="opt">窗口宽（默认 273）<input type="number" id="wlWidth" min="120" max="1600" step="1" value="273"></label>
+          <label class="opt">窗口高（默认 519）<input type="number" id="wlHeight" min="160" max="3000" step="1" value="519"></label>
+          <label class="opt">缩放倍率
+            <select id="wlScale">
+              <option value="1">1.0x（273×519）</option>
+              <option value="1.5">1.5x（410×779）</option>
+              <option value="2">2.0x（546×1038）</option>
+              <option value="0.75">0.75x</option>
+              <option value="1.25">1.25x</option>
+            </select>
+          </label>
+          <label class="opt">排列方向
+            <select id="wlDirection">
+              <option value="grid">网格（行满换行）</option>
+              <option value="vertical">竖排（列优先）</option>
+              <option value="horizontal">横排（行优先）</option>
+            </select>
+          </label>
+          <label class="opt">窗口间距(px)<input type="number" id="wlGap" min="0" max="200" step="1" value="12"></label>
+          <label class="opt">屏幕边距(px)<input type="number" id="wlMargin" min="0" max="400" step="1" value="16"></label>
+          <label class="opt">每行列数（0=自动）<input type="number" id="wlColumns" min="0" max="12" step="1" value="0"></label>
+          <label class="opt wl-check"><input type="checkbox" id="wlRemember" checked> 记住上次位置（下次运行复用）</label>
+        </div>
+        <div id="wlEffective" class="wl-effective meta">实际内容尺寸：273×519</div>
+        <div id="wlScreenInfo" class="meta"></div>
+        <div id="wlPlanInfo" class="wl-plan meta"></div>
+        <div class="btn-row wl-actions">
+          <button id="btnSaveWindowLayout" class="btn btn-primary btn-sm">保存布局设置</button>
+          <button id="btnApplyWindowLayout" class="btn btn-sm">应用到当前已打开窗口</button>
+          <button id="btnRetileWindows" class="btn btn-sm">重新平铺</button>
+          <span id="wlSaved" class="save-state"></span>
+        </div>
+        <p class="hint">位置按屏幕可用区域计算；多账号并发时按并发顺序分配位置。会记住上次位置时，下次运行优先复用有效位置；「重新平铺」忽略记住位置重新计算网格。</p>
+      </section>
+
+      <section class="card auction-permit-card" id="auctionPermitCard">
+        <div class="card-head">
+          <div>
+            <h2>拍卖许可（威望）</h2>
+            <span id="aucMeta" class="meta">独立许可 · 消耗游戏内「威望」，不动钻石 · 总开关默认关闭</span>
+          </div>
+          <span id="aucPermitPill" class="badge badge-muted">未开启</span>
+        </div>
+        <label class="opt spend-master">
+          <input type="checkbox" id="aucEnabled">
+          <span>允许在威望上限内竞拍（拍卖许可总开关）</span>
+        </label>
+        <div id="aucPhase" class="auc-phase meta"></div>
+        <p class="hint">规则：每周二、四、六 20:31 开拍（20:30:30 预热：提前打开面板/刷新商品表/读威望余额；支持提前 1 秒与保护期结束前 1 秒节奏）；同一件最多 5 人抢，一口价后约 5 秒随机选一人发放；出价后跟踪抢到/未中。未校准按钮/确认框前只读探测，不盲点购买。</p>
+        <div class="auc-grid">
+          <label class="opt">单件最高威望（全局默认）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
+          <label class="opt">单日最大威望<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
+          <label class="opt">最多件数<input type="number" id="aucMaxItems" min="0" step="1" value="0"></label>
+          <label class="opt">单场最大出价次数<input type="number" id="aucMaxBids" min="0" max="500" step="1" value="0"></label>
+          <label class="opt">出价间隔(ms，4~16)<input type="number" id="aucInterval" min="4" max="16" step="1" value="8"></label>
+          <label class="opt auc-check"><input type="checkbox" id="aucRepeat"> 允许重复抢同一件</label>
+        </div>
+        <div class="auc-items-head">
+          <div class="subhead">道具清单（按名称/类别勾选、每件最高威望、优先级排序）</div>
+          <div class="card-tools wrap">
+            <button id="btnAucAddItem" class="btn btn-sm">添加道具规则</button>
+            <button id="btnAucRefreshCatalog" class="btn btn-sm">刷新运行时清单</button>
+          </div>
+        </div>
+        <div class="auc-items-wrap">
+          <table class="auc-items-table">
+            <thead><tr><th>勾选</th><th>道具名称</th><th>类别</th><th>每件最高威望</th><th>优先级</th><th></th></tr></thead>
+            <tbody id="aucItemsBody"></tbody>
+          </table>
+        </div>
+        <div id="aucCatalogInfo" class="meta"></div>
+        <div id="auctionLedger" class="auc-ledger meta"></div>
+        <div class="btn-row spend-actions">
+          <button id="btnSaveAuctionPermit" class="btn btn-primary btn-sm">保存拍卖许可</button>
+          <button id="btnResetAuctionPermit" class="btn btn-sm">恢复默认（全关）</button>
+          <span id="aucSaved" class="save-state"></span>
+        </div>
+        <p class="hint">安全边界：未开启拍卖许可不执行；威望不足即停；不超过单价/单日最大威望/最多件数/单场出价次数；不竞拍未勾选道具；每次出价记录时间、道具、价格、威望余额。</p>
+      </section>
+    </div>
+  </section>
+
   <section id="accountsView" class="view accounts-view">
     <div class="card view-head-card">
       <div class="card-head">
@@ -382,8 +466,9 @@
         </div>
         <div class="par-run-settings">
           <label class="opt">并发数 <input type="number" id="parConcurrency" min="1" max="6" step="1" value="2"></label>
-          <label class="opt"><input type="checkbox" id="parShowWindow" checked> 显示独立游戏窗口（并排/错开）</label>
+          <label class="opt"><input type="checkbox" id="parShowWindow" checked> 显示独立 app 游戏窗口（自动平铺）</label>
           <button id="btnParRunSelected" class="btn btn-primary btn-sm">运行选中</button>
+          <button id="btnParRetile" class="btn btn-sm">重新平铺窗口</button>
           <button id="btnParRunGroup" class="btn btn-sm">运行本组</button>
           <button id="btnParDryRun" class="btn btn-secondary btn-sm">试运行</button>
           <label class="opt">本组
@@ -407,7 +492,7 @@
       <div class="card stat-card"><span class="k">已完成</span><strong id="parDone">0</strong><span class="meta" id="parDoneMeta">—</span></div>
       <div class="card stat-card"><span class="k">失败 / 停止</span><strong id="parFailed">0</strong><span class="meta" id="parFailMeta">—</span></div>
       <div class="card stat-card"><span class="k">步骤 成功/跳过/失败</span><strong id="parSteps">0/0/0</strong><span class="meta">按账号独立统计</span></div>
-      <div class="card stat-card"><span class="k">钻石消费</span><strong id="parSpend">0</strong><span class="meta">账本汇总</span></div>
+      <div class="card stat-card"><span class="k">钻石 / 威望消费</span><strong id="parSpend">0 / 0</strong><span class="meta">账本汇总（钻石 / 威望）</span></div>
       <div class="card stat-card"><span class="k">耗时</span><strong id="parElapsed">0.0s</strong><span class="meta" id="parConcMeta">并发 2</span></div>
     </div>
     <div class="par-main-grid">
@@ -483,6 +568,29 @@
     <div class="modal-actions">
       <button id="spendConfirmCancel" class="btn btn-sm">取消</button>
       <button id="spendConfirmGo" class="btn btn-primary btn-sm">确认并开始</button>
+    </div>
+  </div>
+</div>
+
+<div id="auctionRiskModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auctionRiskTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="auctionRiskTitle">开启拍卖许可（威望）· 风险提示</h3>
+      <span class="badge badge-bad">高风险</span>
+    </div>
+    <div class="modal-body">
+      <p>开启后，脚本将在你设置的<strong>威望上限</strong>内，对勾选道具执行「一口价」竞拍（消耗游戏内<strong>威望</strong>，<strong>不消耗钻石</strong>）：</p>
+      <ul class="risk-list">
+        <li>单件最高威望、单日最大威望、最多件数、单场最大出价次数均按配置强制校验，超限/威望不足立即停止；</li>
+        <li>同一件最多 5 人抢，一口价后约 5 秒随机选一人发放，未中签仍会记录出价；</li>
+        <li>未勾选道具绝不竞拍；拍卖按钮/确认弹窗尚未实机校准前只读探测，不盲点购买；</li>
+        <li>开放时间：每周二、四、六 20:31（20:30:30 预热），请确认当前账号与区服可参与。</li>
+      </ul>
+      <p>可随时点击「恢复默认（全关）」关闭拍卖许可。</p>
+    </div>
+    <div class="modal-actions">
+      <button id="auctionRiskCancel" class="btn btn-sm">取消</button>
+      <button id="auctionRiskConfirm" class="btn btn-primary btn-sm">我已了解风险，开启拍卖许可</button>
     </div>
   </div>
 </div>
@@ -580,13 +688,13 @@
 (function () {
   var pills = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
   function setView(v) {
-    if (["overview", "accounts", "parallel", "history"].indexOf(v) < 0) v = "overview";
+    if (["overview", "accounts", "parallel", "settings", "history"].indexOf(v) < 0) v = "overview";
     document.body.dataset.view = v;
     pills.forEach(function (b) { b.classList.toggle("active", b.dataset.nav === v); });
     if (v === "history") {
       var h = document.getElementById("historySection");
       if (h && h.scrollIntoView) h.scrollIntoView({ block: "start" });
-    } else if (v === "accounts" || v === "parallel") {
+    } else if (v === "accounts" || v === "parallel" || v === "settings") {
       try { history.replaceState(null, "", "#" + v); } catch (e) {}
       window.scrollTo(0, 0);
     } else {
@@ -599,6 +707,7 @@
   if (location.hash === "#history") setView("history");
   else if (location.hash === "#accounts") setView("accounts");
   else if (location.hash === "#parallel") setView("parallel");
+  else if (location.hash === "#settings") setView("settings");
 })();
 </script>
 </body>

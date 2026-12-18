@@ -346,7 +346,7 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"growth.self_test 异常: {e}")
 
-    # 12c) 钻石消费许可 + 付费可选步骤离线自检
+    # 12c) 钻石消费许可 + 拍卖许可（威望）+ 窗口布局/app 模式 + 付费可选步骤离线自检
     try:
         from . import spending
         sp_ok, sp_details = spending.self_test()
@@ -355,12 +355,40 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
                 if str(d).startswith("FAIL"):
                     errors.append(f"spending.self_test 失败: {d}")
         else:
-            summary.append(f"钻石消费许可离线自检通过（{len(sp_details)} 项）")
+            summary.append(f"钻石消费许可（不含拍卖，仅钻石项目）离线自检通过（{len(sp_details)} 项）")
             if verbose:
                 for d in sp_details:
                     summary.append("  spending: " + d)
     except Exception as e:
         errors.append(f"spending.self_test 异常: {e}")
+    try:
+        from . import auction_permit
+        ap_ok, ap_details = auction_permit.self_test()
+        if not ap_ok:
+            for d in ap_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"auction_permit.self_test 失败: {d}")
+        else:
+            summary.append(f"独立拍卖许可（威望/道具优先级/定时/出价与中签汇总）离线自检通过（{len(ap_details)} 项）")
+            if verbose:
+                for d in ap_details:
+                    summary.append("  auction_permit: " + d)
+    except Exception as e:
+        errors.append(f"auction_permit.self_test 异常: {e}")
+    try:
+        from .. import window_layout
+        wl_ok, wl_details = window_layout.self_test()
+        if not wl_ok:
+            for d in wl_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"window_layout.self_test 失败: {d}")
+        else:
+            summary.append(f"窗口布局/app 模式平铺与 DPR 校正离线自检通过（{len(wl_details)} 项）")
+            if verbose:
+                for d in wl_details:
+                    summary.append("  window_layout: " + d)
+    except Exception as e:
+        errors.append(f"window_layout.self_test 异常: {e}")
     try:
         from . import paid_actions
         pa_ok, pa_details = paid_actions.self_test()
@@ -389,10 +417,13 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
         plan = asyncio.run(daily_run.orchestrate_steps(sel, {}, dry_run=True, log=None))
         items = plan["steps"] if isinstance(plan, dict) else plan
         dry_ok = all("dry-run" in (x.get("reason") or "") for x in items if x.get("id") in ("auction_buy", "buy_challenge_times"))
-        if not dry_ok:
-            errors.append(f"dry-run 付费计划缺少 dry-run 说明: {items}")
+        auc_item = next((x for x in items if x.get("id") == "auction_buy"), {})
+        auc_dry_ok = ("威望" in (auc_item.get("reason") or "")
+                      and "拍卖许可" in (auc_item.get("reason") or "拍卖许可"))
+        if not dry_ok or not auc_dry_ok:
+            errors.append(f"dry-run 付费/拍卖计划缺少 dry-run/威望说明: {items}")
         else:
-            summary.append("付费步骤 dry-run 仅输出计划与预计总价（不启动浏览器、不点击购买）")
+            summary.append("付费/拍卖步骤 dry-run 仅输出计划与预计总价（拍卖以威望计；不启动浏览器、不点击购买）")
     except Exception as e:
         errors.append(f"付费步骤 dry-run 检查异常: {e}")
 

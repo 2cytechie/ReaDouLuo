@@ -26,12 +26,13 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from .. import report as report_mod
 from .. import scheduler as sched_mod
+from .. import window_layout as window_layout
 from ..account_store import AccountStore, AccountStoreError, DEFAULT_GROUP, link_fingerprint
 from ..links_io import parse_links, read_links
 from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
                            mode_label, status_counts_text, status_from_label, status_label)
 
-VERSION = "1.8"
+VERSION = "1.9"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -163,13 +164,18 @@ class Job:
     def __init__(self, jid, mode, order, meta_by_id, out_dir, headless, channel, links_path,
                  account_switch=True, step_interval_s=0.0, entry_retries=2,
                  entry_retry_delay_s=5.0, source="manual", on_finish=None,
-                 keep_browser_open=None, confirm_spend=False):
+                 keep_browser_open=None, confirm_spend=False, layout_cfg=None):
         self.id = jid
         self.mode = mode
         self.order = list(order)
         self.headless = bool(headless)
         self.channel = channel or None
         self.account_switch = bool(account_switch)
+        self.layout_cfg = window_layout.normalize_layout(
+            layout_cfg if layout_cfg is not None else window_layout.load_layout())
+        self.screen = window_layout.detect_work_area(self.layout_cfg)
+        self.window_plan = []
+        self.window_actual = None
         self.step_interval_s = float(step_interval_s or 0.0)
         self.entry_retries = int(entry_retries)
         self.entry_retry_delay_s = float(entry_retry_delay_s)
@@ -372,6 +378,14 @@ class Job:
         with self.lock:
             self.browser_handle = handle
             self.browser_open = True
+            m = (handle or {}).get("metrics") or {}
+            if m.get("inner_w") and m.get("inner_h"):
+                self.window_actual = {"x": int(m.get("x") or 0), "y": int(m.get("y") or 0),
+                                      "inner_w": int(m.get("inner_w") or 0),
+                                      "inner_h": int(m.get("inner_h") or 0),
+                                      "outer_w": int(m.get("outer_w") or 0),
+                                      "outer_h": int(m.get("outer_h") or 0),
+                                      "dpr": float(m.get("dpr") or 1)}
         self.log_line(f"[gui] 游戏窗口保持打开（headless={self.headless}）：可点「暂停/继续/关闭游戏窗口」，也可直接在游戏窗口手动操作")
 
     async def _close_browser_handle(self):
@@ -379,31 +393,101 @@ class Job:
         with self.lock:
             self.browser_open = False
         if h:
-            for key in ("context", "browser", "pw"):
-                obj = h.get(key)
-                if obj is None:
-                    continue
+            if h.get("app_mode"):
                 try:
-                    if key == "pw":
-                        await obj.stop()
-                    else:
-                        await obj.close()
+                    await window_layout.close_browser_handle(h, log=self.log_line)
                 except Exception:
                     pass
+            else:
+                for key in ("context", "browser", "pw"):
+                    obj = h.get(key)
+                    if obj is None:
+                        continue
+                    try:
+                        if key == "pw":
+                            await obj.stop()
+                        else:
+                            await obj.close()
+                    except Exception:
+                        pass
         with self.lock:
             self.browser_handle = None
 
     async def _wait_browser_close(self):
         while self.browser_open and not self._browser_close_event.is_set():
             h = self.browser_handle
-            b = (h or {}).get("browser")
-            if b is not None:
-                try:
-                    if hasattr(b, "is_connected") and not b.is_connected():
+            if h is not None:
+                if h.get("app_mode"):
+                    if not window_layout.handle_alive(h):
                         break
-                except Exception:
-                    break
+                else:
+                    b = h.get("browser")
+                    if b is not None:
+                        try:
+                            if hasattr(b, "is_connected") and not b.is_connected():
+                                break
+                        except Exception:
+                            break
             await asyncio.sleep(0.2)
+
+    def apply_window_layout(self, retile=False, cfg=None, timeout=20.0):
+        if self.headless:
+            return {"ok": False, "applied": 0, "error": "无头模式不涉及窗口布局"}
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return {"ok": False, "applied": 0, "error": "当前没有可操作的运行事件循环（窗口可能已关闭）"}
+        try:
+            fut = asyncio.run_coroutine_threadsafe(self._apply_window_layout_async(retile, cfg), loop)
+            return fut.result(timeout=timeout)
+        except Exception as e:
+            return {"ok": False, "applied": 0, "error": mask_secrets(f"{type(e).__name__}: {e}")}
+
+    async def _apply_window_layout_async(self, retile=False, cfg=None):
+        cfg = window_layout.normalize_layout(cfg if cfg is not None else self.layout_cfg)
+        h = self.browser_handle
+        if not h or not h.get("page") or not self.browser_open:
+            self.layout_cfg = cfg
+            return {"ok": True, "applied": 0, "total_open": 0,
+                    "message": "当前没有打开的游戏窗口；布局设置已保存，下次运行生效"}
+        screen = dict(self.screen or {})
+        frame = None
+        try:
+            m = await window_layout.page_metrics(h["page"])
+            if m.get("avail_w", 0) > 0 and m.get("avail_h", 0) > 0:
+                screen = {"x": 0, "y": 0, "width": int(m["avail_w"]),
+                          "height": int(m["avail_h"]), "source": "window-metrics"}
+            frame = window_layout.frame_from_metrics(m)
+        except Exception:
+            pass
+        count = max(1, len(self.window_plan) or 1)
+        keys = [e.get("key") for e in self.window_plan] if self.window_plan else ["link_01"]
+        saved = window_layout.load_positions(app_root()) if (cfg.get("remember_positions") and not retile) else {}
+        entries = window_layout.layout_for_accounts(count, cfg, screen, keys=keys,
+                                                    saved=saved, force_grid=bool(retile),
+                                                    frame=frame)
+        e = entries[0]
+        self.layout_cfg = cfg
+        self.screen = screen
+        self.window_plan = entries
+        self.log_line(f"[window] {'重新平铺' if retile else '应用布局'}：({e['x']},{e['y']}) "
+                      f"内容目标 {e['width']}×{e['height']}")
+        res = await window_layout.apply_bounds_to_handle(h, e["x"], e["y"], e["width"], e["height"],
+                                                         log=self.log_line)
+        m = res.get("metrics") or {}
+        if m.get("inner_w") and m.get("inner_h"):
+            self.window_actual = {"x": int(m.get("x") or 0), "y": int(m.get("y") or 0),
+                                  "inner_w": int(m.get("inner_w") or 0),
+                                  "inner_h": int(m.get("inner_h") or 0),
+                                  "outer_w": int(m.get("outer_w") or 0),
+                                  "outer_h": int(m.get("outer_h") or 0),
+                                  "dpr": float(m.get("dpr") or 1)}
+        if cfg.get("remember_positions"):
+            window_layout.save_positions(app_root(), screen, {e["key"]: e for e in entries})
+        self.log_line(f"[window] {'重新平铺' if retile else '应用布局'}完成：{1 if res.get('ok') else 0}/1 个窗口")
+        return {"ok": True, "applied": 1 if res.get("ok") else 0, "total_open": 1,
+                "retile": bool(retile), "windows": [{"x": e["x"], "y": e["y"], "ok": bool(res.get("ok")),
+                                                      "error": res.get("error", ""), "metrics": m}],
+                "plan": entries, "screen": screen, "layout": cfg}
 
     def _run(self):
         from ..daily.daily_run import run_daily_multi
@@ -437,11 +521,35 @@ class Job:
 
         try:
             self.out_dir.mkdir(parents=True, exist_ok=True)
+            links = read_links(self.links_path) if self.links_path.exists() else []
+            if self.mode == "dry_run" and not links:
+                links = ["https://dry-run.invalid/?token=preview"]
+            if self.stop_requested:
+                raise _RunStopped()
+            if not links:
+                raise RuntimeError("链接.txt 为空或不存在，无法运行")
+            app_windows = []
+            if (not self.headless) and self.mode == "real":
+                self.screen = window_layout.detect_work_area(self.layout_cfg)
+                keys = [f"link_{i + 1:02d}" for i in range(len(links))]
+                saved = window_layout.load_positions(app_root()) if self.layout_cfg.get("remember_positions") else {}
+                entries = window_layout.layout_for_accounts(len(links), self.layout_cfg, self.screen,
+                                                            keys=keys, saved=saved)
+                self.window_plan = entries
+                app_windows = [{"x": e["x"], "y": e["y"], "width": e["width"],
+                                "height": e["height"]} for e in entries]
+                if self.layout_cfg.get("remember_positions"):
+                    window_layout.save_positions(app_root(), self.screen,
+                                                 {e["key"]: e for e in entries})
             (self.out_dir / "request.json").write_text(json.dumps({
                 "mode": self.mode,
                 "order": self.order,
                 "headless": self.headless,
                 "show_window": not self.headless,
+                "app_mode": bool(not self.headless and self.mode == "real"),
+                "window_layout": self.layout_cfg,
+                "screen": self.screen,
+                "window_plan": self.window_plan,
                 "keep_browser_open": self.keep_browser_open,
                 "channel": self.channel,
                 "account_switch": self.account_switch,
@@ -455,14 +563,6 @@ class Job:
                            "allow_consumable": False},
                 "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             }, ensure_ascii=False, indent=1), encoding="utf-8")
-
-            links = read_links(self.links_path) if self.links_path.exists() else []
-            if self.mode == "dry_run" and not links:
-                links = ["https://dry-run.invalid/?token=preview"]
-            if self.stop_requested:
-                raise _RunStopped()
-            if not links:
-                raise RuntimeError("链接.txt 为空或不存在，无法运行")
 
             policy = SafetyPolicy(allow_purchase_related=False, allow_consumable=False, allow_paid=False)
             self.status = "running"
@@ -499,6 +599,7 @@ class Job:
                     on_browser=self._on_browser_handle if self.keep_browser_open else None,
                     pause_gate=self._pause_gate,
                     confirm_spend=self.confirm_spend,
+                    app_windows=app_windows,
                 )
 
             try:
@@ -720,6 +821,23 @@ class Job:
                     spend_total = int(self.summary.get("spend_total_diamonds") or 0)
                 except (TypeError, ValueError):
                     spend_total = 0
+        prestige_entries, prestige_total = [], 0
+        try:
+            ap = self.out_dir / "auction_entries.json"
+            if ap.is_file():
+                arr = json.loads(ap.read_text(encoding="utf-8"))
+                if isinstance(arr, list):
+                    prestige_entries = [e for e in arr if isinstance(e, dict)]
+                    prestige_total = sum(int(round(float(e.get("total") or 0))) for e in prestige_entries)
+        except Exception:
+            prestige_entries, prestige_total = [], 0
+        if not prestige_entries and isinstance(self.summary, dict):
+            prestige_entries = list(self.summary.get("prestige_entries") or [])
+            if not prestige_total:
+                try:
+                    prestige_total = int(self.summary.get("spend_total_prestige") or 0)
+                except (TypeError, ValueError):
+                    prestige_total = 0
         return {
             "id": self.id,
             "mode": self.mode,
@@ -735,6 +853,11 @@ class Job:
             "order": self.order,
             "headless": self.headless,
             "show_window": not self.headless,
+            "app_mode": bool(not self.headless and self.mode == "real"),
+            "window_layout": self.layout_cfg,
+            "window_plan": self.window_plan,
+            "screen": self.screen,
+            "window_actual": copy.deepcopy(self.window_actual),
             "channel": self.channel or "",
             "account_switch": self.account_switch,
             "step_interval_s": self.step_interval_s,
@@ -759,6 +882,8 @@ class Job:
             "confirm_spend": self.confirm_spend,
             "spend_entries": spend_entries,
             "spend_total_diamonds": spend_total,
+            "prestige_entries": prestige_entries,
+            "spend_total_prestige": prestige_total,
         }
 
     def _rel_out(self):
@@ -947,6 +1072,34 @@ class JobManager:
                     return self.jobs[jid]
         return None
 
+    def apply_window_layout(self, cfg=None, retile=False):
+        """把布局设置应用到当前已打开的游戏窗口（支持并发任务/单账号任务）。"""
+        with self.lock:
+            jobs = [self.jobs[jid] for jid in reversed(self.order) if jid in self.jobs]
+        results = []
+        total_open = 0
+        applied = 0
+        for j in jobs:
+            if not hasattr(j, "apply_window_layout"):
+                continue
+            if getattr(j, "headless", False):
+                continue
+            runs = getattr(j, "runs", None)
+            is_open = bool(getattr(j, "browser_open", False)) or any(
+                bool(getattr(a, "browser_open", False)) for a in (runs or []))
+            if not is_open:
+                continue
+            r = j.apply_window_layout(retile=retile, cfg=cfg)
+            item = {"job_id": j.id, **r}
+            results.append(item)
+            total_open += int(r.get("total_open") or 0)
+            applied += int(r.get("applied") or 0)
+        if not results:
+            return {"ok": True, "applied": 0, "total_open": 0, "jobs": [],
+                    "message": "当前没有已打开的游戏窗口；布局设置已保存，下次运行生效"}
+        return {"ok": True, "applied": applied, "total_open": total_open, "jobs": results,
+                "message": f"已处理 {len(results)} 个任务：{applied}/{total_open} 个窗口"}
+
     def get(self, jid):
         with self.lock:
             return self.jobs.get(jid)
@@ -959,7 +1112,8 @@ class JobManager:
 
     def create(self, mode, order, headless, channel, account_switch=True,
                step_interval_s=0.0, entry_retries=2, entry_retry_delay_s=5.0,
-               source="manual", on_finish=None, keep_browser_open=None, confirm_spend=False):
+               source="manual", on_finish=None, keep_browser_open=None, confirm_spend=False,
+               layout_cfg=None):
         from ..daily.daily_run import select_steps
 
         selected = select_steps(order=order)
@@ -996,7 +1150,7 @@ class JobManager:
                       account_switch=account_switch, step_interval_s=step_interval_s,
                       entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
                       source=source, on_finish=on_finish, keep_browser_open=keep_browser_open,
-                      confirm_spend=confirm_spend)
+                      confirm_spend=confirm_spend, layout_cfg=layout_cfg)
             try:
                 legacy_links = read_links(self.links_path) if self.links_path.exists() else []
                 if not account_switch:
@@ -1015,7 +1169,7 @@ class JobManager:
     def create_parallel(self, mode, order, accounts, headless=True, channel=None,
                         concurrency=2, step_interval_s=0.0, entry_retries=2,
                         entry_retry_delay_s=5.0, source="manual", on_finish=None,
-                        keep_browser_open=None, confirm_spend=False):
+                        keep_browser_open=None, confirm_spend=False, layout_cfg=None):
         """创建多账号并发任务（每账号独立浏览器/窗口/日志/目录）。"""
         from .parallel import (DEFAULT_CONCURRENCY, MAX_CONCURRENCY, ParallelJob,
                                concurrency_warning)
@@ -1071,7 +1225,7 @@ class JobManager:
                 entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
                 source=source, on_finish=on_finish, keep_browser_open=keep_browser_open,
                 confirm_spend=confirm_spend, links_path=self.links_path,
-                account_store=self.account_store, root=self.root)
+                account_store=self.account_store, root=self.root, layout_cfg=layout_cfg)
             self.jobs[jid] = job
             self.order.append(jid)
             while len(self.order) > 40:
@@ -1215,6 +1369,7 @@ def scan_history(root, limit=50):
             "log_url": f"/api/history/{qkey}/log",
             "spend_total_diamonds": spend_total,
             "spend_count": len(spend_entries),
+            "spend_total_prestige": int(summary.get("spend_total_prestige") or 0),
         })
     items.sort(key=lambda x: (x["mtime"], x["key"]), reverse=True)
     return items[:max(1, int(limit))]
@@ -1227,6 +1382,63 @@ def _spending_response():
     return {"ok": True, "config": cfg, "plan": plan,
             "permit_text": plan.get("permit_text"),
             "ledger": plan.get("ledger")}
+
+
+def _auction_permit_response():
+    from ..daily import auction_permit
+    cfg = auction_permit.load_permit()
+    plan = auction_permit.plan_summary(cfg)
+    cal = auction_permit.load_calibration()
+    ok_cal, missing_cal = auction_permit.calibration_status(cal)
+    cache = {}
+    try:
+        cp = app_root() / "open_verify" / "auction_catalog.json"
+        if cp.is_file():
+            cache = json.loads(cp.read_text(encoding="utf-8"))
+            if not isinstance(cache, dict):
+                cache = {}
+    except (OSError, ValueError):
+        cache = {}
+    return {"ok": True, "config": cfg, "plan": plan,
+            "permit_text": plan.get("permit_text"),
+            "ledger": plan.get("ledger"),
+            "calibration": {"calibrated": ok_cal, "missing": missing_cal,
+                            "prestige_field": cal.get("prestige_field") or "",
+                            "items_catalog": cal.get("items_catalog") or [],
+                            "goods_sample": cal.get("goods_sample") or [],
+                            "items_refreshed_at": cal.get("items_refreshed_at") or "",
+                            "note": cal.get("note") or ""},
+            "catalog": cache}
+
+
+def _paid_permit_state(order):
+    """返回 (需钻石确认?, 需拍卖威望确认?)：仅当对应许可总开关开启且选中了对应步骤。"""
+    from ..daily import auction_permit, spending
+    from ..daily.daily_run import STEP_DEFS
+    spend_cfg = spending.load_spending()
+    auc_cfg = auction_permit.load_permit()
+    sel_diamond = [sid for sid in order
+                   if (STEP_DEFS.get(sid) or {}).get("spend_key") in spending.SPEND_KEYS]
+    sel_auction = [sid for sid in order
+                   if (STEP_DEFS.get(sid) or {}).get("spend_key") == "auction"]
+    need_diamond = bool(spend_cfg.get("enabled") and sel_diamond)
+    need_auction = bool(auc_cfg.get("enabled") and sel_auction)
+    return need_diamond, need_auction
+
+
+def _window_layout_response(count=0, cfg=None):
+    cfg = window_layout.normalize_layout(cfg) if cfg is not None else window_layout.load_layout()
+    n = int(count or 0)
+    try:
+        n = max(0, min(64, n))
+    except (TypeError, ValueError):
+        n = 0
+    preview = window_layout.layout_preview(n, cfg)
+    return {"ok": True, "config": cfg, "preview": preview, "screen": preview["screen"],
+            "size": preview["size"], "summary": preview["summary"],
+            "scale_presets": list(window_layout.SCALE_PRESETS),
+            "direction_options": [{"value": k, "label": v} for k, v in window_layout.DIRECTIONS.items()],
+            "app_mode": "Chromium app 模式（--app=<链接>，无地址栏/标签栏/工具栏）"}
 
 
 # ────────────────────────── HTTP 服务 ──────────────────────────
@@ -1308,6 +1520,19 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/spending-config":
             self._json(200, _spending_response())
             return
+        if path == "/api/auction-permit":
+            self._json(200, _auction_permit_response())
+            return
+        if path == "/api/auction-permit/catalog":
+            self._json(200, _auction_permit_response())
+            return
+        if path == "/api/window-layout":
+            try:
+                cnt = int((qs.get("count") or ["0"])[0] or 0)
+            except ValueError:
+                cnt = 0
+            self._json(200, _window_layout_response(cnt))
+            return
         if path == "/api/spending-plan":
             from ..daily import spending
             qs = parse_qs(parsed.query)
@@ -1350,6 +1575,15 @@ class GuiHandler(BaseHTTPRequestHandler):
                 },
                 "spending_config": _spending_response()["config"],
                 "spending_plan": _spending_response()["plan"],
+                "auction_permit_config": _auction_permit_response()["config"],
+                "auction_permit_plan": _auction_permit_response()["plan"],
+                "window_layout_config": window_layout.load_layout(),
+                "window_layout_preview": _window_layout_response(1)["preview"],
+                "window_layout_options": {
+                    "scale_presets": list(window_layout.SCALE_PRESETS),
+                    "directions": [{"value": k, "label": v} for k, v in window_layout.DIRECTIONS.items()],
+                    "app_mode": "Chromium app 模式（--app=<链接>，无地址栏/标签栏/工具栏）",
+                },
                 "schedule": self.manager.scheduler.status(),
                 "safety": {
                     "locked": [
@@ -1617,11 +1851,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                 if isinstance(incoming.get(key), dict):
                     src = incoming[key]
                     dst = merged.setdefault(key, {})
-                    if key == "auction" and "whitelist" in src:
-                        dst["whitelist"] = spending._norm_whitelist(src.get("whitelist"))
                     for k in list(dst.keys()):
-                        if k == "whitelist":
-                            continue
                         if k in src:
                             dst[k] = spending._as_int(src.get(k))
             if not merged.get("enabled"):
@@ -1643,6 +1873,79 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
                 return
             self._json(200, _spending_response())
+            return
+        if path == "/api/auction-permit":
+            from ..daily import auction_permit
+            cur = auction_permit.load_permit()
+            incoming = body.get("config") if isinstance(body.get("config"), dict) else body
+            merged = copy.deepcopy(cur)
+            was_enabled = bool(cur.get("enabled"))
+            if "enabled" in incoming:
+                merged["enabled"] = bool(incoming.get("enabled"))
+            risk_ack = bool(body.get("risk_ack") or incoming.get("risk_ack"))
+            if risk_ack:
+                merged["risk_ack"] = True
+            if merged.get("enabled") and not was_enabled and not risk_ack:
+                self._json(400, {"ok": False,
+                                 "error": "首次开启拍卖许可需先确认中文风险提示（risk_ack=true）"})
+                return
+            if isinstance(incoming.get("whitelist"), (list, str)):
+                merged["whitelist"] = auction_permit._norm_whitelist(incoming.get("whitelist"))
+            if isinstance(incoming.get("items"), list):
+                merged["items"] = incoming.get("items")
+            for k in ("max_unit_price", "daily_budget", "max_items", "max_bids_per_session",
+                      "bid_interval_ms"):
+                if k in incoming:
+                    merged[k] = auction_permit._as_int(incoming.get(k))
+            for k in ("allow_repeat_item",):
+                if k in incoming:
+                    merged[k] = bool(incoming.get(k))
+            if not merged.get("enabled"):
+                merged["risk_ack"] = False
+            norm = auction_permit.normalize_config(merged)
+            try:
+                auction_permit.save_permit(norm)
+            except OSError as e:
+                self._json(500, {"ok": False, "error": f"保存拍卖许可失败: {type(e).__name__}: {e}"})
+                return
+            self._json(200, _auction_permit_response())
+            return
+        if path == "/api/auction-permit/reset":
+            from ..daily import auction_permit
+            try:
+                auction_permit.reset_all()
+            except OSError as e:
+                self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
+                return
+            self._json(200, _auction_permit_response())
+            return
+        if path == "/api/window-layout":
+            incoming = body.get("config") if isinstance(body.get("config"), dict) else body
+            cfg = window_layout.normalize_layout(incoming)
+            try:
+                saved = window_layout.save_layout(cfg)
+            except OSError as e:
+                self._json(500, {"ok": False, "error": f"保存窗口布局失败: {type(e).__name__}: {e}"})
+                return
+            count = body.get("count") or 0
+            self._json(200, _window_layout_response(count, saved))
+            return
+        if path == "/api/window-layout/apply":
+            incoming = body.get("config") if isinstance(body.get("config"), dict) else None
+            if incoming is not None:
+                try:
+                    cfg = window_layout.save_layout(window_layout.normalize_layout(incoming))
+                except OSError as e:
+                    self._json(500, {"ok": False, "error": f"保存窗口布局失败: {type(e).__name__}: {e}"})
+                    return
+            else:
+                cfg = window_layout.load_layout()
+            retile = bool(body.get("retile"))
+            res = self.manager.apply_window_layout(cfg=cfg, retile=retile)
+            out = dict(res)
+            out["layout"] = cfg
+            out["retile"] = retile
+            self._json(200, out)
             return
         if path in ("/api/accounts", "/api/accounts/batch", "/api/accounts/import-links",
                     "/api/accounts/update", "/api/accounts/delete", "/api/accounts/delete-batch",
@@ -1825,17 +2128,21 @@ class GuiHandler(BaseHTTPRequestHandler):
                 if mode == "real" and not links:
                     self._json(400, {"ok": False, "error": "链接.txt 为空或不存在，请先填入账号链接并保存"})
                     return
-            # 钻石消费许可：付费步骤在真实运行前需确认；总开关关闭时照常跳过
-            from ..daily import spending
+            # 消费许可：钻石消费许可/独立拍卖许可（威望）在真实运行前需确认；总开关关闭时照常跳过
             from ..daily.daily_run import STEP_DEFS
-            spend_cfg = spending.load_spending()
-            selected_paid = [sid for sid in order if (STEP_DEFS.get(sid) or {}).get("spend_key")]
+            need_diamond, need_auction = _paid_permit_state(order)
             confirm_spend = bool(body.get("confirm_spend"))
-            if mode == "real" and selected_paid and spend_cfg.get("enabled") and not confirm_spend:
+            if mode == "real" and (need_diamond or need_auction) and not confirm_spend:
+                parts = []
+                if need_auction:
+                    parts.append("拍卖（威望）")
+                if need_diamond:
+                    parts.append("钻石消费")
                 self._json(400, {"ok": False,
-                                 "error": "运行前确认：所选付费步骤需先在确认弹窗核对消费项与总价上限（confirm_spend=true）"})
+                                 "error": ("运行前确认：所选" + "、".join(parts) +
+                                           "步骤需先在确认弹窗核对消费项与上限（confirm_spend=true）")})
                 return
-            effective_confirm = bool(confirm_spend and spend_cfg.get("enabled") and selected_paid)
+            effective_confirm = bool(confirm_spend and (need_diamond or need_auction))
             if use_parallel:
                 try:
                     accounts, disabled = self.manager.account_store.resolve_for_run(
@@ -1961,16 +2268,19 @@ class GuiHandler(BaseHTTPRequestHandler):
                 if not accounts:
                     self._json(400, {"ok": False, "error": f"账号「{acc.alias}」已停用或不存在，无法重跑"})
                     return
-                from ..daily import spending as _spending
-                from ..daily.daily_run import STEP_DEFS as _STEP_DEFS
-                spend_cfg = _spending.load_spending()
-                selected_paid = [sid for sid in job.order if (_STEP_DEFS.get(sid) or {}).get("spend_key")]
+                need_diamond, need_auction = _paid_permit_state(job.order)
                 confirm_retry = bool(body.get("confirm_spend"))
-                if job.mode == "real" and selected_paid and spend_cfg.get("enabled") and not confirm_retry:
+                if job.mode == "real" and (need_diamond or need_auction) and not confirm_retry:
+                    parts = []
+                    if need_auction:
+                        parts.append("拍卖（威望）")
+                    if need_diamond:
+                        parts.append("钻石消费")
                     self._json(400, {"ok": False,
-                                     "error": "重跑前确认：所选付费步骤需在确认弹窗核对消费项与总价上限（confirm_spend=true）"})
+                                     "error": ("重跑前确认：所选" + "、".join(parts) +
+                                               "步骤需在确认弹窗核对消费项与上限（confirm_spend=true）")})
                     return
-                eff_confirm = bool(confirm_retry and spend_cfg.get("enabled") and selected_paid)
+                eff_confirm = bool(confirm_retry and (need_diamond or need_auction))
                 try:
                     new_job = self.manager.create_parallel(
                         job.mode, job.order, accounts, headless=job.headless, channel=job.channel,

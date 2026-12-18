@@ -4,8 +4,11 @@ import numpy as np
 
 
 async def capture(page):
-    """抓取当前视口，返回 BGR ndarray。"""
-    png = await page.screenshot(type="png")
+    """抓取当前视口（按 CSS 像素输出，保证高 DPI 屏下仍与 273×519 模板同尺度），返回 BGR ndarray。"""
+    try:
+        png = await page.screenshot(type="png", scale="css")
+    except TypeError:
+        png = await page.screenshot(type="png")
     arr = np.frombuffer(png, np.uint8)
     return cv2.imdecode(arr, cv2.IMREAD_COLOR)
 
