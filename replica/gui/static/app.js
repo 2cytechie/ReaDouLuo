@@ -29,6 +29,34 @@
     failed: "运行异常",
     stopped: "已停止",
   };
+  let STATUS_TABLE = Object.assign({}, STATUS_TEXT);
+  let JOB_STATUS_TABLE = Object.assign({}, STATUS_TEXT);
+  let MODE_TABLE = { dry_run: "试运行预览", real: "真实运行" };
+
+  function statusLabel(st) {
+    if (st === null || st === undefined || st === "") return "等待中";
+    const k = String(st);
+    if (STATUS_TABLE[k]) return STATUS_TABLE[k];
+    if (k.startsWith("skipped_")) return "跳过（" + k.slice(8) + "）";
+    if (k.startsWith("blocked_")) return "未执行（" + k.slice(8) + "）";
+    if (k.startsWith("gated_")) return "未执行（" + k.slice(6) + "）";
+    if (k.startsWith("no_")) return "跳过（" + k.slice(3) + "）";
+    return "未知状态（" + k + "）";
+  }
+  function jobStatusLabel(st) { return JOB_STATUS_TABLE[String(st)] || statusLabel(st); }
+  function modeLabel(m) { return MODE_TABLE[String(m)] || (m === "dry_run" ? "试运行预览" : "真实运行"); }
+  function stepLabel(id) {
+    const st = (state.steps || []).find((x) => x.id === id);
+    if (st && st.label) return st.label;
+    const bs = ((state.boot && state.boot.steps) || []).concat((state.boot && state.boot.optional_steps) || []);
+    const hit = bs.find((x) => x.id === id);
+    return (hit && hit.label) || id;
+  }
+  function accountLabel(label) {
+    const s = String(label || "");
+    const m = s.match(/^account_(\d+)$/);
+    return m ? ("账号 " + m[1]) : (s || "-");
+  }
 
   function toast(msg, kind = "", ms = 3400) {
     const el = $("toast");
@@ -56,9 +84,9 @@
     }
     const resp = await fetch(path, init);
     let data = null;
-    try { data = await resp.json(); } catch (e) { data = { ok: false, error: `HTTP ${resp.status}` }; }
+    try { data = await resp.json(); } catch (e) { data = { ok: false, error: `接口请求失败（状态码 ${resp.status}）` }; }
     if (!resp.ok || data.ok === false) {
-      throw new Error((data && data.error) || `HTTP ${resp.status}`);
+      throw new Error((data && data.error) || `接口请求失败（状态码 ${resp.status}）`);
     }
     return data;
   }
@@ -145,7 +173,7 @@
       const li = document.createElement("li");
       const idx = document.createElement("span");
       idx.className = "acc-idx";
-      idx.textContent = a.label || `account_${String(a.index).padStart(2, "0")}`;
+      idx.textContent = accountLabel(a.label || `account_${String(a.index).padStart(2, "0")}`);
       const url = document.createElement("span");
       url.className = "acc-url";
       url.textContent = a.masked || maskLink(a.url || "");
@@ -245,7 +273,7 @@
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = !!s.checked;
-      cb.setAttribute("aria-label", `勾选步骤 ${s.id}`);
+      cb.setAttribute("aria-label", `勾选步骤 ${s.label || s.id}`);
       cb.addEventListener("change", () => {
         s.checked = cb.checked;
         li.classList.toggle("unchecked", !s.checked);
@@ -264,7 +292,8 @@
       title.className = "step-title";
       const id = document.createElement("span");
       id.className = "step-id";
-      id.textContent = s.id;
+      id.textContent = s.label || s.id;
+      id.title = s.id;
       title.appendChild(id);
       if (s.prerequisite) {
         const t = document.createElement("span");
@@ -281,7 +310,7 @@
       if (s.gated) {
         const t = document.createElement("span");
         t.className = "tag t-gated";
-        t.textContent = "gated";
+        t.textContent = "未验证";
         title.appendChild(t);
       }
       if (s.optional) {
@@ -290,11 +319,7 @@
         t.textContent = "可选";
         title.appendChild(t);
       }
-      const label = document.createElement("span");
-      label.className = "step-label";
-      label.textContent = s.label || "";
-      label.title = s.label || "";
-      main.append(title, label);
+      main.append(title);
 
       const move = document.createElement("div");
       move.className = "step-move";
@@ -352,14 +377,14 @@
     idx.textContent = `${index + 1}`;
     const id = document.createElement("span");
     id.className = "st-id";
-    id.textContent = st.id;
-    id.title = st.label || st.id;
+    id.textContent = st.label || stepLabel(st.id);
+    id.title = st.id;
     const acc = document.createElement("span");
     acc.className = "st-acc";
-    acc.textContent = st.account || "-";
+    acc.textContent = st.account ? accountLabel(st.account) : "-";
     const badge = document.createElement("span");
     badge.className = "badge badge-" + statusKind(st.status);
-    badge.textContent = st.status === "running" ? "执行中" : (st.status || "pending");
+    badge.textContent = st.status_text || (st.status === "running" ? "执行中" : statusLabel(st.status || "pending"));
     const elapsed = document.createElement("span");
     elapsed.className = "st-elapsed";
     elapsed.textContent = (st.elapsed_s === null || st.elapsed_s === undefined) ? "-" : `${st.elapsed_s}s`;
@@ -386,7 +411,7 @@
     sel.forEach((s, i) => {
       box.appendChild(makeStatusRow(i, {
         id: s.id, label: s.label, status: "pending", account: "", elapsed_s: null,
-        reason: s.gated ? "gated（未解锁时仅记 gated 跳过）" : "待运行",
+        reason: s.gated ? "未实机验证，默认不执行" : "等待运行",
       }));
     });
   }
@@ -400,7 +425,7 @@
       if (st.status && st.status !== "pending") done++;
       if (st.ok === false) failed++;
     }
-    $("statusSummaryMeta").textContent = `${STATUS_TEXT[job.status] || job.status} · 已处理 ${done}/${steps.length} · 失败 ${failed}`;
+    $("statusSummaryMeta").textContent = `${job.status_text || jobStatusLabel(job.status)} · 已处理 ${done}/${steps.length} · 失败 ${failed}`;
     let activeAssigned = false;
     steps.forEach((st, i) => {
       let view = st;
@@ -429,7 +454,7 @@
   function renderSummary(job) {
     const box = $("summaryBody");
     box.textContent = "";
-    $("summaryMode").textContent = job.mode === "dry_run" ? "Dry-run 预览" : "真实运行";
+    $("summaryMode").textContent = job.mode_text || modeLabel(job.mode);
     const s = job.summary;
     if (!s) {
       box.className = "summary-body empty";
@@ -456,7 +481,7 @@
     if (s.failed_ids && s.failed_ids.length) {
       const p = document.createElement("div");
       p.className = "sum-note fail";
-      p.textContent = `失败步骤：${s.failed_ids.join(", ")}`;
+      p.textContent = `失败步骤：${s.failed_ids.map(stepLabel).join("、")}`;
       box.appendChild(p);
     }
     if (s.failed_accounts && s.failed_accounts.length) {
@@ -479,7 +504,7 @@
         chip.className = "count-chip";
         const b = document.createElement("b");
         b.textContent = String(v);
-        chip.append(`${k} `, b);
+        chip.append(`${statusLabel(k)} `, b);
         wrap.appendChild(chip);
       }
       box.appendChild(wrap);
@@ -500,13 +525,13 @@
       for (const a of accounts) {
         const tr = document.createElement("tr");
         const cells = [
-          a.label || "-",
+          accountLabel(a.label || "-"),
           a.ok ? "通过" : "失败",
           `${a.steps_ok ?? 0}/${a.steps_total ?? 0}`,
           String(a.steps_failed ?? 0),
           String(a.steps_already_done ?? 0),
           `${Number(a.elapsed_s ?? 0).toFixed(1)}s`,
-          (a.failed_ids || []).join(", ") || "-",
+          (a.failed_ids || []).map(stepLabel).join("、") || "-",
         ];
         for (const c of cells) {
           const td = document.createElement("td");
@@ -551,7 +576,7 @@
     parts.push("上次触发：" + (st.last_triggered_at || "从未"));
     if (st.last_job_id) parts.push("上次任务：" + st.last_job_id);
     if (st.last_error) parts.push("最近错误：" + st.last_error);
-    parts.push("轮询线程：" + (st.running ? "运行中" : "未运行"));
+    parts.push("调度线程：" + (st.running ? "运行中" : "未运行"));
     parts.push("配置：" + (st.config_path || "-"));
     $("schedStatus").textContent = parts.join(" · ");
     const tail = st.log_tail || [];
@@ -610,7 +635,7 @@
       return;
     }
     meta.textContent = tc.found
-      ? `${tc.config_path} · task_checked ${tc.task_checked_total} 项`
+      ? `${tc.config_path} · 任务勾选 ${tc.task_checked_total} 项`
       : "未找到 客户端/config.json（可填手动覆盖或放置配置文件后刷新）";
     sumEl.textContent =
       `已映射 ${tc.mapped_tasks || 0} 项 → ${tc.order_count || 0} 个步骤；` +
@@ -626,7 +651,7 @@
     if (!(tc.mapped || []).length) {
       const p = document.createElement("p");
       p.className = "hint";
-      p.textContent = "没有已映射的 task_checked 项。";
+      p.textContent = "没有已映射的任务勾选项。";
       mappedEl.appendChild(p);
     }
     for (const m of (tc.mapped || [])) {
@@ -642,7 +667,8 @@
       for (const sid of (m.steps || [])) {
         const chip = document.createElement("span");
         chip.className = "step-chip";
-        chip.textContent = sid;
+        chip.textContent = stepLabel(sid);
+        chip.title = sid;
         row.appendChild(chip);
       }
       if (m.note) {
@@ -667,7 +693,7 @@
         name.textContent = u.task;
         const st = document.createElement("span");
         st.className = "badge badge-warn";
-        st.textContent = u.status || "unmapped";
+        st.textContent = u.status_text || statusLabel(u.status || "unmapped");
         const reason = document.createElement("span");
         reason.className = "task-reason";
         reason.textContent = u.reason || "";
@@ -728,7 +754,7 @@
     if (!items.length) {
       const p = document.createElement("p");
       p.className = "hint";
-      p.textContent = "暂无历史运行记录（open_verify 下尚无 gui_run_*/gui_dry_*/daily_run* 汇总）。";
+      p.textContent = "暂无历史运行记录。";
       box.appendChild(p);
       return;
     }
@@ -736,7 +762,7 @@
     table.className = "acc-table history-table";
     const thead = document.createElement("thead");
     const trh = document.createElement("tr");
-    for (const h of ["时间", "来源", "模式", "结果", "步骤(成功/总)", "失败", "耗时", "导出"]) {
+    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "导出"]) {
       const th = document.createElement("th");
       th.textContent = h;
       trh.appendChild(th);
@@ -748,7 +774,7 @@
       const cells = [
         it.created_at || "-",
         it.source === "scheduled" ? "定时" : "手动",
-        it.mode === "dry_run" ? "Dry-run" : "真实",
+        it.mode_text || modeLabel(it.mode),
         it.ok ? "通过" : "存在失败",
         `${it.steps_ok ?? 0}/${it.steps_total ?? 0}`,
         String(it.steps_failed ?? 0),
@@ -768,7 +794,7 @@
       });
       const tdOps = document.createElement("td");
       tdOps.className = "hist-ops";
-      for (const [label, href] of [["JSON", it.report_json_url], ["CSV", it.report_csv_url], ["日志", it.log_url]]) {
+      for (const [label, href] of [["JSON 报告", it.report_json_url], ["CSV 表格", it.report_csv_url], ["日志", it.log_url]]) {
         const a = document.createElement("a");
         a.className = "btn btn-sm btn-link";
         a.textContent = label;
@@ -813,7 +839,7 @@
       p.className = "hint";
       p.textContent = job.running
         ? "运行中，截图生成后会自动显示..."
-        : (job.mode === "dry_run" ? "dry-run 不启动浏览器，因此没有截图。" : "本次运行暂无步骤截图。");
+        : (job.mode === "dry_run" ? "试运行预览不启动浏览器，因此没有截图。" : "本次运行暂无步骤截图。");
       grid.appendChild(p);
       return;
     }
@@ -835,7 +861,7 @@
       cap.className = "shot-cap";
       const step = document.createElement("span");
       step.className = "shot-step";
-      step.textContent = it.account ? `${it.account}/${it.step}` : (it.step || "root");
+      step.textContent = it.account ? `${accountLabel(it.account)}/${stepLabel(it.step)}` : (it.step ? stepLabel(it.step) : "根目录");
       cap.append(step, ` · ${it.name}`);
       a.append(thumb, cap);
       a.addEventListener("click", (e) => {
@@ -849,7 +875,7 @@
   function openLightbox(it) {
     $("lightboxImg").src = it.url;
     $("lightboxImg").alt = it.name;
-    $("lightboxCap").textContent = `${it.account ? it.account + " / " : ""}${it.step || "root"} / ${it.name}`;
+    $("lightboxCap").textContent = `${it.account ? accountLabel(it.account) + " / " : ""}${it.step ? stepLabel(it.step) : "根目录"} / ${it.name}`;
     $("lightbox").classList.remove("hidden");
   }
 
@@ -870,7 +896,7 @@
     if (!job) return;
     const running = !!job.running;
     const modeBadge = $("jobModeBadge");
-    modeBadge.textContent = (job.mode === "dry_run" ? "Dry-run" : "真实运行") + " · " + (STATUS_TEXT[job.status] || job.status);
+    modeBadge.textContent = (job.mode_text || modeLabel(job.mode)) + " · " + (job.status_text || jobStatusLabel(job.status));
     modeBadge.className = "badge " + (
       job.status === "failed" ? "badge-bad" :
       job.status === "stopped" ? "badge-warn" :
@@ -878,7 +904,7 @@
       job.status === "done" ? "badge-ok" : "badge-muted"
     );
     $("jobId").textContent = job.id;
-    $("jobStatus").textContent = STATUS_TEXT[job.status] || job.status;
+    $("jobStatus").textContent = job.status_text || jobStatusLabel(job.status);
     $("jobElapsed").textContent = `${Number(job.elapsed_s || 0).toFixed(1)}s`;
     $("jobOutDir").textContent = job.out_dir_rel || job.out_dir || "-";
     $("btnDryRun").disabled = running;
@@ -990,7 +1016,7 @@
       $("summaryBody").className = "summary-body empty";
       $("shotsGrid").textContent = "";
       await attachJob(data.job_id, true, data.job);
-      toast(mode === "dry_run" ? "已启动 Dry-run 预览" : "已启动真实运行", "ok");
+      toast(mode === "dry_run" ? "已启动试运行预览" : "已启动真实运行", "ok");
     } catch (e) {
       $("btnDryRun").disabled = false;
       $("btnRealRun").disabled = false;
@@ -1085,6 +1111,9 @@
     try {
       const boot = await api("/api/bootstrap");
       state.boot = boot;
+      STATUS_TABLE = Object.assign({}, STATUS_TEXT, boot.status_text || {});
+      JOB_STATUS_TABLE = Object.assign({}, boot.job_status_text || {});
+      MODE_TABLE = Object.assign({}, boot.mode_text || { dry_run: "试运行预览", real: "真实运行" });
       setConn(true);
       $("versionTag").textContent = "v" + boot.version;
       $("safetyNote").textContent = `${boot.safety.note} 仅监听 127.0.0.1。`;

@@ -26,6 +26,8 @@ from urllib.parse import parse_qs, quote, urlsplit
 from .. import report as report_mod
 from .. import scheduler as sched_mod
 from ..links_io import parse_links, read_links
+from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
+                           mode_label, status_counts_text, status_from_label, status_label)
 
 VERSION = "1.1"
 MAX_BODY = 1024 * 1024
@@ -182,24 +184,26 @@ class Job:
         if m:
             self.current_account = f"account_{int(m.group(1)):02d}"
             rest = m.group(3)
-        m = re.match(r"^\[dry-run\] 步骤 ([^:]+): .* -> (\S+)\s*$", rest)
+        m = re.match(r"^\[dry-run\] 步骤 ([^:]+): .* -> ([A-Za-z0-9_]+)(?:（.*）)?\s*$", rest)
         if m:
             st = self._step(m.group(1).strip())
             if st:
                 st["status"] = m.group(2)
+                st["status_text"] = status_label(st["status"])
                 st["ok"] = True
                 st["elapsed_s"] = 0.0
                 st["account"] = self.current_account
                 if not st["reason"]:
-                    st["reason"] = "dry-run 计划步骤"
+                    st["reason"] = "试运行预览计划步骤"
             return
         m = re.match(r"^\[gated\] 步骤 (\S+) 跳过[:：]?\s*(.*)$", rest)
         if m:
             st = self._step(m.group(1).strip())
             if st:
                 st["status"] = "gated"
+                st["status_text"] = status_label("gated")
                 st["ok"] = True
-                st["reason"] = m.group(2).strip() or "未实机验证，默认 gated"
+                st["reason"] = m.group(2).strip() or "未实机验证，默认不执行"
                 st["account"] = self.current_account
             return
         m = re.match(r"^\[fail\] 步骤 ([^:]+):\s*(.*)$", rest)
@@ -207,17 +211,20 @@ class Job:
             st = self._step(m.group(1).strip())
             if st:
                 st["status"] = "failed"
+                st["status_text"] = status_label("failed")
                 st["ok"] = False
                 st["reason"] = m.group(2).strip()
                 st["account"] = self.current_account
             return
-        m = re.match(r"^\[step\] ([^:]+): ok=(True|False) status=(\S+)\s*(.*?)\s*\((\d+(?:\.\d+)?)s\)\s*$", rest)
+        m = re.match(r"^\[step\] ([^:]+): ok=(True|False)\s*(.*?)\s*状态=([^\(]+?)\s*\((\d+(?:\.\d+)?)s\)\s*$", rest)
         if m:
             st = self._step(m.group(1).strip())
             if st:
                 st["ok"] = (m.group(2) == "True")
-                st["status"] = m.group(3)
-                st["reason"] = m.group(4).strip()
+                label = m.group(4).strip()
+                st["status"] = status_from_label(label) or "unknown"
+                st["status_text"] = label
+                st["reason"] = m.group(3).strip()
                 st["elapsed_s"] = float(m.group(5))
                 st["account"] = self.current_account
 
@@ -487,10 +494,15 @@ class Job:
             error = self.error
             stop_requested = self.stop_requested
             current_account = self.current_account
+        for st in steps:
+            if isinstance(st, dict):
+                st["status_text"] = status_label(st.get("status"))
         return {
             "id": self.id,
             "mode": self.mode,
+            "mode_text": mode_label(self.mode),
             "status": status,
+            "status_text": job_status_label(status),
             "running": status in ("queued", "running"),
             "stop_requested": stop_requested,
             "order": self.order,
@@ -738,10 +750,12 @@ def scan_history(root, limit=50):
             "key": d.name,
             "out_dir_rel": rel,
             "mode": "dry_run" if dry else "real",
+            "mode_text": mode_label("dry_run" if dry else "real"),
             "dry_run": dry,
             "source": req.get("source") or "manual",
             "ok": bool(summary.get("ok")),
             "status": "done" if summary.get("ok") else "failed",
+            "status_text": status_label("done" if summary.get("ok") else "failed"),
             "steps_total": summary.get("steps_total"),
             "steps_ok": summary.get("steps_ok"),
             "steps_failed": summary.get("steps_failed", 0),
@@ -854,6 +868,9 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "steps": catalog,
                 "optional_steps": optional,
                 "default_order": list(DEFAULT_SEQUENCE),
+                "status_text": STATUS_TEXT,
+                "job_status_text": JOB_STATUS_TEXT,
+                "mode_text": MODE_TEXT,
                 "task_config": tc,
                 "schedule": self.manager.scheduler.status(),
                 "safety": {
@@ -862,7 +879,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                         {"key": "allow_purchase_related", "label": "购买相关礼包领取", "enabled": False},
                         {"key": "allow_consumable", "label": "消耗活跃值/次数类动作", "enabled": False},
                     ],
-                    "note": "界面不提供开启入口；日志中的 token/sign 统一脱敏；仅监听本机。",
+                    "note": "界面不提供开启入口；日志中的令牌/签名统一脱敏；仅监听本机。",
                 },
                 "channel_options": [
                     {"value": "", "label": "内置 Chromium（Playwright）"},
@@ -917,7 +934,8 @@ class GuiHandler(BaseHTTPRequestHandler):
             with self.manager.lock:
                 for jid in reversed(self.manager.order):
                     j = self.manager.jobs[jid]
-                    items.append({"id": j.id, "mode": j.mode, "status": j.status,
+                    items.append({"id": j.id, "mode": j.mode, "mode_text": mode_label(j.mode),
+                                  "status": j.status, "status_text": job_status_label(j.status),
                                   "out_dir_rel": j._rel_out(),
                                   "elapsed_s": round((j.finished_ts or time.time()) - j.started_ts, 2)})
             self._json(200, {"ok": True, "jobs": items})
@@ -1066,7 +1084,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                     return
             mode = body.get("mode")
             if mode not in ("dry_run", "real"):
-                self._json(400, {"ok": False, "error": "mode 必须是 dry_run 或 real"})
+                self._json(400, {"ok": False, "error": "运行模式仅支持：试运行预览（dry_run）或真实运行（real）"})
                 return
             order = body.get("order")
             if order is None:
@@ -1089,33 +1107,33 @@ class GuiHandler(BaseHTTPRequestHandler):
             if channel in ("", "chromium", "bundled"):
                 channel = None
             if channel not in (None, "chrome"):
-                self._json(400, {"ok": False, "error": "channel 仅支持 chromium 或 chrome"})
+                self._json(400, {"ok": False, "error": "浏览器仅支持内置浏览器（留空）或系统 Chrome（chrome）"})
                 return
             headless = bool(body.get("headless", True))
             account_switch = bool(body.get("account_switch", True))
             try:
                 step_interval = float(body.get("step_interval_s", 0.0) or 0.0)
             except (TypeError, ValueError):
-                self._json(400, {"ok": False, "error": "step_interval_s 必须是数字"})
+                self._json(400, {"ok": False, "error": "步骤间隔（秒）必须是数字"})
                 return
             if step_interval < 0 or step_interval > 3600:
-                self._json(400, {"ok": False, "error": "step_interval_s 需在 0~3600 秒之间"})
+                self._json(400, {"ok": False, "error": "步骤间隔需在 0~3600 秒之间"})
                 return
             try:
                 entry_retries = int(body.get("entry_retries", 2))
             except (TypeError, ValueError):
-                self._json(400, {"ok": False, "error": "entry_retries 必须是整数"})
+                self._json(400, {"ok": False, "error": "入口失败重试次数必须是整数"})
                 return
             if entry_retries < 0 or entry_retries > 10:
-                self._json(400, {"ok": False, "error": "entry_retries 需在 0~10 之间"})
+                self._json(400, {"ok": False, "error": "入口失败重试次数需在 0~10 之间"})
                 return
             try:
                 entry_retry_delay = float(body.get("entry_retry_delay_s", 5.0))
             except (TypeError, ValueError):
-                self._json(400, {"ok": False, "error": "entry_retry_delay_s 必须是数字"})
+                self._json(400, {"ok": False, "error": "入口重试间隔（秒）必须是数字"})
                 return
             if entry_retry_delay < 0 or entry_retry_delay > 600:
-                self._json(400, {"ok": False, "error": "entry_retry_delay_s 需在 0~600 秒之间"})
+                self._json(400, {"ok": False, "error": "入口重试间隔需在 0~600 秒之间"})
                 return
             links = read_links(self.manager.links_path) if self.manager.links_path.exists() else []
             if mode == "real" and not links:
@@ -1146,7 +1164,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                     from ..daily.daily_run import select_steps
                     select_steps(order=merged["order"])
                 except Exception as e:
-                    self._json(400, {"ok": False, "error": mask_secrets(f"order 非法: {e}")})
+                    self._json(400, {"ok": False, "error": mask_secrets(f"步骤顺序非法: {e}")})
                     return
             try:
                 sched_mod.validate_schedule(merged)

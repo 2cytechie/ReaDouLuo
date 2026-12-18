@@ -1,4 +1,4 @@
-# ReaDouLuo
+# ReaDouLuo 斗罗大陆日常助手
 
 复刻「斗罗大陆 H5」类辅助工具的两条能力线：
 
@@ -12,7 +12,7 @@
 
 1. **解压**：把源码便携包 zip 解压到任意目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
 2. **安装**：双击 `install.bat`（创建 `.venv`、安装 `requirements.txt`、下载 Playwright Chromium）。
-3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先 Dry-run 预览或开始真实运行。
+3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先 试运行预览或开始真实运行。
 
 > Linux/命令行等价：`pip install -r requirements.txt && python -m playwright install chromium && python -m replica.gui`。
 > 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（源码便携包）」与 §1.2。

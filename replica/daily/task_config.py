@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from . import config as cfg_mod
+from ..status_text import status_label
 from . import combat_plan
 from .daily_run import DEFAULT_SEQUENCE, STEP_DEFS
 
@@ -78,23 +79,23 @@ TASK_STEP_MAP = {
 # 未映射项的明确原因（不静默丢弃）
 UNMAPPED_REASONS = {
     "拟态领取": {
-        "reason": "deprecated 不实现：旧模板为金币堆误配且运行时树无拟态入口",
+        "reason": "已废弃（不实现）：旧模板为金币堆误配且运行时树无拟态入口",
         "decision_key": "mimic_claim",
         "status": "deprecated",
     },
     "auctionbuy": {
-        "reason": "付费/拍卖禁用不实现：cm_buyOutCrossAuction 属购买消费类，按安全边界拒绝",
+        "reason": "付费/拍卖禁用（不实现）：cm_buyOutCrossAuction 属购买消费类，按安全边界拒绝",
         "decision_key": "auctionbuy",
         "status": "blocked_paid",
     },
     "切号循环": {
-        "reason": "非独立步骤：由多账号切号循环开关（account_switch）控制，按 链接.txt 逐行切号",
+        "reason": "非独立步骤：由“多账号切号循环”开关控制，按链接文件逐行切号",
         "decision_key": "account_switch",
         "status": "control_flag",
         "control_flag": "account_switch",
     },
     "autoswitch": {
-        "reason": "依赖原 exe/Windows 窗口管理与多区服凭据，明确不实现（多账号用 Playwright context 顺序切号）",
+        "reason": "依赖原程序/Windows 窗口管理与多区服凭据，明确不实现（多账号用独立浏览器上下文顺序切号）",
         "decision_key": "autoswitch",
         "status": "not_implemented_exe_dependent",
     },
@@ -102,11 +103,11 @@ UNMAPPED_REASONS = {
 
 # 已映射但需提示的步骤（例如 gated 探测/可选步骤）
 MAPPED_NOTES = {
-    "摇钱树": "映射到现有 gated 探测步骤 money_tree_free（未实机校准，默认 gated 跳过不点击）",
-    "装备合成": "映射到可选步骤 equip_compose（读消耗→仅免费/仅装备材料才执行→校验）",
-    "进入游戏": "同时映射 clear_popups（入口后的 CommonHint 清空）",
-    "斗罗之路普通": "同时映射 soul_road_normal（只读）与 soul_road_battle（首关受控挑战 1 次）",
-    "世界首领": "同时映射 worldboss（每日必做行领取）与 world_boss_challenge（每日受控挑战 1 次）",
+    "摇钱树": "对应默认门禁步骤「摇钱树（可选）」（未实机验证，默认不执行）",
+    "装备合成": "对应可选步骤「装备合成（可选）」（读消耗→仅免费/仅装备材料才执行→校验）",
+    "进入游戏": "同时包含「关闭奖励弹窗」",
+    "斗罗之路普通": "同时包含「斗罗之路（普通）」只读与「斗罗之路（挑战）」受控挑战 1 次",
+    "世界首领": "同时包含「世界首领」行领取与「世界首领挑战」受控挑战 1 次",
 }
 
 
@@ -224,8 +225,9 @@ def resolve_task_config(task_checked=None, config_path=None, override=None):
                 "decision_key": "",
                 "status": "unmapped",
             }
+        st_code = reason_info.get("status", "unmapped")
         entry = {"task": name, "reason": reason_info["reason"],
-                 "status": reason_info.get("status", "unmapped"),
+                 "status": st_code, "status_text": status_label(st_code),
                  "decision_key": reason_info.get("decision_key", "")}
         if reason_info.get("control_flag"):
             entry["control_flag"] = reason_info["control_flag"]

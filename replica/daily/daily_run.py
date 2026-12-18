@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 from .. import report as report_mod
+from ..status_text import status_label
 from . import framework
 from . import tasks as task_mod
 from .matcher import TemplateSet
@@ -72,21 +73,21 @@ DEFAULT_SEQUENCE = [
 
 STEP_DEFS = {
     "entry": {
-        "label": "入口 + 清弹窗（ENTRY，维护检测与有限重试）",
+        "label": "进入游戏",
         "kind": "bootstrap",
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
     },
     "clear_popups": {
-        "label": "奖励弹窗（CommonHint）清空校验",
+        "label": "关闭奖励弹窗",
         "kind": "runtime",
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
     },
     "daily_login": {
-        "label": "每日必做 → 每日登录领取（免费）",
+        "label": "每日登录",
         "kind": "daytask_row",
         "title": "每日登录",
         "gated": False,
@@ -94,7 +95,7 @@ STEP_DEFS = {
         "in_default_sequence": True,
     },
     "hunshou": {
-        "label": "每日必做 → 魂兽森林领取（免费）",
+        "label": "魂兽森林",
         "kind": "daytask_row",
         "title": "魂兽森林",
         "gated": False,
@@ -102,7 +103,7 @@ STEP_DEFS = {
         "in_default_sequence": True,
     },
     "texun": {
-        "label": "每日必做 → 特训领取（免费）",
+        "label": "特训",
         "kind": "daytask_row",
         "title": "特训",
         "gated": False,
@@ -110,7 +111,7 @@ STEP_DEFS = {
         "in_default_sequence": True,
     },
     "worldboss": {
-        "label": "每日必做 → 世界首领领取（免费）",
+        "label": "世界首领",
         "kind": "daytask_row",
         "title": "世界首领",
         "gated": False,
@@ -118,35 +119,35 @@ STEP_DEFS = {
         "in_default_sequence": True,
     },
     "sign": {
-        "label": "活动福利 → 签到页签到领取（免费）",
+        "label": "签到",
         "kind": "sign",
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
     },
     "mail": {
-        "label": "邮件 → 全部领取（免费）",
+        "label": "邮件领取",
         "kind": "mail",
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
     },
     "active_chests": {
-        "label": "每日必做 → 活跃宝箱逐个领取（免费）",
+        "label": "活跃宝箱",
         "kind": "active_chests",
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
     },
     "activity_tabs": {
-        "label": "活动面板子标签导航（摇钱树/特训/签到，只读导航）",
+        "label": "活动福利页签",
         "kind": "activity_tabs",
         "gated": False,
         "verified": True,
         "in_default_sequence": True,
     },
     "hunyin_decompose": {
-        "label": "魂印分解 → 分解 1 个低价值重复魂印（1 级，产出魂印经验）",
+        "label": "魂印分解",
         "kind": "cleanup",
         "gated": False,
         "verified": True,
@@ -158,7 +159,7 @@ STEP_DEFS = {
         ],
     },
     "ring_enhance": {
-        "label": "魂环强化 → 强化 1 次（校验消耗为魂环碎片/魂币/材料，非钻石）",
+        "label": "魂环强化",
         "kind": "cleanup",
         "gated": False,
         "verified": True,
@@ -170,7 +171,7 @@ STEP_DEFS = {
         ],
     },
     "backpack_cleanup": {
-        "label": "背包清理 → config 20 项受控单步（部分项实机验证；出售/使用/开箱/入库；钻石项拒绝）",
+        "label": "背包清理",
         "kind": "cleanup",
         "gated": False,
         "verified": True,
@@ -183,7 +184,7 @@ STEP_DEFS = {
         ],
     },
     "equip_onekey_wear": {
-        "label": "装备一键穿戴 → 角色装备页 → 一键穿戴 1 次（前后对比战力/属性，确认无消耗）",
+        "label": "装备一键穿戴",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -195,7 +196,7 @@ STEP_DEFS = {
         ],
     },
     "suit_upgrade": {
-        "label": "套装升级 → 更多/必备养成/锻造 → 套装页 → 升阶 1 次（仅套装石材料）",
+        "label": "套装升级",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -207,7 +208,7 @@ STEP_DEFS = {
         ],
     },
     "suit_enhance": {
-        "label": "强化套装 → X5_SuitPanel 强化套装页 → 升阶 1 次（仅套装石/强化套装石）",
+        "label": "强化套装",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -219,7 +220,7 @@ STEP_DEFS = {
         ],
     },
     "artifact_enhance": {
-        "label": "魂导器强化 → 读 ArtifactModel 状态与消耗（无数据/未校准时只记录不点击）",
+        "label": "魂导器强化",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -231,7 +232,7 @@ STEP_DEFS = {
         ],
     },
     "affinity_up": {
-        "label": "魂环亲和 → 武魂/魂环亲和页 → 读亲和度与注入消耗（已满级只记录不点击）",
+        "label": "魂环亲和",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -243,7 +244,7 @@ STEP_DEFS = {
         ],
     },
     "talent_learn": {
-        "label": "天赋学习 → 更多/天赋 → 选可升级天赋 → tips「升级」1 次（消耗免费天赋点）",
+        "label": "天赋学习",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -256,7 +257,7 @@ STEP_DEFS = {
         ],
     },
     "role_up": {
-        "label": "角色升级 → 读等级/经验丹/经验池（优先角色经验丹；满级或神祇接管入口时只记录）",
+        "label": "角色升级",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -268,7 +269,7 @@ STEP_DEFS = {
         ],
     },
     "equip_enhance": {
-        "label": "装备强化 → X5_EquipmentStrengthenPanel「强化」受控多次（≤20 次且单材料消耗≤初始一半即停）",
+        "label": "装备强化",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -281,7 +282,7 @@ STEP_DEFS = {
         ],
     },
     "soul_road_normal": {
-        "label": "斗罗之路（普通）→ 入口(25,492) → 普通页签只读章节/关卡/条件/按钮（不发起战斗）",
+        "label": "斗罗之路（普通）",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -294,7 +295,7 @@ STEP_DEFS = {
         ],
     },
     "soul_road_hard": {
-        "label": "斗罗之路（困难）→ 困难页签只读章节/关卡/条件/按钮（不发起战斗）",
+        "label": "斗罗之路（困难）",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -307,7 +308,7 @@ STEP_DEFS = {
         ],
     },
     "soul_road_battle": {
-        "label": "斗罗之路（普通）→ 第45章第一关 → 挑战 1 次 → 观察战斗/结算（重复通关无奖励，无消耗）",
+        "label": "斗罗之路（挑战）",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -320,7 +321,7 @@ STEP_DEFS = {
         ],
     },
     "world_boss_challenge": {
-        "label": "世界首领 → 主界面图标(16,196) → 世界首领页签(131,464) → 读疲劳/存活BOSS/进入按钮（疲劳满跳过不购买）",
+        "label": "世界首领挑战",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -333,7 +334,7 @@ STEP_DEFS = {
         ],
     },
     "tangmen_readonly": {
-        "label": "绝世唐门 → 斗罗之路(25,492) → 唐门页签(187,466) → 只读状态/文案/按钮（不点击页内任何按钮）",
+        "label": "绝世唐门",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -347,7 +348,7 @@ STEP_DEFS = {
         ],
     },
     "soulpray": {
-        "label": "神魂祈愿 → 读 freeTime/祈愿令/免费框 → 免费次数>0 时调用 1 次免费祈愿（付费/金币祈愿不碰）",
+        "label": "神魂祈愿",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -360,7 +361,7 @@ STEP_DEFS = {
         ],
     },
     "soultrial": {
-        "label": "神魂试炼 → 读规则/次数/消耗 → 仅免费次数时进 1 层（左图高输出）→ 观察战斗/结算并记录层数奖励",
+        "label": "神魂试炼",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -374,7 +375,7 @@ STEP_DEFS = {
         ],
     },
     "kfboss": {
-        "label": "神界Boss（KFBoss）→ 读疲劳/存活目标 → 免费次数可用时挑战 1 个存活 BOSS 1 次 → 记录伤害/奖励；钻石复活一律拒绝",
+        "label": "神界首领",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -388,7 +389,7 @@ STEP_DEFS = {
         ],
     },
     "divpvp": {
-        "label": "神界PVP（divpvp）→ 只读状态（不参战/不移动/不买复活）",
+        "label": "神界对抗（只读）",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -401,7 +402,7 @@ STEP_DEFS = {
         ],
     },
     "honor_exchange": {
-        "label": "荣誉兑换（商城→积分商店）→ 读荣誉价 → 免费兑换 1 次并校验（不碰钻石/付费）",
+        "label": "荣誉兑换",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -414,7 +415,7 @@ STEP_DEFS = {
         ],
     },
     "allowance_subsidy": {
-        "label": "魂师补贴（周卡/月卡）→ 读状态与按钮 → 免费可领时领取 1 次；未激活付费入口仅记录 gated",
+        "label": "魂师补贴",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -427,7 +428,7 @@ STEP_DEFS = {
         ],
     },
     "daily_gift": {
-        "label": "每日礼包 → 读价格（钻石/魂币）→ 仅购买制则标记 gated 不买并记录原因（只读）",
+        "label": "每日礼包",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -441,7 +442,7 @@ STEP_DEFS = {
         ],
     },
     "alliance_treasury_box": {
-        "label": "宗门宝箱（更多→宗门→宗门宝库→宗门宝箱）→ 读状态/可领数 → 免费领取 1 个宝箱并校验",
+        "label": "宗门宝箱",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -454,7 +455,7 @@ STEP_DEFS = {
         ],
     },
     "resource_recover": {
-        "label": "资源找回（受控，未实机验证，默认 gated）",
+        "label": "资源找回",
         "kind": "gated_probe",
         "panel": "X5_Recover",
         "tab_template": "资源找回",
@@ -474,7 +475,7 @@ STEP_DEFS = {
         ],
     },
     "arena": {
-        "label": "斗魂场 → 3 倍匹配循环到剩余次数<3（次数-3/积分增加/胜场+3/资源Δ0；不购买次数/不复活）",
+        "label": "斗魂场",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -489,7 +490,7 @@ STEP_DEFS = {
         ],
     },
     "killcity": {
-        "label": "杀戮之都 → 2 倍挑战（20:00-21:00 窗口；等结算面板确认后校验次数/资源；不购买/不复活）",
+        "label": "杀戮之都",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -504,7 +505,7 @@ STEP_DEFS = {
         ],
     },
     "college_trial": {
-        "label": "学院试炼 → 2 倍扫荡（18:30-24:00 窗口；立即结算确认；校验次数/奖励/资源Δ0）",
+        "label": "学院试炼",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -518,7 +519,7 @@ STEP_DEFS = {
         ],
     },
     "seagod_trial": {
-        "label": "海神九考 → 单人 2 倍进入并等结算（读 LeftTime/curDoubleTimes；次数0跳过；不购买/不复活）",
+        "label": "海神九考",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -533,7 +534,7 @@ STEP_DEFS = {
         ],
     },
     "ring_decompose": {
-        "label": "魂环分解 → 只保留 1 个低价值未佩戴魂环（取消其余勾选）后分解（隔离失败安全中止）",
+        "label": "魂环分解",
         "kind": "growth",
         "gated": False,
         "verified": True,
@@ -548,7 +549,7 @@ STEP_DEFS = {
         ],
     },
     "equip_compose": {
-        "label": "装备合成（可选）→ 读消耗 → 仅免费/仅装备材料才执行单次合成 → 校验材料/产物/资源Δ0",
+        "label": "装备合成（可选）",
         "kind": "growth",
         "gated": False,
         "verified": False,
@@ -565,7 +566,7 @@ STEP_DEFS = {
     },
     # 可选步骤（不在默认序列中，需 --only money_tree_free；默认 gated）
     "money_tree_free": {
-        "label": "摇钱树 → 免费招财一次（未实机验证，默认 gated）",
+        "label": "摇钱树（可选）",
         "kind": "gated_probe",
         "panel": "X5_MoneyTree",
         "tab_template": "摇钱树",
@@ -652,12 +653,12 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
                    "reason": ("未实机验证，默认 gated（dry-run 仅计划）" if gated else "dry-run 计划步骤"),
                    "elapsed_s": 0.0}
             if log:
-                log(f"[dry-run] 步骤 {sid}: {label} -> {status}")
+                log(f"[dry-run] 步骤 {sid}: {label} -> {status}（{status_label(status)}）")
             results.append(res)
             continue
         if d.get("gated") and not unlock_gated:
             res = {"id": sid, "label": label, "ok": True, "status": "gated",
-                   "reason": d.get("gate_reason", "未实机验证，默认 gated"),
+                   "reason": d.get("gate_reason", "未实机验证，默认不执行"),
                    "elapsed_s": round(time.time() - t0, 2)}
             if log:
                 log(f"[gated] 步骤 {sid} 跳过：{res['reason']}")
@@ -687,7 +688,8 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
             res = {"id": sid, "label": label, "ok": False, "status": "failed",
                    "reason": f"异常: {e}", "elapsed_s": round(time.time() - t0, 2)}
         if log:
-            log(f"[step] {sid}: ok={res['ok']} status={res['status']} {res.get('reason','')} ({res['elapsed_s']}s)")
+            log(f"[step] {sid}: ok={res['ok']} {res.get('reason','')} "
+                f"状态={status_label(res['status'])} ({res['elapsed_s']}s)")
         results.append(res)
         if step_interval_s > 0 and idx + 1 < total:
             if log:

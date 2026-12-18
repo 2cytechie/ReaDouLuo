@@ -346,6 +346,22 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"growth.self_test 异常: {e}")
 
+    # 12b) 状态展示中文化映射自检
+    try:
+        from .. import status_text
+        s_ok, s_details = status_text.self_test()
+        if not s_ok:
+            for d in s_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"status_text.self_test 失败: {d}")
+        else:
+            summary.append(f"状态展示中文映射离线自检通过（{len(s_details)} 项）")
+            if verbose:
+                for d in s_details:
+                    summary.append("  status_text: " + d)
+    except Exception as e:
+        errors.append(f"status_text.self_test 异常: {e}")
+
     # 13) config task_checked 43 项映射与手动覆盖自检
     try:
         from . import task_config

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ReaDouLuo 日常控制台</title>
+  <title>斗罗大陆日常控制台（ReaDouLuo）</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -12,8 +12,8 @@
     <div class="brand">
       <div class="brand-mark">R</div>
       <div>
-        <h1>ReaDouLuo 日常控制台</h1>
-        <p class="sub">本地 Web 控制台 · 复用 daily_run 执行器 · 仅限本人有权控制的账号</p>
+        <h1>斗罗大陆日常控制台（ReaDouLuo）</h1>
+        <p class="sub">本地网页控制台 · 复用每日日常执行器 · 仅限本人有权控制的账号</p>
       </div>
     </div>
     <div class="top-status">
@@ -30,7 +30,7 @@
       <span class="lock-chip">购买</span>
       <span class="lock-chip">复活</span>
     </div>
-    <p id="safetyNote">日志中的 token/sign 统一脱敏；服务仅监听本机 127.0.0.1。</p>
+    <p id="safetyNote">日志中的令牌/签名统一脱敏；服务仅监听本机 127.0.0.1。</p>
   </section>
 
   <main class="grid">
@@ -78,7 +78,7 @@
         </div>
       </div>
       <div class="btn-row run-buttons">
-        <button id="btnDryRun" class="btn btn-secondary">Dry-run 预览</button>
+        <button id="btnDryRun" class="btn btn-secondary">试运行预览</button>
         <button id="btnRealRun" class="btn btn-danger">开始真实运行</button>
         <button id="btnStop" class="btn btn-stop" disabled>停止</button>
       </div>
@@ -89,7 +89,7 @@
         <div><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
       </div>
       <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
-      <p class="hint">Dry-run 只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。停止为协作式取消并关闭当前上下文。入口失败会按设定次数延时重试；步骤之间按设定间隔等待。</p>
+      <p class="hint">试运行预览只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。停止为协作式取消并关闭当前上下文。入口失败会按设定次数延时重试；步骤之间按设定间隔等待。</p>
     </section>
   </main>
 
@@ -106,7 +106,7 @@
       <label class="opt">定时运行模式
         <select id="schedMode">
           <option value="real">真实运行</option>
-          <option value="dry_run">Dry-run 预览</option>
+          <option value="dry_run">试运行预览</option>
         </select>
       </label>
       <button id="btnSaveSchedule" class="btn btn-primary">保存定时设置</button>
@@ -118,16 +118,16 @@
 
   <section class="card taskcfg-card">
     <div class="card-head">
-      <h2>config task_checked 映射（43 项）</h2>
+      <h2>任务勾选映射（配置 43 项）</h2>
       <div class="btn-row wrap">
         <span id="taskConfigMeta" class="meta"></span>
         <button id="btnRefreshTaskCfg" class="btn btn-sm">刷新映射</button>
         <button id="btnApplyTaskCfg" class="btn btn-sm btn-primary">按映射/覆盖应用勾选</button>
       </div>
     </div>
-    <p class="hint">读取 <code>客户端/config.json</code> 的 <code>task_checked</code> 映射到现有步骤；未映射项会明确列出并跳过（不静默丢弃）。可填手动覆盖的步骤顺序（逗号分隔 step id，留空使用映射结果），应用后仍可在下方步骤列表继续手动调整。</p>
+    <p class="hint">读取 客户端/config.json 的任务勾选（task_checked）并映射到现有步骤；未映射项会明确列出并跳过（不静默丢弃）。可填手动覆盖的步骤顺序（逗号分隔步骤标识，留空使用映射结果），应用后仍可在下方步骤列表继续手动调整。</p>
     <div class="row between taskcfg-override">
-      <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖步骤顺序（可选）：entry,sign,mail">
+      <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖步骤顺序（可选，内部步骤标识）：entry,sign,mail">
     </div>
     <div id="taskCfgSummary" class="taskcfg-summary meta"></div>
     <div id="taskCfgMapped" class="taskcfg-list"></div>
@@ -136,7 +136,7 @@
 
   <section class="card steps-card">
     <div class="card-head">
-      <h2>40 步任务（35+5，另含可选步骤；勾选 + 拖拽 / 上下按钮排序）</h2>
+      <h2>40 步日常任务（另含 2 个可选步骤；勾选 + 拖拽 / 上下按钮排序）</h2>
       <div class="btn-row wrap">
         <span id="stepsCount" class="meta"></span>
         <button id="btnSelectAll" class="btn btn-sm">全选</button>
@@ -144,7 +144,7 @@
         <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
       </div>
     </div>
-    <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧上下箭头调整顺序。entry 为入口前置；可选步骤默认不勾选。</p>
+    <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧上下箭头调整顺序。「进入游戏」为前置步骤；可选步骤默认不勾选。</p>
     <ol id="stepsList" class="steps-list"></ol>
   </section>
 
@@ -161,8 +161,8 @@
       <h2>本次运行汇总</h2>
       <div class="btn-row wrap">
         <span id="summaryMode" class="meta"></span>
-        <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON</a>
-        <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV</a>
+        <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON 报告</a>
+        <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV 表格</a>
       </div>
     </div>
     <div id="summaryBody" class="summary-body empty">尚未运行</div>
@@ -201,7 +201,7 @@
     </div>
   </section>
 
-  <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志 token 脱敏 · 不点击钻石 / 付费 / 购买 / 复活</footer>
+  <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 不点击钻石 / 付费 / 购买 / 复活</footer>
 </div>
 <div id="lightbox" class="lightbox hidden">
   <div class="lightbox-inner">

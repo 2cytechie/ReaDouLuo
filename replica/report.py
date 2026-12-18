@@ -13,10 +13,12 @@ import re
 import time
 from pathlib import Path
 
+from .status_text import status_counts_text, status_label
+
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 SECRET_RE = re.compile(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+", re.I)
 CSV_COLUMNS = ["account", "step", "label", "status", "ok", "elapsed_s", "reason",
-               "screenshot_paths", "screenshot_count", "result_path"]
+               "screenshot_paths", "screenshot_count", "result_path", "status_text"]
 
 
 def mask_secrets(text):
@@ -67,6 +69,7 @@ def _make_row(out_dir, account, st):
         "step": sid,
         "label": mask_secrets(st.get("label") or sid),
         "status": str(st.get("status") or ("success" if st.get("ok") else "unknown")),
+        "status_text": status_label(st.get("status") or ("success" if st.get("ok") else "unknown")),
         "ok": bool(st.get("ok")),
         "elapsed_s": st.get("elapsed_s"),
         "reason": mask_secrets(st.get("reason") or ""),
@@ -91,17 +94,19 @@ def build_report(out_dir):
             if asum is None:
                 rows.append({
                     "account": adir.name, "step": "(account)", "label": "账号汇总",
-                    "status": "missing_summary", "ok": False, "elapsed_s": None,
-                    "reason": "缺少 account summary.json", "screenshots": [],
+                    "status": "missing_summary", "status_text": status_label("missing_summary"),
+                    "ok": False, "elapsed_s": None,
+                    "reason": "缺少账号汇总 summary.json", "screenshots": [],
                     "screenshot_paths": "", "screenshot_count": 0, "result_path": "",
                 })
                 continue
             seen_accounts.add(adir.name)
             steps = asum.get("steps") or []
             if not isinstance(steps, list) or not steps:
+                acc_status = "success" if asum.get("ok") else "failed"
                 rows.append({
                     "account": adir.name, "step": "(account)", "label": "账号汇总",
-                    "status": "success" if asum.get("ok") else "failed",
+                    "status": acc_status, "status_text": status_label(acc_status),
                     "ok": bool(asum.get("ok")), "elapsed_s": asum.get("elapsed_s"),
                     "reason": mask_secrets(asum.get("reason") or "无步骤明细"),
                     "screenshots": [], "screenshot_paths": "", "screenshot_count": 0,
@@ -114,9 +119,10 @@ def build_report(out_dir):
         for acc in (root_summary.get("accounts") or []):
             label = acc.get("label") if isinstance(acc, dict) else None
             if label and label not in seen_accounts and not (out / label / "summary.json").is_file():
+                acc_status2 = "success" if acc.get("ok") else "failed"
                 rows.append({
                     "account": label, "step": "(account)", "label": "账号汇总",
-                    "status": "success" if acc.get("ok") else "failed",
+                    "status": acc_status2, "status_text": status_label(acc_status2),
                     "ok": bool(acc.get("ok")), "elapsed_s": acc.get("elapsed_s"),
                     "reason": mask_secrets(acc.get("reason") or "无步骤明细（账号级汇总）"),
                     "screenshots": [], "screenshot_paths": "", "screenshot_count": 0,
@@ -125,9 +131,10 @@ def build_report(out_dir):
     else:
         steps = root_summary.get("steps") or []
         if isinstance(steps, list) and not steps and root_summary:
+            run_status = "success" if root_summary.get("ok") else "failed"
             rows.append({
                 "account": "", "step": "(run)", "label": "运行汇总",
-                "status": "success" if root_summary.get("ok") else "failed",
+                "status": run_status, "status_text": status_label(run_status),
                 "ok": bool(root_summary.get("ok")), "elapsed_s": root_summary.get("elapsed_s"),
                 "reason": mask_secrets(root_summary.get("reason") or "无步骤明细"),
                 "screenshots": [], "screenshot_paths": "", "screenshot_count": 0,
@@ -142,6 +149,8 @@ def build_report(out_dir):
                  "status_counts", "elapsed_s", "accounts_total", "accounts_ok", "accounts_failed",
                  "failed_accounts", "selected", "reason")
     summary_subset = {k: root_summary[k] for k in keep_keys if k in root_summary}
+    if isinstance(summary_subset.get("status_counts"), dict):
+        summary_subset["status_counts_text"] = status_counts_text(summary_subset["status_counts"])
     return {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "out_dir": str(out),
@@ -221,6 +230,10 @@ def self_test():
         check("account,step,label,status,ok,elapsed_s,reason,screenshot_paths" in ctext
               and "sign/01_a.png" in ctext and "SECRET" not in ctext,
               "CSV 含表头/截图路径且无 token 泄露")
+        check(all(r.get("status_text") for r in rep["rows"])
+              and r_sign.get("status_text") == "成功" and r_mail.get("status_text") == "失败"
+              and "status_text" in ctext.splitlines()[0] and "成功" in ctext,
+              "报告 JSON/CSV 含中文状态展示字段 status_text（成功/失败），内部英文 status 保留")
 
         # 多账号
         d2 = Path(td) / "multi"

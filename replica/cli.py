@@ -21,8 +21,10 @@ def _cmd_catalog():
     from .catalog import PLATFORM_CATALOG
     from .platforms import PLATFORMS
     print("== 可驱动平台 ==")
+    conf_cn = {"high": "高", "medium": "中", "low": "低"}
     for k, v in PLATFORMS.items():
-        print(f"  {k:12} {v['name']:18} confidence={v['confidence']}")
+        c = str(v.get("confidence", ""))
+        print(f"  {k:12} {v['name']:18} 置信度={conf_cn.get(c, c)}")
     print("\n== 全部目录 ==")
     for k, v in PLATFORM_CATALOG.items():
         print(f"  {k:12} {v.get('name',''):18} {v.get('login','')}")
@@ -69,7 +71,7 @@ def _cmd_daily(args):
     ap.add_argument("--max-popup-rounds", type=int, default=REWARD_POPUP_MAX_ROUNDS,
                     help=f"奖励弹窗最大关闭轮次（默认 {REWARD_POPUP_MAX_ROUNDS}；循环清空直到稳定或达到上限）")
     ap.add_argument("--dry-run", action="store_true",
-                    help="演练模式：所有点击只记录将要点击的模板、坐标、分数，不真正点击")
+                    help="试运行预览：所有点击只记录将要点击的模板、坐标、分数，不真正点击")
     ap.add_argument("--claim-daytask", default="", metavar="标题[,标题...]",
                     help="通用运行时框架：进入游戏→每日必做→按标题定位并领取（校验+前后截图+验证）")
     ap.add_argument("--claim-sign", action="store_true",
@@ -105,11 +107,11 @@ def _cmd_daily(args):
     ap.add_argument("--step-interval", type=float, default=0.0,
                     help="步骤间等待秒数（默认 0；例如 2 表示每步之间等待 2 秒）")
     ap.add_argument("--from-config", nargs="?", const="", default=None, metavar="PATH",
-                    help="读取 客户端/config.json 的 task_checked 映射为执行顺序（可选指定 config.json 路径）")
+                    help="读取 客户端/config.json 的任务勾选（task_checked）映射为执行顺序（可选指定配置文件路径）")
     ap.add_argument("--task-override", default="",
-                    help="配合 --from-config 手动覆盖步骤顺序（逗号分隔 step id，未知步骤报错）")
+                    help="配合 --from-config 手动覆盖步骤顺序（逗号分隔步骤标识，未知步骤报错）")
     ap.add_argument("--unlock-gated", action="store_true",
-                    help="解锁未实机验证的 gated 步骤（仅只读探测，不点击招财/找回）")
+                    help="解锁未实机验证的默认不执行步骤（仅只读探测，不点击招财/找回）")
     a = ap.parse_args(args)
 
     if a.list_tasks:
@@ -161,7 +163,7 @@ def _cmd_daily(args):
                 "override_used": tc["override_used"],
             }
             if not order:
-                print(json.dumps({"ok": False, "error": "config task_checked 未映射到可执行步骤",
+                print(json.dumps({"ok": False, "error": "配置任务勾选（task_checked）未映射到可执行步骤",
                                   "task_config": task_cfg_info}, ensure_ascii=False))
                 return
             # 输出去向（已映射/未映射）但保持 stdout 最终 JSON 单一对象
@@ -179,14 +181,21 @@ def _cmd_daily(args):
             account_switch=a.account_switch,
             step_interval_s=a.step_interval, entry_retries=a.entry_retries,
             entry_retry_delay_s=a.entry_retry_delay))
+        from .daily.daily_run import STEP_DEFS
+        from .status_text import mode_label, status_counts_text
+        st_counts = res.get("status_counts") or {}
+        failed_ids = res.get("failed_ids") or []
         out = {"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
+               "mode_text": mode_label("dry_run" if a.dry_run else "real"),
                "maintenance": bool(res.get("maintenance")),
                "steps_total": res.get("steps_total"),
                "steps_ok": res.get("steps_ok"),
                "steps_failed": res.get("steps_failed", 0),
-               "failed_ids": res.get("failed_ids", []),
+               "failed_ids": failed_ids,
+               "failed_labels": [STEP_DEFS.get(x, {}).get("label", x) for x in failed_ids],
                "steps_already_done": res.get("steps_already_done", 0),
                "status_counts": res.get("status_counts"),
+               "status_counts_text": status_counts_text(st_counts),
                "elapsed_s": res.get("elapsed_s")}
         if task_cfg_info is not None:
             out["task_config"] = task_cfg_info
