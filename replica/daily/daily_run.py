@@ -1892,6 +1892,66 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
 # ────────────────────────── 主入口 ──────────────────────────
 
+async def self_heal_black_screen(page, link, log=print, *, first_delay_s=None, second_delay_s=None,
+                                 reload=True, timeout_ms=40000):
+    """纯净模式黑屏自愈：加载后 3~5s 采样画布像素，接近全黑则关闭纯净模式并重载一次。
+
+    - 采样两次（默认 3.5s / 5.0s 各一次），任一次有内容即认为正常；
+    - 判定黑屏：写 sessionStorage 自动回退标记（重载后纯净模式保持关闭），当前页即时关闭纯净样式，
+      写入中文日志后 page.goto 重新加载一次（仅一次，避免循环）；
+    - 返回 {"checked", "black", "healed", "reloaded", "stats", "reason", "waited_s"}。
+    """
+    from .. import pure_view as _pv
+    d1 = _pv.BLACK_DELAY_FIRST_S if first_delay_s is None else max(0.0, float(first_delay_s))
+    d2 = _pv.BLACK_DELAY_SECOND_S if second_delay_s is None else max(0.0, float(second_delay_s))
+    try:
+        st0 = await _pv.get_state(page)
+    except Exception:
+        st0 = None
+    if isinstance(st0, dict) and st0.get("pure") is False:
+        log("[view] 纯净模式未开启，跳过黑屏自检")
+        return {"checked": False, "black": False, "healed": False, "reloaded": False,
+                "stats": None, "reason": "pure_off", "waited_s": 0.0}
+    waited = 0.0
+    res = {}
+    for delay in (d1, d2):
+        if delay > 0:
+            await asyncio.sleep(delay)
+        waited += delay
+        try:
+            res = await _pv.check_black_screen(page)
+        except Exception as e:
+            res = {"checked": False, "black": False, "reason": f"check_error:{type(e).__name__}",
+                   "stats": None}
+        if not res.get("checked"):
+            return {"checked": False, "black": False, "healed": False, "reloaded": False,
+                    "stats": res.get("stats"), "reason": res.get("reason", ""),
+                    "waited_s": round(waited, 2)}
+        if not res.get("black"):
+            return {"checked": True, "black": False, "healed": False, "reloaded": False,
+                    "stats": res.get("stats"), "reason": "ok", "waited_s": round(waited, 2)}
+    stats = res.get("stats") or {}
+    ratio = float(stats.get("non_black_ratio") or 0.0)
+    mean = float(stats.get("mean_brightness") or 0.0)
+    detail = f"非黑像素占比 {ratio:.2%}，平均亮度 {mean:.1f}"
+    log(f"[view] 检测到游戏画面接近全黑（{detail}；加载 {waited:.1f}s 后采样，"
+        f"可能因纯净模式改变 Laya 容器/画布层级），自动退出纯净模式并重新加载一次")
+    marked = await _pv.disable_pure_and_mark(page)
+    log("[view] 已即时关闭纯净模式并写入自动回退标记（本次运行保留网页外壳用于排查/恢复画面）")
+    reloaded = False
+    err = ""
+    if reload:
+        try:
+            await page.goto(link, wait_until="domcontentloaded", timeout=int(timeout_ms))
+            reloaded = True
+            log("[view] 已重新加载页面一次（仅一次，避免循环）；本次运行保持纯净模式关闭")
+        except Exception as e:
+            err = type(e).__name__
+            log(f"[view] 自动重新加载失败（{err}），本次运行保持纯净模式关闭，继续尝试进入游戏")
+    return {"checked": True, "black": True, "healed": bool(marked), "reloaded": reloaded,
+            "stats": stats, "reason": "black", "waited_s": round(waited, 2), "error": err}
+
+
 async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
                              order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                              maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
@@ -2000,10 +2060,14 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
             from .. import pure_view as _pv
             pure_on = bool(_pv.load_config().get("pure_mode", True))
             await _pv.install_page(page, pure_mode=pure_on)
-            _log("[view] 纯净模式=" + ("开启（只显示游戏画面 canvas，隐藏网页外壳；坐标按 273×519→窗口映射）"
+            _log("[view] 纯净模式=" + ("开启（不移动 canvas、保留父容器链，仅隐藏外壳/兄弟/浮层并触发 Laya resize；"
+                                       "坐标按 273×519→窗口映射；加载后 3~5s 黑屏自检）"
                                        if pure_on else "关闭（用于排查；网页外壳保持可见）"))
         except Exception as e:
             _log(f"[view] 纯净模式注入失败（继续运行）: {type(e).__name__}: {e}")
+        view_state = {"pure_requested": bool(pure_on), "pure_active": bool(pure_on),
+                      "black_self_heal": False, "heal_reason": ""}
+        self_heal_checked = [False]
         if pause_gate is not None:
             await pause_gate()
 
@@ -2016,6 +2080,21 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                     pass
             else:
                 await page.goto(link, wait_until="domcontentloaded", timeout=40000)
+            # 纯净模式黑屏自愈：首次进入加载后 3~5s 采样，接近全黑自动退出纯净并重载一次
+            if pure_on and not self_heal_checked[0]:
+                self_heal_checked[0] = True
+                try:
+                    heal = await self_heal_black_screen(page, link, log=_log)
+                    view_state["black_self_heal"] = bool(heal.get("healed"))
+                    view_state["heal_reason"] = heal.get("reason", "")
+                    if heal.get("healed"):
+                        view_state["pure_active"] = False
+                    elif heal.get("checked") and not heal.get("black"):
+                        hs = heal.get("stats") or {}
+                        _log(f"[view] 黑屏自检通过：画面有内容（非黑像素占比 "
+                             f"{float(hs.get('non_black_ratio') or 0.0):.1%}，加载 {heal.get('waited_s')}s 采样）")
+                except Exception as e:
+                    _log(f"[view] 黑屏自检异常（继续运行）: {type(e).__name__}: {e}")
             return await task_mod.run_steps(page, ts, task_mod.ENTRY, log=_log,
                                             max_popup_rounds=max_popup_rounds, dry_run=False)
 
@@ -2078,6 +2157,10 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
         raise
     finally:
         summary["elapsed_s"] = round(time.time() - t_start, 2)
+        try:
+            summary["view"] = dict(view_state)
+        except Exception:
+            pass
         keep = bool(keep_browser_open and not aborted and ctx is not None)
         if use_app:
             if keep and app_handle is not None:

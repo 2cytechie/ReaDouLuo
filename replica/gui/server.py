@@ -1430,8 +1430,9 @@ def scan_history(root, limit=50):
 def _game_view_response():
     cfg = pure_view.load_config()
     return {"ok": True, "config": cfg,
-            "note": ("纯净模式默认开启：只显示游戏画面（Laya canvas），隐藏顶部导航/工具栏/悬浮条/广告/客服/二维码等网页外壳；"
-                     "canvas 按 273:519 比例铺满并换算点击坐标。保存后下次运行生效；关闭用于排查。"),
+            "note": ("纯净模式默认开启：不移动 canvas、保留其父容器链，对顶部导航/工具栏/悬浮条/广告/客服/二维码等网页外壳/兄弟/浮层"
+                     "仅做 visibility:hidden + pointer-events:none 并触发 Laya resize；canvas 按 273:519 比例显示并换算点击坐标；"
+                     "加载后 3~5 秒采样画布像素，接近全黑自动退出纯净模式并重新加载一次。保存后下次运行生效；关闭用于排查。"),
             "quick_hide": {"applies_to": "当前已打开的游戏窗口", "selectors": pure_view.QUICK_HIDE_SELECTORS}}
 
 

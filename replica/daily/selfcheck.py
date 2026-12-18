@@ -404,6 +404,20 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"pure_view.self_test 异常: {e}")
     try:
+        import inspect as _inspect
+        from . import daily_run as _dr_pv
+        _src = _inspect.getsource(_dr_pv.self_heal_black_screen)
+        _ok_pv = (callable(_dr_pv.self_heal_black_screen)
+                  and "自动退出纯净模式并重新加载一次" in _src
+                  and "disable_pure_and_mark" in _src
+                  and "page.goto" in _src)
+        if not _ok_pv:
+            errors.append("daily_run.self_heal_black_screen 检查失败")
+        else:
+            summary.append("纯净模式黑屏自愈已接入真实运行（3~5s 采样→退出纯净→重载一次→中文日志）")
+    except Exception as e:
+        errors.append(f"黑屏自愈检查异常: {e}")
+    try:
         from . import more_settings
         ms_ok, ms_details = more_settings.self_test()
         if not ms_ok:

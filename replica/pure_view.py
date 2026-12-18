@@ -1,12 +1,16 @@
 """纯净游戏画面模式（只显示 Laya canvas，隐藏 7tu7tu 等网页外壳）与坐标换算。
 
-功能：
-- 页面注入控制器与样式：隐藏顶部导航/工具栏/悬浮条(smart-button/vsp)/广告/底部说明/客服/二维码/公告外框等，
-  只保留主 canvas（Laya canvas，优先 #layaCanvas 或面积最大者），并把 canvas 移到 body 顶层避免被外壳裁剪；
-- canvas 铺满窗口可用区域并保持游戏原始比例 273:519（不拉伸；必要时居中留黑边；背景纯黑不露网页背景）；
+功能（v1.11 黑屏修复后）：
+- 页面注入控制器与样式：不移动 canvas、不改动 Laya 的 DOM 层级、不用 display:none；
+  对主 canvas 的同级兄弟/外层浮层/外壳只做 `visibility:hidden` + `pointer-events:none`，
+  保留 canvas 及其直系父容器链（`.pure-canvas-host`），由 CSS 让父容器铺满视口、canvas 按 273:519 居中留边显示；
+- 触发 Laya resize：视图尺寸变化/启用时向 window 派发一次合成 resize 事件（带防重入标记，避免死循环）；
+- canvas 保持游戏原始比例 273:519（不拉伸；必要时居中留黑边；背景纯黑不露网页背景）；
 - 坐标换算：所有点击坐标以「游戏画面逻辑坐标(273×519) → 窗口屏幕坐标(CSS px)」换算，
   `page.mouse.click/move/down/up/dblclick` 在页面安装时自动包装；`screen.capture` 按 canvas 区域裁剪并缩放回 273×519 逻辑图；
-- 配置：`客户端/config.json` 的 `game_view_cfg.pure_mode`（默认 True，可关闭用于排查）；
+- 黑屏自愈：加载后 3~5 秒对 canvas 显示区域截图采样像素；若接近全黑，自动退出纯净模式（sessionStorage 标记 +
+  关闭当前页纯净样式）并重新加载一次，由 `daily_run.self_heal_black_screen` 写入中文日志；
+- 配置：`客户端/config.json` 的 `game_view_cfg.pure_mode`（默认 True，可关闭用于排查；手动关闭仍保留）；
 - 快捷隐藏悬浮条：`quick_hide_page(page)` 对当前已打开窗口即时隐藏悬浮条/工具栏（无需重启）。
 """
 from __future__ import annotations
@@ -23,6 +27,13 @@ LOGICAL_H = 519
 CONFIG_KEY = "game_view_cfg"
 DEFAULT_CONFIG = {"pure_mode": True}
 BACKGROUND = "#000000"
+AUTO_DISABLED_KEY = "replica_pure_auto_disabled"
+# 黑屏自愈：首次 3.5s 采样、5.0s 复采样（均在 3~5 秒内）；非黑像素占比 <1% 或平均亮度 <3 视为接近全黑
+BLACK_DELAY_FIRST_S = 3.5
+BLACK_DELAY_SECOND_S = 1.5
+BLACK_PIXEL_THRESHOLD = 12
+BLACK_NONBLACK_MIN = 0.01
+BLACK_MEAN_MIN = 3.0
 
 
 def normalize_config(raw):
@@ -170,21 +181,33 @@ QUICK_HIDE_SELECTORS = (
 
 
 def build_init_script(pure_mode=True):
-    """返回页面初始化脚本（IIFE 表达式）：安装 window.__replicaPureView 控制器。"""
+    """返回页面初始化脚本（IIFE 表达式）：安装 window.__replicaPureView 控制器（v2 不移动 canvas）。"""
     pure_js = "true" if pure_mode else "false"
     qsel = QUICK_HIDE_SELECTORS
     return r"""(function () {
-  if (window.__replicaPureView && window.__replicaPureView.__v === 1) {
+  if (window.__replicaPureView && window.__replicaPureView.__v === 2) {
     try { window.__replicaPureView.setConfig({ pure: __PURE__ }); } catch (e) {}
     return window.__replicaPureView.state();
   }
   var LOGW = 273, LOGH = 519;
-  var cfg = { pure: __PURE__, quickHide: false };
+  var autoOff = false;
+  try { autoOff = (sessionStorage.getItem('replica_pure_auto_disabled') === '1'); } catch (e) {}
+  var cfg = { pure: (__PURE__ && !autoOff), quickHide: false };
   var state = { pure: cfg.pure, quickHide: false, canvasFound: false, scale: 1, offsetX: 0, offsetY: 0,
                 canvasW: 0, canvasH: 0, viewW: 0, viewH: 0, letterboxed: false,
-                canvasId: '', pureApplied: false };
+                canvasId: '', pureApplied: false, reparented: false,
+                hostCount: 0, hiddenCount: 0, resizeDispatched: 0, autoDisabled: autoOff };
   var canvas = null;
+  var marked = [];
+  var hosts = [];
   var lastCss = null;
+  var lastResizeKey = '';
+  var synthResize = false;
+  var resizeTimer = null;
+  var resizeCount = 0;
+  var domDirty = true;
+  var tickPending = false;
+
   function fit(vw, vh) {
     if (!(vw > 0) || !(vh > 0)) return { scale: 1, offsetX: 0, offsetY: 0, canvasW: LOGW, canvasH: LOGH, lb: false };
     var s = Math.min(vw / LOGW, vh / LOGH);
@@ -214,72 +237,163 @@ def build_init_script(pure_mode=True):
     }
     return best;
   }
-  var QUICK_SEL = "__QSEL__";
-  function quickHideDom() {
+  function unhideAll() {
+    try {
+      var els = document.querySelectorAll('[data-pure-hidden]');
+      for (var i = 0; i < els.length; i++) els[i].removeAttribute('data-pure-hidden');
+    } catch (e) {}
+    try {
+      var hs = document.querySelectorAll('.pure-canvas-host');
+      for (var j = 0; j < hs.length; j++) hs[j].classList.remove('pure-canvas-host');
+    } catch (e) {}
+    marked = []; hosts = [];
+  }
+  function releaseCanvasMark() {
+    if (!canvas) return;
+    try { canvas.classList.remove('pure-game-canvas'); canvas.removeAttribute('data-pure-game'); } catch (e) {}
+  }
+  function markHidden(el) {
+    if (!el || el.nodeType !== 1 || el === canvas) return;
+    if (el.id === 'replica-pure-style') return;
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META' || tag === 'TITLE' || tag === 'NOSCRIPT') return;
+    if (canvas && el.contains(canvas)) return;
+    if (el.getAttribute('data-pure-hidden') === '1') return;
+    try { el.setAttribute('data-pure-hidden', '1'); marked.push(el); } catch (e) {}
+  }
+  function clearVisualNoise() {
+    var c = null;
     try {
       var els = document.querySelectorAll(QUICK_SEL);
       for (var i = 0; i < els.length; i++) {
-        if (els[i].tagName !== 'CANVAS') els[i].style.setProperty('display', 'none', 'important');
+        var el = els[i];
+        if (el === canvas || (canvas && (el.contains(canvas) || canvas.contains(el)))) continue;
+        markHidden(el);
+      }
+    } catch (e) {}
+  }
+  var QUICK_SEL = "__QSEL__";
+  function quickHideDom(baseCanvas) {
+    try {
+      var els = document.querySelectorAll(QUICK_SEL);
+      for (var i = 0; i < els.length; i++) {
+        if (els[i].tagName !== 'CANVAS') {
+          els[i].style.setProperty('visibility', 'hidden', 'important');
+          els[i].style.setProperty('pointer-events', 'none', 'important');
+        }
       }
     } catch (e) {}
     try {
       var kids = Array.prototype.slice.call(document.body.children || []);
       for (var j = 0; j < kids.length; j++) {
         var el = kids[j];
-        if (el.tagName === 'CANVAS' || el === canvas) continue;
-        if (canvas && el.contains(canvas)) continue;
+        if (el.tagName === 'CANVAS' || el === baseCanvas) continue;
+        if (baseCanvas && el.contains(baseCanvas)) continue;
         var cs = getComputedStyle(el);
-        if (cs.position === 'fixed' || cs.position === 'sticky') el.style.setProperty('display', 'none', 'important');
+        if (cs.position === 'fixed' || cs.position === 'sticky') {
+          el.style.setProperty('visibility', 'hidden', 'important');
+          el.style.setProperty('pointer-events', 'none', 'important');
+        }
       }
     } catch (e) {}
   }
+  function requestResize(delay) {
+    if (resizeTimer) return;
+    resizeTimer = setTimeout(function () {
+      resizeTimer = null;
+      try {
+        synthResize = true;
+        window.dispatchEvent(new Event('resize'));
+        resizeCount += 1;
+        state.resizeDispatched = resizeCount;
+      } catch (e) {
+      } finally {
+        synthResize = false;
+      }
+      try { setTimeout(function () { domDirty = true; tick(); }, 40); } catch (e) {}
+    }, delay || 60);
+  }
   function apply() {
+    domDirty = false;
     var vw = window.innerWidth || LOGW, vh = window.innerHeight || LOGH;
     state.viewW = vw; state.viewH = vh;
     state.quickHide = !!cfg.quickHide;
     var st = ensureStyle();
     if (!cfg.pure) {
-      state.pure = false; state.pureApplied = false;
-      var qcss = cfg.quickHide ? ("html,body{background:#000 !important;} " + QUICK_SEL + "{display:none !important;visibility:hidden !important;}") : "";
+      var wasApplied = !!state.pureApplied;
+      state.pure = false; state.pureApplied = false; state.hostCount = 0; state.hiddenCount = 0;
+      unhideAll();
+      releaseCanvasMark();
+      var c0 = findCanvas();
+      canvas = c0;
+      var qcss = cfg.quickHide ? ("html,body{background:__BG__ !important;} " + QUICK_SEL + "{visibility:hidden !important;pointer-events:none !important;}") : "";
       if (lastCss !== qcss) { st.textContent = qcss; lastCss = qcss; }
-      if (cfg.quickHide) quickHideDom();
-      var c0 = canvas || findCanvas();
+      if (cfg.quickHide) quickHideDom(c0);
       if (c0) {
-        canvas = c0;
         try {
           var r0 = c0.getBoundingClientRect();
           state.canvasFound = r0.width > 1 && r0.height > 1;
+          state.canvasId = c0.id || '';
           if (state.canvasFound) {
             state.scale = r0.width / LOGW; state.offsetX = r0.left; state.offsetY = r0.top;
             state.canvasW = r0.width; state.canvasH = r0.height; state.letterboxed = false;
-            state.canvasId = c0.id || '';
           }
         } catch (e) {}
       } else { state.canvasFound = false; }
+      if (wasApplied) { lastResizeKey = ''; requestResize(60); }
       return state;
     }
     var c = canvas || findCanvas();
-    if (!c) { state.canvasFound = false; return state; }
+    if (!c || !c.isConnected) { c = findCanvas(); }
+    if (!c) { state.canvasFound = false; state.pureApplied = false; state.pure = false; return state; }
     if (c !== canvas) {
+      releaseCanvasMark();
       canvas = c;
-      try {
-        if (canvas.parentNode !== document.body && document.body) document.body.appendChild(canvas);
-      } catch (e) {}
-      try {
-        canvas.classList.add('pure-game-canvas');
-        canvas.setAttribute('data-pure-game', '1');
-        canvas.style.setProperty('visibility', 'visible', 'important');
-      } catch (e) {}
     }
+    // 仅标记/恢复标记，不移动 canvas、不修改 Laya DOM 层级、不改动 display
+    unhideAll();
+    try {
+      canvas.classList.add('pure-game-canvas');
+      canvas.setAttribute('data-pure-game', '1');
+    } catch (e) {}
+    // 1) 保留 canvas 及其直系父容器链：加 .pure-canvas-host，绝不隐藏祖先
+    var p = canvas.parentNode;
+    while (p && p.nodeType === 1 && p !== document.body && p !== document.documentElement) {
+      try { p.classList.add('pure-canvas-host'); hosts.push(p); } catch (e) {}
+      p = p.parentNode;
+    }
+    // 2) 逐级隐藏兄弟元素（外壳/其他 canvas/浮层），只 visibility:hidden + pointer-events:none
+    var cur = canvas;
+    while (cur && cur !== document.body && cur.parentNode) {
+      var parent = cur.parentNode;
+      var kids = parent.children || [];
+      for (var k = 0; k < kids.length; k++) {
+        if (kids[k] !== cur) markHidden(kids[k]);
+      }
+      if (parent === document.body || parent === document.documentElement) break;
+      cur = parent;
+    }
+    clearVisualNoise();
     var g = fit(vw, vh);
-    state.pure = true; state.pureApplied = true; state.canvasFound = true;
+    state.pure = true; state.pureApplied = true; state.canvasFound = true; state.reparented = false;
     state.scale = g.scale; state.offsetX = g.offsetX; state.offsetY = g.offsetY;
     state.canvasW = g.canvasW; state.canvasH = g.canvasH; state.letterboxed = g.lb;
     state.canvasId = canvas.id || '';
+    state.hostCount = hosts.length; state.hiddenCount = marked.length;
     var css = "html,body{margin:0 !important;padding:0 !important;width:100vw !important;height:100vh !important;" +
-      "min-width:0 !important;min-height:0 !important;overflow:hidden !important;background:__BG__ !important;font-size:0 !important;}" +
-      "body > *:not(canvas.pure-game-canvas){display:none !important;visibility:hidden !important;}" +
-      "canvas:not(.pure-game-canvas){display:none !important;visibility:hidden !important;}" +
+      "max-width:none !important;max-height:none !important;min-width:0 !important;min-height:0 !important;" +
+      "overflow:hidden !important;background:__BG__ !important;transform:none !important;filter:none !important;" +
+      "perspective:none !important;contain:none !important;}" +
+      "body > *:not(.pure-canvas-host):not(canvas.pure-game-canvas):not([data-pure-hidden]){visibility:hidden !important;pointer-events:none !important;}" +
+      "[data-pure-hidden], [data-pure-hidden] *{visibility:hidden !important;pointer-events:none !important;}" +
+      ".pure-canvas-host{display:block !important;visibility:visible !important;opacity:1 !important;" +
+      "position:fixed !important;left:0 !important;top:0 !important;width:100vw !important;height:100vh !important;" +
+      "max-width:none !important;max-height:none !important;min-width:0 !important;min-height:0 !important;" +
+      "margin:0 !important;padding:0 !important;border:0 !important;overflow:visible !important;" +
+      "transform:none !important;filter:none !important;perspective:none !important;clip-path:none !important;" +
+      "mask:none !important;contain:none !important;will-change:auto !important;background:transparent !important;" +
+      "z-index:2147483640 !important;}" +
+      "canvas:not(.pure-game-canvas){visibility:hidden !important;pointer-events:none !important;}" +
       "canvas.pure-game-canvas{display:block !important;visibility:visible !important;opacity:1 !important;" +
       "position:fixed !important;left:" + g.offsetX + "px !important;top:" + g.offsetY + "px !important;" +
       "width:" + g.canvasW + "px !important;height:" + g.canvasH + "px !important;" +
@@ -287,10 +401,15 @@ def build_init_script(pure_mode=True):
       "margin:0 !important;padding:0 !important;border:0 !important;background:__BG__ !important;" +
       "z-index:2147483647 !important;transform:none !important;object-fit:fill !important;}";
     if (lastCss !== css) { st.textContent = css; lastCss = css; }
+    var rkey = Math.round(vw) + 'x' + Math.round(vh);
+    if (rkey !== lastResizeKey) {
+      lastResizeKey = rkey;
+      requestResize(80);
+    }
     return state;
   }
   var api = {
-    __v: 1,
+    __v: 2,
     state: function () { return JSON.parse(JSON.stringify(state)); },
     mapPoint: function (x, y) {
       if (!state.canvasFound || !state.scale) return [x, y];
@@ -301,32 +420,45 @@ def build_init_script(pure_mode=True):
       return [(x - state.offsetX) / state.scale, (y - state.offsetY) / state.scale];
     },
     setConfig: function (nc) {
-      if (nc && typeof nc.pure === 'boolean') cfg.pure = nc.pure;
+      var changed = false;
+      if (nc && typeof nc.pure === 'boolean' && nc.pure !== cfg.pure) { cfg.pure = nc.pure; changed = true; }
       if (nc && typeof nc.quickHide === 'boolean') cfg.quickHide = nc.quickHide;
+      if (changed) { lastResizeKey = ''; domDirty = true; }
       apply();
       return api.state();
     },
     apply: apply,
-    quickHide: function () { cfg.quickHide = true; apply(); return api.state(); },
+    quickHide: function () { cfg.quickHide = true; domDirty = true; apply(); return api.state(); },
     fit: fit
   };
   window.__replicaPureView = api;
-  var ticking = false;
   function tick() {
-    if (ticking) return;
-    ticking = true;
+    if (synthResize) return;
     try { apply(); } catch (e) {}
-    ticking = false;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
-  window.addEventListener('resize', function () { tick(); });
+  function scheduleTick() {
+    if (tickPending) return;
+    tickPending = true;
+    setTimeout(function () { tickPending = false; tick(); }, 30);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { domDirty = true; tick(); });
+  window.addEventListener('resize', function () {
+    if (synthResize) return;
+    domDirty = true;
+    scheduleTick();
+  });
   try {
-    var mo = new MutationObserver(function () { tick(); });
+    var mo = new MutationObserver(function () { domDirty = true; scheduleTick(); });
     var startObs = function () { try { mo.observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) {} };
     if (document.body) startObs(); else document.addEventListener('DOMContentLoaded', startObs);
   } catch (e) {}
   tick();
-  try { setInterval(tick, 500); } catch (e) {}
+  try {
+    setInterval(function () {
+      if (domDirty || !canvas || !canvas.isConnected || state.viewW !== (window.innerWidth || LOGW)
+          || state.viewH !== (window.innerHeight || LOGH)) tick();
+    }, 500);
+  } catch (e) {}
   return api.state();
 })()""".replace("__PURE__", pure_js).replace("__QSEL__", qsel).replace("__BG__", BACKGROUND)
 
@@ -416,14 +548,17 @@ async def quick_hide_page(page):
       if (v && v.quickHide) return v.quickHide();
       var st = document.getElementById('replica-quick-hide-style');
       if (!st) { st = document.createElement('style'); st.id = 'replica-quick-hide-style'; (document.head || document.documentElement).appendChild(st); }
-      st.textContent = "__QSEL__{display:none !important;visibility:hidden !important;}";
+      st.textContent = "__QSEL__{visibility:hidden !important;pointer-events:none !important;}";
       try {
         var kids = Array.prototype.slice.call(document.body.children || []);
         for (var i = 0; i < kids.length; i++) {
           var el = kids[i];
           if (el.tagName === 'CANVAS') continue;
           var cs = getComputedStyle(el);
-          if (cs.position === 'fixed' || cs.position === 'sticky') el.style.setProperty('display', 'none', 'important');
+          if (cs.position === 'fixed' || cs.position === 'sticky') {
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+          }
         }
       } catch (e) {}
       return { quickHide: true, fallback: true };
@@ -440,6 +575,104 @@ async def set_pure_live(page, pure_mode):
         return await page.evaluate("(p)=>{var v=window.__replicaPureView; if(v&&v.setConfig) return v.setConfig({pure:!!p}); return null;}", bool(pure_mode))
     except Exception:
         return None
+
+
+# ────────────────────────── 黑屏检测与自愈辅助 ──────────────────────────
+
+def frame_stats(img):
+    """统计 BGR 图像的亮度/非黑像素占比（供黑屏判定；纯函数便于自检）。"""
+    if img is None or getattr(img, "size", 0) == 0:
+        return None
+    try:
+        import cv2
+    except Exception:
+        return None
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    nonblack = float((gray > BLACK_PIXEL_THRESHOLD).mean())
+    return {"non_black_ratio": round(nonblack, 5),
+            "mean_brightness": round(float(gray.mean()), 2),
+            "width": int(img.shape[1]), "height": int(img.shape[0])}
+
+
+def is_black_stats(stats):
+    """接近全黑判定：非黑像素占比 < 1% 或平均亮度 < 3。"""
+    if not isinstance(stats, dict):
+        return False
+    try:
+        return (float(stats.get("non_black_ratio") or 0.0) < BLACK_NONBLACK_MIN
+                or float(stats.get("mean_brightness") or 0.0) < BLACK_MEAN_MIN)
+    except (TypeError, ValueError):
+        return False
+
+
+async def check_black_screen(page):
+    """对当前画布显示区域截图采样，判断是否接近全黑。
+
+    返回 {"checked", "black", "reason", "stats", "state"}；
+    纯净模式未开启或页面无控制器时 checked=False（不触发自愈）。
+    """
+    out = {"checked": False, "black": False, "reason": "", "stats": None, "state": None}
+    st = await get_state(page)
+    out["state"] = st
+    if not st or not st.get("pure"):
+        out["reason"] = "pure_off"
+        return out
+    if not st.get("canvasFound") or float(st.get("canvasW") or 0) < 2 or float(st.get("canvasH") or 0) < 2:
+        # 未找到画布时纯净样式未生效（外壳仍可见），不做黑屏自愈以免慢加载页面被误判
+        out["checked"] = False
+        out["reason"] = "canvas_missing"
+        return out
+    try:
+        import cv2
+        import numpy as np
+    except Exception as e:
+        out["reason"] = f"deps_missing:{type(e).__name__}"
+        return out
+    try:
+        png = await page.screenshot(type="png", scale="css")
+    except TypeError:
+        try:
+            png = await page.screenshot(type="png")
+        except Exception as e:
+            out["reason"] = f"screenshot_failed:{type(e).__name__}"
+            return out
+    except Exception as e:
+        out["reason"] = f"screenshot_failed:{type(e).__name__}"
+        return out
+    try:
+        img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
+        if img is None:
+            out["checked"] = True
+            out["reason"] = "decode_failed"
+            return out
+        box = crop_resize_box(st, img.shape[1], img.shape[0], LOGICAL_W, LOGICAL_H)
+        crop = img
+        if box:
+            x0, y0, x1, y1 = box
+            crop = img[y0:y1, x0:x1]
+        stats = frame_stats(crop)
+        out["checked"] = True
+        out["stats"] = stats
+        out["black"] = is_black_stats(stats)
+        out["reason"] = "black" if out["black"] else "ok"
+    except Exception as e:
+        out["checked"] = True
+        out["reason"] = f"sample_failed:{type(e).__name__}"
+    return out
+
+
+async def disable_pure_and_mark(page):
+    """自动退出纯净模式：写 sessionStorage 回退标记（重载后保持关闭）+ 当前页即时关闭。"""
+    js = """() => {
+      try { sessionStorage.setItem('__AUTO_KEY__', '1'); } catch (e) {}
+      var v = window.__replicaPureView;
+      if (v && v.setConfig) { try { v.setConfig({ pure: false }); } catch (e) {} }
+      try { return !!(v && v.state && v.state().pure === false); } catch (e) { return true; }
+    }""".replace("__AUTO_KEY__", AUTO_DISABLED_KEY)
+    try:
+        return bool(await page.evaluate(js))
+    except Exception:
+        return False
 
 
 # ────────────────────────── 离线自检 ──────────────────────────
@@ -500,10 +733,33 @@ def self_test():
     js_on = build_init_script(True)
     js_off = build_init_script(False)
     check("__replicaPureView" in js_on and "pure-game-canvas" in js_on
-          and "body > *:not(canvas.pure-game-canvas)" in js_on
           and "#vspBox" in js_on and "smart-button" in js_on
-          and "var cfg = { pure: true" in js_on and "var cfg = { pure: false" in js_off,
+          and "pure: (true && !autoOff)" in js_on and "pure: (false && !autoOff)" in js_off,
           "注入脚本：默认纯净模式隐藏非 canvas 外壳（vspBox/smart-button 等）并保留关闭分支")
+    check("appendChild(canvas" not in js_on and "reparented: false" in js_on
+          and "document.body.appendChild" not in js_on,
+          "黑屏修复：不移动 canvas、不 reparent、不破坏 Laya DOM 层级")
+    check(".pure-canvas-host" in js_on and "[data-pure-hidden]" in js_on
+          and "visibility:hidden" in js_on and "pointer-events:none" in js_on
+          and "display:none" not in js_on and "display:none" not in js_off,
+          "黑屏修复：仅对兄弟/浮层 visibility:hidden + pointer-events:none，保留 canvas 及父容器链，不用 display:none")
+    check("dispatchEvent(new Event('resize'))" in js_on and "synthResize" in js_on
+          and "replica_pure_auto_disabled" in js_on and "__v: 2" in js_on,
+          "黑屏修复：触发 Laya window resize（防重入）并带自动回退标记")
+    check(3.0 <= BLACK_DELAY_FIRST_S <= 4.5
+          and 3.0 <= BLACK_DELAY_FIRST_S + BLACK_DELAY_SECOND_S <= 5.0,
+          f"黑屏自愈采样时机：首次 {BLACK_DELAY_FIRST_S:g}s、复采样 {BLACK_DELAY_FIRST_S + BLACK_DELAY_SECOND_S:g}s（3~5 秒内）")
+    try:
+        import numpy as np
+        sb = frame_stats(np.zeros((60, 60, 3), dtype=np.uint8))
+        sc = frame_stats(np.full((60, 60, 3), 80, dtype=np.uint8))
+        check(is_black_stats(sb) and not is_black_stats(sc)
+              and sb["non_black_ratio"] == 0.0 and sc["non_black_ratio"] == 1.0
+              and is_black_stats({"non_black_ratio": 0.005, "mean_brightness": 10.0})
+              and not is_black_stats({"non_black_ratio": 0.05, "mean_brightness": 10.0}),
+              "黑屏判定：全黑/近全黑（非黑占比<1%）判黑，有内容画面不判黑")
+    except Exception as e:
+        check(False, f"黑屏判定自检异常: {type(e).__name__}: {e}")
     with tempfile.TemporaryDirectory() as td:
         fp = Path(td) / "config.json"
         fp.write_text(json.dumps({"other": 1}), encoding="utf-8")

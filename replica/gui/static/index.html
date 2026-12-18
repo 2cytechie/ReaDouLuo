@@ -414,7 +414,7 @@
         <div class="card-head">
           <div>
             <h2>游戏画面 · 纯净模式</h2>
-            <span id="gvMeta" class="meta">只显示游戏画面（Laya canvas）· 隐藏网页外壳 · 默认开启</span>
+            <span id="gvMeta" class="meta">只显示游戏画面（Laya canvas）· 不移动 canvas/保留父容器 · 黑屏自愈 · 默认开启</span>
           </div>
           <span id="gvPill" class="badge badge-ok">纯净模式开启</span>
         </div>
@@ -422,7 +422,7 @@
           <input type="checkbox" id="gvPureMode" checked>
           <span>纯净模式（只显示游戏画面；关闭用于排查网页外壳/悬浮条）</span>
         </label>
-        <p class="hint">开启后页面加载即隐藏顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等，仅保留 Laya canvas；canvas 按游戏原始比例 273:519 撑满窗口（不拉伸，必要时居中留黑边，背景纯黑不露网页背景）；所有点击/模板匹配先按 273×519 逻辑坐标匹配，再换算到窗口屏幕坐标（1x/1.5x/2x/留边居中均准确）。保存后下次运行生效。</p>
+        <p class="hint">开启后仅对顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等外壳/兄弟/浮层做 <code>visibility:hidden + pointer-events:none</code>；<strong>不移动 canvas、不改动 Laya 的 DOM 层级</strong>，保留 canvas 及其直系父容器并铺满视口，canvas 仍按游戏原始比例 273:519 显示（不拉伸，必要时居中留黑边）并触发 Laya 的 window resize；所有点击/模板匹配按 273×519 逻辑坐标 ↔ 窗口屏幕坐标换算。加载后 3~5 秒采样画布像素，若接近全黑会<strong>自动退出纯净模式并重新加载一次</strong>（日志写中文原因，本次运行保留网页外壳）；也可手动关闭下方开关排查。保存后下次运行生效。</p>
         <div id="gvState" class="wl-effective meta">纯净模式：开启（默认）；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标</div>
         <div class="btn-row wl-actions">
           <button id="btnSaveGameView" class="btn btn-primary btn-sm">保存画面设置</button>

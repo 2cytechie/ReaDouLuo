@@ -2150,7 +2150,7 @@
     const pill = $("gvPill");
     if (pill) { pill.textContent = on ? "纯净模式开启" : "纯净模式关闭（排查）"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
     const st = $("gvState");
-    if (st) st.textContent = `纯净模式：${on ? "开启（默认）" : "关闭（用于排查网页外壳）"}；仅保留 Laya canvas；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标（1x/1.5x/2x/留边居中）；快捷隐藏悬浮条：对当前已打开窗口即时生效`;
+    if (st) st.textContent = `纯净模式：${on ? "开启（默认）" : "关闭（用于排查网页外壳）"}；不移动 canvas、保留父容器链、仅 visibility:hidden 外壳/兄弟/浮层并触发 Laya resize；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标（1x/1.5x/2x/留边居中）；加载后 3~5s 黑屏检测→自动退出纯净并重载一次；快捷隐藏悬浮条：对当前已打开窗口即时生效`;
   }
 
   async function saveGameView() {
