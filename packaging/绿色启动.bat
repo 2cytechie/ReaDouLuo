@@ -30,7 +30,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.12 - 首次初始化（需联网）"
+call :say " 小瑞日常 绿色便携版 v1.14 - 首次初始化（需联网）"
 call :say " 将安装 Python 依赖与浏览器，仅首次需要联网"
 call :say " 目录：%ROOT%"
 call :say " 若路径含中文/空格或启动异常，建议解压到 D:\ReaDouLuo 后重试"
@@ -72,14 +72,31 @@ if errorlevel 1 goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v1.12 %DATE% %TIME%
+> "%MARK%" echo green ready v1.14 %DATE% %TIME%
 call :say "初始化完成，正在打开小瑞日常独立应用窗口 ..."
 goto :launch
 
 :launch
 if exist "%CHROME_MARK%" set "REPLICA_DEFAULT_CHANNEL=chrome"
+if exist "小瑞日常.exe" goto :launch_exe
+if not exist "replica\gui\desktop.py" goto :launch_app
+call :say "未找到桌面版 exe，使用 Python 启动桌面壳（原生窗口优先，失败自动回退 app 窗口）..."
+"%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --desktop %*
+set "RC=%ERRORLEVEL%"
+goto :launch_check
+
+:launch_exe
+call :say "检测到桌面版 小瑞日常.exe，默认启动原生桌面窗口 ..."
+start "" "小瑞日常.exe" %*
+exit /b 0
+
+:launch_app
+call :say "未找到桌面壳模块，回退独立 app 窗口 ..."
 "%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --app-shell %*
 set "RC=%ERRORLEVEL%"
+goto :launch_check
+
+:launch_check
 if not "%RC%"=="0" goto :launch_fail
 exit /b 0
 

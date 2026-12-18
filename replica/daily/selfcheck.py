@@ -418,6 +418,20 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"app_shell.self_test 异常: {e}")
     try:
+        from ..gui import desktop
+        dk_ok, dk_details = desktop.self_test()
+        if not dk_ok:
+            for d in dk_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"desktop.self_test 失败: {d}")
+        else:
+            summary.append(f"原生桌面壳（pywebview 窗口/位置记忆/三级回退/WebView2 提示/打包配置）离线自检通过（{len(dk_details)} 项）")
+            if verbose:
+                for d in dk_details:
+                    summary.append("  desktop: " + d)
+    except Exception as e:
+        errors.append(f"desktop.self_test 异常: {e}")
+    try:
         from .. import pure_view
         pv_ok, pv_details = pure_view.self_test()
         if not pv_ok:

@@ -33,8 +33,9 @@ from ..links_io import parse_links, read_links
 from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
                            mode_label, status_counts_text, status_from_label, status_label)
 from . import app_shell
+from . import desktop
 
-VERSION = "1.13"
+VERSION = "1.14"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -84,8 +85,9 @@ def probe_existing_console(host, port, timeout=1.0):
 
 
 def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None, max_age=10.0,
-                               root=None, channel=None, log=None):
-    """按需打开独立控制台 app 窗口（Chromium/系统 Chrome --app，无地址栏/标签栏/工具栏）。
+                               root=None, channel=None, log=None, shell_mode=None,
+                               webview_mod=None, app_launcher=None, browser_launcher=None):
+    """按需打开控制台窗口：原生桌面窗口（pywebview）→ 独立 app 窗口 → 默认浏览器。
 
     返回：disabled（--no-browser / 环境变量）、existing_window（已有窗口心跳）、opened、failed。
     opener 仅保留给旧调用/测试注入；正常路径不再用系统默认浏览器标签打开。
@@ -100,7 +102,10 @@ def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None,
         except Exception:
             return "failed"
         return "opened" if ok else "failed"
-    res = app_shell.launch_console_app(url, root or app_root(), channel=channel, log=log)
+    res = desktop.launch_console_shell(
+        url, root or app_root(), version=VERSION, channel=channel, log=log,
+        shell_mode=shell_mode, webview_mod=webview_mod, app_launcher=app_launcher,
+        browser_launcher=browser_launcher)
     return "opened" if res.get("ok") else "failed"
 
 
@@ -2570,13 +2575,31 @@ def create_server(host="127.0.0.1", port=8760, root=None, links_path=None):
     return srv
 
 
+def _append_shell_log(msg):
+    """windowed 桌面版无 stdout 时，把中文启动日志追加到 REPLICA_SHELL_LOG 文件。"""
+    path = os.environ.get("REPLICA_SHELL_LOG", "").strip()
+    if not path:
+        return
+    try:
+        fp = Path(path)
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        with open(fp, "a", encoding="utf-8") as f:
+            f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}\n")
+    except OSError:
+        pass
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m replica.gui", description="ReaDouLuo 本地 Web 控制台")
+    ap = argparse.ArgumentParser(prog="python -m replica.gui", description="ReaDouLuo 本地控制台")
     ap.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1，仅本机）")
     ap.add_argument("--port", type=int, default=8760, help="监听端口（默认 8760）")
     ap.add_argument("--no-browser", action="store_true", help="启动后不自动打开控制台窗口（调试用）")
+    ap.add_argument("--desktop", action="store_true",
+                    help="优先使用原生桌面窗口（pywebview + Windows WebView2；不可用时自动回退 app/浏览器）")
+    ap.add_argument("--shell", choices=list(desktop.SHELL_MODES), default=None,
+                    help="窗口外壳：auto（默认，原生→app→浏览器）/desktop/app/browser")
     ap.add_argument("--app-shell", action="store_true",
-                    help="以 Chromium/Chrome --app 独立窗口打开控制台（默认行为；无地址栏/标签栏/工具栏）")
+                    help="强制以 Chromium/Chrome --app 独立窗口打开（跳过原生桌面窗口；兼容/测试）")
     ap.add_argument("--links", default=None, help="链接文件路径（默认 应用根目录/链接.txt）")
     ap.add_argument("--root", default=None, help="工作目录（默认应用根目录）")
     args = ap.parse_args(argv)
@@ -2590,6 +2613,14 @@ def main(argv=None):
             or (app_root_dir / ".use_system_chrome").is_file()) else None
     except Exception:
         app_channel = None
+    if args.shell:
+        shell_mode = args.shell
+    elif args.app_shell:
+        shell_mode = "app"
+    elif args.desktop:
+        shell_mode = "desktop"
+    else:
+        shell_mode = desktop.normalize_shell_mode(os.environ.get(desktop.SHELL_ENV))
 
     def _say(msg):
         try:
@@ -2597,6 +2628,7 @@ def main(argv=None):
                 print(msg, flush=True)
         except Exception:
             pass
+        _append_shell_log(msg)
 
     connect_host = "127.0.0.1" if args.host in ("0.0.0.0", "::", "") else args.host
     if args.port and probe_existing_console(connect_host, args.port):
@@ -2611,42 +2643,73 @@ def main(argv=None):
         if fresh:
             _say("[replica.gui] 已有控制台窗口在线，跳过重复启动")
             return 0
-        res = maybe_open_console_browser(url, None, no_browser=args.no_browser,
-                                         root=app_root_dir, channel=app_channel, log=_say)
-        if res == "opened":
-            _say("[replica.gui] 已用独立应用窗口打开已有控制台（app 模式，无地址栏/标签栏）")
-        elif res == "failed":
-            _say("[replica.gui] 独立应用窗口启动失败（未找到 Chromium/Chrome），请安装 Chrome 或保留 Playwright 内置 Chromium")
-        return 0
+        res = desktop.launch_console_shell(url, app_root_dir, version=VERSION, channel=app_channel,
+                                           log=_say, shell_mode=shell_mode)
+        _say(f"[replica.gui] 复用已有服务；当前窗口模式：{desktop.mode_text(res.get('mode'))}")
+        return 0 if res.get("ok") else 1
 
     srv = create_server(args.host, args.port, args.root, args.links)
     host, port = srv.server_address[0], srv.server_address[1]
     url = f"http://{host if host not in ('0.0.0.0', '::') else '127.0.0.1'}:{port}/"
+    # 后台线程提供本地服务，主线程运行原生窗口（pywebview/WinForms 需要主线程消息循环）
+    serve_thread = threading.Thread(target=srv.serve_forever, name="replica-http", daemon=True)
+    serve_thread.start()
     _say(f"[replica.gui] 本地控制台已启动: {url}")
     _say(f"[replica.gui] 链接文件: {srv.manager.links_path}")
-
-    def _auto_open():
-        res = maybe_open_console_browser(url, srv.manager, no_browser=args.no_browser,
-                                         root=app_root_dir, channel=app_channel, log=_say)
-        if res == "opened":
-            _say("[replica.gui] 已打开独立应用窗口（Chromium app 模式，无地址栏/标签栏/工具栏；--no-browser 可关闭）")
-        elif res == "existing_window":
-            _say("[replica.gui] 检测到已有控制台窗口在线，跳过重复打开")
-        elif res == "failed":
-            _say("[replica.gui] 独立应用窗口启动失败（未找到 Chromium/Chrome），请安装 Chrome 或保留 Playwright 内置 Chromium")
-
-    threading.Timer(1.0, _auto_open).start()
     try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
+        for _ in range(40):
+            if probe_existing_console(connect_host, port, timeout=0.3):
+                break
+            time.sleep(0.1)
+    except Exception:
         pass
-    finally:
+    stopped = threading.Event()
+
+    def _shutdown():
+        if stopped.is_set():
+            return
+        stopped.set()
+        try:
+            srv.shutdown()
+        except Exception:
+            pass
+        try:
+            srv.server_close()
+        except Exception:
+            pass
         try:
             srv.manager.stop_scheduler()
         except Exception:
             pass
-        srv.server_close()
 
+    if args.no_browser or os.environ.get("REPLICA_GUI_NO_BROWSER"):
+        _say("[replica.gui] 已禁用自动打开窗口（--no-browser），仅本地服务运行")
+        try:
+            while serve_thread.is_alive():
+                serve_thread.join(0.5)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            _shutdown()
+        return 0
+
+    # 优先原生桌面窗口（pywebview）→ 不可用时回退独立 app 窗口（Chromium --app）→ 再回退默认浏览器
+    res = desktop.launch_console_shell(url, app_root_dir, version=VERSION, channel=app_channel,
+                                       log=_say, shell_mode=shell_mode)
+    if res.get("mode") == "desktop" and res.get("ok"):
+        _say("[desktop] 原生桌面窗口已关闭，正在停止本地服务并退出")
+        _shutdown()
+        return 0
+    if not res.get("ok"):
+        _say("[desktop] 所有窗口方式均不可用，本地服务仍在运行；可用浏览器手动打开上面地址")
+    try:
+        while serve_thread.is_alive():
+            serve_thread.join(0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        _shutdown()
+    return 0
 
 if __name__ == "__main__":
     main()
