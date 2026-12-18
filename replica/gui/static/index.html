@@ -65,6 +65,17 @@
         <label class="opt">浏览器
           <select id="optChannel"></select>
         </label>
+        <div class="opts-inline">
+          <label class="opt">步骤间隔(秒)
+            <input type="number" id="optStepInterval" min="0" max="3600" step="0.5" value="0">
+          </label>
+          <label class="opt">入口失败重试次数
+            <input type="number" id="optEntryRetries" min="0" max="10" step="1" value="2">
+          </label>
+          <label class="opt">重试间隔(秒)
+            <input type="number" id="optEntryDelay" min="0" max="600" step="0.5" value="5">
+          </label>
+        </div>
       </div>
       <div class="btn-row run-buttons">
         <button id="btnDryRun" class="btn btn-secondary">Dry-run 预览</button>
@@ -78,13 +89,54 @@
         <div><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
       </div>
       <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
-      <p class="hint">Dry-run 只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。停止为协作式取消并关闭当前上下文。</p>
+      <p class="hint">Dry-run 只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。停止为协作式取消并关闭当前上下文。入口失败会按设定次数延时重试；步骤之间按设定间隔等待。</p>
     </section>
   </main>
 
+  <section class="card schedule-card">
+    <div class="card-head">
+      <h2>定时运行（每日固定时间，可多个）</h2>
+      <span id="schedMeta" class="meta">加载中...</span>
+    </div>
+    <div class="sched-grid">
+      <label class="opt"><input type="checkbox" id="optSchedEnabled"> 开启内置定时调度（控制台运行期间生效）</label>
+      <label class="opt">每日时间（逗号分隔 HH:MM）
+        <input type="text" id="schedTimes" placeholder="08:00,20:30" value="08:00">
+      </label>
+      <label class="opt">定时运行模式
+        <select id="schedMode">
+          <option value="real">真实运行</option>
+          <option value="dry_run">Dry-run 预览</option>
+        </select>
+      </label>
+      <button id="btnSaveSchedule" class="btn btn-primary">保存定时设置</button>
+    </div>
+    <p class="hint">定时任务会使用保存时当前勾选/排序的步骤（以及上方无头/切号/间隔/入口重试设置）。Windows 离线无人值守可运行 <code>packaging\create_scheduled_task.bat</code> 生成计划任务（schtasks），执行 <code>run_scheduled.bat</code> 并写入日志与汇总。</p>
+    <div id="schedStatus" class="sched-status meta"></div>
+    <pre id="schedLog" class="sched-log"></pre>
+  </section>
+
+  <section class="card taskcfg-card">
+    <div class="card-head">
+      <h2>config task_checked 映射（43 项）</h2>
+      <div class="btn-row wrap">
+        <span id="taskConfigMeta" class="meta"></span>
+        <button id="btnRefreshTaskCfg" class="btn btn-sm">刷新映射</button>
+        <button id="btnApplyTaskCfg" class="btn btn-sm btn-primary">按映射/覆盖应用勾选</button>
+      </div>
+    </div>
+    <p class="hint">读取 <code>客户端/config.json</code> 的 <code>task_checked</code> 映射到现有步骤；未映射项会明确列出并跳过（不静默丢弃）。可填手动覆盖的步骤顺序（逗号分隔 step id，留空使用映射结果），应用后仍可在下方步骤列表继续手动调整。</p>
+    <div class="row between taskcfg-override">
+      <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖步骤顺序（可选）：entry,sign,mail">
+    </div>
+    <div id="taskCfgSummary" class="taskcfg-summary meta"></div>
+    <div id="taskCfgMapped" class="taskcfg-list"></div>
+    <div id="taskCfgUnmapped" class="taskcfg-unmapped"></div>
+  </section>
+
   <section class="card steps-card">
     <div class="card-head">
-      <h2>40 步任务（35+5，勾选 + 拖拽 / 上下按钮排序）</h2>
+      <h2>40 步任务（35+5，另含可选步骤；勾选 + 拖拽 / 上下按钮排序）</h2>
       <div class="btn-row wrap">
         <span id="stepsCount" class="meta"></span>
         <button id="btnSelectAll" class="btn btn-sm">全选</button>
@@ -92,7 +144,7 @@
         <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
       </div>
     </div>
-    <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧上下箭头调整顺序。entry 为入口前置。</p>
+    <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧上下箭头调整顺序。entry 为入口前置；可选步骤默认不勾选。</p>
     <ol id="stepsList" class="steps-list"></ol>
   </section>
 
@@ -107,7 +159,11 @@
   <section class="card summary-card">
     <div class="card-head">
       <h2>本次运行汇总</h2>
-      <span id="summaryMode" class="meta"></span>
+      <div class="btn-row wrap">
+        <span id="summaryMode" class="meta"></span>
+        <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON</a>
+        <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV</a>
+      </div>
     </div>
     <div id="summaryBody" class="summary-body empty">尚未运行</div>
   </section>
@@ -117,10 +173,22 @@
       <h2>实时日志</h2>
       <div class="btn-row">
         <label class="opt small"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+        <a id="btnDownloadLog" class="btn btn-sm disabled-link" aria-disabled="true">下载日志</a>
         <button id="btnClearLogView" class="btn btn-sm">清屏</button>
       </div>
     </div>
     <pre id="logView" class="log-view" aria-live="polite"></pre>
+  </section>
+
+  <section class="card history-card">
+    <div class="card-head">
+      <h2>运行历史</h2>
+      <div class="btn-row">
+        <span id="historyMeta" class="meta">加载中...</span>
+        <button id="btnRefreshHistory" class="btn btn-sm">刷新历史</button>
+      </div>
+    </div>
+    <div id="historyList" class="history-list"></div>
   </section>
 
   <section class="card shots-card">

@@ -15,11 +15,16 @@ import json
 import time
 from pathlib import Path
 
+from .. import report as report_mod
 from . import framework
 from . import tasks as task_mod
 from .matcher import TemplateSet
 from .maintenance import (MAINTENANCE_INTERVAL_S, MAINTENANCE_MAX_RETRIES,
                           detect_maintenance, run_with_maintenance_retry)
+
+ENTRY_MAX_RETRIES = 2
+ENTRY_RETRY_DELAY_S = 5.0
+STEP_INTERVAL_DEFAULT_S = 0.0
 
 DEFAULT_SEQUENCE = [
     "entry",
@@ -626,11 +631,17 @@ def select_steps(only=None, skip=None, order=None):
 
 
 async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=False,
-                            step_defs=None, log=print):
-    """顺序执行步骤并做失败隔离/门禁判断（纯编排，可离线用假 executors 测试）。"""
+                            step_defs=None, log=print, step_interval_s=0.0, sleep_fn=None):
+    """顺序执行步骤并做失败隔离/门禁判断（纯编排，可离线用假 executors 测试）。
+
+    step_interval_s>0 时在真实运行相邻步骤间等待指定秒数（dry-run 不等待；sleep_fn 可注入）。
+    """
     step_defs = step_defs or STEP_DEFS
+    step_interval_s = max(0.0, float(step_interval_s or 0.0))
+    sleep = sleep_fn or asyncio.sleep
     results = []
-    for sid in selected:
+    total = len(selected)
+    for idx, sid in enumerate(selected):
         d = step_defs.get(sid, {})
         label = d.get("label", sid)
         t0 = time.time()
@@ -651,6 +662,8 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
             if log:
                 log(f"[gated] 步骤 {sid} 跳过：{res['reason']}")
             results.append(res)
+            if step_interval_s > 0 and idx + 1 < total:
+                await sleep(step_interval_s)
             continue
         fn = executors.get(sid)
         if fn is None:
@@ -659,6 +672,8 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
             if log:
                 log(f"[fail] 步骤 {sid}: {res['reason']}")
             results.append(res)
+            if step_interval_s > 0 and idx + 1 < total:
+                await sleep(step_interval_s)
             continue
         try:
             r = await fn(sid)
@@ -674,6 +689,10 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
         if log:
             log(f"[step] {sid}: ok={res['ok']} status={res['status']} {res.get('reason','')} ({res['elapsed_s']}s)")
         results.append(res)
+        if step_interval_s > 0 and idx + 1 < total:
+            if log:
+                log(f"[interval] 步骤间隔等待 {step_interval_s:g}s 后继续下一步")
+            await sleep(step_interval_s)
     return results
 
 
@@ -1441,7 +1460,8 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                              order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                              maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
                              unlock_gated=False, log=print, browser=None, account_label=None,
-                             channel=None):
+                             channel=None, step_interval_s=STEP_INTERVAL_DEFAULT_S,
+                             entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S):
     """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
     selected = select_steps(only=only, skip=skip, order=order)
     if out_dir is None:
@@ -1465,6 +1485,9 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
         "step_defs": {sid: {k: v for k, v in STEP_DEFS[sid].items() if k != "intent"} for sid in selected},
         "maintenance_retries": maintenance_retries,
         "maintenance_interval_s": maintenance_interval_s,
+        "entry_retries": int(entry_retries),
+        "entry_retry_delay_s": float(entry_retry_delay_s),
+        "step_interval_s": float(step_interval_s),
     }
     if account_label:
         plan["account_label"] = account_label
@@ -1477,6 +1500,7 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
         summary["selected"] = selected
         (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
         (out / "daily_run.log").write_text("\n".join(logsf), encoding="utf-8")
+        report_mod.write_reports(out)
         return summary
 
     from playwright.async_api import async_playwright
@@ -1507,7 +1531,8 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
 
         entry = await run_with_maintenance_retry(
             enter_once, detect_once, max_retries=maintenance_retries,
-            interval_s=maintenance_interval_s, log=_log)
+            interval_s=maintenance_interval_s, log=_log,
+            entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s)
         summary["entry"] = entry
         summary["maintenance"] = bool(entry.get("maintenance"))
         entry_state = {"ok": bool(entry.get("ok")), "status": "success" if entry.get("ok") else "failed",
@@ -1534,7 +1559,8 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
             executors = _make_executors(page, ts, out, _log, policy, unlock_gated=unlock_gated,
                                         entry_state=entry_state, entry_url=link)
             results = await orchestrate_steps(selected, executors, dry_run=False,
-                                              unlock_gated=unlock_gated, log=_log)
+                                              unlock_gated=unlock_gated, log=_log,
+                                              step_interval_s=step_interval_s)
             summary["steps"] = results
             base = summarize(results, dry_run=False, maintenance=False)
             summary.update({k: base[k] for k in ("ok", "steps_total", "steps_ok", "steps_failed",
@@ -1561,19 +1587,23 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
 
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "daily_run.log").write_text("\n".join(logsf), encoding="utf-8")
+    report_mod.write_reports(out)
     return summary
 
 
 async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
                     order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                     maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
-                    unlock_gated=False, log=print, channel=None):
+                    unlock_gated=False, log=print, channel=None,
+                    step_interval_s=STEP_INTERVAL_DEFAULT_S, entry_retries=ENTRY_MAX_RETRIES,
+                    entry_retry_delay_s=ENTRY_RETRY_DELAY_S):
     """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
     return await _run_daily_session(
         link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
         order=order, max_popup_rounds=max_popup_rounds, maintenance_retries=maintenance_retries,
         maintenance_interval_s=maintenance_interval_s, policy=policy,
-        unlock_gated=unlock_gated, log=log, channel=channel)
+        unlock_gated=unlock_gated, log=log, channel=channel, step_interval_s=step_interval_s,
+        entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s)
 
 
 def _normalize_links(links):
@@ -1608,6 +1638,13 @@ def summarize_accounts(account_results):
     """聚合多账号汇总（不含 token）。"""
     accounts = list(account_results or [])
     failed = [a for a in accounts if not a.get("ok")]
+    status_counts = {}
+    for a in accounts:
+        for k, v in (a.get("status_counts") or {}).items():
+            try:
+                status_counts[k] = status_counts.get(k, 0) + int(v)
+            except (TypeError, ValueError):
+                continue
     return {
         "ok": len(failed) == 0,
         "multi_account": True,
@@ -1619,6 +1656,7 @@ def summarize_accounts(account_results):
         "steps_ok": sum(int(a.get("steps_ok") or 0) for a in accounts),
         "steps_failed": sum(int(a.get("steps_failed") or 0) for a in accounts),
         "steps_already_done": sum(int(a.get("steps_already_done") or 0) for a in accounts),
+        "status_counts": status_counts,
         "elapsed_s": round(sum(float(a.get("elapsed_s") or 0) for a in accounts), 2),
         "accounts": accounts,
     }
@@ -1628,13 +1666,16 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                           order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                           maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
                           unlock_gated=False, log=print, account_delay_s=1.0, channel=None,
-                          account_switch=True):
+                          account_switch=True, step_interval_s=STEP_INTERVAL_DEFAULT_S,
+                          entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S):
     """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
 
     - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
     - 多账号：单 Chromium，每账号新建 context → 跑完整步骤 → ctx.close() → 延时切下一账号；
     - account_switch=False（切号循环开关关闭）：仅执行第一条链接，退化为单账号；
-    - 单账号异常隔离；每账号输出 account_NN/，根 summary.json 聚合且不含 token。
+    - 单账号异常隔离；每账号输出 account_NN/，根 summary.json 聚合且不含 token；
+    - step_interval_s 步骤间间隔、entry_retries/entry_retry_delay_s 入口失败延时重试；
+    - 结束后统一写 report.json / report.csv（每步状态、耗时、截图路径）。
     """
     norm = _normalize_links(links)
     if not norm:
@@ -1645,17 +1686,20 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
     if not account_switch and len(norm) > 1:
         log(f"[switch] 切号循环已关闭（account_switch=False）：仅执行第 1 个账号，忽略其余 {len(norm) - 1} 条链接")
         norm = norm[:1]
+    stability_kw = {"step_interval_s": step_interval_s, "entry_retries": entry_retries,
+                    "entry_retry_delay_s": entry_retry_delay_s}
     if len(norm) == 1:
         return await run_daily(norm[0], out_dir=out_dir, headless=headless, dry_run=dry_run,
                                only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
                                maintenance_retries=maintenance_retries,
                                maintenance_interval_s=maintenance_interval_s, policy=policy,
-                               unlock_gated=unlock_gated, log=log, channel=channel)
+                               unlock_gated=unlock_gated, log=log, channel=channel, **stability_kw)
     root = Path(out_dir) if out_dir else (Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
     root.mkdir(parents=True, exist_ok=True)
     plan = plan_accounts(norm)
     plan["dry_run"] = bool(dry_run)
     plan["account_switch"] = bool(account_switch)
+    plan.update(stability_kw)
     (root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     results = []
     if dry_run:
@@ -1671,12 +1715,14 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                                   only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
                                   maintenance_retries=maintenance_retries,
                                   maintenance_interval_s=maintenance_interval_s, policy=policy,
-                                  unlock_gated=unlock_gated, log=acct_log)
+                                  unlock_gated=unlock_gated, log=acct_log, **stability_kw)
             results.append({"label": label, "index": i + 1, "ok": bool(res.get("ok")),
                             "steps_total": res.get("steps_total", 0), "steps_ok": res.get("steps_ok", 0),
                             "steps_failed": res.get("steps_failed", 0),
                             "steps_already_done": res.get("steps_already_done", 0),
-                            "failed_ids": res.get("failed_ids", []), "elapsed_s": res.get("elapsed_s", 0)})
+                            "failed_ids": res.get("failed_ids", []),
+                            "status_counts": res.get("status_counts") or {},
+                            "elapsed_s": res.get("elapsed_s", 0)})
     else:
         from playwright.async_api import async_playwright
         async with async_playwright() as pw:
@@ -1702,7 +1748,7 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                             maintenance_retries=maintenance_retries,
                             maintenance_interval_s=maintenance_interval_s, policy=policy,
                             unlock_gated=unlock_gated, log=acct_log, browser=browser,
-                            account_label=label, channel=channel)
+                            account_label=label, channel=channel, **stability_kw)
                     except Exception as e:
                         res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
                                "failed_ids": ["exception"], "steps_already_done": 0,
@@ -1717,6 +1763,7 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                         "steps_failed": int(res.get("steps_failed") or 0),
                         "steps_already_done": int(res.get("steps_already_done") or 0),
                         "failed_ids": res.get("failed_ids") or [],
+                        "status_counts": res.get("status_counts") or {},
                         "elapsed_s": res.get("elapsed_s") or elapsed,
                     })
                     if i + 1 < len(norm):
@@ -1727,7 +1774,9 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                 except Exception:
                     pass
     agg = summarize_accounts(results)
+    agg["dry_run"] = bool(dry_run)
     (root / "summary.json").write_text(json.dumps(agg, ensure_ascii=False, indent=1), encoding="utf-8")
+    report_mod.write_reports(root)
     return agg
 
 
@@ -1924,4 +1973,44 @@ def self_test():
 
     # 模拟 selected 包含后续但入口未就绪时的汇总约束（纯 functions）
     check(all(x["id"] != "money_tree_free" for x in r_dry), "可选 money_tree_free 不在默认序列")
+
+    # 8) 稳定性：步骤间隔、入口重试参数透传、结束自动导出 report.json/csv
+    async def _stability_check():
+        slept = []
+
+        async def slp(s):
+            slept.append(s)
+
+        async def ok_fn(sid):
+            return {"ok": True, "status": "success"}
+
+        r_real = await orchestrate_steps(
+            ["sign", "mail", "entry"], {k: ok_fn for k in ("sign", "mail", "entry")},
+            step_interval_s=0.4, sleep_fn=slp, log=lambda *a: None)
+        n_before = len(slept)
+        await orchestrate_steps(["sign", "mail"], {}, dry_run=True, step_interval_s=9.0,
+                                sleep_fn=slp, log=lambda *a: None)
+        dry_slept = slept[n_before:]
+        with tempfile.TemporaryDirectory() as td:
+            od = Path(td) / "rep"
+            await run_daily_multi(["https://a.invalid/?token=ABC1", "https://b.invalid/?token=ABC2"],
+                                  out_dir=str(od), dry_run=True, order=["entry", "sign"],
+                                  log=lambda *a: None, step_interval_s=1.5, entry_retries=4,
+                                  entry_retry_delay_s=3.0)
+            rep = json.loads((od / "report.json").read_text(encoding="utf-8"))
+            rep_txt = (od / "report.json").read_text(encoding="utf-8")
+            csv_txt = (od / "report.csv").read_text(encoding="utf-8-sig")
+            plan = json.loads((od / "plan.json").read_text(encoding="utf-8"))
+        return r_real, slept[:n_before], dry_slept, rep, rep_txt, csv_txt, plan
+
+    r_st, slept_real, slept_dry, rep_st, rep_txt, csv_txt, plan_st = asyncio.run(_stability_check())
+    check(all(x["ok"] for x in r_st) and slept_real == [0.4, 0.4] and slept_dry == [],
+          "步骤间可配置间隔：真实运行 3 步等待 2 次，dry-run 不等待")
+    check(rep_st["rows_total"] == 4 and rep_st["multi_account"] and "ABC1" not in rep_txt
+          and "ABC1" not in csv_txt and "step,label,status" in csv_txt
+          and (rep_st["rows"] and all("screenshot_paths" in r for r in rep_st["rows"])),
+          "多账号运行结束自动生成 report.json/report.csv（每步状态/耗时/截图路径，无 token）")
+    check(plan_st.get("step_interval_s") == 1.5 and plan_st.get("entry_retries") == 4
+          and plan_st.get("entry_retry_delay_s") == 3.0,
+          "plan.json 记录步骤间隔/入口失败重试配置")
     return ok, details

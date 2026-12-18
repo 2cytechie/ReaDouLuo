@@ -12,7 +12,8 @@
 
 Windows：双击 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
 在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35+5=40 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）；
-或运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §1.2）。
+或运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §1.2 / §1.3）。
+无人值守定时可运行 `packaging\create_scheduled_task.bat`（schtasks 注册每日任务，调用 `run_scheduled.bat`，跑完写日志与汇总）。
 
 Linux：
 
@@ -25,7 +26,12 @@ python -m replica.cli open --file 链接.txt --keep  # 打开直连链接
 python -m replica.cli daily --file 链接.txt --calibrate out.png   # 日常：验证自动进游戏
 python -m replica.cli daily --file 链接.txt --headless --enter \
   --max-popup-rounds 10 --click "@16,150" --end-shot out.png       # 只读：进游戏→关弹窗→打开DayTaskPanel截图
-python -m replica.daily.selfcheck -v              # 离线回归：py_compile/模板可加载/坐标范围
+python -m replica.cli daily --file 链接.txt --headless --daily-run --dry-run \
+  --from-config 客户端/config.json                 # 按 config task_checked(43) 映射步骤，未映射项明确列出跳过
+python -m replica.cli daily --file 链接.txt --headless --daily-run \
+  --entry-retries 3 --entry-retry-delay 5 --step-interval 2        # 入口失败延时重试 + 步骤间隔
+python -m replica.scheduler status                # 定时配置/下次运行/调度日志
+python -m replica.daily.selfcheck -v              # 离线回归：py_compile/模板/坐标/各模块离线自检
 ```
 
 桌面版打包（PyInstaller onedir，Windows）：`build.bat`（可选 `build.bat bundle` 附带便携 Chromium），
@@ -34,6 +40,12 @@ python -m replica.daily.selfcheck -v              # 离线回归：py_compile/�
 功能进度盘点（以 docs/13 覆盖表 43 项为准）见 [docs/13](docs/13-全功能复刻覆盖表.md) §9：
 已验证 28/43（65.1%）、未验证 12/43（27.9%）、未实现 3/43（7.0%，均已在 `combat_plan.FEATURE_DECISIONS` 写明 deprecated/付费禁用/依赖 exe 原因）；已实现合计 40/43（93.0%）。
 默认序列已扩展为 **35+5=40 步**（新增斗魂场/杀戮之都/学院试炼/海神九考/魂环分解，含时间窗口、次数门禁、结算等待上限、顶号恢复与失败隔离）。
+
+离线功能补充（详见 docs/13 §8.18 / docs/14 §1.3 / §5.6）：
+- **定时运行**：内置 `replica/scheduler.py` 调度器（每日多个时间、GUI 开关/时间设置、`schedule.json`、`open_verify/scheduled/scheduler.log` + `last_run.json`），另提供 `packaging/create_scheduled_task.bat` + `run_scheduled.bat`（Windows schtasks）。
+- **config 勾选决定步骤**：读取 `客户端/config.json` 的 `task_checked`（43 项）映射到现有步骤，未映射项列出原因并跳过；GUI 展示映射并允许手动覆盖，CLI `--from-config/--task-override`。
+- **稳定性与报告**：入口失败延时重试 N 次（`--entry-retries/--entry-retry-delay`）、步骤间间隔（`--step-interval`）；每次运行自动导出 `report.json`/`report.csv`（每步状态/耗时/截图路径）。
+- **GUI**：运行历史列表（重启后仍可见）、导出 JSON/CSV 按钮、日志下载、定时设置、映射卡片、稳定性选项；`selfcheck -v` 全部通过（177 项，py_compile 32 个 .py）。
 
 > ⚠️ 日常的模板图片（`客户端/pic`）**不在此仓库**（游戏素材+体积）。请自备，
 > 或改 `replica/daily/matcher.py` 的 `PIC_DIR`。详见 [HANDOFF.md](HANDOFF.md) §2 / §11。
@@ -53,9 +65,10 @@ python -m replica.daily.selfcheck -v              # 离线回归：py_compile/�
 ## 目录
 
 ```
-replica/            源码（cli / 上号器 / 日常引擎 / gui 本地 Web 控制台）
-packaging/          PyInstaller onedir 打包配置（ReaDouLuoGUI.spec / gui_entry.py）
+replica/            源码（cli / 上号器 / 日常引擎 / 定时调度 scheduler.py / 报告 report.py / gui 本地 Web 控制台）
+packaging/          PyInstaller onedir 打包配置 + verify_dist.py + create_scheduled_task.bat（Windows schtasks）
 build.bat           Windows 桌面版一键打包脚本
+run_scheduled.bat   Windows 无人值守定时运行脚本（由任务计划调用）
 docs/               逆向与复刻文档
 HANDOFF.md          交接文档
 ```

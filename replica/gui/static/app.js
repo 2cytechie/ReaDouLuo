@@ -16,6 +16,10 @@
     pollTimer: null,
     shotsKey: "",
     dragIndex: -1,
+    taskConfig: null,
+    schedule: null,
+    history: [],
+    lastJobStatus: null,
   };
 
   const STATUS_TEXT = {
@@ -108,12 +112,20 @@
     try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) || "null"); } catch (e) { return null; }
   }
 
+  function numVal(id, fallback) {
+    const v = Number($(id).value);
+    return Number.isFinite(v) ? v : fallback;
+  }
+
   function saveOpts() {
     try {
       localStorage.setItem(OPTS_KEY, JSON.stringify({
         headless: $("optHeadless").checked,
         channel: $("optChannel").value || "",
         account_switch: $("optSwitch").checked,
+        step_interval_s: numVal("optStepInterval", 0),
+        entry_retries: Math.round(numVal("optEntryRetries", 2)),
+        entry_retry_delay_s: numVal("optEntryDelay", 5),
       }));
     } catch (e) { /* ignore */ }
   }
@@ -270,6 +282,12 @@
         const t = document.createElement("span");
         t.className = "tag t-gated";
         t.textContent = "gated";
+        title.appendChild(t);
+      }
+      if (s.optional) {
+        const t = document.createElement("span");
+        t.className = "tag t-optional";
+        t.textContent = "可选";
         title.appendChild(t);
       }
       const label = document.createElement("span");
@@ -508,6 +526,279 @@
     box.appendChild(note);
   }
 
+  // ── 定时运行 ──
+  function renderSchedule(st) {
+    state.schedule = st || null;
+    if (!st) return;
+    const cfg = st.config || {};
+    $("optSchedEnabled").checked = !!cfg.enabled;
+    if (document.activeElement !== $("schedTimes")) {
+      $("schedTimes").value = (cfg.times || []).join(",");
+    }
+    if (document.activeElement !== $("schedMode")) {
+      $("schedMode").value = cfg.mode === "dry_run" ? "dry_run" : "real";
+    }
+    const badge = $("schedMeta");
+    badge.textContent = cfg.enabled ? "已开启" : "已关闭";
+    badge.className = "meta";
+    const parts = [];
+    if (cfg.enabled) {
+      const nr = (st.next_runs || []).map((x) => x.at);
+      parts.push("下次运行：" + (nr.length ? nr.join(" | ") : "无"));
+    } else {
+      parts.push("下次运行：未开启");
+    }
+    parts.push("上次触发：" + (st.last_triggered_at || "从未"));
+    if (st.last_job_id) parts.push("上次任务：" + st.last_job_id);
+    if (st.last_error) parts.push("最近错误：" + st.last_error);
+    parts.push("轮询线程：" + (st.running ? "运行中" : "未运行"));
+    parts.push("配置：" + (st.config_path || "-"));
+    $("schedStatus").textContent = parts.join(" · ");
+    const tail = st.log_tail || [];
+    $("schedLog").textContent = tail.length ? tail.join("\n") : "暂无调度日志";
+  }
+
+  async function loadSchedule() {
+    try {
+      const st = await api("/api/schedule");
+      renderSchedule(st);
+    } catch (e) {
+      $("schedMeta").textContent = "加载失败";
+    }
+  }
+
+  async function saveSchedule() {
+    const order = selectedIds();
+    if (!order.length) {
+      toast("请至少勾选 1 个步骤作为定时任务步骤", "error");
+      return;
+    }
+    const body = {
+      enabled: $("optSchedEnabled").checked,
+      times: $("schedTimes").value.trim(),
+      mode: $("schedMode").value,
+      order,
+      headless: $("optHeadless").checked,
+      channel: $("optChannel").value || "",
+      account_switch: $("optSwitch").checked,
+      step_interval_s: numVal("optStepInterval", 0),
+      entry_retries: Math.round(numVal("optEntryRetries", 2)),
+      entry_retry_delay_s: numVal("optEntryDelay", 5),
+    };
+    try {
+      const st = await api("/api/schedule", { method: "POST", body: JSON.stringify(body) });
+      renderSchedule(st);
+      const cfg = st.config || {};
+      toast("定时设置已保存（" + (cfg.enabled ? "已开启：" + (cfg.times || []).join(", ") : "未开启") + "）", "ok");
+    } catch (e) {
+      toast("保存定时设置失败: " + e.message, "error", 5000);
+    }
+  }
+
+  // ── config task_checked 映射 ──
+  function renderTaskConfig(tc) {
+    state.taskConfig = tc || null;
+    const meta = $("taskConfigMeta");
+    const sumEl = $("taskCfgSummary");
+    const mappedEl = $("taskCfgMapped");
+    const unmappedEl = $("taskCfgUnmapped");
+    mappedEl.textContent = "";
+    unmappedEl.textContent = "";
+    if (!tc || tc.error) {
+      meta.textContent = "映射读取失败";
+      sumEl.textContent = (tc && tc.error) || "";
+      return;
+    }
+    meta.textContent = tc.found
+      ? `${tc.config_path} · task_checked ${tc.task_checked_total} 项`
+      : "未找到 客户端/config.json（可填手动覆盖或放置配置文件后刷新）";
+    sumEl.textContent =
+      `已映射 ${tc.mapped_tasks || 0} 项 → ${tc.order_count || 0} 个步骤；` +
+      `未映射 ${tc.unmapped_tasks || 0} 项（已列出并跳过）；` +
+      `最终顺序 ${tc.effective_count || 0} 步${tc.override_used ? "（已手动覆盖）" : ""}`;
+    if (!tc.found) {
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = "配置缺失：可将 config.json 放到 客户端/config.json 后刷新；当前仍可在上方输入手动覆盖步骤顺序。";
+      mappedEl.appendChild(p);
+      return;
+    }
+    if (!(tc.mapped || []).length) {
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = "没有已映射的 task_checked 项。";
+      mappedEl.appendChild(p);
+    }
+    for (const m of (tc.mapped || [])) {
+      const row = document.createElement("div");
+      row.className = "mapped-row";
+      const name = document.createElement("span");
+      name.className = "task-name";
+      name.textContent = m.task;
+      const arrow = document.createElement("span");
+      arrow.className = "task-arrow";
+      arrow.textContent = "→";
+      row.append(name, arrow);
+      for (const sid of (m.steps || [])) {
+        const chip = document.createElement("span");
+        chip.className = "step-chip";
+        chip.textContent = sid;
+        row.appendChild(chip);
+      }
+      if (m.note) {
+        const note = document.createElement("span");
+        note.className = "task-note";
+        note.textContent = m.note;
+        note.title = m.note;
+        row.appendChild(note);
+      }
+      mappedEl.appendChild(row);
+    }
+    if ((tc.unmapped || []).length) {
+      const head = document.createElement("div");
+      head.className = "subhead";
+      head.textContent = `未映射项（${tc.unmapped.length} 项，已明确跳过）`;
+      unmappedEl.appendChild(head);
+      for (const u of tc.unmapped) {
+        const row = document.createElement("div");
+        row.className = "unmapped-row";
+        const name = document.createElement("span");
+        name.className = "task-name";
+        name.textContent = u.task;
+        const st = document.createElement("span");
+        st.className = "badge badge-warn";
+        st.textContent = u.status || "unmapped";
+        const reason = document.createElement("span");
+        reason.className = "task-reason";
+        reason.textContent = u.reason || "";
+        reason.title = u.reason || "";
+        row.append(name, st, reason);
+        unmappedEl.appendChild(row);
+      }
+    }
+  }
+
+  async function loadTaskConfig(showToast = false) {
+    const ov = $("taskOverrideInput").value.trim();
+    try {
+      const data = await api("/api/task-config" + (ov ? ("?override=" + encodeURIComponent(ov)) : ""));
+      renderTaskConfig(data.task_config);
+      if (showToast) toast("已刷新 config 映射", "ok");
+      return data.task_config;
+    } catch (e) {
+      toast("映射解析失败: " + e.message, "error", 5000);
+      return null;
+    }
+  }
+
+  async function applyTaskConfig() {
+    const tc = await loadTaskConfig(false);
+    if (!tc) return;
+    const eff = tc.effective_order || [];
+    if (!eff.length) {
+      toast("映射结果为空，无法应用（可填手动覆盖步骤）", "error");
+      return;
+    }
+    const byId = new Map(state.steps.map((s) => [s.id, s]));
+    const missing = eff.filter((id) => !byId.has(id));
+    const next = [];
+    for (const id of eff) {
+      const s = byId.get(id);
+      if (s) { s.checked = true; next.push(s); byId.delete(id); }
+    }
+    for (const s of state.steps) {
+      if (byId.has(s.id)) { s.checked = false; next.push(s); }
+    }
+    state.steps = next;
+    saveLayout();
+    renderSteps();
+    renderStepsCount();
+    if (!state.job || !state.job.running) renderStatusPreview();
+    toast(`已按映射勾选 ${eff.length} 步` +
+      (tc.unmapped_tasks ? `，跳过 ${tc.unmapped_tasks} 个未映射项` : "") +
+      (missing.length ? `，缺少 ${missing.length} 个步骤` : ""), "ok", 5000);
+  }
+
+  // ── 运行历史 ──
+  function renderHistory() {
+    const box = $("historyList");
+    box.textContent = "";
+    const items = state.history || [];
+    $("historyMeta").textContent = `${items.length} 条`;
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = "暂无历史运行记录（open_verify 下尚无 gui_run_*/gui_dry_*/daily_run* 汇总）。";
+      box.appendChild(p);
+      return;
+    }
+    const table = document.createElement("table");
+    table.className = "acc-table history-table";
+    const thead = document.createElement("thead");
+    const trh = document.createElement("tr");
+    for (const h of ["时间", "来源", "模式", "结果", "步骤(成功/总)", "失败", "耗时", "导出"]) {
+      const th = document.createElement("th");
+      th.textContent = h;
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    const tbody = document.createElement("tbody");
+    for (const it of items) {
+      const tr = document.createElement("tr");
+      const cells = [
+        it.created_at || "-",
+        it.source === "scheduled" ? "定时" : "手动",
+        it.mode === "dry_run" ? "Dry-run" : "真实",
+        it.ok ? "通过" : "存在失败",
+        `${it.steps_ok ?? 0}/${it.steps_total ?? 0}`,
+        String(it.steps_failed ?? 0),
+        `${Number(it.elapsed_s ?? 0).toFixed(1)}s`,
+      ];
+      cells.forEach((c, idx) => {
+        const td = document.createElement("td");
+        if (idx === 3) {
+          const b = document.createElement("span");
+          b.className = "badge " + (it.ok ? "badge-ok" : "badge-bad");
+          b.textContent = c;
+          td.appendChild(b);
+        } else {
+          td.textContent = c;
+        }
+        tr.appendChild(td);
+      });
+      const tdOps = document.createElement("td");
+      tdOps.className = "hist-ops";
+      for (const [label, href] of [["JSON", it.report_json_url], ["CSV", it.report_csv_url], ["日志", it.log_url]]) {
+        const a = document.createElement("a");
+        a.className = "btn btn-sm btn-link";
+        a.textContent = label;
+        a.href = href || "#";
+        a.title = `${it.out_dir_rel || it.key} · 下载${label}`;
+        a.setAttribute("download", "");
+        tdOps.appendChild(a);
+      }
+      const tdDir = document.createElement("div");
+      tdDir.className = "hist-dir";
+      tdDir.textContent = it.out_dir_rel || it.key;
+      tdDir.title = tdDir.textContent;
+      tdOps.appendChild(tdDir);
+      tr.appendChild(tdOps);
+      tbody.appendChild(tr);
+    }
+    table.append(thead, tbody);
+    box.appendChild(table);
+  }
+
+  async function loadHistory() {
+    try {
+      const data = await api("/api/history?limit=50");
+      state.history = data.history || [];
+      renderHistory();
+    } catch (e) {
+      $("historyMeta").textContent = "加载失败";
+    }
+  }
+
   // ── 截图 ──
   function renderShots(job) {
     const shots = job.screenshots || [];
@@ -595,6 +886,22 @@
     $("btnStop").disabled = !running;
     $("btnStop").textContent = job.stop_requested ? "停止中..." : "停止";
 
+    const jidEnc = job.id ? encodeURIComponent(job.id) : "";
+    const setDl = (el, href, enabled) => {
+      el.className = "btn btn-sm" + (enabled ? "" : " disabled-link");
+      el.setAttribute("aria-disabled", enabled ? "false" : "true");
+      if (enabled) {
+        el.href = href;
+        el.setAttribute("download", "");
+      } else {
+        el.removeAttribute("href");
+        el.removeAttribute("download");
+      }
+    };
+    setDl($("btnExportJson"), `/api/job/${jidEnc}/report?format=json`, !!jidEnc);
+    setDl($("btnExportCsv"), `/api/job/${jidEnc}/report?format=csv`, !!jidEnc);
+    setDl($("btnDownloadLog"), `/api/job/${jidEnc}/log`, !!jidEnc);
+
     const steps = job.steps || [];
     const done = steps.filter((s) => s.status && s.status !== "pending").length;
     const failed = steps.filter((s) => s.ok === false).length;
@@ -617,11 +924,17 @@
       state.nextSeq = job.next_seq;
       state.job = job;
       setConn(true);
+      const prevStatus = state.lastJobStatus;
+      state.lastJobStatus = job.status;
       renderJob(job);
       if (job.running) {
         state.pollTimer = setTimeout(pollJob, 700);
       } else {
         state.pollTimer = null;
+        if (prevStatus !== job.status) {
+          loadHistory();
+          loadSchedule();
+        }
       }
     } catch (e) {
       setConn(false);
@@ -664,6 +977,9 @@
       headless: $("optHeadless").checked,
       channel: $("optChannel").value || "",
       account_switch: $("optSwitch").checked,
+      step_interval_s: numVal("optStepInterval", 0),
+      entry_retries: Math.round(numVal("optEntryRetries", 2)),
+      entry_retry_delay_s: numVal("optEntryDelay", 5),
     };
     try {
       $("btnDryRun").disabled = true;
@@ -743,6 +1059,21 @@
     $("optHeadless").addEventListener("change", saveOpts);
     $("optSwitch").addEventListener("change", saveOpts);
     $("optChannel").addEventListener("change", saveOpts);
+    $("optStepInterval").addEventListener("change", saveOpts);
+    $("optEntryRetries").addEventListener("change", saveOpts);
+    $("optEntryDelay").addEventListener("change", saveOpts);
+    $("btnSaveSchedule").addEventListener("click", saveSchedule);
+    $("btnRefreshTaskCfg").addEventListener("click", () => loadTaskConfig(true));
+    $("btnApplyTaskCfg").addEventListener("click", applyTaskConfig);
+    $("taskOverrideInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); loadTaskConfig(true); }
+    });
+    $("btnRefreshHistory").addEventListener("click", loadHistory);
+    for (const id of ["btnExportJson", "btnExportCsv", "btnDownloadLog"]) {
+      $(id).addEventListener("click", (e) => {
+        if ($(id).getAttribute("aria-disabled") === "true") e.preventDefault();
+      });
+    }
     $("lightbox").addEventListener("click", () => $("lightbox").classList.add("hidden"));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") $("lightbox").classList.add("hidden");
@@ -786,12 +1117,18 @@
           $("optSwitch").checked = o.account_switch !== false;
           if (o.channel !== undefined) sel.value = o.channel || "";
           if (sel.value !== (o.channel || "")) sel.value = "";
+          $("optStepInterval").value = o.step_interval_s !== undefined ? o.step_interval_s : 0;
+          $("optEntryRetries").value = o.entry_retries !== undefined ? o.entry_retries : 2;
+          $("optEntryDelay").value = o.entry_retry_delay_s !== undefined ? o.entry_retry_delay_s : 5;
         }
       } catch (e) { /* ignore */ }
 
       const layout = loadLayout();
       const checkedMap = (layout && layout.checked) || {};
       let ordered = boot.steps.slice();
+      for (const s of (boot.optional_steps || [])) {
+        ordered.push(Object.assign({}, s, { optional: true, in_default_sequence: false }));
+      }
       if (layout && Array.isArray(layout.order) && layout.order.length) {
         const byId = new Map(ordered.map((s) => [s.id, s]));
         const next = [];
@@ -803,11 +1140,18 @@
         }
         ordered = next;
       }
-      state.steps = ordered.map((s) => Object.assign({}, s, { checked: checkedMap[s.id] !== false }));
+      state.steps = ordered.map((s) => {
+        const has = Object.prototype.hasOwnProperty.call(checkedMap, s.id);
+        const checked = has ? !!checkedMap[s.id] : (!!s.in_default_sequence && !s.optional);
+        return Object.assign({}, s, { checked });
+      });
       renderSteps();
       renderStepsCount();
       renderStatusPreview();
       applyLinks(boot.links);
+      renderTaskConfig(boot.task_config);
+      renderSchedule(boot.schedule);
+      await loadHistory();
 
       if (boot.latest_job_id) {
         await attachJob(boot.latest_job_id, true);

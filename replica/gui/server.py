@@ -23,9 +23,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
+from .. import report as report_mod
+from .. import scheduler as sched_mod
 from ..links_io import parse_links, read_links
 
-VERSION = "1.0"
+VERSION = "1.1"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -113,13 +115,19 @@ def links_info(links_path):
 
 class Job:
     def __init__(self, jid, mode, order, meta_by_id, out_dir, headless, channel, links_path,
-                 account_switch=True):
+                 account_switch=True, step_interval_s=0.0, entry_retries=2,
+                 entry_retry_delay_s=5.0, source="manual", on_finish=None):
         self.id = jid
         self.mode = mode
         self.order = list(order)
         self.headless = bool(headless)
         self.channel = channel or None
         self.account_switch = bool(account_switch)
+        self.step_interval_s = float(step_interval_s or 0.0)
+        self.entry_retries = int(entry_retries)
+        self.entry_retry_delay_s = float(entry_retry_delay_s)
+        self.source = source or "manual"
+        self.on_finish = on_finish
         self.links_path = Path(links_path)
         self.out_dir = Path(out_dir)
         self.status = "queued"
@@ -245,6 +253,10 @@ class Job:
                 "headless": self.headless,
                 "channel": self.channel,
                 "account_switch": self.account_switch,
+                "step_interval_s": self.step_interval_s,
+                "entry_retries": self.entry_retries,
+                "entry_retry_delay_s": self.entry_retry_delay_s,
+                "source": self.source,
                 "links_file": self.links_path.name,
                 "policy": {"allow_paid": False, "allow_purchase_related": False,
                            "allow_consumable": False},
@@ -264,7 +276,9 @@ class Job:
             self.log_line(
                 f"[gui] 任务启动 mode={self.mode} steps={len(self.order)} "
                 f"accounts={len(links)} headless={self.headless} "
-                f"channel={self.channel or 'chromium'} account_switch={self.account_switch}"
+                f"channel={self.channel or 'chromium'} account_switch={self.account_switch} "
+                f"step_interval_s={self.step_interval_s:g} entry_retries={self.entry_retries} "
+                f"entry_retry_delay_s={self.entry_retry_delay_s:g} source={self.source}"
             )
             loop = asyncio.new_event_loop()
             self._loop = loop
@@ -283,6 +297,9 @@ class Job:
                     account_delay_s=1.0,
                     channel=self.channel,
                     account_switch=self.account_switch,
+                    step_interval_s=self.step_interval_s,
+                    entry_retries=self.entry_retries,
+                    entry_retry_delay_s=self.entry_retry_delay_s,
                 )
 
             try:
@@ -318,6 +335,16 @@ class Job:
                 self._load_summary()
             if self.summary is None:
                 self.summary = self._summary_from_steps()
+            try:
+                if self.out_dir.is_dir() and (self.out_dir / "summary.json").is_file():
+                    report_mod.write_reports(self.out_dir)
+            except Exception:
+                pass
+            if self.on_finish is not None:
+                try:
+                    self.on_finish(self)
+                except Exception:
+                    pass
 
     def _apply_result(self, result):
         if not isinstance(result, dict):
@@ -470,6 +497,10 @@ class Job:
             "headless": self.headless,
             "channel": self.channel or "",
             "account_switch": self.account_switch,
+            "step_interval_s": self.step_interval_s,
+            "entry_retries": self.entry_retries,
+            "entry_retry_delay_s": self.entry_retry_delay_s,
+            "source": self.source,
             "started_at": self.created_at,
             "elapsed_s": round((self.finished_ts or time.time()) - self.started_ts, 2),
             "current_account": current_account,
@@ -498,6 +529,72 @@ class JobManager:
         self.order = []
         self.lock = threading.Lock()
         self.counter = 0
+        self.scheduler = sched_mod.SchedulerService(
+            self.root / "schedule.json",
+            self._scheduler_trigger,
+            log_dir=self.root,
+            poll_interval=5.0,
+        )
+
+    def start_scheduler(self):
+        self.scheduler.start()
+
+    def stop_scheduler(self):
+        self.scheduler.stop()
+
+    def _scheduler_trigger(self, cfg, slot):
+        """定时到达：校验无运行中任务与链接后，复用 create() 启动同一条日常流程。"""
+        from ..daily.daily_run import DEFAULT_SEQUENCE
+        active = self.active_job()
+        if active is not None:
+            return {"ok": False, "error": f"已有运行中的任务 {active.id}，本次定时触发跳过"}
+        if cfg.get("mode") == "real":
+            links = read_links(self.links_path) if self.links_path.exists() else []
+            if not links:
+                return {"ok": False, "error": "链接.txt 为空或不存在，本次定时触发跳过"}
+        order = cfg.get("order") or list(DEFAULT_SEQUENCE)
+        try:
+            job = self.create(
+                cfg.get("mode") or "real", order, bool(cfg.get("headless", True)),
+                cfg.get("channel") or None, account_switch=bool(cfg.get("account_switch", True)),
+                step_interval_s=float(cfg.get("step_interval_s") or 0.0),
+                entry_retries=int(cfg.get("entry_retries", 2)),
+                entry_retry_delay_s=float(cfg.get("entry_retry_delay_s", 5.0)),
+                source="scheduled", on_finish=self._on_scheduled_finish,
+            )
+        except Exception as e:
+            return {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
+        return {"ok": True, "job_id": job.id}
+
+    def _on_scheduled_finish(self, job):
+        """定时任务结束：写 last_run.json 与 scheduler.log（日志/汇总均在任务 out_dir）。"""
+        sdir = self.root / "open_verify" / "scheduled"
+        sdir.mkdir(parents=True, exist_ok=True)
+        summary = job.summary or {}
+        info = {
+            "job_id": job.id,
+            "source": job.source,
+            "status": job.status,
+            "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "out_dir_rel": job._rel_out(),
+            "report_json": (job._rel_out().rstrip("/") + "/report.json"),
+            "report_csv": (job._rel_out().rstrip("/") + "/report.csv"),
+            "summary": {k: summary.get(k) for k in (
+                "ok", "dry_run", "steps_total", "steps_ok", "steps_failed", "failed_ids",
+                "steps_already_done", "status_counts", "elapsed_s", "accounts_total",
+                "accounts_ok", "accounts_failed", "failed_accounts") if k in summary},
+        }
+        try:
+            (sdir / "last_run.json").write_text(json.dumps(info, ensure_ascii=False, indent=1),
+                                                encoding="utf-8")
+        except OSError:
+            pass
+        sched_mod.append_scheduler_log(
+            self.root,
+            f"[schedule] 定时任务结束 job_id={job.id} status={job.status} "
+            f"ok={summary.get('ok')} steps_ok={summary.get('steps_ok')} "
+            f"steps_failed={summary.get('steps_failed')} out_dir={job._rel_out()}",
+        )
 
     def active_job(self):
         with self.lock:
@@ -516,12 +613,14 @@ class JobManager:
                 return None
             return self.jobs[self.order[-1]]
 
-    def create(self, mode, order, headless, channel, account_switch=True):
+    def create(self, mode, order, headless, channel, account_switch=True,
+               step_interval_s=0.0, entry_retries=2, entry_retry_delay_s=5.0,
+               source="manual", on_finish=None):
         from ..daily.daily_run import select_steps
 
         selected = select_steps(order=order)
-        catalog, _ = steps_catalog()
-        meta = {x["id"]: x for x in catalog}
+        catalog, optional = steps_catalog()
+        meta = {x["id"]: x for x in list(catalog) + list(optional)}
         with self.lock:
             active = None
             for jid in reversed(self.order):
@@ -541,7 +640,9 @@ class JobManager:
                 n += 1
             jid = f"{prefix}_{ts}_{self.counter:02d}"
             job = Job(jid, mode, selected, meta, out_dir, headless, channel, self.links_path,
-                      account_switch=account_switch)
+                      account_switch=account_switch, step_interval_s=step_interval_s,
+                      entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
+                      source=source, on_finish=on_finish)
             self.jobs[jid] = job
             self.order.append(jid)
             if len(self.order) > 30:
@@ -549,6 +650,115 @@ class JobManager:
                 self.jobs.pop(old, None)
         job.start()
         return job
+
+
+# ────────────────────────── 历史 / 报告 / 日志导出 ──────────────────────────
+
+_RUN_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+
+
+def resolve_run_dir(root, key):
+    """把历史 key 解析为 open_verify 下的运行目录（拒绝路径穿越）。"""
+    key = str(key or "")
+    if not key or not _RUN_KEY_RE.match(key) or key.startswith("."):
+        return None
+    base = (Path(root) / "open_verify").resolve()
+    target = (base / key).resolve()
+    if target.parent != base or not target.is_dir():
+        return None
+    return target
+
+
+def build_log_text(run_dir):
+    """读取一次运行的日志文本：优先根 daily_run.log，其次拼接 account_*/daily_run.log。"""
+    run_dir = Path(run_dir)
+    root_log = run_dir / "daily_run.log"
+    if root_log.is_file():
+        try:
+            return mask_secrets(root_log.read_text(encoding="utf-8", errors="ignore"))
+        except OSError:
+            return ""
+    parts = []
+    for adir in sorted(run_dir.glob("account_*")):
+        lp = adir / "daily_run.log"
+        if lp.is_file():
+            try:
+                parts.append(f"===== {adir.name} =====\n" +
+                             lp.read_text(encoding="utf-8", errors="ignore"))
+            except OSError:
+                continue
+    if parts:
+        return mask_secrets("\n".join(parts))
+    return ""
+
+
+def scan_history(root, limit=50):
+    """扫描 open_verify 下已有运行目录（含重启前/定时运行），返回历史列表（新→旧）。"""
+    base = Path(root) / "open_verify"
+    if not base.is_dir():
+        return []
+    items = []
+    try:
+        dirs = [d for d in base.iterdir() if d.is_dir()]
+    except OSError:
+        return []
+    for d in dirs:
+        if not (d.name.startswith("gui_run_") or d.name.startswith("gui_dry_")
+                or d.name.startswith("daily_run")):
+            continue
+        sp = d / "summary.json"
+        if not sp.is_file():
+            continue
+        try:
+            summary = json.loads(sp.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(summary, dict):
+            continue
+        req = {}
+        rp = d / "request.json"
+        if rp.is_file():
+            try:
+                req = json.loads(rp.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                req = {}
+        if not isinstance(req, dict):
+            req = {}
+        try:
+            mtime = sp.stat().st_mtime
+        except OSError:
+            mtime = 0.0
+        dry = bool(summary.get("dry_run")) or d.name.startswith("gui_dry_")
+        try:
+            rel = d.resolve().relative_to(Path(root).resolve()).as_posix()
+        except Exception:
+            rel = d.name
+        qkey = quote(d.name, safe="")
+        items.append({
+            "key": d.name,
+            "out_dir_rel": rel,
+            "mode": "dry_run" if dry else "real",
+            "dry_run": dry,
+            "source": req.get("source") or "manual",
+            "ok": bool(summary.get("ok")),
+            "status": "done" if summary.get("ok") else "failed",
+            "steps_total": summary.get("steps_total"),
+            "steps_ok": summary.get("steps_ok"),
+            "steps_failed": summary.get("steps_failed", 0),
+            "failed_ids": summary.get("failed_ids") or [],
+            "elapsed_s": summary.get("elapsed_s"),
+            "accounts_total": summary.get("accounts_total"),
+            "accounts_ok": summary.get("accounts_ok"),
+            "accounts_failed": summary.get("accounts_failed"),
+            "created_at": req.get("created_at") or time.strftime("%Y-%m-%d %H:%M:%S",
+                                                                  time.localtime(mtime)),
+            "mtime": round(mtime, 2),
+            "report_json_url": f"/api/history/{qkey}/report?format=json",
+            "report_csv_url": f"/api/history/{qkey}/report?format=csv",
+            "log_url": f"/api/history/{qkey}/log",
+        })
+    items.sort(key=lambda x: (x["mtime"], x["key"]), reverse=True)
+    return items[:max(1, int(limit))]
 
 
 # ────────────────────────── HTTP 服务 ──────────────────────────
@@ -630,7 +840,13 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/bootstrap":
             catalog, optional = steps_catalog()
             from ..daily.daily_run import DEFAULT_SEQUENCE
+            from ..daily.task_config import resolve_task_config
             latest = self.manager.latest()
+            try:
+                tc = resolve_task_config()
+            except Exception as e:
+                tc = {"found": False, "error": mask_secrets(e), "mapped": [], "unmapped": [],
+                      "order": [], "effective_order": []}
             self._json(200, {
                 "ok": True,
                 "version": VERSION,
@@ -638,6 +854,8 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "steps": catalog,
                 "optional_steps": optional,
                 "default_order": list(DEFAULT_SEQUENCE),
+                "task_config": tc,
+                "schedule": self.manager.scheduler.status(),
                 "safety": {
                     "locked": [
                         {"key": "allow_paid", "label": "钻石 / 付费 / 购买 / 复活", "enabled": False},
@@ -655,6 +873,42 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "frozen": bool(getattr(sys, "frozen", False)),
             })
             return
+        if path == "/api/schedule":
+            st = self.manager.scheduler.status()
+            st["ok"] = True
+            self._json(200, st)
+            return
+        if path == "/api/task-config":
+            from ..daily.task_config import resolve_task_config
+            override = (qs.get("override") or [""])[0]
+            try:
+                tc = resolve_task_config(override=override or None)
+            except ValueError as e:
+                self._json(400, {"ok": False, "error": str(e)})
+                return
+            self._json(200, {"ok": True, "task_config": tc})
+            return
+        if path == "/api/history":
+            try:
+                limit = int((qs.get("limit") or ["50"])[0])
+            except ValueError:
+                limit = 50
+            items = scan_history(self.manager.root, limit=limit)
+            self._json(200, {"ok": True, "history": items, "total": len(items)})
+            return
+        if path.startswith("/api/history/"):
+            parts = [p for p in path[len("/api/history/"):].split("/") if p]
+            if len(parts) == 2 and parts[1] in ("report", "log"):
+                key = parts[0]
+                run_dir = resolve_run_dir(self.manager.root, key)
+                if run_dir is None:
+                    self._json(404, {"ok": False, "error": "历史运行不存在"})
+                    return
+                if parts[1] == "report":
+                    self._serve_report_dir(run_dir, key, (qs.get("format") or ["json"])[0])
+                else:
+                    self._serve_log_dir(run_dir, key)
+                return
         if path == "/api/links":
             self._json(200, {"ok": True, "links": links_info(self.manager.links_path)})
             return
@@ -690,10 +944,74 @@ class GuiHandler(BaseHTTPRequestHandler):
                 rel = (qs.get("path") or [""])[0]
                 self._serve_shot(job, rel)
                 return
+            if len(parts) == 2 and parts[1] == "report":
+                self._serve_report_dir(job.out_dir, job.id, (qs.get("format") or ["json"])[0])
+                return
+            if len(parts) == 2 and parts[1] == "log":
+                self._serve_job_log(job)
+                return
         if path == "/favicon.ico":
             self._send_bytes(204, b"", "image/x-icon")
             return
         self._json(404, {"ok": False, "error": "not found"})
+
+    def _send_download(self, code, data, ctype, filename):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def _serve_report_dir(self, run_dir, name, fmt):
+        fmt = (fmt or "json").lower()
+        if fmt not in ("json", "csv"):
+            self._json(400, {"ok": False, "error": "format 仅支持 json 或 csv"})
+            return
+        run_dir = Path(run_dir)
+        if not run_dir.is_dir():
+            self._json(404, {"ok": False, "error": "运行目录不存在"})
+            return
+        try:
+            report_mod.write_reports(run_dir)
+        except Exception as e:
+            self._json(500, {"ok": False, "error": mask_secrets(f"生成报告失败: {type(e).__name__}: {e}")})
+            return
+        fp = run_dir / ("report.json" if fmt == "json" else "report.csv")
+        try:
+            data = fp.read_bytes()
+        except OSError:
+            self._json(404, {"ok": False, "error": "报告不存在"})
+            return
+        safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", f"report_{name}.{fmt}")
+        ctype = "application/json; charset=utf-8" if fmt == "json" else "text/csv; charset=utf-8"
+        self._send_download(200, data, ctype, safe_name)
+
+    def _serve_log_dir(self, run_dir, name):
+        text = build_log_text(run_dir)
+        if not text:
+            self._json(404, {"ok": False, "error": "日志不存在"})
+            return
+        safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", f"log_{name}.txt")
+        self._send_download(200, text.encode("utf-8"), "text/plain; charset=utf-8", safe_name)
+
+    def _serve_job_log(self, job):
+        text = build_log_text(job.out_dir) if job.out_dir.is_dir() else ""
+        if not text:
+            with job.lock:
+                lines = list(job.logs)
+            text = "\n".join(f"{x['seq']:06d} +{x['t']:7.2f}s {x['line']}" for x in lines)
+        if not text:
+            self._json(404, {"ok": False, "error": "日志为空"})
+            return
+        safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", f"log_{job.id}.txt")
+        self._send_download(200, mask_secrets(text).encode("utf-8"),
+                            "text/plain; charset=utf-8", safe_name)
 
     def _serve_shot(self, job, rel):
         try:
@@ -775,12 +1093,39 @@ class GuiHandler(BaseHTTPRequestHandler):
                 return
             headless = bool(body.get("headless", True))
             account_switch = bool(body.get("account_switch", True))
+            try:
+                step_interval = float(body.get("step_interval_s", 0.0) or 0.0)
+            except (TypeError, ValueError):
+                self._json(400, {"ok": False, "error": "step_interval_s 必须是数字"})
+                return
+            if step_interval < 0 or step_interval > 3600:
+                self._json(400, {"ok": False, "error": "step_interval_s 需在 0~3600 秒之间"})
+                return
+            try:
+                entry_retries = int(body.get("entry_retries", 2))
+            except (TypeError, ValueError):
+                self._json(400, {"ok": False, "error": "entry_retries 必须是整数"})
+                return
+            if entry_retries < 0 or entry_retries > 10:
+                self._json(400, {"ok": False, "error": "entry_retries 需在 0~10 之间"})
+                return
+            try:
+                entry_retry_delay = float(body.get("entry_retry_delay_s", 5.0))
+            except (TypeError, ValueError):
+                self._json(400, {"ok": False, "error": "entry_retry_delay_s 必须是数字"})
+                return
+            if entry_retry_delay < 0 or entry_retry_delay > 600:
+                self._json(400, {"ok": False, "error": "entry_retry_delay_s 需在 0~600 秒之间"})
+                return
             links = read_links(self.manager.links_path) if self.manager.links_path.exists() else []
             if mode == "real" and not links:
                 self._json(400, {"ok": False, "error": "链接.txt 为空或不存在，请先填入账号链接并保存"})
                 return
             try:
-                job = self.manager.create(mode, order, headless, channel, account_switch=account_switch)
+                job = self.manager.create(
+                    mode, order, headless, channel, account_switch=account_switch,
+                    step_interval_s=step_interval, entry_retries=entry_retries,
+                    entry_retry_delay_s=entry_retry_delay, source="manual")
             except RuntimeError as e:
                 self._json(409, {"ok": False, "error": str(e)})
                 return
@@ -788,6 +1133,30 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
                 return
             self._json(201, {"ok": True, "job_id": job.id, "job": job.snapshot(since=0)})
+            return
+        if path == "/api/schedule":
+            cur = self.manager.scheduler.get_config()
+            merged = dict(cur)
+            for k in ("enabled", "times", "mode", "order", "headless", "channel",
+                      "account_switch", "step_interval_s", "entry_retries", "entry_retry_delay_s"):
+                if k in body:
+                    merged[k] = body[k]
+            if merged.get("order"):
+                try:
+                    from ..daily.daily_run import select_steps
+                    select_steps(order=merged["order"])
+                except Exception as e:
+                    self._json(400, {"ok": False, "error": mask_secrets(f"order 非法: {e}")})
+                    return
+            try:
+                sched_mod.validate_schedule(merged)
+                self.manager.scheduler.set_config(merged)
+            except ValueError as e:
+                self._json(400, {"ok": False, "error": str(e)})
+                return
+            st = self.manager.scheduler.status()
+            st["ok"] = True
+            self._json(200, st)
             return
         if path.startswith("/api/job/") and path.endswith("/stop"):
             jid = path[len("/api/job/"):-len("/stop")].strip("/")
@@ -805,6 +1174,7 @@ def create_server(host="127.0.0.1", port=8760, root=None, links_path=None):
     root = Path(root).resolve() if root else app_root()
     links_path = Path(links_path).resolve() if links_path else (root / "链接.txt")
     manager = JobManager(root, links_path)
+    manager.start_scheduler()
     srv = ThreadingHTTPServer((host, int(port)), GuiHandler)
     srv.daemon_threads = True
     srv.manager = manager
@@ -840,6 +1210,10 @@ def main(argv=None):
     except KeyboardInterrupt:
         pass
     finally:
+        try:
+            srv.manager.stop_scheduler()
+        except Exception:
+            pass
         srv.server_close()
 
 

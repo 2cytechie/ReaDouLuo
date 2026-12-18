@@ -98,6 +98,16 @@ def _cmd_daily(args):
                     help="维护时入口最大尝试次数（默认 3）")
     ap.add_argument("--maintenance-interval", type=float, default=30.0,
                     help="维护重试间隔秒数（默认 30）")
+    ap.add_argument("--entry-retries", type=int, default=2,
+                    help="入口失败（非维护）自动延时重试次数（默认 2；0=不重试）")
+    ap.add_argument("--entry-retry-delay", type=float, default=5.0,
+                    help="入口失败重试间隔秒数（默认 5）")
+    ap.add_argument("--step-interval", type=float, default=0.0,
+                    help="步骤间等待秒数（默认 0；例如 2 表示每步之间等待 2 秒）")
+    ap.add_argument("--from-config", nargs="?", const="", default=None, metavar="PATH",
+                    help="读取 客户端/config.json 的 task_checked 映射为执行顺序（可选指定 config.json 路径）")
+    ap.add_argument("--task-override", default="",
+                    help="配合 --from-config 手动覆盖步骤顺序（逗号分隔 step id，未知步骤报错）")
     ap.add_argument("--unlock-gated", action="store_true",
                     help="解锁未实机验证的 gated 步骤（仅只读探测，不点击招财/找回）")
     a = ap.parse_args(args)
@@ -128,18 +138,47 @@ def _cmd_daily(args):
     if a.daily_run:
         from .daily.daily_run import run_daily_multi
         from .daily.framework import SafetyPolicy
+        order = None
+        task_cfg_info = None
+        if a.from_config is not None:
+            from .daily.task_config import resolve_task_config
+            try:
+                tc = resolve_task_config(
+                    config_path=(a.from_config or None),
+                    override=(a.task_override or None))
+            except ValueError as e:
+                print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
+                return
+            order = tc["effective_order"]
+            task_cfg_info = {
+                "config_path": tc["config_path"],
+                "found": tc["found"],
+                "task_checked_total": tc["task_checked_total"],
+                "mapped_tasks": tc["mapped_tasks"],
+                "unmapped": [{"task": u["task"], "status": u.get("status", ""),
+                              "reason": u["reason"]} for u in tc["unmapped"]],
+                "order": order,
+                "override_used": tc["override_used"],
+            }
+            if not order:
+                print(json.dumps({"ok": False, "error": "config task_checked 未映射到可执行步骤",
+                                  "task_config": task_cfg_info}, ensure_ascii=False))
+                return
+            # 输出去向（已映射/未映射）但保持 stdout 最终 JSON 单一对象
         pol = SafetyPolicy(allow_purchase_related=a.allow_purchase_related,
                            allow_consumable=a.allow_consumable,
                            allow_paid=a.allow_paid)
         res = asyncio.run(run_daily_multi(
             links, out_dir=a.out_dir or None, headless=a.headless, dry_run=a.dry_run,
-            only=a.only or None, skip=a.skip or None,
+            only=a.only or None, skip=a.skip or None, order=order,
             max_popup_rounds=a.max_popup_rounds,
             maintenance_retries=a.maintenance_retries,
             maintenance_interval_s=a.maintenance_interval,
             policy=pol, unlock_gated=a.unlock_gated,
             account_delay_s=a.account_delay, channel=(a.channel or None),
-            account_switch=a.account_switch))
+            account_switch=a.account_switch,
+            step_interval_s=a.step_interval, entry_retries=a.entry_retries,
+            entry_retry_delay_s=a.entry_retry_delay))
         out = {"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
                "maintenance": bool(res.get("maintenance")),
                "steps_total": res.get("steps_total"),
@@ -149,6 +188,8 @@ def _cmd_daily(args):
                "steps_already_done": res.get("steps_already_done", 0),
                "status_counts": res.get("status_counts"),
                "elapsed_s": res.get("elapsed_s")}
+        if task_cfg_info is not None:
+            out["task_config"] = task_cfg_info
         if res.get("multi_account"):
             out.update({"accounts_total": res.get("accounts_total"),
                         "accounts_ok": res.get("accounts_ok"),

@@ -1,4 +1,4 @@
-"""日常运行配置：从 config.json 读取可调参数（如模板匹配阈值 sim）。"""
+"""日常运行配置：从 config.json 读取可调参数（如模板匹配阈值 sim / task_checked）。"""
 import json
 import os
 import sys
@@ -20,16 +20,37 @@ def candidate_roots():
     return out
 
 
-_CANDIDATES = tuple(
-    os.path.join(root, "客户端", "config.json") for root in candidate_roots()
-) + tuple(
-    os.path.join(root, "config.json") for root in candidate_roots()
-)
+def candidate_paths():
+    """config.json 候选路径：REPLICA_CONFIG_PATH 环境变量优先，其次 exe 同级/内置的 客户端/config.json 与 config.json。"""
+    out = []
+    env_path = os.environ.get("REPLICA_CONFIG_PATH", "").strip()
+    if env_path:
+        out.append(env_path)
+    roots = candidate_roots()
+    out.extend(os.path.join(root, "客户端", "config.json") for root in roots)
+    out.extend(os.path.join(root, "config.json") for root in roots)
+    return out
+
+
+_CANDIDATES = tuple(candidate_paths())
+
+
+def config_path(candidates=None):
+    """返回实际可读取的 config.json 路径（无则 None）。"""
+    for path in (candidates if candidates is not None else candidate_paths()):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            return path
+    return None
 
 
 @lru_cache(maxsize=1)
-def load_config():
-    for path in _CANDIDATES:
+def _load_config_cached(candidates_key):
+    for path in candidates_key:
         try:
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
@@ -38,6 +59,23 @@ def load_config():
         if isinstance(data, dict):
             return data
     return {}
+
+
+def load_config():
+    return _load_config_cached(_CANDIDATES)
+
+
+def load_config_with_path(candidates=None):
+    """返回 (config_dict, path_or_None)，不污染默认缓存。"""
+    for path in (candidates if candidates is not None else candidate_paths()):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            return data, path
+    return {}, None
 
 
 def sim_threshold(default=DEFAULT_SIM):

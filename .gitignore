@@ -55,3 +55,6 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ── 定时运行配置（本机）──
+schedule.json

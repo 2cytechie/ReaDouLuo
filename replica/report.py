@@ -1,0 +1,257 @@
+"""运行结果报告导出：把 summary.json / account_NN 汇总整理为 JSON 与 CSV（每步状态、耗时、截图路径）。
+
+- 纯标准库；不含 token/链接（reason 等文本再做一次脱敏）；
+- 单账号：读取 out_dir/summary.json 的 steps，截图目录为 out_dir/<step>/；
+- 多账号：读取 out_dir/account_NN/summary.json 的 steps，截图目录为 out_dir/account_NN/<step>/；
+- `write_reports(out_dir)` 自动写 report.json / report.csv（UTF-8-SIG，便于 Excel 打开）。
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import time
+from pathlib import Path
+
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
+SECRET_RE = re.compile(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+", re.I)
+CSV_COLUMNS = ["account", "step", "label", "status", "ok", "elapsed_s", "reason",
+               "screenshot_paths", "screenshot_count", "result_path"]
+
+
+def mask_secrets(text):
+    return SECRET_RE.sub(r"\1<redacted>", str(text))
+
+
+def _load_json(path):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _scan_images(base_dir, step_id):
+    d = Path(base_dir) / step_id if step_id else Path(base_dir)
+    if not d.is_dir():
+        return []
+    out = []
+    try:
+        for p in sorted(d.rglob("*")):
+            if not p.is_file() or p.suffix.lower() not in IMAGE_SUFFIXES:
+                continue
+            try:
+                rel = p.relative_to(Path(base_dir)).as_posix()
+            except ValueError:
+                continue
+            out.append(rel)
+    except OSError:
+        return []
+    return out
+
+
+def _step_dir_base(out_dir, account):
+    return Path(out_dir) / account if account else Path(out_dir)
+
+
+def _make_row(out_dir, account, st):
+    sid = str(st.get("id") or "")
+    base = _step_dir_base(out_dir, account)
+    shots = _scan_images(base, sid)
+    if account:
+        shots = [f"{account}/{s}" for s in shots]
+    rel_dir = f"{account}/{sid}" if account else sid
+    result_json = Path(out_dir) / rel_dir / "result.json"
+    return {
+        "account": account,
+        "step": sid,
+        "label": mask_secrets(st.get("label") or sid),
+        "status": str(st.get("status") or ("success" if st.get("ok") else "unknown")),
+        "ok": bool(st.get("ok")),
+        "elapsed_s": st.get("elapsed_s"),
+        "reason": mask_secrets(st.get("reason") or ""),
+        "screenshots": shots,
+        "screenshot_paths": ";".join(shots),
+        "screenshot_count": len(shots),
+        "result_path": (f"{rel_dir}/result.json" if result_json.is_file() else ""),
+    }
+
+
+def build_report(out_dir):
+    """构造报告 dict（不修改磁盘）。"""
+    out = Path(out_dir)
+    root_summary = _load_json(out / "summary.json") or {}
+    rows = []
+    account_dirs = sorted([p for p in out.glob("account_*") if p.is_dir()]) if out.is_dir() else []
+    multi = bool(root_summary.get("multi_account")) or bool(account_dirs)
+    if multi:
+        seen_accounts = set()
+        for adir in account_dirs:
+            asum = _load_json(adir / "summary.json")
+            if asum is None:
+                rows.append({
+                    "account": adir.name, "step": "(account)", "label": "账号汇总",
+                    "status": "missing_summary", "ok": False, "elapsed_s": None,
+                    "reason": "缺少 account summary.json", "screenshots": [],
+                    "screenshot_paths": "", "screenshot_count": 0, "result_path": "",
+                })
+                continue
+            seen_accounts.add(adir.name)
+            steps = asum.get("steps") or []
+            if not isinstance(steps, list) or not steps:
+                rows.append({
+                    "account": adir.name, "step": "(account)", "label": "账号汇总",
+                    "status": "success" if asum.get("ok") else "failed",
+                    "ok": bool(asum.get("ok")), "elapsed_s": asum.get("elapsed_s"),
+                    "reason": mask_secrets(asum.get("reason") or "无步骤明细"),
+                    "screenshots": [], "screenshot_paths": "", "screenshot_count": 0,
+                    "result_path": "",
+                })
+                continue
+            for st in steps:
+                if isinstance(st, dict):
+                    rows.append(_make_row(out, adir.name, st))
+        for acc in (root_summary.get("accounts") or []):
+            label = acc.get("label") if isinstance(acc, dict) else None
+            if label and label not in seen_accounts and not (out / label / "summary.json").is_file():
+                rows.append({
+                    "account": label, "step": "(account)", "label": "账号汇总",
+                    "status": "success" if acc.get("ok") else "failed",
+                    "ok": bool(acc.get("ok")), "elapsed_s": acc.get("elapsed_s"),
+                    "reason": mask_secrets(acc.get("reason") or "无步骤明细（账号级汇总）"),
+                    "screenshots": [], "screenshot_paths": "", "screenshot_count": 0,
+                    "result_path": "",
+                })
+    else:
+        steps = root_summary.get("steps") or []
+        if isinstance(steps, list) and not steps and root_summary:
+            rows.append({
+                "account": "", "step": "(run)", "label": "运行汇总",
+                "status": "success" if root_summary.get("ok") else "failed",
+                "ok": bool(root_summary.get("ok")), "elapsed_s": root_summary.get("elapsed_s"),
+                "reason": mask_secrets(root_summary.get("reason") or "无步骤明细"),
+                "screenshots": [], "screenshot_paths": "", "screenshot_count": 0,
+                "result_path": "",
+            })
+        else:
+            for st in steps:
+                if isinstance(st, dict):
+                    rows.append(_make_row(out, "", st))
+    keep_keys = ("ok", "dry_run", "multi_account", "maintenance", "steps_total", "steps_ok",
+                 "steps_failed", "failed_ids", "steps_already_done", "already_done_ids",
+                 "status_counts", "elapsed_s", "accounts_total", "accounts_ok", "accounts_failed",
+                 "failed_accounts", "selected", "reason")
+    summary_subset = {k: root_summary[k] for k in keep_keys if k in root_summary}
+    return {
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "out_dir": str(out),
+        "dry_run": bool(root_summary.get("dry_run")),
+        "multi_account": multi,
+        "ok": bool(root_summary.get("ok")),
+        "summary": summary_subset,
+        "rows_total": len(rows),
+        "screenshots_total": sum(r["screenshot_count"] for r in rows),
+        "rows": rows,
+    }
+
+
+def write_reports(out_dir):
+    """生成并写入 report.json / report.csv；返回 {report_json, report_csv, rows_total}。"""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    report = build_report(out)
+    jp = out / "report.json"
+    cp = out / "report.csv"
+    jp.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    with open(cp, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        for r in report["rows"]:
+            row = {k: r.get(k, "") for k in CSV_COLUMNS}
+            row["elapsed_s"] = "" if r.get("elapsed_s") is None else r.get("elapsed_s")
+            row["ok"] = "true" if r.get("ok") else "false"
+            w.writerow(row)
+    return {"report_json": str(jp), "report_csv": str(cp), "rows_total": report["rows_total"]}
+
+
+def self_test():
+    import tempfile
+
+    details = []
+    ok = True
+
+    def check(cond, msg):
+        nonlocal ok
+        if cond:
+            details.append(msg)
+        else:
+            ok = False
+            details.append("FAIL: " + msg)
+
+    with tempfile.TemporaryDirectory() as td:
+        # 单账号
+        d1 = Path(td) / "single"
+        d1.mkdir()
+        (d1 / "sign").mkdir()
+        (d1 / "sign" / "01_a.png").write_bytes(b"x")
+        (d1 / "mail").mkdir()
+        (d1 / "mail" / "result.json").write_text("{}", encoding="utf-8")
+        (d1 / "summary.json").write_text(json.dumps({
+            "ok": False, "dry_run": False, "steps_total": 2, "steps_ok": 1, "steps_failed": 1,
+            "failed_ids": ["mail"], "status_counts": {"success": 1, "failed": 1}, "elapsed_s": 3.5,
+            "steps": [
+                {"id": "sign", "label": "签到", "ok": True, "status": "success", "reason": "ok", "elapsed_s": 1.2},
+                {"id": "mail", "label": "邮件", "ok": False, "status": "failed",
+                 "reason": "token=SECRET failed", "elapsed_s": 2.3},
+            ],
+        }, ensure_ascii=False), encoding="utf-8")
+        paths = write_reports(d1)
+        rep = json.loads((d1 / "report.json").read_text(encoding="utf-8"))
+        ctext = (d1 / "report.csv").read_text(encoding="utf-8-sig")
+        check(Path(paths["report_json"]).is_file() and Path(paths["report_csv"]).is_file()
+              and rep["rows_total"] == 2, "单账号生成 report.json/report.csv（2 步）")
+        r_sign = next(r for r in rep["rows"] if r["step"] == "sign")
+        r_mail = next(r for r in rep["rows"] if r["step"] == "mail")
+        check(r_sign["screenshots"] == ["sign/01_a.png"] and r_sign["screenshot_paths"] == "sign/01_a.png"
+              and r_sign["elapsed_s"] == 1.2 and r_sign["status"] == "success",
+              "报告每步含状态/耗时/截图路径")
+        check(r_mail["result_path"] == "mail/result.json" and "SECRET" not in r_mail["reason"]
+              and "token=<redacted>" in r_mail["reason"],
+              "报告记录 result.json 路径并脱敏 reason 中 token")
+        check("account,step,label,status,ok,elapsed_s,reason,screenshot_paths" in ctext
+              and "sign/01_a.png" in ctext and "SECRET" not in ctext,
+              "CSV 含表头/截图路径且无 token 泄露")
+
+        # 多账号
+        d2 = Path(td) / "multi"
+        d2.mkdir()
+        for i, status in enumerate(("success", "failed"), 1):
+            ad = d2 / f"account_{i:02d}"
+            (ad / "entry").mkdir(parents=True)
+            (ad / "entry" / "shot.png").write_bytes(b"x")
+            (ad / "summary.json").write_text(json.dumps({
+                "ok": status == "success", "steps_total": 1, "steps_ok": int(status == "success"),
+                "steps_failed": int(status != "success"), "elapsed_s": 5.0,
+                "steps": [{"id": "entry", "label": "入口", "ok": status == "success",
+                           "status": status, "reason": "", "elapsed_s": 5.0}],
+            }, ensure_ascii=False), encoding="utf-8")
+        (d2 / "summary.json").write_text(json.dumps({
+            "ok": False, "multi_account": True, "accounts_total": 2, "accounts_ok": 1,
+            "accounts_failed": 1, "steps_total": 2, "steps_ok": 1, "steps_failed": 1,
+            "elapsed_s": 10.0, "accounts": [],
+        }, ensure_ascii=False), encoding="utf-8")
+        write_reports(d2)
+        rep2 = json.loads((d2 / "report.json").read_text(encoding="utf-8"))
+        check(rep2["multi_account"] and rep2["rows_total"] == 2
+              and {r["account"] for r in rep2["rows"]} == {"account_01", "account_02"}
+              and next(r for r in rep2["rows"] if r["account"] == "account_01")["screenshot_paths"]
+              == "account_01/entry/shot.png",
+              "多账号报告聚合各 account_NN 步骤与截图路径")
+        # 空/缺失 summary 容错
+        d3 = Path(td) / "empty"
+        d3.mkdir()
+        write_reports(d3)
+        rep3 = json.loads((d3 / "report.json").read_text(encoding="utf-8"))
+        check(rep3["rows"] == [] and rep3["rows_total"] == 0,
+              "空运行目录生成空报告不报错")
+    return ok, details

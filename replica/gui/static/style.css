@@ -351,3 +351,60 @@ textarea#linksInput:focus { border-color: #9aa8f2; box-shadow: 0 0 0 3px rgba(63
 .toast.hidden { display: none; }
 .toast.error { background: #8f1d16; }
 .toast.ok { background: #12653b; }
+
+/* ── 定时 / config 映射 / 历史 / 导出 ── */
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.disabled-link { opacity: .45; pointer-events: none; cursor: not-allowed; }
+.opts-inline { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.opts-inline .opt input[type=number] {
+  width: 78px; border: 1px solid var(--line); border-radius: 7px;
+  padding: 4px 7px; font-size: 12.5px; color: var(--ink); background: #fff;
+}
+.sched-grid {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  margin: 6px 0 8px;
+}
+.sched-grid .opt input[type=text], .sched-grid .opt select, .text-input {
+  border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px;
+  font-size: 12.5px; color: var(--ink); background: #fff;
+}
+.sched-grid .opt input[type=text] { width: 210px; font-family: Consolas, monospace; }
+.text-input { width: 100%; font-family: Consolas, monospace; }
+.sched-status { margin: 6px 0 4px; color: var(--ink-2); }
+.sched-log {
+  margin: 4px 0 0; max-height: 120px; overflow: auto;
+  background: #f8f9fc; border: 1px solid var(--line-2); border-radius: 8px;
+  padding: 7px 9px; font: 11.5px/1.5 Consolas, "Liberation Mono", monospace;
+  color: var(--ink-2); white-space: pre-wrap; word-break: break-all;
+}
+.sched-log:empty::before { content: "暂无调度日志"; color: var(--ink-3); }
+.taskcfg-override { margin: 4px 0 8px; }
+.taskcfg-summary { margin-bottom: 8px; color: var(--ink-2); }
+.taskcfg-list { display: flex; flex-direction: column; gap: 4px; max-height: 230px; overflow: auto; }
+.mapped-row, .unmapped-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 4px 8px; border: 1px solid var(--line-2); border-radius: 7px;
+  background: #fbfcfe; font-size: 12px;
+}
+.task-name { font-weight: 650; color: var(--ink); min-width: 92px; }
+.task-arrow { color: var(--ink-3); }
+.step-chip {
+  font-family: Consolas, monospace; font-size: 11px;
+  background: var(--accent-soft); color: #2e44bd;
+  border-radius: 5px; padding: 1px 6px;
+}
+.task-note, .task-reason {
+  color: var(--ink-3); font-size: 11.5px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; max-width: 520px;
+}
+.taskcfg-unmapped { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.history-list { overflow: auto; max-height: 360px; }
+.history-table td { vertical-align: middle; }
+.hist-ops { white-space: nowrap; }
+.hist-ops .btn-link { padding: 2px 7px; margin-right: 4px; font-size: 11.5px; }
+.hist-dir {
+  color: var(--ink-3); font-size: 11px; font-family: Consolas, monospace;
+  max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-top: 2px;
+}
+.tag.t-optional { background: #f0e9ff; color: #5b34a8; }

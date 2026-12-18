@@ -321,6 +321,54 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"growth.self_test 异常: {e}")
 
+    # 13) config task_checked 43 项映射与手动覆盖自检
+    try:
+        from . import task_config
+        t_ok, t_details = task_config.self_test()
+        if not t_ok:
+            for d in t_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"task_config.self_test 失败: {d}")
+        else:
+            summary.append(f"config task_checked 映射离线自检通过（{len(t_details)} 项）")
+            if verbose:
+                for d in t_details:
+                    summary.append("  task_config: " + d)
+    except Exception as e:
+        errors.append(f"task_config.self_test 异常: {e}")
+
+    # 14) 结果报告导出（JSON/CSV）自检
+    try:
+        from .. import report as report_mod
+        rp_ok, rp_details = report_mod.self_test()
+        if not rp_ok:
+            for d in rp_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"report.self_test 失败: {d}")
+        else:
+            summary.append(f"结果报告导出离线自检通过（{len(rp_details)} 项）")
+            if verbose:
+                for d in rp_details:
+                    summary.append("  report: " + d)
+    except Exception as e:
+        errors.append(f"report.self_test 异常: {e}")
+
+    # 15) 定时调度器与 schtasks 命令生成自检
+    try:
+        from .. import scheduler
+        s_ok, s_details = scheduler.self_test()
+        if not s_ok:
+            for d in s_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"scheduler.self_test 失败: {d}")
+        else:
+            summary.append(f"定时调度/任务计划命令离线自检通过（{len(s_details)} 项）")
+            if verbose:
+                for d in s_details:
+                    summary.append("  scheduler: " + d)
+    except Exception as e:
+        errors.append(f"scheduler.self_test 异常: {e}")
+
     return errors, summary
 
 
