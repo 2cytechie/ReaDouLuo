@@ -11,13 +11,15 @@
 ## 快速开始
 
 Windows：双击 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
-在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）。
+在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）；
+或运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §1.2）。
 
 Linux：
 
 ```bash
 pip install -r requirements.txt
 python -m playwright install chromium
+python -m replica.gui                              # 本地 Web 控制台（自动开浏览器，默认 127.0.0.1:8760）
 python -m replica.cli catalog                     # 看平台目录/可驱动平台
 python -m replica.cli open --file 链接.txt --keep  # 打开直连链接
 python -m replica.cli daily --file 链接.txt --calibrate out.png   # 日常：验证自动进游戏
@@ -25,6 +27,11 @@ python -m replica.cli daily --file 链接.txt --headless --enter \
   --max-popup-rounds 10 --click "@16,150" --end-shot out.png       # 只读：进游戏→关弹窗→打开DayTaskPanel截图
 python -m replica.daily.selfcheck -v              # 离线回归：py_compile/模板可加载/坐标范围
 ```
+
+桌面版打包（PyInstaller onedir，Windows）：`build.bat`（可选 `build.bat bundle` 附带便携 Chromium），
+配置在 `packaging/ReaDouLuoGUI.spec`，分发/体积/首次运行说明见 [docs/14](docs/14-最终使用文档.md) §8。
+功能进度盘点（以 docs/13 覆盖表 43 项为准）见 [docs/13](docs/13-全功能复刻覆盖表.md) §9：
+已验证 24/43（55.8%）、未验证 7/43（16.3%）、未实现 12/43（27.9%）；默认 35 步端到端 35/35（100%）。
 
 > ⚠️ 日常的模板图片（`客户端/pic`）**不在此仓库**（游戏素材+体积）。请自备，
 > 或改 `replica/daily/matcher.py` 的 `PIC_DIR`。详见 [HANDOFF.md](HANDOFF.md) §2 / §11。
@@ -44,9 +51,11 @@ python -m replica.daily.selfcheck -v              # 离线回归：py_compile/�
 ## 目录
 
 ```
-replica/   源码（cli / 上号器 / 日常引擎）
-docs/      逆向与复刻文档
-HANDOFF.md 交接文档
+replica/            源码（cli / 上号器 / 日常引擎 / gui 本地 Web 控制台）
+packaging/          PyInstaller onedir 打包配置（ReaDouLuoGUI.spec / gui_entry.py）
+build.bat           Windows 桌面版一键打包脚本
+docs/               逆向与复刻文档
+HANDOFF.md          交接文档
 ```
 
 ## 合规

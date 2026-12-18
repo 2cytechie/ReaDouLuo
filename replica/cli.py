@@ -88,6 +88,8 @@ def _cmd_daily(args):
     ap.add_argument("--skip", default="", help="daily_run 跳过指定步骤（逗号分隔）")
     ap.add_argument("--account-delay", type=float, default=1.0,
                     help="多账号切换时每账号结束后的等待秒数（默认 1.0）")
+    ap.add_argument("--channel", default="",
+                    help="浏览器通道：留空=Playwright Chromium；chrome=使用系统 Chrome（channel=chrome）")
     ap.add_argument("--maintenance-retries", type=int, default=3,
                     help="维护时入口最大尝试次数（默认 3）")
     ap.add_argument("--maintenance-interval", type=float, default=30.0,
@@ -132,7 +134,7 @@ def _cmd_daily(args):
             maintenance_retries=a.maintenance_retries,
             maintenance_interval_s=a.maintenance_interval,
             policy=pol, unlock_gated=a.unlock_gated,
-            account_delay_s=a.account_delay))
+            account_delay_s=a.account_delay, channel=(a.channel or None)))
         out = {"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
                "maintenance": bool(res.get("maintenance")),
                "steps_failed": res.get("steps_failed", 0),

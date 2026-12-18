@@ -500,14 +500,27 @@ def _parse_names(names):
     return [str(x).strip() for x in names if str(x).strip()]
 
 
-def select_steps(only=None, skip=None):
-    """按默认/注册顺序选择步骤；未知步骤名报错。"""
+def select_steps(only=None, skip=None, order=None):
+    """选择步骤；未知步骤名报错。
+
+    - 默认按注册顺序选择（only 仅过滤，不改变注册顺序）；
+    - order 显式给出执行顺序（GUI 勾选+排序使用，保序去重）；
+    """
     only_list = _parse_names(only)
     skip_list = _parse_names(skip)
-    unknown = [x for x in only_list + skip_list if x not in STEP_DEFS]
+    order_list = _parse_names(order)
+    unknown = [x for x in only_list + skip_list + order_list if x not in STEP_DEFS]
     if unknown:
         raise StepSelectionError(f"未知步骤: {','.join(sorted(set(unknown)))}")
-    if only_list:
+    if order_list:
+        seen, selected = set(), []
+        for s in order_list:
+            if s not in seen:
+                seen.add(s)
+                selected.append(s)
+        if only_list:
+            selected = [s for s in selected if s in set(only_list)]
+    elif only_list:
         # 保留注册顺序，避免用户输入顺序破坏依赖
         selected = [s for s in STEP_DEFS if s in set(only_list)]
     else:
@@ -1257,11 +1270,12 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 # ────────────────────────── 主入口 ──────────────────────────
 
 async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
-                             max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                             order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                              maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
-                             unlock_gated=False, log=print, browser=None, account_label=None):
+                             unlock_gated=False, log=print, browser=None, account_label=None,
+                             channel=None):
     """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
-    selected = select_steps(only=only, skip=skip)
+    selected = select_steps(only=only, skip=skip, order=order)
     if out_dir is None:
         out_dir = str(Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
     out = Path(out_dir)
@@ -1277,7 +1291,8 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
     plan = {
         "link_redacted": "<redacted>",
         "dry_run": bool(dry_run),
-        "only": only, "skip": skip,
+        "only": only, "skip": skip, "order": order,
+        "channel": channel,
         "selected": selected,
         "step_defs": {sid: {k: v for k, v in STEP_DEFS[sid].items() if k != "intent"} for sid in selected},
         "maintenance_retries": maintenance_retries,
@@ -1306,7 +1321,10 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
     owned = browser is None
     if owned:
         pw = await async_playwright().start()
-        browser = await pw.chromium.launch(headless=headless)
+        launch_kw = {"headless": headless}
+        if channel:
+            launch_kw["channel"] = channel
+        browser = await pw.chromium.launch(**launch_kw)
     ctx = await browser.new_context(viewport={"width": 273, "height": 519})
     try:
         page = await ctx.new_page()
@@ -1375,15 +1393,15 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
 
 
 async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
-                    max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                    order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                     maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
-                    unlock_gated=False, log=print):
+                    unlock_gated=False, log=print, channel=None):
     """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
     return await _run_daily_session(
         link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
-        max_popup_rounds=max_popup_rounds, maintenance_retries=maintenance_retries,
+        order=order, max_popup_rounds=max_popup_rounds, maintenance_retries=maintenance_retries,
         maintenance_interval_s=maintenance_interval_s, policy=policy,
-        unlock_gated=unlock_gated, log=log)
+        unlock_gated=unlock_gated, log=log, channel=channel)
 
 
 def _normalize_links(links):
@@ -1435,9 +1453,9 @@ def summarize_accounts(account_results):
 
 
 async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
-                          max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                          order=None, max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
                           maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
-                          unlock_gated=False, log=print, account_delay_s=1.0):
+                          unlock_gated=False, log=print, account_delay_s=1.0, channel=None):
     """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
 
     - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
@@ -1452,10 +1470,10 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                 "reason": "链接为空"}
     if len(norm) == 1:
         return await run_daily(norm[0], out_dir=out_dir, headless=headless, dry_run=dry_run,
-                               only=only, skip=skip, max_popup_rounds=max_popup_rounds,
+                               only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
                                maintenance_retries=maintenance_retries,
                                maintenance_interval_s=maintenance_interval_s, policy=policy,
-                               unlock_gated=unlock_gated, log=log)
+                               unlock_gated=unlock_gated, log=log, channel=channel)
     root = Path(out_dir) if out_dir else (Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
     root.mkdir(parents=True, exist_ok=True)
     plan = plan_accounts(norm)
@@ -1466,12 +1484,17 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
         for i, link in enumerate(norm):
             adir = root / f"account_{i + 1:02d}"
             adir.mkdir(parents=True, exist_ok=True)
+            label = f"account_{i + 1:02d}"
+
+            def acct_log(*a, _label=label, _i=i + 1):
+                log(f"[account {_i}/{len(norm)}] " + " ".join(str(x) for x in a))
+
             res = await run_daily(link, out_dir=str(adir), headless=headless, dry_run=True,
-                                  only=only, skip=skip, max_popup_rounds=max_popup_rounds,
+                                  only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
                                   maintenance_retries=maintenance_retries,
                                   maintenance_interval_s=maintenance_interval_s, policy=policy,
-                                  unlock_gated=unlock_gated, log=lambda *a: None)
-            results.append({"label": f"account_{i + 1:02d}", "index": i + 1, "ok": bool(res.get("ok")),
+                                  unlock_gated=unlock_gated, log=acct_log)
+            results.append({"label": label, "index": i + 1, "ok": bool(res.get("ok")),
                             "steps_total": res.get("steps_total", 0), "steps_ok": res.get("steps_ok", 0),
                             "steps_failed": res.get("steps_failed", 0),
                             "steps_already_done": res.get("steps_already_done", 0),
@@ -1479,7 +1502,10 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
     else:
         from playwright.async_api import async_playwright
         async with async_playwright() as pw:
-            browser = await pw.chromium.launch(headless=headless)
+            launch_kw = {"headless": headless}
+            if channel:
+                launch_kw["channel"] = channel
+            browser = await pw.chromium.launch(**launch_kw)
             try:
                 for i, link in enumerate(norm):
                     label = f"account_{i + 1:02d}"
@@ -1494,11 +1520,11 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                     try:
                         res = await _run_daily_session(
                             link, out_dir=str(adir), headless=headless, dry_run=False,
-                            only=only, skip=skip, max_popup_rounds=max_popup_rounds,
+                            only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
                             maintenance_retries=maintenance_retries,
                             maintenance_interval_s=maintenance_interval_s, policy=policy,
                             unlock_gated=unlock_gated, log=acct_log, browser=browser,
-                            account_label=label)
+                            account_label=label, channel=channel)
                     except Exception as e:
                         res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
                                "failed_ids": ["exception"], "steps_already_done": 0,
@@ -1592,6 +1618,13 @@ def self_test():
     check(select_steps(only="sign,mail") == ["sign", "mail"], "--only 选择保持注册顺序")
     check(select_steps(skip="resource_recover,entry") == [s for s in expected if s not in ("resource_recover", "entry")],
           "--skip 过滤生效")
+    check(select_steps(order="sign,entry,sign,mail") == ["sign", "entry", "mail"],
+          "显式 order 保持自定义顺序并去重")
+    try:
+        select_steps(order="nope")
+        check(False, "未知 order 步骤应报错")
+    except StepSelectionError:
+        check(True, "未知 order 步骤报错")
     try:
         select_steps(only="nope")
         check(False, "未知步骤应报错")

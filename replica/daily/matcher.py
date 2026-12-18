@@ -8,11 +8,19 @@ import os
 import cv2
 
 from . import screen
-from .config import sim_threshold
+from .config import candidate_roots, sim_threshold
 
-PIC_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "客户端", "pic")
-)
+
+def _default_pic_dir():
+    roots = candidate_roots()
+    for r in roots:
+        p = os.path.join(r, "客户端", "pic")
+        if os.path.isdir(p):
+            return os.path.normpath(p)
+    return os.path.normpath(os.path.join(roots[-1], "客户端", "pic"))
+
+
+PIC_DIR = _default_pic_dir()
 
 
 class TemplateSet:

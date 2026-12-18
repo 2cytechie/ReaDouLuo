@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReaDouLuo 日常控制台</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">R</div>
+      <div>
+        <h1>ReaDouLuo 日常控制台</h1>
+        <p class="sub">本地 Web 控制台 · 复用 daily_run 执行器 · 仅限本人有权控制的账号</p>
+      </div>
+    </div>
+    <div class="top-status">
+      <span id="connBadge" class="badge badge-muted">连接中</span>
+      <span id="versionTag" class="badge badge-muted">v-</span>
+    </div>
+  </header>
+
+  <section class="safety" id="safetyBanner">
+    <div class="safety-title">安全边界（固定禁用，界面不可开启）</div>
+    <div class="locks" id="safetyLocks">
+      <span class="lock-chip">钻石</span>
+      <span class="lock-chip">付费</span>
+      <span class="lock-chip">购买</span>
+      <span class="lock-chip">复活</span>
+    </div>
+    <p id="safetyNote">日志中的 token/sign 统一脱敏；服务仅监听本机 127.0.0.1。</p>
+  </section>
+
+  <main class="grid">
+    <section class="card links-card">
+      <div class="card-head">
+        <h2>链接.txt</h2>
+        <span id="linksMeta" class="meta">加载中...</span>
+      </div>
+      <p class="hint">每行一条账号直连链接（多账号按行顺序切号）。保存为 UTF-8；完全相同的链接自动去重。</p>
+      <textarea id="linksInput" spellcheck="false" wrap="off" placeholder="https://...&#10;https://..."></textarea>
+      <div class="row between">
+        <div class="btn-row">
+          <button id="btnSaveLinks" class="btn btn-primary">保存链接.txt</button>
+          <button id="btnReloadLinks" class="btn">重新载入</button>
+        </div>
+        <span id="linksSaved" class="save-state"></span>
+      </div>
+      <div class="accounts-box">
+        <div class="subhead">解析结果（脱敏预览）</div>
+        <ul id="accountsList" class="accounts-list"></ul>
+      </div>
+    </section>
+
+    <section class="card control-card">
+      <div class="card-head">
+        <h2>运行控制</h2>
+        <span id="jobModeBadge" class="badge badge-muted">空闲</span>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="optHeadless" checked> 无头模式（不显示浏览器窗口）</label>
+        <label class="opt">浏览器
+          <select id="optChannel"></select>
+        </label>
+      </div>
+      <div class="btn-row run-buttons">
+        <button id="btnDryRun" class="btn btn-secondary">Dry-run 预览</button>
+        <button id="btnRealRun" class="btn btn-danger">开始真实运行</button>
+        <button id="btnStop" class="btn btn-stop" disabled>停止</button>
+      </div>
+      <div class="job-meta">
+        <div><span class="k">任务</span><span id="jobId">-</span></div>
+        <div><span class="k">状态</span><span id="jobStatus">-</span></div>
+        <div><span class="k">耗时</span><span id="jobElapsed">0.0s</span></div>
+        <div><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
+      </div>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+      <p class="hint">Dry-run 只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。停止为协作式取消并关闭当前上下文。</p>
+    </section>
+  </main>
+
+  <section class="card steps-card">
+    <div class="card-head">
+      <h2>35 步任务（勾选 + 拖拽 / 上下按钮排序）</h2>
+      <div class="btn-row wrap">
+        <span id="stepsCount" class="meta"></span>
+        <button id="btnSelectAll" class="btn btn-sm">全选</button>
+        <button id="btnSelectNone" class="btn btn-sm">全不选</button>
+        <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
+      </div>
+    </div>
+    <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧上下箭头调整顺序。entry 为入口前置。</p>
+    <ol id="stepsList" class="steps-list"></ol>
+  </section>
+
+  <section class="card status-card">
+    <div class="card-head">
+      <h2>逐步状态</h2>
+      <span id="statusSummaryMeta" class="meta"></span>
+    </div>
+    <div id="stepsStatus" class="steps-status"></div>
+  </section>
+
+  <section class="card summary-card">
+    <div class="card-head">
+      <h2>本次运行汇总</h2>
+      <span id="summaryMode" class="meta"></span>
+    </div>
+    <div id="summaryBody" class="summary-body empty">尚未运行</div>
+  </section>
+
+  <section class="card logs-card">
+    <div class="card-head">
+      <h2>实时日志</h2>
+      <div class="btn-row">
+        <label class="opt small"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+        <button id="btnClearLogView" class="btn btn-sm">清屏</button>
+      </div>
+    </div>
+    <pre id="logView" class="log-view" aria-live="polite"></pre>
+  </section>
+
+  <section class="card shots-card">
+    <div class="card-head">
+      <h2>步骤截图缩略图</h2>
+      <span id="shotsMeta" class="meta">0 张</span>
+    </div>
+    <div id="shotsGrid" class="shots-grid">
+      <p class="hint">运行过程中生成的步骤截图会自动出现在这里。</p>
+    </div>
+  </section>
+
+  <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志 token 脱敏 · 不点击钻石 / 付费 / 购买 / 复活</footer>
+</div>
+<div id="lightbox" class="lightbox hidden">
+  <div class="lightbox-inner">
+    <img id="lightboxImg" alt="">
+    <div id="lightboxCap"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
