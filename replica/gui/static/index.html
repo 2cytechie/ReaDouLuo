@@ -6,214 +6,246 @@
   <title>斗罗大陆日常控制台（ReaDouLuo）</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body data-view="overview">
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">R</div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.8 3.4 5 6.3 5 9.5A5 5 0 0 1 7 12.5C7 9.3 9.2 6.4 12 3z"/><path d="M12 21v-6"/></svg>
+      </div>
       <div>
-        <h1>斗罗大陆日常控制台（ReaDouLuo）</h1>
-        <p class="sub">本地网页控制台 · 复用每日日常执行器 · 仅限本人有权控制的账号</p>
+        <h1>斗罗大陆日常控制台</h1>
+        <p class="sub">ReaDouLuo · 本地网页控制台 · 仅限本人有权控制的账号</p>
       </div>
     </div>
+    <nav class="viewnav" aria-label="视图切换">
+      <button type="button" class="nav-pill active" data-nav="overview">概览</button>
+      <button type="button" class="nav-pill" data-nav="history">历史</button>
+    </nav>
     <div class="top-status">
+      <span id="jobModeBadge" class="badge badge-muted">空闲</span>
       <span id="connBadge" class="badge badge-muted">连接中</span>
       <span id="versionTag" class="badge badge-muted">v-</span>
     </div>
   </header>
 
-  <section class="safety" id="safetyBanner">
-    <div class="safety-title">安全边界（固定禁用，界面不可开启）</div>
-    <div class="locks" id="safetyLocks">
-      <span class="lock-chip">钻石</span>
-      <span class="lock-chip">付费</span>
-      <span class="lock-chip">购买</span>
-      <span class="lock-chip">复活</span>
-    </div>
-    <p id="safetyNote">日志中的令牌/签名统一脱敏；服务仅监听本机 127.0.0.1。</p>
-  </section>
-
-  <main class="grid">
-    <section class="card links-card">
-      <div class="card-head">
-        <h2>链接.txt</h2>
-        <span id="linksMeta" class="meta">加载中...</span>
-      </div>
-      <p class="hint">每行一条账号直连链接（多账号按行顺序切号）。保存为 UTF-8；完全相同的链接自动去重。</p>
-      <textarea id="linksInput" spellcheck="false" wrap="off" placeholder="https://...&#10;https://..."></textarea>
-      <div class="row between">
-        <div class="btn-row">
-          <button id="btnSaveLinks" class="btn btn-primary">保存链接.txt</button>
-          <button id="btnReloadLinks" class="btn">重新载入</button>
+  <div class="layout">
+    <!-- 左栏：步骤列表（分组 + 进度） -->
+    <aside class="col-left">
+      <section class="card steps-card">
+        <div class="card-head">
+          <div>
+            <h2>步骤清单</h2>
+            <span id="stepsCount" class="meta">已勾选 0 / 0 步</span>
+          </div>
         </div>
-        <span id="linksSaved" class="save-state"></span>
-      </div>
-      <div class="accounts-box">
-        <div class="subhead">解析结果（脱敏预览）</div>
-        <ul id="accountsList" class="accounts-list"></ul>
-      </div>
-    </section>
+        <div class="steps-toolbar">
+          <button id="btnSelectAll" class="btn btn-sm">全选</button>
+          <button id="btnSelectNone" class="btn btn-sm">全不选</button>
+          <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
+        </div>
+        <div class="steps-progress"><div id="stepsProgressBar" class="steps-progress-bar"></div></div>
+        <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧箭头调整顺序。「进入游戏」为前置步骤。</p>
+        <ol id="stepsList" class="steps-list"></ol>
+      </section>
+    </aside>
 
-    <section class="card control-card">
-      <div class="card-head">
-        <h2>运行控制</h2>
-        <span id="jobModeBadge" class="badge badge-muted">空闲</span>
-      </div>
-      <div class="opts">
-        <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式，内容区域 273×519；默认开启，可手动操作）</label>
-        <label class="opt"><input type="checkbox" id="optSwitch" checked> 多账号切号循环（按 链接.txt 逐行顺序切号；关闭仅跑第 1 条）</label>
-        <label class="opt">浏览器
-          <select id="optChannel"></select>
-        </label>
-        <div class="opts-inline">
-          <label class="opt">步骤间隔(秒)
-            <input type="number" id="optStepInterval" min="0" max="3600" step="0.5" value="0">
+    <!-- 主区：运行控制 / 实时截图 / 日志 / 汇总 / 历史 -->
+    <main class="col-main">
+      <section class="card control-card">
+        <div class="card-head">
+          <h2>运行控制</h2>
+          <span id="jobPill" class="badge badge-muted">空闲</span>
+        </div>
+        <div class="run-buttons">
+          <button id="btnRealRun" class="btn btn-primary">开始运行</button>
+          <button id="btnDryRun" class="btn btn-secondary">试运行预览</button>
+          <button id="btnPause" class="btn" disabled>暂停</button>
+          <button id="btnResume" class="btn" disabled>继续</button>
+          <button id="btnStop" class="btn btn-stop" disabled>停止</button>
+          <button id="btnCloseBrowser" class="btn" disabled>关闭游戏窗口</button>
+        </div>
+        <div class="job-meta">
+          <div><span class="k">任务</span><span id="jobId">-</span></div>
+          <div><span class="k">状态</span><span id="jobStatus">-</span></div>
+          <div><span class="k">耗时</span><span id="jobElapsed">0.0s</span></div>
+          <div class="wide"><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
+        </div>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式，273×519；默认开启，可手动操作）</label>
+          <label class="opt"><input type="checkbox" id="optSwitch" checked> 多账号切号循环（按 链接.txt 逐行顺序切号）</label>
+          <label class="opt">浏览器
+            <select id="optChannel"></select>
           </label>
-          <label class="opt">入口失败重试次数
-            <input type="number" id="optEntryRetries" min="0" max="10" step="1" value="2">
+          <div class="opts-inline">
+            <label class="opt">步骤间隔(秒)
+              <input type="number" id="optStepInterval" min="0" max="3600" step="0.5" value="0">
+            </label>
+            <label class="opt">入口失败重试次数
+              <input type="number" id="optEntryRetries" min="0" max="10" step="1" value="2">
+            </label>
+            <label class="opt">重试间隔(秒)
+              <input type="number" id="optEntryDelay" min="0" max="600" step="0.5" value="5">
+            </label>
+          </div>
+        </div>
+        <p class="hint">暂停后自动化在步骤边界进入「接管中」，此时可直接在游戏窗口手动操作；继续后从下一步重新读取界面状态。真实运行默认显示游戏窗口且跑完不自动关窗。</p>
+      </section>
+
+      <div class="live-grid">
+        <section class="card live-card" id="liveRun">
+          <div class="card-head">
+            <h2>实时画面</h2>
+            <span id="liveState" class="meta">等待运行</span>
+          </div>
+          <div class="live-step-line"><span class="k">当前步骤</span><span id="liveStep">-</span></div>
+          <div class="live-shot-wrap">
+            <img id="liveShot" class="live-shot hidden" alt="最近一张运行截图">
+            <p id="liveShotEmpty" class="hint">运行中生成的步骤截图会实时显示在这里（有头模式同样生效）。</p>
+          </div>
+          <div id="liveShotCap" class="meta"></div>
+        </section>
+
+        <section class="card logs-card">
+          <div class="card-head">
+            <h2>运行日志</h2>
+            <div class="card-tools">
+              <label class="opt small"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+              <a id="btnDownloadLog" class="btn btn-sm disabled-link" aria-disabled="true">下载日志</a>
+              <button id="btnClearLogView" class="btn btn-sm">清屏</button>
+            </div>
+          </div>
+          <pre id="logView" class="log-view" aria-live="polite"></pre>
+        </section>
+      </div>
+
+      <section class="card status-card">
+        <div class="card-head">
+          <h2>逐步状态</h2>
+          <span id="statusSummaryMeta" class="meta"></span>
+        </div>
+        <div id="stepsStatus" class="steps-status"></div>
+      </section>
+
+      <section class="card summary-card">
+        <div class="card-head">
+          <h2>本次运行汇总</h2>
+          <div class="card-tools">
+            <span id="summaryMode" class="meta"></span>
+            <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON 报告</a>
+            <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV 表格</a>
+          </div>
+        </div>
+        <div id="summaryBody" class="summary-body empty">尚未运行</div>
+      </section>
+
+      <section class="card shots-card">
+        <div class="card-head">
+          <h2>步骤截图</h2>
+          <span id="shotsMeta" class="meta">0 张</span>
+        </div>
+        <div id="shotsGrid" class="shots-grid">
+          <p class="hint">运行过程中生成的步骤截图会自动出现在这里。</p>
+        </div>
+      </section>
+
+      <section class="card history-card" id="historySection">
+        <div class="card-head">
+          <h2>运行历史</h2>
+          <div class="card-tools">
+            <span id="historyMeta" class="meta">加载中...</span>
+            <button id="btnRefreshHistory" class="btn btn-sm">刷新历史</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+
+    <!-- 右栏：当前账号 / 定时 / 安全边界 / 任务映射 -->
+    <aside class="col-right">
+      <section class="card links-card">
+        <div class="card-head">
+          <div>
+            <h2>当前账号</h2>
+            <span id="linksMeta" class="meta">加载中...</span>
+          </div>
+        </div>
+        <div class="accounts-box">
+          <div class="subhead">解析结果（脱敏预览）</div>
+          <ul id="accountsList" class="accounts-list"></ul>
+        </div>
+        <details class="links-edit">
+          <summary>管理 链接.txt</summary>
+          <p class="hint">每行一条账号直连链接（多账号按行顺序切号）。保存为 UTF-8；完全相同自动去重。链接不会进文档或发布包。</p>
+          <textarea id="linksInput" spellcheck="false" wrap="off" placeholder="链接.txt（敏感，仅保留在本机）"></textarea>
+          <div class="row between">
+            <div class="btn-row">
+              <button id="btnSaveLinks" class="btn btn-primary btn-sm">保存 链接.txt</button>
+              <button id="btnReloadLinks" class="btn btn-sm">重新载入</button>
+            </div>
+            <span id="linksSaved" class="save-state"></span>
+          </div>
+        </details>
+      </section>
+
+      <section class="card safety-card" id="safetyBanner">
+        <div class="card-head">
+          <h2>安全边界</h2>
+          <span class="meta">固定禁用 · 不可开启</span>
+        </div>
+        <div class="locks" id="safetyLocks">
+          <span class="lock-chip">钻石</span>
+          <span class="lock-chip">付费</span>
+          <span class="lock-chip">购买</span>
+          <span class="lock-chip">复活</span>
+        </div>
+        <p id="safetyNote" class="hint">日志中的令牌/签名统一脱敏；服务仅监听本机 127.0.0.1。</p>
+      </section>
+
+      <section class="card schedule-card">
+        <div class="card-head">
+          <div>
+            <h2>定时运行</h2>
+            <span id="schedMeta" class="meta">加载中...</span>
+          </div>
+        </div>
+        <div class="sched-grid">
+          <label class="opt"><input type="checkbox" id="optSchedEnabled"> 开启内置定时调度（控制台运行期间生效）</label>
+          <label class="opt">每日时间（逗号分隔 HH:MM）
+            <input type="text" id="schedTimes" placeholder="08:00,20:30" value="08:00">
           </label>
-          <label class="opt">重试间隔(秒)
-            <input type="number" id="optEntryDelay" min="0" max="600" step="0.5" value="5">
+          <label class="opt">定时运行模式
+            <select id="schedMode">
+              <option value="real">真实运行</option>
+              <option value="dry_run">试运行预览</option>
+            </select>
           </label>
+          <button id="btnSaveSchedule" class="btn btn-primary btn-sm">保存定时设置</button>
         </div>
-      </div>
-      <div class="btn-row run-buttons">
-        <button id="btnDryRun" class="btn btn-secondary">试运行预览</button>
-        <button id="btnRealRun" class="btn btn-danger">开始真实运行</button>
-        <button id="btnPause" class="btn" disabled>暂停</button>
-        <button id="btnResume" class="btn" disabled>继续</button>
-        <button id="btnStop" class="btn btn-stop" disabled>停止</button>
-        <button id="btnCloseBrowser" class="btn" disabled>关闭游戏窗口</button>
-      </div>
-      <div class="job-meta">
-        <div><span class="k">任务</span><span id="jobId">-</span></div>
-        <div><span class="k">状态</span><span id="jobStatus">-</span></div>
-        <div><span class="k">耗时</span><span id="jobElapsed">0.0s</span></div>
-        <div><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
-      </div>
-      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
-      <div class="live-run" id="liveRun">
-        <div class="live-head">
-          <span class="k">当前步骤</span><span id="liveStep">-</span>
-          <span class="k">实时状态</span><span id="liveState">-</span>
+        <div id="schedStatus" class="sched-status meta"></div>
+        <pre id="schedLog" class="sched-log"></pre>
+        <p class="hint">Windows 离线无人值守可运行 <code>packaging\create_scheduled_task.bat</code>（schtasks）。</p>
+      </section>
+
+      <section class="card taskcfg-card">
+        <div class="card-head">
+          <div>
+            <h2>任务勾选映射</h2>
+            <span id="taskConfigMeta" class="meta"></span>
+          </div>
         </div>
-        <div class="live-shot-wrap">
-          <img id="liveShot" class="live-shot hidden" alt="最近一张运行截图">
-          <p id="liveShotEmpty" class="hint">运行中生成的步骤截图会实时显示在这里（有头模式同样生效）。</p>
+        <div class="card-tools wrap">
+          <button id="btnRefreshTaskCfg" class="btn btn-sm">刷新映射</button>
+          <button id="btnApplyTaskCfg" class="btn btn-sm btn-primary">按映射/覆盖应用</button>
         </div>
-        <div id="liveShotCap" class="meta"></div>
-      </div>
-      <p class="hint">试运行预览只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。默认显示游戏窗口（有头模式，内容区域 273×519），跑完不自动关闭窗口，可点「关闭游戏窗口」。点「暂停」后自动化在当前步骤结束后的步骤边界进入「已暂停（接管中）」，此时可直接在游戏窗口手动操作；点「继续」后从下一步重新读取界面状态继续，避免与人工操作冲突。停止为协作式取消并关闭当前上下文。</p>
-    </section>
-  </main>
-
-  <section class="card schedule-card">
-    <div class="card-head">
-      <h2>定时运行（每日固定时间，可多个）</h2>
-      <span id="schedMeta" class="meta">加载中...</span>
-    </div>
-    <div class="sched-grid">
-      <label class="opt"><input type="checkbox" id="optSchedEnabled"> 开启内置定时调度（控制台运行期间生效）</label>
-      <label class="opt">每日时间（逗号分隔 HH:MM）
-        <input type="text" id="schedTimes" placeholder="08:00,20:30" value="08:00">
-      </label>
-      <label class="opt">定时运行模式
-        <select id="schedMode">
-          <option value="real">真实运行</option>
-          <option value="dry_run">试运行预览</option>
-        </select>
-      </label>
-      <button id="btnSaveSchedule" class="btn btn-primary">保存定时设置</button>
-    </div>
-    <p class="hint">定时任务会使用保存时当前勾选/排序的步骤（以及上方无头/切号/间隔/入口重试设置）。Windows 离线无人值守可运行 <code>packaging\create_scheduled_task.bat</code> 生成计划任务（schtasks），执行 <code>run_scheduled.bat</code> 并写入日志与汇总。</p>
-    <div id="schedStatus" class="sched-status meta"></div>
-    <pre id="schedLog" class="sched-log"></pre>
-  </section>
-
-  <section class="card taskcfg-card">
-    <div class="card-head">
-      <h2>任务勾选映射（配置 43 项）</h2>
-      <div class="btn-row wrap">
-        <span id="taskConfigMeta" class="meta"></span>
-        <button id="btnRefreshTaskCfg" class="btn btn-sm">刷新映射</button>
-        <button id="btnApplyTaskCfg" class="btn btn-sm btn-primary">按映射/覆盖应用勾选</button>
-      </div>
-    </div>
-    <p class="hint">读取 客户端/config.json 的任务勾选（task_checked）并映射到现有步骤；未映射项会明确列出并跳过（不静默丢弃）。可填手动覆盖的步骤顺序（逗号分隔步骤标识，留空使用映射结果），应用后仍可在下方步骤列表继续手动调整。</p>
-    <div class="row between taskcfg-override">
-      <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖步骤顺序（可选，内部步骤标识）：entry,sign,mail">
-    </div>
-    <div id="taskCfgSummary" class="taskcfg-summary meta"></div>
-    <div id="taskCfgMapped" class="taskcfg-list"></div>
-    <div id="taskCfgUnmapped" class="taskcfg-unmapped"></div>
-  </section>
-
-  <section class="card steps-card">
-    <div class="card-head">
-      <h2>40 步日常任务（另含 2 个可选步骤；勾选 + 拖拽 / 上下按钮排序）</h2>
-      <div class="btn-row wrap">
-        <span id="stepsCount" class="meta"></span>
-        <button id="btnSelectAll" class="btn btn-sm">全选</button>
-        <button id="btnSelectNone" class="btn btn-sm">全不选</button>
-        <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
-      </div>
-    </div>
-    <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧上下箭头调整顺序。「进入游戏」为前置步骤；可选步骤默认不勾选。</p>
-    <ol id="stepsList" class="steps-list"></ol>
-  </section>
-
-  <section class="card status-card">
-    <div class="card-head">
-      <h2>逐步状态</h2>
-      <span id="statusSummaryMeta" class="meta"></span>
-    </div>
-    <div id="stepsStatus" class="steps-status"></div>
-  </section>
-
-  <section class="card summary-card">
-    <div class="card-head">
-      <h2>本次运行汇总</h2>
-      <div class="btn-row wrap">
-        <span id="summaryMode" class="meta"></span>
-        <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON 报告</a>
-        <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV 表格</a>
-      </div>
-    </div>
-    <div id="summaryBody" class="summary-body empty">尚未运行</div>
-  </section>
-
-  <section class="card logs-card">
-    <div class="card-head">
-      <h2>实时日志</h2>
-      <div class="btn-row">
-        <label class="opt small"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
-        <a id="btnDownloadLog" class="btn btn-sm disabled-link" aria-disabled="true">下载日志</a>
-        <button id="btnClearLogView" class="btn btn-sm">清屏</button>
-      </div>
-    </div>
-    <pre id="logView" class="log-view" aria-live="polite"></pre>
-  </section>
-
-  <section class="card history-card">
-    <div class="card-head">
-      <h2>运行历史</h2>
-      <div class="btn-row">
-        <span id="historyMeta" class="meta">加载中...</span>
-        <button id="btnRefreshHistory" class="btn btn-sm">刷新历史</button>
-      </div>
-    </div>
-    <div id="historyList" class="history-list"></div>
-  </section>
-
-  <section class="card shots-card">
-    <div class="card-head">
-      <h2>步骤截图缩略图</h2>
-      <span id="shotsMeta" class="meta">0 张</span>
-    </div>
-    <div id="shotsGrid" class="shots-grid">
-      <p class="hint">运行过程中生成的步骤截图会自动出现在这里。</p>
-    </div>
-  </section>
+        <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖顺序（可选）：entry,sign,mail">
+        <div id="taskCfgSummary" class="taskcfg-summary meta"></div>
+        <div id="taskCfgMapped" class="taskcfg-list"></div>
+        <div id="taskCfgUnmapped" class="taskcfg-unmapped"></div>
+      </section>
+    </aside>
+  </div>
 
   <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 不点击钻石 / 付费 / 购买 / 复活</footer>
 </div>
@@ -225,5 +257,22 @@
 </div>
 <div id="toast" class="toast hidden"></div>
 <script src="/static/app.js"></script>
+<script>
+(function () {
+  var pills = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
+  function setView(v) {
+    document.body.dataset.view = v;
+    pills.forEach(function (b) { b.classList.toggle("active", b.dataset.nav === v); });
+    if (v === "history") {
+      var h = document.getElementById("historySection");
+      if (h && h.scrollIntoView) h.scrollIntoView({ block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+  pills.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.nav); }); });
+  if (location.hash === "#history") setView("history");
+})();
+</script>
 </body>
 </html>

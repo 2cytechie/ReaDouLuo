@@ -833,14 +833,21 @@ async def ring_enhance_once(page, ts, out_dir, log=print, dry_run=False):
     ps = await _panels(page)
     if "X5_HunHuanStrengthenPanel" not in ps:
         await page.mouse.click(75, 499)
-        ok, dt, ps = await _wait_panel(page, "X5_WuHunPanel", 20)
+        await page.wait_for_timeout(1200)
+        ps = await _panels(page)
+        if "X5_WuHunPanel" not in ps:
+            # 武魂默认可停在武魂进阶 X5_WuHunAwakePanel；点底部「魂环」页签 hunHuanPanel(86,464)
+            await page.mouse.click(86, 464)
+            await page.wait_for_timeout(900)
+        ok, dt, ps = await _wait_panel(page, "X5_WuHunPanel", 8)
         log(f"[ring] WuHunPanel ok={ok} dt={dt}s")
         if not ok:
             result.update(status="no_entry", reason="未打开 X5_WuHunPanel")
             return result
-        await page.wait_for_timeout(700)
-        await page.mouse.click(131, 464)
-        ok2, dt2, ps2 = await _wait_panel(page, "X5_HunHuanStrengthenPanel", 20)
+        await page.wait_for_timeout(900)
+        # 新版底部页签顺序：魂环(86) / 武魂进阶(131) / 魂环强化(177) / 魂环升星(222) ...
+        await page.mouse.click(177, 464)
+        ok2, dt2, ps2 = await _wait_panel(page, "X5_HunHuanStrengthenPanel", 12)
         log(f"[ring] HunHuanStrengthenPanel ok={ok2} dt={dt2}s")
         if not ok2:
             result.update(status="no_panel", reason="未打开 X5_HunHuanStrengthenPanel")
@@ -977,9 +984,10 @@ async def hunyin_decompose_once(page, ts, out_dir, log=print, dry_run=False):
     result = {"step": "hunyin_decompose", "ok": False, "status": "init", "reason": ""}
     ps = await _panels(page)
     if "X5_DemonPowerResolvePanel" not in ps:
-        await page.mouse.click(196, 500)
-        await page.wait_for_timeout(1300)
-        await page.mouse.click(81, 292)
+        await page.mouse.click(197, 500)
+        await page.wait_for_timeout(1000)
+        # 新版更多九宫格：魂印图标位于 (81,334)（旧版 (81,292) 已偏移）
+        await page.mouse.click(81, 334)
         ok, dt, _ = await _wait_panel(page, "X5_DemonPowerPanel", 25)
         log(f"[hunyin] DemonPowerPanel ok={ok} dt={dt}s")
         if not ok:

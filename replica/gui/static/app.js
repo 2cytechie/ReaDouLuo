@@ -280,9 +280,72 @@
     return state.steps.filter((s) => s.checked).map((s) => s.id);
   }
 
+  const STEP_GROUPS = {
+    entry: ["prep", "准备"], clear_popups: ["prep", "准备"],
+    daily_login: ["daily", "每日必做"], hunshou: ["daily", "每日必做"], texun: ["daily", "每日必做"],
+    worldboss: ["daily", "每日必做"], money_tree_free: ["daily", "每日必做"], sign: ["daily", "每日必做"],
+    mail: ["daily", "每日必做"], active_chests: ["daily", "每日必做"], activity_tabs: ["daily", "每日必做"],
+    resource_recover: ["daily", "每日必做"],
+    world_boss_challenge: ["battle", "副本挑战"], soul_road_normal: ["battle", "副本挑战"],
+    soul_road_hard: ["battle", "副本挑战"], soul_road_battle: ["battle", "副本挑战"],
+    tangmen_readonly: ["battle", "副本挑战"], soulpray: ["battle", "副本挑战"], soultrial: ["battle", "副本挑战"],
+    kfboss: ["battle", "副本挑战"], divpvp: ["battle", "副本挑战"], arena: ["battle", "副本挑战"],
+    killcity: ["battle", "副本挑战"], college_trial: ["battle", "副本挑战"], seagod_trial: ["battle", "副本挑战"],
+    ring_decompose: ["battle", "副本挑战"],
+    backpack_cleanup: ["clean", "整理清理"], equip_onekey_wear: ["growth", "装备养成"],
+    equip_enhance: ["growth", "装备养成"], suit_upgrade: ["growth", "装备养成"], suit_enhance: ["growth", "装备养成"],
+    equip_compose: ["growth", "装备养成"], artifact_enhance: ["growth", "装备养成"],
+    affinity_up: ["growth", "装备养成"], talent_learn: ["growth", "装备养成"], role_up: ["growth", "装备养成"],
+    hunyin_decompose: ["growth", "装备养成"], ring_enhance: ["growth", "装备养成"],
+    honor_exchange: ["benefit", "权益领取"], allowance_subsidy: ["benefit", "权益领取"],
+    daily_gift: ["benefit", "权益领取"], alliance_treasury_box: ["benefit", "权益领取"],
+  };
+  function stepGroup(id) {
+    const g = STEP_GROUPS[id] || ["other", "其它"];
+    return { key: g[0], label: g[1] };
+  }
+
   function renderStepsCount() {
     const n = state.steps.filter((s) => s.checked).length;
     $("stepsCount").textContent = `已勾选 ${n} / ${state.steps.length} 步`;
+    updateStepsProgress();
+  }
+
+  function updateStepsProgress() {
+    const total = state.steps.length || 1;
+    const job = state.job;
+    const jobSteps = job && Array.isArray(job.steps) ? job.steps : [];
+    const jobById = new Map(jobSteps.map((x) => [x.id, x]));
+    let overallDone = 0;
+    const groupStats = {};
+    state.steps.forEach((s) => {
+      const g = stepGroup(s.id).key;
+      if (!groupStats[g]) groupStats[g] = { total: 0, done: 0, checked: 0 };
+      groupStats[g].total += 1;
+      if (s.checked) groupStats[g].checked += 1;
+      const js = jobById.get(s.id);
+      if (job && job.running !== undefined) {
+        if (js && js.status && js.status !== "pending") { groupStats[g].done += 1; overallDone += 1; }
+      } else if (s.checked) {
+        groupStats[g].done += 1; overallDone += 1;
+      }
+    });
+    const bar = $("stepsProgressBar");
+    if (bar) bar.style.width = Math.round((overallDone / total) * 100) + "%";
+    document.querySelectorAll("#stepsList .step-group").forEach((el) => {
+      const g = el.dataset.group;
+      const st = groupStats[g] || { total: 0, done: 0, checked: 0 };
+      const prog = el.querySelector(".g-progress");
+      if (prog) prog.textContent = job ? `${st.done}/${st.total}` : `${st.checked}/${st.total}`;
+    });
+  }
+
+  function highlightCurrentStep() {
+    const job = state.job;
+    const cur = job && job.running ? job.current_step : "";
+    document.querySelectorAll("#stepsList .step-item").forEach((el) => {
+      el.classList.toggle("current", !!cur && el.dataset.stepId === cur);
+    });
   }
 
   function moveStep(from, to) {
@@ -299,11 +362,26 @@
   function renderSteps() {
     const ol = $("stepsList");
     ol.textContent = "";
+    let lastGroup = "";
     state.steps.forEach((s, i) => {
+      const grp = stepGroup(s.id);
+      if (grp.key !== lastGroup) {
+        lastGroup = grp.key;
+        const gh = document.createElement("li");
+        gh.className = "step-group";
+        gh.dataset.group = grp.key;
+        const gl = document.createElement("span");
+        gl.textContent = grp.label;
+        const gp = document.createElement("span");
+        gp.className = "g-progress";
+        gh.append(gl, gp);
+        ol.appendChild(gh);
+      }
       const li = document.createElement("li");
       li.className = "step-item" + (s.checked ? "" : " unchecked");
       li.draggable = true;
       li.dataset.index = String(i);
+      li.dataset.stepId = s.id;
 
       const handle = document.createElement("span");
       handle.className = "handle";
@@ -406,6 +484,8 @@
       li.append(handle, cb, order, main, move);
       ol.appendChild(li);
     });
+    updateStepsProgress();
+    highlightCurrentStep();
   }
 
   // ── 逐步状态 ──
@@ -952,6 +1032,11 @@
       running ? "badge-run" :
       job.status === "done" ? "badge-ok" : "badge-muted"
     );
+    const jobPill = $("jobPill");
+    if (jobPill) {
+      jobPill.textContent = paused ? "已暂停 · 接管中" : (job.status_text || jobStatusLabel(job.status));
+      jobPill.className = modeBadge.className;
+    }
     $("jobId").textContent = job.id;
     $("jobStatus").textContent = job.status_text || jobStatusLabel(job.status);
     $("jobElapsed").textContent = `${Number(job.elapsed_s || 0).toFixed(1)}s`;
@@ -990,6 +1075,8 @@
     bar.style.width = pct + "%";
     bar.className = "progress-bar" + (!running && job.status === "done" && failed === 0 ? " done" : (!running && failed > 0 ? " failed" : ""));
 
+    updateStepsProgress();
+    highlightCurrentStep();
     renderStepsStatus(job);
     renderSummary(job);
     renderShots(job);

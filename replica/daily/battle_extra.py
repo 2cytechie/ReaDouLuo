@@ -88,9 +88,10 @@ def evaluate_arena_gate(state, min_times=3):
                 reason=f"斗魂场剩余次数 {left}/{base or '?'}，可执行 {rounds} 轮 3 倍匹配（每轮消耗 {mn} 次；剩余<{mn} 即停）")
 
 
-def verify_arena_round(before, after, resource_delta=None, min_times=3):
-    """校验一轮 3 倍匹配：次数 -3、积分增加、胜场 +3、useTime+3、未购买、资源无减少。"""
+def verify_arena_round(before, after, resource_delta=None, min_times=3, expected_times=3):
+    """校验一轮斗魂场：次数 -expected（3倍匹配=3；新版「匹配对手」=1）、useTime 对应增加、未购买、资源无减少。"""
     problems, safety = [], []
+    exp = int(expected_times or 3)
     b = before or {}
     a = after or {}
     bd = b.get("detail") or {}
@@ -100,12 +101,12 @@ def verify_arena_round(before, after, resource_delta=None, min_times=3):
     except Exception:
         lb = la = None
         problems.append("leftTimes 不可读")
-    if lb is not None and la is not None and la != lb - 3:
-        problems.append(f"剩余次数未按 3 倍扣减: {lb}->{la}")
+    if lb is not None and la is not None and la != lb - exp:
+        problems.append(f"剩余次数未按 {exp} 倍扣减: {lb}->{la}")
     try:
         bu, au = int(bd.get("useTime") or 0), int(ad.get("useTime") or 0)
-        if au - bu != 3:
-            problems.append(f"useTime 未增加 3: {bu}->{au}")
+        if au - bu != exp:
+            problems.append(f"useTime 未增加 {exp}: {bu}->{au}")
     except Exception:
         problems.append("useTime 不可读")
     try:
@@ -117,31 +118,34 @@ def verify_arena_round(before, after, resource_delta=None, min_times=3):
     try:
         bs, as_ = int(bd.get("currScore") or 0), int(ad.get("currScore") or 0)
         score_delta = as_ - bs
-        if score_delta <= 0:
+        if exp >= 3 and score_delta <= 0:
             problems.append(f"积分未增加: {bs}->{as_}")
     except Exception:
         score_delta = None
-        problems.append("currScore 不可读")
+        if exp >= 3:
+            problems.append("currScore 不可读")
     try:
         bw, aw = int(bd.get("winNum") or 0), int(ad.get("winNum") or 0)
         win_delta = aw - bw
-        if win_delta < 3:
+        if exp >= 3 and win_delta < 3:
             problems.append(f"胜场未按 3 倍增加: {bw}->{aw}（Δ{win_delta}）")
     except Exception:
         win_delta = None
-        problems.append("winNum 不可读")
+        if exp >= 3:
+            problems.append("winNum 不可读")
     if resource_delta:
         for k in ("diamond", "gold", "coin"):
             v = resource_delta.get(k)
             if isinstance(v, (int, float)) and v < 0:
                 safety.append(f"斗魂场期间资源 {k} 减少 {v}（疑似付费/购买）")
     status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    label = "3 倍匹配" if exp >= 3 else "匹配对手"
     return {"ok": status == "executed", "status": status,
-            "left_before": lb, "left_after": la,
+            "left_before": lb, "left_after": la, "expected_times": exp,
             "score_delta": score_delta, "win_delta": win_delta,
             "problems": problems + safety,
             "reason": ("; ".join(problems + safety) if (problems or safety)
-                       else f"3 倍匹配 1 轮校验通过：次数 {lb}->{la}，积分 +{score_delta}，胜场 +{win_delta}，未购买次数、资源无减少")}
+                       else f"{label} 1 轮校验通过：次数 {lb}->{la}，积分变化 {score_delta}，胜场变化 {win_delta}，未购买次数、资源无减少")}
 
 
 def parse_times_from_texts(texts):
@@ -622,7 +626,9 @@ JS_ARENA_STATE = r"""() => { try {
   };
   walk(panel||st,0);
   out.texts=texts.slice(0,80); out.buttons=buttons.slice(0,30);
-  out.match_btn=buttons.find(b=>b.t.replace(/\s+/g,'').indexOf('3倍匹配')>=0) || buttons.find(b=>b.t.replace(/\s+/g,'')==='匹配') || null;
+  out.match_btn=buttons.find(b=>b.t.replace(/\s+/g,'').indexOf('3倍匹配')>=0) || buttons.find(b=>b.t.replace(/\s+/g,'').indexOf('匹配对手')>=0) || buttons.find(b=>b.t.replace(/\s+/g,'')==='匹配') || null;
+  out.match_label = out.match_btn ? out.match_btn.t.replace(/\s+/g,'') : null;
+  out.match_expected = (out.match_label && out.match_label.indexOf('3倍')>=0) ? 3 : 1;
   return out;
 } catch(e){ return {err:String(e)}; } }"""
 
@@ -665,7 +671,14 @@ JS_SEAGOD_STATE = r"""() => { try {
 
 JS_RING_STATE = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
-  const normId=v=>{ if(v==null) return null; if(typeof v==='object'&&typeof v.toNumber==='function') return String(v.toNumber()); return String(v); };
+  // onlyId 是 64 位整型（>2^53），经 toNumber() 会丢精度导致不同魂环碰撞；必须保留字符串原文
+  const normId=v=>{ if(v==null) return null;
+    if(typeof v==='object'){
+      try{ if(typeof v.toString==='function'){ const s=String(v.toString()).replace(/,/g,''); if(s && s!=='[object Object]') return s; } }catch(e){}
+      try{ if(v.low!==undefined && v.high!==undefined){ return String(BigInt(v.high>>>0)*4294967296n + BigInt(v.low>>>0)); } }catch(e){}
+      try{ if(typeof v.toNumber==='function') return String(Math.trunc(v.toNumber())); }catch(e){}
+    }
+    return String(v); };
   let M=null; try{ M=com.game.wuHun.model.WuHunModel.ins; }catch(e){}
   const out={found:!!M, rings:[], selected:[], bagLen:null, resolveDailyNum:null,
     curQuality:null, resolveAgeLimit:null, autoSoulLoopResolve:null,
@@ -1028,8 +1041,12 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
         st0 = await page.evaluate(JS_ARENA_STATE)
         _write_json(out_dir, "before_state.json", st0)
         await _shot(page, out_dir, "before.png")
-        gate = evaluate_arena_gate(st0, min_times=min_times)
+        # 新版界面按钮为「匹配对手」(消耗 1 次)，旧版为「3倍匹配」(消耗 3 次)；按实际按钮决定门禁与校验
+        exp_times = int(st0.get("match_expected") or 3)
+        gate = evaluate_arena_gate(st0, min_times=exp_times)
         result["gate"] = gate
+        result["match_expected_times"] = exp_times
+        result["match_label"] = st0.get("match_label")
         result["before"] = {"leftTimes": st0.get("leftTimes"), "baseTimes": st0.get("baseTimes"),
                             "detail": st0.get("detail"), "resources": before_core.get("resources")}
         log(f"[arena] gate free={gate.get('free')} status={gate.get('status')} "
@@ -1077,7 +1094,8 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
                                   reason=f"未能打开斗魂场面板 X5_DanPanel（panels={ps_r}），跳过不视为失败")
                     return _ret(result, out_dir)
             st_before = await page.evaluate(JS_ARENA_STATE)
-            gate_i = evaluate_arena_gate(st_before, min_times=min_times)
+            exp_i = int(st_before.get("match_expected") or exp_times or 3)
+            gate_i = evaluate_arena_gate(st_before, min_times=exp_i)
             if gate_i.get("status") == "state_error":
                 result.update(status="read_error", reason=gate_i.get("reason", ""))
                 await _close_all(page, log)
@@ -1087,18 +1105,21 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
                 break
             core_b0 = await _core(page)
             xy = (st_before.get("match_btn") or {}).get("c")
-            if not xy:
+            btn_label = str(st_before.get("match_label") or ("3倍匹配" if exp_i >= 3 else "匹配对手"))
+            if not xy and exp_i >= 3:
                 xy = await growth._click_text_prefix(page, "3倍匹配", panel="X5_DanPanel", log=log)
             if not xy:
+                xy = await growth._click_text_prefix(page, "匹配对手", panel="X5_DanPanel", log=log)
+            if not xy:
                 if rounds_done > 0:
-                    log(f"[arena] 已执行 {rounds_done} 轮，未定位到下一轮「3倍匹配」按钮，停止循环（不记失败）")
+                    log(f"[arena] 已执行 {rounds_done} 轮，未定位到下一轮匹配按钮，停止循环（不记失败）")
                     break
                 result.update(status="no_button",
-                              reason=f"未定位到「3倍匹配」按钮（leftTimes={gate_i.get('leftTimes')}）")
+                              reason=f"未定位到「3倍匹配/匹配对手」按钮（leftTimes={gate_i.get('leftTimes')}）")
                 await _close_all(page, log)
                 return _ret(result, out_dir)
-            log(f"[arena] round {rounds_done + 1}: click 3倍匹配 @{xy} left={gate_i.get('leftTimes')} "
-                f"score={(gate_i.get('currScore'))} wins={gate_i.get('winNum')}")
+            log(f"[arena] round {rounds_done + 1}: click {btn_label} @{xy} expect_times={exp_i} left={gate_i.get('leftTimes')} "
+                f"score={(gate_i.get('currScore'))} wins={(gate_i.get('winNum'))}")
             await page.mouse.click(xy[0], xy[1])
             t0 = time.time()
             ended = False
@@ -1125,11 +1146,13 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
                 det = st_now.get("detail") or {}
                 bdet = st_before.get("detail") or {}
                 left_ok = (st_now.get("leftTimes") is not None and st_before.get("leftTimes") is not None
-                           and int(st_now.get("leftTimes")) <= int(st_before.get("leftTimes")) - 3)
+                           and int(st_now.get("leftTimes")) <= int(st_before.get("leftTimes")) - exp_i)
                 score_ok = (det.get("currScore") is not None and bdet.get("currScore") is not None
                             and int(det.get("currScore")) > int(bdet.get("currScore")))
                 win_ok = (det.get("winNum") is not None and bdet.get("winNum") is not None
-                          and int(det.get("winNum")) >= int(bdet.get("winNum")) + 3)
+                          and int(det.get("winNum")) >= int(bdet.get("winNum")) + exp_i)
+                if exp_i < 3:
+                    score_ok = True  # 单次匹配可能平局/失利，只校验次数扣减与结算完成
                 fight_panels = [p for p in ps_now if p in ("X5_DanFightPanel", "X5_DanZhen", "X5_EnterMission",
                                                            "X5_DanArenaSuccessPanel")]
                 sig = json.dumps({"left": st_now.get("leftTimes"), "matching": st_now.get("isMatching"),
@@ -1148,15 +1171,15 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
             if not ended:
                 await _shot(page, out_dir, f"timeout_round{rounds_done + 1}.png")
                 result.update(status="timeout",
-                              reason=f"第 {rounds_done + 1} 轮 3 倍匹配 {max_wait_s}s 内未完成结算或积分/胜场未刷新")
+                              reason=f"第 {rounds_done + 1} 轮斗魂场匹配 {max_wait_s}s 内未完成结算或次数未刷新")
                 await _close_all(page, log)
                 return _ret(result, out_dir)
             core_a0 = await _core(page)
             st_after = await page.evaluate(JS_ARENA_STATE)
             res_delta = {k: (core_a0.get("resources") or {}).get(k, 0) - (core_b0.get("resources") or {}).get(k, 0)
                          for k in ("diamond", "gold", "coin", "level")}
-            vr = verify_arena_round(st_before, st_after, resource_delta=res_delta)
-            rounds.append({"round": rounds_done + 1, "click_xy": list(xy),
+            vr = verify_arena_round(st_before, st_after, resource_delta=res_delta, expected_times=exp_i)
+            rounds.append({"round": rounds_done + 1, "click_xy": list(xy), "expected_times": exp_i,
                            "left_before": (st_before.get("leftTimes")),
                            "left_after": st_after.get("leftTimes"),
                            "score_before": (st_before.get("detail") or {}).get("currScore"),
@@ -1188,13 +1211,17 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
         result["rounds_run"] = rounds_done
         result["after"] = {"leftTimes": st_end.get("leftTimes"), "baseTimes": st_end.get("baseTimes"),
                            "detail": st_end.get("detail")}
+        is3x = int(exp_times or 3) >= 3
+        mode_label = "3 倍匹配" if is3x else "匹配对手"
         if rounds_done <= 0:
-            result.update(ok=True, status="already_done", reason="斗魂场剩余次数不足 3 次，未执行 3 倍匹配")
+            result.update(ok=True, status="already_done",
+                          reason=f"斗魂场剩余次数不足一次{mode_label}，未执行")
         else:
-            extra = "（达到单次上限）" if (st_end.get("leftTimes") or 0) >= min_times else ""
+            extra = "（达到单次上限）" if (st_end.get("leftTimes") or 0) >= int(exp_times or 3) else ""
+            rule_desc = "每轮次数-3/积分增加/胜场+3" if is3x else "每轮次数-1/useTime+1"
             result.update(ok=True, status="executed",
-                          reason=(f"斗魂场 3 倍匹配完成 {rounds_done} 轮{extra}，剩余次数 "
-                                  f"{st_end.get('leftTimes')}/{st_end.get('baseTimes')}；每轮次数-3/积分增加/胜场+3 已校验，"
+                          reason=(f"斗魂场{mode_label}完成 {rounds_done} 轮{extra}，剩余次数 "
+                                  f"{st_end.get('leftTimes')}/{st_end.get('baseTimes')}；{rule_desc} 已校验，"
                                   "未购买次数、未触碰钻石/付费/复活"))
         await _shot(page, out_dir, "after.png")
         await _close_all(page, log)
@@ -1431,15 +1458,22 @@ async def seagod_trial_once(page, ts, out_dir, log=print, dry_run=False, max_wai
             result.update(ok=True, status=gate["status"], reason=gate["reason"])
             await _close_all(page, log)
             return _ret(result, out_dir)
+        # 新版面板按钮文字为「单人进入」/「队伍进入」（旧版为「单人2倍进入」）；只点单人，绝不点队伍/购买
         bxy = await growth._click_text_prefix(page, "单人2倍进入", panel="X5_SeaGodPanel", log=log)
+        btn_used = "单人2倍进入"
         if not bxy:
-            cand = next((b for b in btns if "单人2倍进入" in re.sub(r"\s+", "", str(b.get("txt") or ""))), None)
+            bxy = await growth._click_text_prefix(page, "单人进入", panel="X5_SeaGodPanel", log=log)
+            btn_used = "单人进入"
+        if not bxy:
+            cand = next((b for b in btns if re.sub(r"\s+", "", str(b.get("txt") or "")) in ("单人2倍进入", "单人进入")), None)
             if cand and cand.get("c"):
                 bxy = cand["c"]
         if not bxy:
-            result.update(status="no_button", reason="X5_SeaGodPanel 未找到「单人2倍进入」按钮")
+            result.update(status="no_button",
+                          reason=f"X5_SeaGodPanel 未找到「单人进入」按钮（buttons={[b.get('txt') for b in btns][:12]}）")
             await _close_all(page, log)
             return _ret(result, out_dir)
+        result["clicked_label"] = btn_used
         result["clicked"] = list(bxy)
         log(f"[seagod] click 单人2倍进入 @{bxy} expected_consume={gate.get('expected')}")
         await page.mouse.click(bxy[0], bxy[1])
@@ -1620,7 +1654,13 @@ async def _select_only_ring_via_api(page, target, log=print):
       const find=(n,d)=>{ if(!n||seen.has(n)||d>24||root)return; seen.add(n); let uf='';try{uf=n._uiFileName||'';}catch(e){}; if(uf==='X5_HunHuanResolve'&&effVis(n)){root=n;return;} let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)find(c,d+1); };
       find(st,0); if(!root) return {ok:false,err:'no X5_HunHuanResolve panel'};
       const M=com.game.wuHun.model.WuHunModel.ins;
-      const normId=v=>{ if(v==null) return ''; try{ if(typeof v==='object'&&typeof v.toNumber==='function') return String(v.toNumber()); }catch(e){} return String(v); };
+      const normId=v=>{ if(v==null) return '';
+        if(typeof v==='object'){
+          try{ if(typeof v.toString==='function'){ const s=String(v.toString()).replace(/,/g,''); if(s && s!=='[object Object]') return s; } }catch(e){}
+          try{ if(v.low!==undefined && v.high!==undefined){ return String(BigInt(v.high>>>0)*4294967296n + BigInt(v.low>>>0)); } }catch(e){}
+          try{ if(typeof v.toNumber==='function') return String(Math.trunc(v.toNumber())); }catch(e){}
+        }
+        return String(v); };
       const tgt=normId(onlyId);
       const findVo=(arr)=>{ try{ if(!arr) return null; for(const x of arr){ const v=(x&&x.vo)?x.vo:x; if(v&&normId(v.onlyId)===tgt) return v; } }catch(e){} return null; };
       let vo=null;

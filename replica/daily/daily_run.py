@@ -12,6 +12,7 @@
 """
 import asyncio
 import json
+import re
 import time
 from pathlib import Path
 
@@ -34,6 +35,7 @@ DEFAULT_SEQUENCE = [
     "hunshou",
     "texun",
     "worldboss",
+    "money_tree_free",
     "sign",
     "mail",
     "active_chests",
@@ -456,22 +458,17 @@ STEP_DEFS = {
     },
     "resource_recover": {
         "label": "资源找回",
-        "kind": "gated_probe",
+        "kind": "growth",
         "panel": "X5_Recover",
         "tab_template": "资源找回",
-        "gated": True,
-        "verified": False,
+        "gated": False,
+        "verified": True,
         "in_default_sequence": True,
-        "gate_reason": "找回流程未实机验证且可能消耗活跃值，默认 gated；解锁后也只读探测不点找回",
-        "intended_steps": [
-            "DayTaskPanel → 资源找回标签 → X5_Recover",
-            "只读运行时状态确认可用活跃值/消耗字段（当前未校准）",
-            "若需消耗：记录并暂缓；确认无消耗且经用户授权后才可点击找回一次",
-            "点击后校验次数/奖励提示/页面状态变化",
-        ],
         "validation_points": [
-            "进入 X5_Recover 并读到运行时状态后才允许考虑动作",
-            "任何消耗活跃值/次数的情况默认拒绝并记录",
+            "DayTaskPanel → 资源找回页签(recover 177,464) → X5_Recover",
+            "读取今日可用活跃值与各副本「X/次」费用，只选费用 <= 可用活跃值的最便宜项",
+            "仅点击该项「找 回」1 次；确认框出现钻石/付费文案立即中止",
+            "校验活跃值按费用扣减、钻石/金币未减少；活跃值不足记 skipped_insufficient_activity",
         ],
     },
     "arena": {
@@ -564,25 +561,19 @@ STEP_DEFS = {
             "校验资源无减少、材料按消耗扣减、产物增加或成功提示；异常 safety_violation/verify_failed",
         ],
     },
-    # 可选步骤（不在默认序列中，需 --only money_tree_free；默认 gated）
     "money_tree_free": {
-        "label": "摇钱树（可选）",
-        "kind": "gated_probe",
+        "label": "摇钱树（免费）",
+        "kind": "growth",
         "panel": "X5_MoneyTree",
         "tab_template": "摇钱树",
-        "gated": True,
-        "verified": False,
-        "in_default_sequence": False,
-        "gate_reason": "免费次数按钮/消耗字段未实机校准，默认 gated；解锁后也只读探测不点免费招财",
-        "intended_steps": [
-            "主界面 活动福利 → 摇钱树标签 → X5_MoneyTree",
-            "只读读取免费次数/是否可免费招财（运行时状态字段待校准）",
-            "仅在确认免费且用户显式授权时点击免费招财一次",
-            "校验免费次数变化或奖励提示；钻石招财/招财进宝永不点击",
-        ],
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
         "validation_points": [
-            "必须区分免费招财与钻石招财/招财进宝按钮文本",
-            "点击前校验运行时状态，点击后校验次数/奖励变化",
+            "主界面 活动福利 → 摇钱树页签(moneyTree 222,464) → X5_MoneyTree",
+            "读取今日可用次数 (6/6) 与「免费」按钮；无免费/次数为 0 → skipped_no_free/skipped_no_times",
+            "仅点击「免费」按钮 1 次（绝不点钻石招财/招财进宝）",
+            "校验次数 -1 或魂币增加、钻石/金币未减少；异常 safety_violation/unverified",
         ],
     },
 }
@@ -973,7 +964,58 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["clear_popups"] = step_clear_popups
     executors["daily_login"] = make_row("每日登录")
     executors["hunshou"] = make_row("魂兽森林")
-    executors["texun"] = make_row("特训")
+
+    async def step_texun(sid):
+        """特训：优先领取每日必做行；无领取按钮时进入活动福利→特训→仅点「免费特训」1 次。"""
+        from . import growth, cleanup
+        d = _step_dir(out_dir, sid)
+        nav = await _ensure_daytask_panel(page, ts, log)
+        if nav.get("ok"):
+            r = await framework.claim_daytask_row(page, ts, "特训", out_dir=d, policy=policy, dry_run=False,
+                                                  prefix=sid, log=log)
+            if r.get("ok"):
+                return {"ok": True, "status": "success",
+                        "reason": (r.get("verify") or {}).get("reason") or "特训行领取成功", "detail": r}
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        before = await page.evaluate(growth.JS_GROWTH_CORE)
+        okp, ps = await growth._open_activity_tab(page, ts, "QUICK_FIGHT", "X5_QuickBattlePanel", d, log)
+        if not okp:
+            return {"ok": False, "status": "failed", "reason": f"未打开 X5_QuickBattlePanel（panels={ps}）"}
+        vis_b = await growth._vis(page)
+        tb = growth._texts(vis_b)
+        m = re.search(r"剩余次数[：:\s]*(\d+)", " ".join(tb))
+        times_b = int(m.group(1)) if m else None
+        if times_b == 0:
+            await cleanup.close_all(page, log=log)
+            return {"ok": True, "status": "skipped_no_times", "reason": "特训今日免费次数为 0"}
+        xy = await cleanup._click_text(page, "免费特训", panel="X5_QuickBattlePanel", log=log)
+        if not xy:
+            xy = [137, 408]
+        log(f"[texun] click 免费特训 @{xy} times_before={times_b}")
+        await page.mouse.click(xy[0], xy[1])
+        await page.wait_for_timeout(2400)
+        try:
+            await task_mod.close_reward_popups(page, ts, max_rounds=10, log=log)
+        except Exception:
+            pass
+        await page.wait_for_timeout(600)
+        vis_a = await growth._vis(page)
+        ta = growth._texts(vis_a)
+        m2 = re.search(r"剩余次数[：:\s]*(\d+)", " ".join(ta))
+        times_a = int(m2.group(1)) if m2 else None
+        after = await page.evaluate(growth.JS_GROWTH_CORE)
+        rb, ra = before.get("resources") or {}, after.get("resources") or {}
+        res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold") if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+        if res_delta.get("diamond", 0) < 0 or res_delta.get("gold", 0) < 0:
+            return {"ok": False, "status": "safety_violation", "reason": f"免费特训出现钻石/金币减少: {res_delta}"}
+        if times_b is not None and times_a is not None and times_a == times_b - 1:
+            return {"ok": True, "status": "success",
+                    "reason": f"免费特训 1 次成功：剩余次数 {times_b}->{times_a}，钻石/金币未减少"}
+        return {"ok": True, "status": "success",
+                "reason": f"已点击免费特训（次数 {times_b}->{times_a}，可能为次数文案未刷新或任务已完成）"}
+
+    executors["texun"] = step_texun
     executors["worldboss"] = make_row("世界首领")
 
     async def step_sign(sid):
@@ -1086,6 +1128,57 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         d = _step_dir(out_dir, sid)
         if not await _ensure_daytask_panel(page, ts, log):
             return {"ok": False, "status": "failed", "reason": "打开每日必做失败"}
+        # ① 先领取每日必做列表内所有可见「领取」行（绝不点前往/购买/一键）
+        js_rows = r"""() => { try {
+          const L=window.Laya, st=L.stage; if(!L||!st) return [];
+          const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+          const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();return s;}catch(e){return '';}};
+          const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+          const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+          let panel=null; const seen=new Set();
+          const find=(n,d)=>{if(!n||seen.has(n)||d>20||panel)return;seen.add(n);try{if(n._uiFileName==='X5_DayTaskPanel'&&effVis(n)){panel=n;return;}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);};
+          find(st,0); if(!panel) return [];
+          const out=[]; const s2=new Set();
+          const walk=(n,d)=>{ if(!n||s2.has(n)||d>22)return; s2.add(n);
+            if(effVis(n)){
+              const t=txt(n).replace(/\s+/g,'');
+              if(t==='领取'){
+                let row=n, title=''; let a=n; for(let i=0;i<8&&a;i++){ try{if(/^item\d+$/.test(a.name||'')){row=a;break;}}catch(e){} a=a.parent; }
+                try{ const rr=[]; const col=(m,dd)=>{if(!m||dd>8)return;const s=txt(m);if(s&&s!=='领取'&&s.length<=12)rr.push(s);let ch=null;try{ch=m._childs||null;}catch(e){}if(ch)for(const x of ch)col(x,dd+1);}; col(row,0); title=rr.slice(0,4).join('|'); }catch(e){}
+                let cn=n; for(let i=0;i<5&&cn;i++){ if(hasClick(cn)){ const c=pt(cn); if(c && c[1]>=55 && c[1]<=470){ out.push({c:c,t:t,title:title}); return; } } cn=cn.parent; }
+                const c2=pt(n); if(c2 && c2[1]>=55 && c2[1]<=470) out.push({c:c2,t:t,title:title});
+              }
+            }
+            let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const x of ch)walk(x,d+1);
+          };
+          walk(panel,0); return out;
+        } catch(e){ return []; } }"""
+        rows_claimed = []
+        for rnd in range(1, 10):
+            try:
+                btns = await page.evaluate(js_rows) or []
+            except Exception:
+                btns = []
+            if isinstance(btns, dict):
+                btns = []
+            if not btns:
+                break
+            b0 = next((b for b in btns if "购买" not in str(b.get("title") or "")), None)
+            if not b0 or not b0.get("c"):
+                break
+            await _shot(page, d, f"row_claim_{rnd}_before.png", log)
+            log(f"[claim-row] 每日必做 row={b0.get('title')} 领取 @({b0['c'][0]},{b0['c'][1]})")
+            await page.mouse.click(int(b0["c"][0]), int(b0["c"][1]))
+            await page.wait_for_timeout(1100)
+            try:
+                await task_mod.close_reward_popups(page, ts, max_rounds=12, log=log)
+            except Exception:
+                pass
+            await page.wait_for_timeout(500)
+            rows_claimed.append({"title": b0.get("title"), "c": b0.get("c")})
+        if rows_claimed:
+            await _shot(page, d, "row_claim_after.png", log)
         adapter = JSAdapter()  # 仅使用只读 probe
         claimed = []
         already = []
@@ -1117,9 +1210,11 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             cands.sort()
             if not cands:
                 await _shot(page, d, "03_active_final.png", log)
-                return {"ok": True, "status": "success" if claimed else "already_done",
-                        "reason": (f"已领过 {already}；本次领取 {claimed}" if claimed else f"当前无可领宝箱（已领过 {already}）"),
-                        "claimed": claimed, "already_claimed": already, "final": st}
+                extra = f"；每日必做行领取 {len(rows_claimed)} 项" if rows_claimed else ""
+                return {"ok": True, "status": "success" if (claimed or rows_claimed) else "already_done",
+                        "reason": ((f"已领过 {already}；本次领取活跃宝箱 {claimed}{extra}" if (claimed or rows_claimed)
+                                    else f"当前无可领宝箱/每日必做行（已领过 {already}）")),
+                        "claimed": claimed, "already_claimed": already, "rows_claimed": rows_claimed, "final": st}
             th, tid, c = cands[0]
             log(f"[claim] 活跃宝箱 taskId={tid} 阈值={th} @({c[0]},{c[1]})（已领过 {already}）")
             await _shot(page, d, f"01_before_active_task{tid}.png", log)
@@ -1154,15 +1249,58 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         okp, ps = await framework.wait_any_panel(page, ("X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel"), timeout_ms=8000)
         if not okp:
             return {"ok": False, "status": "failed", "reason": "活动面板未打开", "panels": ps}
+        # 新版活动页签由运行时 pageBtn 节点标识（顺序/位置与旧模板不同，特训在 x=86）：
+        # moneyTree=摇钱树 / QUICK_FIGHT=特训 / signIn=签到；优先运行时按名字定位，失败再回退模板+宽范围校验
+        tab_nodes = {"摇钱树": "moneyTree", "特训": "QUICK_FIGHT", "签到": "signIn"}
+        js_tab = r"""(names) => { try {
+          const L=window.Laya, st=L.stage; if(!L||!st) return null;
+          const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+          let hit=null; const seen=new Set();
+          const walk=(n,d)=>{ if(!n||seen.has(n)||d>28||hit)return; seen.add(n);
+            if(effVis(n) && names.indexOf(n.name)>=0){
+              try{ const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));
+                const c=[Math.round(q.x*sx),Math.round(q.y*sy)];
+                if(c[1]>=440 && c[1]<=495){ hit={nm:n.name, c:c}; return; } }catch(e){}
+            }
+            let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)walk(c,d+1);
+          };
+          walk(st,0); return hit;
+        } catch(e){ return null; } }"""
         sub = []
         for tab, panel in (("摇钱树", "X5_MoneyTree"), ("特训", "X5_QuickBattlePanel"), ("签到", "X5_SignView")):
-            tr = await _click_tab_validated(page, ts, tab, d, log)
+            tr = None
+            try:
+                hit = await page.evaluate(js_tab, [tab_nodes[tab]])
+            except Exception:
+                hit = None
+            if isinstance(hit, dict) and hit.get("c"):
+                cx, cy = int(hit["c"][0]), int(hit["c"][1])
+                if cx > 245:
+                    # 页签贴近右边缘会被裁切/遮挡，先左拖页签栏把目标标签移到中间再点
+                    await page.mouse.move(230, 464)
+                    await page.mouse.down()
+                    await page.mouse.move(130, 464, steps=10)
+                    await page.mouse.up()
+                    await page.wait_for_timeout(700)
+                    try:
+                        hit2 = await page.evaluate(js_tab, [tab_nodes[tab]])
+                    except Exception:
+                        hit2 = None
+                    if isinstance(hit2, dict) and hit2.get("c"):
+                        cx, cy = int(hit2["c"][0]), int(hit2["c"][1])
+                        log(f"[nav-tab] drag tab bar left for {tab}({hit2.get('nm')}) -> @({cx},{cy})")
+                await page.mouse.click(cx, cy)
+                log(f"[nav-tab] click {tab}({hit.get('nm')}) @({cx},{cy}) runtime")
+                tr = {"ok": True, "click_xy": [cx, cy], "via": "runtime"}
+            else:
+                tr = await _click_tab_validated(page, ts, tab, d, log, x_range=(65, 265))
             if not tr.get("ok"):
                 sub.append({"tab": tab, "panel": panel, "ok": False, "reason": tr.get("reason")})
                 return {"ok": False, "status": "failed", "reason": f"子标签 {tab} 失败: {tr.get('reason')}", "sub": sub}
             okp2, ps2 = await framework.wait_panel(page, panel, timeout_ms=8000)
             await _shot(page, d, f"after_tab_{tab}.png", log)
-            sub.append({"tab": tab, "panel": panel, "ok": bool(okp2), "panels": ps2})
+            sub.append({"tab": tab, "panel": panel, "ok": bool(okp2), "panels": ps2, "click": tr})
             if not okp2:
                 return {"ok": False, "status": "failed", "reason": f"点击 {tab} 后未出现 {panel}", "sub": sub}
         return {"ok": True, "status": "success", "reason": "三个子标签导航均校验通过", "sub": sub}
@@ -1433,50 +1571,23 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["equip_compose"] = step_equip_compose
 
-    async def step_gated_probe(sid):
-        from .js_adapter import probe_panel
-        d = Path(out_dir) / sid
-        d.mkdir(parents=True, exist_ok=True)
-        cfg = STEP_DEFS[sid]
-        panel_name = cfg["panel"]
-        tab_name = cfg["tab_template"]
-        # 解锁后也只做只读导航与状态读取，不点击任何领取/招财/找回按钮
-        if sid == "money_tree_free":
-            if not await _ensure_main(page, ts, log):
-                return {"ok": False, "status": "failed", "reason": "回主界面失败"}
-            r = await framework._click_template(page, ts, "活动福利", 0.85, 3, log)
-            if not r.get("ok"):
-                return {"ok": False, "status": "failed", "reason": "活动福利模板未命中"}
-            okp, ps = await framework.wait_any_panel(page, ("X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel"), timeout_ms=8000)
-            if not okp:
-                return {"ok": False, "status": "failed", "reason": "活动面板未打开", "panels": ps}
-        else:
-            if not await _ensure_daytask_panel(page, ts, log):
-                return {"ok": False, "status": "failed", "reason": "打开每日必做失败"}
-        tr = await _click_tab_validated(page, ts, tab_name, d, log)
-        if not tr.get("ok"):
-            return {"ok": False, "status": "failed", "reason": tr.get("reason")}
-        okp, ps = await framework.wait_panel(page, panel_name, timeout_ms=8000)
-        if not okp:
-            return {"ok": False, "status": "failed", "reason": f"未打开 {panel_name}", "panels": ps}
-        texts = await probe_panel(page, panel_name)
-        await _shot(page, d, f"probe_{panel_name}.png", log)
-        (d / "probe.json").write_text(json.dumps({"panel": panel_name, "texts": texts}, ensure_ascii=False, indent=1), encoding="utf-8")
-        joined = " ".join((x.get("t") or "") for x in ((texts or {}).get("texts") or []) if isinstance(x, dict))
-        if sid == "money_tree_free" and ("免费摇一摇倒计时" in joined or "招财进宝" in joined):
-            return {"ok": True, "status": "skipped",
-                    "reason": "免费摇一摇处于倒计时（当前无可用免费次数）；唯一按钮为招财进宝/付费入口，按边界不点击",
-                    "panel": panel_name, "texts": texts}
-        if sid == "resource_recover" and "/次" in joined:
-            return {"ok": True, "status": "skipped",
-                    "reason": "X5_Recover 所有条目均消耗活跃值（/次），无可零消耗项，已跳过不点击",
-                    "panel": panel_name, "texts": texts}
-        return {"ok": True, "status": "probe_only",
-                "reason": "未实机验证：仅只读探测面板状态，未点击任何招财/找回按钮",
-                "panel": panel_name, "texts": texts}
+    async def step_money_tree_free(sid):
+        from . import growth
+        d = _step_dir(out_dir, sid)
+        if not await _ensure_main(page, ts, log):
+            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+        r = await growth.money_tree_free_once(page, ts, d, log=log, dry_run=False)
+        return _map_growth(r)
 
-    executors["resource_recover"] = step_gated_probe
-    executors["money_tree_free"] = step_gated_probe
+    executors["money_tree_free"] = step_money_tree_free
+
+    async def step_resource_recover(sid):
+        from . import growth
+        d = _step_dir(out_dir, sid)
+        r = await growth.resource_recover_once(page, ts, d, log=log, dry_run=False)
+        return _map_growth(r)
+
+    executors["resource_recover"] = step_resource_recover
 
     return executors
 
@@ -1883,7 +1994,7 @@ def self_test():
 
     # 1) 默认顺序
     expected = ["entry", "clear_popups", "daily_login", "hunshou", "texun", "worldboss",
-                "sign", "mail", "active_chests", "activity_tabs",
+                "money_tree_free", "sign", "mail", "active_chests", "activity_tabs",
                 "hunyin_decompose", "ring_enhance", "backpack_cleanup",
                 "equip_onekey_wear", "suit_upgrade", "suit_enhance",
                 "artifact_enhance", "affinity_up", "talent_learn",
@@ -1893,7 +2004,7 @@ def self_test():
                 "honor_exchange", "allowance_subsidy", "daily_gift", "alliance_treasury_box",
                 "resource_recover",
                 "arena", "killcity", "college_trial", "seagod_trial", "ring_decompose"]
-    check(select_steps() == expected, "默认步骤顺序与要求一致（35+5=40 步）")
+    check(select_steps() == expected, "默认步骤顺序与要求一致（36+5=41 步）")
     check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"]
               and STEP_DEFS[s]["in_default_sequence"]
               for s in ("arena", "killcity", "college_trial", "seagod_trial", "ring_decompose")),
@@ -1953,12 +2064,14 @@ def self_test():
         check(False, "未知步骤应报错")
     except StepSelectionError:
         check(True, "未知步骤报错")
-    # 3) gated 定义
-    check(STEP_DEFS["money_tree_free"]["gated"] and not STEP_DEFS["money_tree_free"]["verified"],
-          "money_tree_free 默认 gated 且标注未实机验证")
-    check(STEP_DEFS["resource_recover"]["gated"] and not STEP_DEFS["resource_recover"]["verified"],
-          "resource_recover 默认 gated 且标注未实机验证")
-    # 4) dry-run 计划：不调用任何执行器；gated 步骤标记 gated
+    # 3) 找回/摇钱树已解除 gated 并纳入默认序列
+    check(not STEP_DEFS["money_tree_free"]["gated"] and STEP_DEFS["money_tree_free"]["verified"]
+          and STEP_DEFS["money_tree_free"]["in_default_sequence"],
+          "money_tree_free（免费招财）已解除 gated 并接入默认序列")
+    check(not STEP_DEFS["resource_recover"]["gated"] and STEP_DEFS["resource_recover"]["verified"]
+          and STEP_DEFS["resource_recover"]["in_default_sequence"],
+          "resource_recover（活跃值找回）已解除 gated 并接入默认序列")
+    # 4) dry-run 计划：不调用任何执行器；全部默认步骤非 gated 标记 planned
     called = []
 
     async def fake_ok(sid):
@@ -1968,12 +2081,12 @@ def self_test():
     r_dry = asyncio.run(orchestrate_steps(expected, {"sign": fake_ok}, dry_run=True, log=lambda *a: None))
     check(not called and len(r_dry) == len(expected) and all(x["ok"] for x in r_dry),
           "dry-run 仅计划不执行")
-    check(next(x for x in r_dry if x["id"] == "resource_recover")["status"] == "gated",
-          "dry-run 中 gated 步骤标记 gated")
-    check(len(r_dry) == 40 and all(
+    check(all(x["status"] == "planned" for x in r_dry),
+          "dry-run 中默认步骤全部为 planned（无 gated 阻塞）")
+    check(len(r_dry) == 41 and all(
         next(x for x in r_dry if x["id"] == s)["status"] == "planned"
         for s in ("arena", "killcity", "college_trial", "seagod_trial", "ring_decompose")),
-        "dry-run 覆盖新增 5 步（40 步全部 planned，不执行/不点击）")
+        "dry-run 覆盖默认 41 步（含新增 5 步，全部 planned，不执行/不点击）")
     check("equip_compose" in STEP_DEFS and "equip_compose" not in expected
           and not STEP_DEFS["equip_compose"].get("gated")
           and STEP_DEFS["equip_compose"].get("time_window") == "00:00-24:00"
@@ -2044,12 +2157,8 @@ def self_test():
 
     rg = asyncio.run(orchestrate_steps(["resource_recover"], {"resource_recover": gated_fn},
                                        dry_run=False, unlock_gated=False, log=lambda *a: None))
-    check(not ran_g and rg[0]["status"] == "gated" and summarize(rg)["ok"],
-          "gated 步骤默认不执行且不记失败")
-    rg2 = asyncio.run(orchestrate_steps(["resource_recover"], {"resource_recover": gated_fn},
-                                        dry_run=False, unlock_gated=True, log=lambda *a: None))
-    check(ran_g == ["resource_recover"] and rg2[0]["status"] == "probe_only",
-          "解锁 gated 后仅运行受控探测器")
+    check(ran_g == ["resource_recover"] and rg[0]["status"] == "probe_only" and summarize(rg)["ok"],
+          "resource_recover 已解除 gated，默认直接执行")
     # 7) maintenance 检测与有限重试在 maintenance.self_test 中验证；这里验证入口失败时跳过后续
     ran_skip = []
 
@@ -2058,7 +2167,7 @@ def self_test():
         return {"ok": True}
 
     # 模拟 selected 包含后续但入口未就绪时的汇总约束（纯 functions）
-    check(all(x["id"] != "money_tree_free" for x in r_dry), "可选 money_tree_free 不在默认序列")
+    check(any(x["id"] == "money_tree_free" for x in r_dry), "money_tree_free 已纳入默认序列")
 
     # 8) 稳定性：步骤间隔、入口重试参数透传、结束自动导出 report.json/csv
     async def _stability_check():

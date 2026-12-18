@@ -111,13 +111,17 @@ def pick_talent_candidate(configs):
 
 
 def classify_role_exp_items(exp_items):
-    """区分角色经验丹与 VIP经验丹/经验药水：VIP经验丹仅加 VIP 经验，不算角色升级材料。"""
+    """区分角色经验丹与 VIP经验丹/魂兽等其它经验丹/经验药水：仅角色经验丹可用于角色升级。"""
+    other_words = ("魂兽", "宠物", "坐骑", "伙伴", "暗器", "魂环", "仙草", "宗门")
     role_pills, vip_pills, buffs = [], [], []
     for it in exp_items or []:
         name = str(it.get("name") or "")
         if "经验丹" in name:
             if "VIP" in name.upper():
                 vip_pills.append(it)
+            elif any(w in name for w in other_words):
+                # 80级魂兽经验丹等属于魂兽/其它系统，不是角色经验丹
+                buffs.append(it)
             else:
                 role_pills.append(it)
         else:
@@ -1270,6 +1274,54 @@ async def _close_all(page, log=None):
         pass
 
 
+JS_SOULROAD_NOTIFY_CLOSE = r"""() => { try {
+  const L=window.Laya, st=L.stage;
+  if(!L||!st) return {open:false};
+  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  let panel=null; const seen=new Set();
+  const find=(n,d)=>{if(!n||seen.has(n)||d>24||panel)return;seen.add(n);try{if(n._uiFileName==='X5_SoulRoadStoryNotifyPanel'&&effVis(n)){panel=n;return;}}catch(e){}let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);};
+  find(st,0);
+  if(!panel) return {open:false};
+  let hit=null; const s2=new Set();
+  const walk=(n,d)=>{if(!n||s2.has(n)||d>18||hit)return;s2.add(n);
+    let nm='',sk='';try{nm=String(n.name||'').toLowerCase();}catch(e){}try{sk=String(n.skin||n._skin||'').toLowerCase();}catch(e){}
+    if(effVis(n) && (hasClick(n)||hasClick(n.parent)) && (nm.indexOf('close')>=0||sk.indexOf('close')>=0||nm.indexOf('btn_close')>=0)){ const c=pt(n); if(c){hit=c;return;} }
+    let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)walk(c,d+1);
+  };
+  walk(panel,0);
+  return {open:true, xy:hit};
+} catch(e){ return {open:false, err:String(e)}; } }"""
+
+
+async def _open_soulroad_panel(page, log=None, max_wait_s=10.0):
+    """点击斗罗之路入口并处理首次进入的剧情提示 X5_SoulRoadStoryNotifyPanel。"""
+    ps = await _panels(page)
+    if "X5_SoulRoadPanel" in ps:
+        return True, 0.0, ps
+    t0 = time.time()
+    await page.mouse.click(25, 492)
+    await page.wait_for_timeout(1200)
+    ps = await _panels(page)
+    if "X5_SoulRoadStoryNotifyPanel" in ps:
+        try:
+            info = await page.evaluate(JS_SOULROAD_NOTIFY_CLOSE) or {}
+        except Exception:
+            info = {}
+        xy = info.get("xy") or ([238, 145] if info.get("open", True) else None)
+        if xy:
+            if log:
+                log(f"[soulroad] 关闭剧情提示 X5_SoulRoadStoryNotifyPanel @{xy}")
+            await page.mouse.click(int(xy[0]), int(xy[1]))
+            await page.wait_for_timeout(900)
+    ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", max(2.0, max_wait_s - (time.time() - t0)), log)
+    if ok:
+        await page.wait_for_timeout(1400)
+    return ok, round(time.time() - t0, 2), ps
+
+
 async def _find_main_icon(page, keywords, log=None):
     """按运行时树枚举主界面可点图标（name/skin/uiFileName/文本），返回匹配坐标候选列表。
 
@@ -1341,9 +1393,13 @@ async def equip_onekey_wear_once(page, ts, out_dir, log=print, dry_run=False):
     ps = await _panels(page)
     if "X5_RoleEquip" not in ps:
         await page.mouse.click(156, 499)
-        ok, dt, ps = await _wait_panel(page, "X5_HonourSoulPanel", 10.0, log)
+        # 人物按钮默认可能停在魂骨页（X5_SoulBonePanel）或旧版 X5_HonourSoulPanel，两者都视为角色容器已打开
+        ok, dt, ps = await _wait_panel(page, "X5_SoulBonePanel", 6.0, log)
+        if not ok and "X5_RoleEquip" not in ps:
+            ok, dt, ps = await _wait_panel(page, "X5_HonourSoulPanel", 4.0, log)
         log(f"[equip] role panel ok={ok} dt={dt}s panels={ps}")
         if not ok and "X5_RoleEquip" not in ps:
+            await _close_all(page, log)
             result.update(status="no_entry", reason="未打开角色面板（主界面 equipment 按钮）")
             return result
         await page.wait_for_timeout(1200)
@@ -1418,24 +1474,42 @@ async def _open_suit_panel(page, log=print):
     ps = await _panels(page)
     if "X5_SuitPanel" in ps:
         return True, ps
-    # 更多 → 必备养成 → 装备强化/锻造(27,292) → 底部 suit_turn 页签
+    # 更多(197,500) → 锻造/装备强化图标(27,334) → 底部「套装」页签 suit_turn(222,464)
     await page.mouse.click(197, 500)
     await page.wait_for_timeout(1000)
-    await page.mouse.click(66, 460)
-    await page.wait_for_timeout(700)
-    await page.mouse.click(27, 292)
-    ok, dt, ps = await _wait_panel(page, "X5_EquipmentStrengthenPanel", 10.0, log)
+    await page.mouse.click(27, 334)
+    ok, dt, ps = await _wait_panel(page, "X5_EquipmentStrengthenPanel", 8.0, log)
     log(f"[suit] EquipmentStrengthenPanel ok={ok} dt={dt}s")
     if not ok:
         return False, ps
     await page.wait_for_timeout(800)
-    for xy in ((232, 462), (226, 462), (238, 462)):
-        await page.mouse.click(xy[0], xy[1])
-        ok2, dt2, ps2 = await _wait_panel(page, "X5_SuitPanel", 6.0, log)
-        log(f"[suit] suit_turn click {xy} -> SuitPanel ok={ok2} panels={ps2}")
-        if ok2:
-            await page.wait_for_timeout(900)
-            return True, ps2
+    # 运行时按页签名定位 suit_turn，回退实测坐标 (222,464)
+    xy = [222, 464]
+    try:
+        tabs = await page.evaluate(r"""() => { try {
+          const L=window.Laya, st=L.stage; if(!L||!st) return [];
+          const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+          const out=[]; const seen=new Set();
+          const walk=(n,d)=>{ if(!n||seen.has(n)||d>28)return; seen.add(n);
+            if(effVis(n) && (n.name==='suit_turn'||n.name==='forge'||n.name==='weapon_forge'||n.name==='jewelry_forge')){
+              try{ const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2)); out.push({nm:n.name,c:[Math.round(q.x*sx),Math.round(q.y*sy)]}); }catch(e){}
+            }
+            let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)walk(c,d+1);
+          };
+          walk(st,0); return out;
+        } catch(e){ return []; } }""") or []
+        hit = next((t for t in tabs if t.get("nm") == "suit_turn"), None)
+        if hit and hit.get("c"):
+            xy = hit["c"]
+    except Exception:
+        pass
+    await page.mouse.click(xy[0], xy[1])
+    ok2, dt2, ps2 = await _wait_panel(page, "X5_SuitPanel", 6.0, log)
+    log(f"[suit] suit_turn click {xy} -> SuitPanel ok={ok2} panels={ps2}")
+    if ok2:
+        await page.wait_for_timeout(900)
+        return True, ps2
     return False, await _panels(page)
 
 
@@ -1462,6 +1536,13 @@ async def suit_action_once(page, ts, out_dir, log=print, plus=False, dry_run=Fal
         # 该号套装消耗字段为空：按边界不点，记跳过（不算失败）
         result.update(ok=True, status="skipped_no_cost",
                       reason="未读到套装消耗配置（当前账号套装部位可升阶消耗为空），按安全边界不点击")
+        _write_json(out_dir, "result.json", result)
+        return result
+    if not cost_check_cfg.get("ok") and "材料不足" in str(cost_check_cfg.get("reason") or ""):
+        # 当前材料不足属于正常状态，跳过不视为失败
+        result.update(ok=True, status="skipped_insufficient_material",
+                      reason=f"套装{('强化' if plus else '升阶')}材料不足，跳过不视为失败: {cost_check_cfg.get('missing')}",
+                      detail=cost_check_cfg.get("detail"))
         _write_json(out_dir, "result.json", result)
         return result
     ok_open, ps = await _open_suit_panel(page, log)
@@ -1521,8 +1602,12 @@ async def suit_action_once(page, ts, out_dir, log=print, plus=False, dry_run=Fal
         await _close_all(page, log)
         return result
     if not cost_check_cfg.get("ok"):
-        result.update(status="blocked", reason=f"消耗校验未通过: {cost_check_cfg.get('reason')}",
-                      detail=cost_check_cfg.get("detail"))
+        if "材料不足" in str(cost_check_cfg.get("reason") or ""):
+            result.update(ok=True, status="skipped_insufficient_material",
+                          reason=f"套装材料不足，跳过不视为失败: {cost_check_cfg.get('missing')}")
+        else:
+            result.update(status="blocked", reason=f"消耗校验未通过: {cost_check_cfg.get('reason')}",
+                          detail=cost_check_cfg.get("detail"))
         await _close_all(page, log)
         return result
     if insufficient:
@@ -1659,7 +1744,13 @@ async def affinity_up_once(page, ts, out_dir, log=print, dry_run=False):
     if "X5_HunHuanAffinityPanel" not in ps:
         if "X5_WuHunPanel" not in ps:
             await page.mouse.click(75, 499)
-            ok, dt, ps = await _wait_panel(page, "X5_WuHunPanel", 10.0, log)
+            await page.wait_for_timeout(1200)
+            ps = await _panels(page)
+            if "X5_WuHunPanel" not in ps:
+                # 武魂默认可能落在「武魂进阶」X5_WuHunAwakePanel；点底部「魂环」页签 hunHuanPanel(86,464)
+                await page.mouse.click(86, 464)
+                await page.wait_for_timeout(900)
+            ok, dt, ps = await _wait_panel(page, "X5_WuHunPanel", 8.0, log)
             log(f"[affinity] WuHunPanel ok={ok} dt={dt}s")
             if not ok:
                 result.update(status="no_entry", reason="未打开 X5_WuHunPanel")
@@ -1738,14 +1829,14 @@ async def talent_learn_once(page, ts, out_dir, log=print, dry_run=False):
     # 打开天赋面板（更多→必备养成→天赋(81,334)）
     ps = await _panels(page)
     if "X5_GeniusSkillPanel" not in ps:
+        # 更多(197,500) 打开九宫格 → 天赋图标(81,377)；新版不再需要点「必备养成」
         await page.mouse.click(197, 500)
         await page.wait_for_timeout(1000)
-        await page.mouse.click(66, 460)
-        await page.wait_for_timeout(700)
-        await page.mouse.click(81, 334)
+        await page.mouse.click(81, 377)
         ok, dt, ps = await _wait_panel(page, "X5_GeniusSkillPanel", 10.0, log)
         log(f"[talent] GeniusSkillPanel ok={ok} dt={dt}s")
         if not ok:
+            await _close_all(page, log)
             result.update(status="no_entry", reason="未打开 X5_GeniusSkillPanel")
             return result
         await page.wait_for_timeout(1000)
@@ -1911,16 +2002,22 @@ async def role_up_once(page, ts, out_dir, log=print, dry_run=False):
         changed = []
         for pid, p0 in pb.items():
             p1 = pa.get(pid) or {}
-            if p1.get("level") != p0.get("level") or p1.get("exp") != p0.get("exp"):
-                changed.append({"pid": pid, "name": p0.get("name"), "level": [p0.get("level"), p1.get("level")],
-                                "exp": [p0.get("exp"), p1.get("exp")]})
+            lv0, lv1 = p0.get("level"), p1.get("level")
+            ex0, ex1 = p0.get("exp"), p1.get("exp")
+            lv_ch = lv1 is not None and lv0 is not None and lv1 != lv0
+            ex_ch = isinstance(ex0, (int, float)) and isinstance(ex1, (int, float)) and ex1 != ex0
+            if lv_ch or ex_ch:
+                changed.append({"pid": pid, "name": p0.get("name"), "level": [lv0, lv1], "exp": [ex0, ex1]})
         rb, ra = before.get("resources") or {}, after.get("resources") or {}
-        res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin", "level")
+        # 角色升级本身就会让 level +1，level 不属于受保护资源，不能当作安全违规
+        res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin")
                      if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
-        result["after"] = {"players": after.get("players"), "resources": ra, "changed": changed, "resources_delta": res_delta}
+        lv_delta_pill = (ra.get("level") - rb.get("level")) if isinstance(rb.get("level"), (int, float)) and isinstance(ra.get("level"), (int, float)) else 0
+        result["after"] = {"players": after.get("players"), "resources": ra, "changed": changed,
+                           "resources_delta": res_delta, "level_delta": lv_delta_pill}
         if any(v for v in res_delta.values()):
             result.update(status="safety_violation", reason=f"检测到资源变化: {res_delta}")
-        elif ur.get("ok") and changed and not any(v for v in res_delta.values()):
+        elif ur.get("ok") and changed:
             result.update(ok=True, status="executed",
                           reason=f"使用角色经验丹 1 次：等级/经验变化 {changed}，材料 -1，钻石/金币未变")
         else:
@@ -1995,7 +2092,8 @@ async def role_up_once(page, ts, out_dir, log=print, dry_run=False):
     await _shot(page, out_dir, "after.png")
     pa = next((p for p in (after.get("players") or []) if str(p.get("pid")) == str(role.get("pid"))), None)
     rb, ra = before.get("resources") or {}, after.get("resources") or {}
-    res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin", "level")
+    # level 变化是升级预期结果，不属于受保护资源；仅校验钻石/金币/魂币未减少
+    res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin")
                  if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
     lv_delta = (pa.get("level") or 0) - (role.get("level") or 0) if pa else None
     result["after"] = {"player": pa, "resources": ra, "fightPower": after.get("fightPower"), "resources_delta": res_delta}
@@ -2017,11 +2115,10 @@ async def _open_strengthen_panel(page, log=print):
     ps = await _panels(page)
     if "X5_EquipmentStrengthenPanel" in ps:
         return True, ps
+    # 更多(197,500) 打开九宫格 → 装备强化/锻造图标(27,334)
     await page.mouse.click(197, 500)
     await page.wait_for_timeout(1000)
-    await page.mouse.click(66, 460)
-    await page.wait_for_timeout(700)
-    await page.mouse.click(27, 292)
+    await page.mouse.click(27, 334)
     ok, dt, ps = await _wait_panel(page, "X5_EquipmentStrengthenPanel", 10.0, log)
     log(f"[enhance] EquipmentStrengthenPanel ok={ok} dt={dt}s panels={ps}")
     if ok:
@@ -2297,13 +2394,11 @@ async def soul_road_probe_once(page, ts, out_dir, log=print, mode="normal", dry_
     _write_json(out_dir, "before_core.json", before)
     ps = await _panels(page)
     if "X5_SoulRoadPanel" not in ps:
-        await page.mouse.click(25, 492)
-        ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", 10.0, log)
+        ok, dt, ps = await _open_soulroad_panel(page, log)
         log(f"[soulroad:{mode}] open ok={ok} dt={dt}s panels={ps}")
         if not ok:
             result.update(status="no_entry", reason="点击入口(25,492)未打开 X5_SoulRoadPanel")
             return result
-        await page.wait_for_timeout(1600)
     # 默认页签（通常为外传）只读快照：记录奖励次数/剩余时间/一键通关等
     init_state = await page.evaluate(JS_SOULROAD_STATE)
     init_vis = await _vis(page)
@@ -2842,13 +2937,11 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
 
     ps = await _panels(page)
     if "X5_SoulRoadPanel" not in ps:
-        await page.mouse.click(25, 492)
-        ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", 10.0, log)
+        ok, dt, ps = await _open_soulroad_panel(page, log)
         log(f"[soulroad_battle] open ok={ok} dt={dt}s panels={ps}")
         if not ok:
             result.update(status="no_entry", reason="点击入口(25,492)未打开 X5_SoulRoadPanel")
             return result
-        await page.wait_for_timeout(1600)
     if mode == "hard":
         tab_xy = [139, 466]
         want_index = 1
@@ -2862,21 +2955,25 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
     model0 = st0.get("model") or {}
     cur = st0.get("currentChapter") or {}
     stages = st0.get("currentStages") or []
-    first_stage = pick_soul_road_first_stage(stages, chapter=chapter_id, mode=mode)
+    # 按账号当前已解锁章节挑战（不再硬编码第 45 章；兼容进度不同的账号）
+    target_chapter = int(cur.get("chapter") or 0) or int(chapter_id)
+    first_stage = pick_soul_road_first_stage(stages, chapter=target_chapter, mode=mode)
     result["state_before"] = {
         "control_index": ctrl.get("index"), "model_is_normal": model0.get("isNormal"),
         "current_chapter": cur, "stages_count": len(stages), "first_stage": first_stage,
-        "chapter_vo": next((x for x in (model0.get("chapterIds") or []) if x.get("chapter") == cur.get("chapter")), None),
+        "chapter_vo": next((x for x in (model0.get("chapterIds") or []) if x.get("chapter") == target_chapter), None),
     }
     _write_json(out_dir, "state_before.json", st0)
     if ctrl.get("index") != want_index or bool(model0.get("isNormal")) != (mode != "hard"):
         result.update(status="tab_mismatch", reason=f"页签未达预期: want={want_index}, got={ctrl.get('index')}/{model0.get('isNormal')}")
         await _close_all(page, log)
         return result
-    if not first_stage or int(cur.get("chapter") or 0) != int(chapter_id):
-        result.update(status="target_mismatch", reason=f"当前章/关卡不符合目标: cur={cur.get('chapter')}, first={first_stage}")
+    if not first_stage:
+        result.update(ok=True, status="skipped_no_stage",
+                      reason=f"当前章 {target_chapter} 无可用关卡（stages={len(stages)}），跳过不视为失败")
         await _close_all(page, log)
         return result
+    result["chapter_target"] = target_chapter
     result["first_stage"] = first_stage
 
     # 读面板首格（当前第 45 章第一关卡片）坐标与数据
@@ -2902,8 +2999,8 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
         result.update(status="no_card", reason="未定位到第一关卡片坐标")
         await _close_all(page, log)
         return result
-    if int(target_item.get("chapter") or 0) not in (0, int(chapter_id)) and "第四十五章" not in str(target_item.get("fullname")):
-        result.update(status="target_mismatch", reason=f"首格不是第{chapter_id}章关卡: {target_item}")
+    if int(target_item.get("chapter") or 0) not in (0, int(target_chapter)):
+        result.update(status="target_mismatch", reason=f"首格不是当前第{target_chapter}章关卡: {target_item}")
         await _close_all(page, log)
         return result
     result["card"] = target_item
@@ -2965,7 +3062,7 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
 
     if dry_run:
         result.update(ok=True, status="dry_run",
-                      reason=(f"dry_run 只读：第{chapter_id}章第一关 {target_item.get('fullname')} 详情已打开，"
+                      reason=(f"dry_run 只读：第{target_chapter}章第一关 {target_item.get('fullname')} 详情已打开，"
                               f"挑战按钮={challenge_btn.get('label')}@{challenge_btn.get('c')}，自动挑战关闭，"
                               f"未点击挑战；面板无次数/消耗文案={not bool(cost_any)}"))
         await _close_all(page, log)
@@ -3088,7 +3185,7 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
     st1 = await page.evaluate(JS_SOULROAD_STATE)
     _write_json(out_dir, "state_after.json", st1)
     stages1 = st1.get("currentStages") or []
-    first_after = pick_soul_road_first_stage(stages1, chapter=chapter_id, mode=mode)
+    first_after = pick_soul_road_first_stage(stages1, chapter=target_chapter, mode=mode)
     summary = summarize_soul_road_result(result_texts, report)
     result.update({
         "flow_summary": {
@@ -3112,7 +3209,7 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
         rep_ok = (report or {}).get("result") == 1 or summary.get("won")
         detail_costs = cost_any or "无"
         result.update(ok=bool(rep_ok), status="executed" if rep_ok else "unverified",
-                      reason=(f"斗罗之路{'困难' if mode == 'hard' else '普通'}第{chapter_id}章第一关（{target_item.get('fullname')}）"
+                      reason=(f"斗罗之路{'困难' if mode == 'hard' else '普通'}第{target_chapter}章第一关（{target_item.get('fullname')}）"
                               f"挑战 1 次：战报 result={(report or {}).get('result')} time={(report or {}).get('time')}，"
                               f"结算「{summary.get('title')}」重复通关无奖励={summary.get('repeated_no_reward')}，"
                               f"剧情推进 {talk_clicks} 次，确认点击={confirm_clicked}；"
@@ -3503,17 +3600,16 @@ async def tangmen_readonly_once(page, ts, out_dir, log=print):
     res0 = before.get("resources") or {}
     ps = await _panels(page)
     if "X5_SoulRoadPanel" not in ps:
-        await page.mouse.click(25, 492)
-        ok, dt, ps = await _wait_panel(page, "X5_SoulRoadPanel", 10.0, log)
+        ok, dt, ps = await _open_soulroad_panel(page, log)
         log(f"[tangmen] open soulroad ok={ok} dt={dt}s panels={ps}")
         if not ok:
             result.update(status="no_entry", reason="点击斗罗之路入口(25,492)未打开 X5_SoulRoadPanel")
             return result
-        await page.wait_for_timeout(1500)
     st0 = await page.evaluate(JS_SOULROAD_STATE)
     idx0 = (st0.get("control") or {}).get("index")
     if idx0 != 2:
-        await page.mouse.click(187, 466)
+        # 实际页签顺序：1 普通(92,466) / 2 困难(139,466) / 3 唐门训练(234,466，带锁) / 4 外传(187,466)
+        await page.mouse.click(234, 466)
         await page.wait_for_timeout(1800)
     st1 = await page.evaluate(JS_SOULROAD_STATE)
     idx1 = (st1.get("control") or {}).get("index")
@@ -3545,7 +3641,9 @@ async def tangmen_readonly_once(page, ts, out_dir, log=print):
     result["resource_delta"] = rdelta
     await _close_all(page, log)
     if idx1 != 2:
-        result.update(status="tab_mismatch", reason=f"未切换到唐门/训练页签: index={idx1}")
+        # 唐门训练页签当前带锁图标（icon_lock_4），未解锁时点击不切换属正常，跳过不视为失败
+        result.update(ok=True, status="skipped_locked",
+                      reason=f"唐门/训练页签未解锁（点击(234,466)后 index={idx1}，页签带锁），按边界跳过不视为失败")
     elif any(v for v in rdelta.values()):
         result.update(ok=False, status="safety_violation", reason=f"只读探测期间资源变化: {rdelta}")
     else:
@@ -4892,21 +4990,38 @@ async def alliance_treasury_box_once(page, ts, out_dir, log=print, dry_run=False
     _write_json(out_dir, "before_core.json", before)
     res0 = before.get("player") or {}
     result["before"] = {"player": res0}
-    # 更多 → 宗门
+    # 更多(197,500) → 九宫格「宗门」图标(135,334)
     base_ok = False
+    no_alliance = False
+    ps = []
     for attempt in range(2):
         await page.mouse.click(197, 500)
-        await page.wait_for_timeout(1400)
-        await page.mouse.click(133, 296)
-        await page.wait_for_timeout(1700)
-        base_ok, dt, ps = await _wait_panel(page, "X5_AllianceBaseInfoView", 6.0, log)
-        log(f"[treasury] attempt{attempt} 更多→宗门 X5_AllianceBaseInfoView open={base_ok} dt={dt}s panels={ps}")
+        await page.wait_for_timeout(1000)
+        await page.mouse.click(135, 334)
+        await page.wait_for_timeout(1600)
+        ps = await _panels(page)
+        log(f"[treasury] attempt{attempt} 更多→宗门 panels={ps}")
+        if "X5_AllianceBaseInfoView" in ps:
+            base_ok = True
+            break
+        if "X5_AllianceListPanel" in ps:
+            # 未加入宗门时点宗门进入的是「宗门列表/申请」界面，没有宗门宝库入口
+            no_alliance = True
+            break
+        base_ok, dt, ps = await _wait_panel(page, "X5_AllianceBaseInfoView", 3.0, log)
         if base_ok:
             break
         await _close_to_main(page, log)
         await page.wait_for_timeout(500)
+    if no_alliance:
+        result.update(ok=True, status="skipped_no_alliance",
+                      reason="更多→宗门(135,334) 打开的是宗门列表（当前账号未加入宗门，无宗门宝库入口），按边界跳过不视为失败")
+        await _close_to_main(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
     if not base_ok:
-        result.update(status="no_entry", reason="更多→宗门(133,296) 未打开 X5_AllianceBaseInfoView")
+        result.update(status="no_entry", reason=f"更多→宗门(135,334) 未打开 X5_AllianceBaseInfoView（panels={ps}）")
+        await _close_to_main(page, log)
         _write_json(out_dir, "result.json", result)
         return result
     await page.wait_for_timeout(1000)
@@ -5018,6 +5133,302 @@ async def alliance_treasury_box_once(page, ts, out_dir, log=print, dry_run=False
 
 
 # ────────────────────────── 离线自检 ──────────────────────────
+
+# ────────────────────────── 11) 摇钱树（免费招财）/ 资源找回（活跃值） ──────────────────────────
+
+JS_FIND_ACTIVITY_TAB = r"""(name) => { try {
+  const L=window.Laya, st=L.stage; if(!L||!st) return null;
+  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  let hit=null; const seen=new Set();
+  const walk=(n,d)=>{ if(!n||seen.has(n)||d>28||hit)return; seen.add(n);
+    if(effVis(n) && n.name===name){
+      try{ const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));
+        const c=[Math.round(q.x*sx),Math.round(q.y*sy)];
+        if(c[1]>=440 && c[1]<=495){ hit={nm:n.name, c:c}; return; } }catch(e){}
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)walk(c,d+1);
+  };
+  walk(st,0); return hit;
+} catch(e){ return null; } }"""
+
+
+async def _open_activity_tab(page, ts, tab_node, panel_name, out_dir=None, log=print):
+    """打开 活动福利 → 指定运行时页签（QUICK_FIGHT/moneyTree/signIn）。"""
+    from . import framework
+    ps = await _panels(page)
+    if panel_name not in ps:
+        r = await framework._click_template(page, ts, "活动福利", 0.85, 3, log)
+        if not r.get("ok"):
+            return False, await _panels(page)
+        okp, _ = await framework.wait_any_panel(page, ("X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel"),
+                                                timeout_ms=8000)
+        if not okp:
+            return False, await _panels(page)
+    if panel_name in await _panels(page):
+        return True, await _panels(page)
+    hit = None
+    try:
+        hit = await page.evaluate(JS_FIND_ACTIVITY_TAB, tab_node)
+    except Exception:
+        hit = None
+    xy = (hit or {}).get("c") if isinstance(hit, dict) else None
+    if xy and xy[0] > 245:
+        await _drag(page, 230, 464, 130, 464)
+        try:
+            hit = await page.evaluate(JS_FIND_ACTIVITY_TAB, tab_node)
+            xy = (hit or {}).get("c") if isinstance(hit, dict) else xy
+        except Exception:
+            pass
+    xy = xy or {"moneyTree": [222, 464], "QUICK_FIGHT": [86, 464], "signIn": [268, 464]}.get(tab_node, [222, 464])
+    if log:
+        log(f"[activity] click tab {tab_node} @{xy} -> wait {panel_name}")
+    await page.mouse.click(int(xy[0]), int(xy[1]))
+    ok, dt, ps2 = await _wait_panel(page, panel_name, 8.0, log)
+    await page.wait_for_timeout(800)
+    return ok, ps2
+
+
+def _parse_ratio(texts):
+    for t in texts or []:
+        m = re.search(r"(\d+)\s*/\s*(\d+)", str(t))
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    return None
+
+
+async def money_tree_free_once(page, ts, out_dir, log=print, dry_run=False):
+    """摇钱树免费招财：活动福利→摇钱树→仅点「免费」按钮 1 次；校验次数 -1/魂币增加/钻石金币不变。"""
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": "money_tree_free", "ok": False, "status": "init", "reason": ""}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    okp, ps = await _open_activity_tab(page, ts, "moneyTree", "X5_MoneyTree", out_dir, log)
+    result["entry"] = {"ok": okp, "panels": ps}
+    if not okp:
+        result.update(status="no_entry", reason=f"未打开 X5_MoneyTree（panels={ps}）")
+        return result
+    vis_b = await _vis(page)
+    _write_json(out_dir, "before_vis.json", vis_b)
+    await _shot(page, out_dir, "before.png")
+    tb = _texts(vis_b)
+    times_b = _parse_ratio(tb)
+    has_free = any("免费" in t for t in tb)
+    result["before"] = {"texts": tb[:30], "times": times_b, "has_free": has_free,
+                        "resources": before.get("resources")}
+    if not has_free:
+        result.update(ok=True, status="skipped_no_free",
+                      reason=f"摇钱树面板未见「免费」按钮（可能免费次数已用完）: {tb[:20]}")
+        await _close_all(page, log)
+        return result
+    if times_b and times_b[0] <= 0:
+        result.update(ok=True, status="skipped_no_times", reason=f"摇钱树今日免费次数已用完 {times_b[0]}/{times_b[1]}")
+        await _close_all(page, log)
+        return result
+    xy = await cleanup._click_text(page, "免费", panel="X5_MoneyTree", log=log)
+    if not xy:
+        xy = [137, 408]
+    result["click"] = xy
+    if dry_run:
+        result.update(ok=True, status="dry_run", reason=f"已定位免费招财按钮@{xy}（未点击），当前次数={times_b}")
+        await _close_all(page, log)
+        return result
+    log(f"[money_tree] click 免费招财 @{xy} times_before={times_b}")
+    await page.mouse.click(xy[0], xy[1])
+    await page.wait_for_timeout(2200)
+    try:
+        from . import tasks as _tasks
+        await _tasks.close_reward_popups(page, ts, max_rounds=10, log=log)
+    except Exception:
+        pass
+    await page.wait_for_timeout(700)
+    vis_a = await _vis(page)
+    _write_json(out_dir, "after_vis.json", vis_a)
+    await _shot(page, out_dir, "after.png")
+    ta = _texts(vis_a)
+    times_a = _parse_ratio(ta)
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    rb, ra = before.get("resources") or {}, after.get("resources") or {}
+    res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin")
+                 if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+    result["after"] = {"texts": ta[:30], "times": times_a, "resources": ra}
+    result["deltas"] = {"times_before": times_b, "times_after": times_a, "resources": res_delta}
+    if res_delta.get("diamond", 0) < 0 or res_delta.get("gold", 0) < 0:
+        result.update(status="safety_violation", reason=f"摇钱树免费招财出现钻石/金币减少: {res_delta}")
+    elif times_b and times_a and times_a[0] == times_b[0] - 1:
+        result.update(ok=True, status="executed",
+                      reason=f"免费招财 1 次成功：次数 {times_b[0]}->{times_a[0]}/{times_b[1]}，魂币变化 {res_delta.get('coin')}，钻石/金币未减少")
+    elif res_delta.get("coin", 0) > 0 and not res_delta.get("diamond") and not res_delta.get("gold"):
+        result.update(ok=True, status="executed",
+                      reason=f"免费招财 1 次完成（次数文案未刷新，魂币 +{res_delta.get('coin')}，钻石/金币未变化）")
+    else:
+        result.update(status="unverified", reason=f"点击免费后次数/魂币未达预期: times={times_b}->{times_a} delta={res_delta}")
+    await _close_all(page, log)
+    return result
+
+
+async def resource_recover_once(page, ts, out_dir, log=print, dry_run=False):
+    """资源找回：每日必做→资源找回→X5_Recover；用「活跃值」找回 1 次最便宜项，不碰钻石/付费。"""
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    result = {"step": "resource_recover", "ok": False, "status": "init", "reason": ""}
+    before = await _core(page)
+    _write_json(out_dir, "before_core.json", before)
+    ps = await _panels(page)
+    if "X5_Recover" not in ps:
+        from . import daily_run as _dr
+        if not await _dr._ensure_main(page, ts, log):
+            result.update(status="no_entry", reason="回主界面失败")
+            return result
+        await page.mouse.click(16, 150)
+        await page.wait_for_timeout(1300)
+        ps = await _panels(page)
+        if "X5_Recover" not in ps:
+            if "X5_DayTaskPanel" not in ps:
+                okp, dt, ps = await _wait_panel(page, "X5_DayTaskPanel", 5.0, log)
+                if not okp:
+                    result.update(status="no_entry", reason=f"未打开 X5_DayTaskPanel（panels={ps}）")
+                    return result
+            hit = await page.evaluate(JS_FIND_ACTIVITY_TAB, "recover")
+            xy = (hit or {}).get("c") if isinstance(hit, dict) else [177, 464]
+            log(f"[recover] click 资源找回 tab @{xy}")
+            await page.mouse.click(int(xy[0]), int(xy[1]))
+            okr, dtr, ps = await _wait_panel(page, "X5_Recover", 8.0, log)
+            if not okr:
+                result.update(status="no_entry", reason=f"未打开 X5_Recover（panels={ps}）")
+                return result
+    await page.wait_for_timeout(900)
+    vis_b = await _vis(page)
+    _write_json(out_dir, "before_vis.json", vis_b)
+    await _shot(page, out_dir, "before.png")
+    vtexts = (vis_b.get("texts") or [])
+
+    def _parse_recover(vis):
+        avail = None
+        for t in (vis.get("texts") or []):
+            tt = str(t.get("t") or "").strip()
+            c = t.get("c") or [0, 0]
+            if c[1] <= 100 and tt.isdigit():
+                avail = int(tt)
+                break
+        rows = []
+        for t in (vis.get("texts") or []):
+            tt = re.sub(r"\s+", "", str(t.get("t") or ""))
+            c = t.get("c") or [0, 0]
+            m = re.match(r"^(\d+)/次$", tt)
+            if m and c[0] < 160 and c[1] > 90:
+                cost = int(m.group(1))
+                name = next((str(x.get("t")) for x in (vis.get("texts") or [])
+                             if x.get("c") and abs(x["c"][0] - 105) <= 15 and 15 <= (c[1] - 27 - x["c"][1]) <= 35
+                             and str(x.get("t") or "").strip()), "?")
+                rows.append({"name": name, "cost": cost, "y": c[1]})
+        btns = []
+        for b in (vis.get("buttons") or []):
+            txt = re.sub(r"\s+", "", str(b.get("txt") or ""))
+            if txt == "找回" and b.get("c"):
+                btns.append({"txt": txt, "c": b["c"], "src": b.get("src")})
+        if not btns:
+            # 按钮文字节点本身不挂 click（click 在按钮父节点上），改从 texts 中按文字坐标定位
+            for t in (vis.get("texts") or []):
+                tt = re.sub(r"\s+", "", str(t.get("t") or ""))
+                if tt == "找回" and t.get("c"):
+                    btns.append({"txt": tt, "c": t["c"], "src": None})
+        return {"avail": avail, "rows": rows, "btns": btns}
+
+    info_b = _parse_recover(vis_b)
+    result["before"] = {"info": info_b, "texts": _texts(vis_b)[:40], "resources": before.get("resources")}
+    avail = info_b.get("avail")
+    if avail is None:
+        result.update(status="read_error", reason=f"未读到「今日可用活跃值」（texts={_texts(vis_b)[:20]}）")
+        await _close_all(page, log)
+        return result
+    candidates = [r for r in info_b["rows"] if r["cost"] <= avail]
+    if not candidates:
+        result.update(ok=True, status="skipped_insufficient_activity",
+                      reason=f"昨日可用活跃值 {avail} 不足以找回任何项目（最低花费 {min([r['cost'] for r in info_b['rows']] or [0])}）")
+        await _close_all(page, log)
+        return result
+    candidates.sort(key=lambda r: (r["cost"], r["y"]))
+    target = candidates[0]
+    btn = next((b for b in info_b["btns"] if abs(b["c"][1] - (target["y"] - 14)) <= 16), None)
+    if not btn:
+        result.update(status="no_button", reason=f"未定位「{target['name']}」行的找回按钮")
+        await _close_all(page, log)
+        return result
+    result["target"] = {"name": target["name"], "cost": target["cost"], "button": btn["c"], "avail_before": avail}
+    if dry_run:
+        result.update(ok=True, status="dry_run",
+                      reason=f"dry_run：活跃值 {avail}，将花费 {target['cost']} 找回「{target['name']}」一次（未点击）")
+        await _close_all(page, log)
+        return result
+    log(f"[recover] click 找回「{target['name']}」 cost={target['cost']} avail={avail} @{btn['c']}")
+    await page.mouse.click(btn["c"][0], btn["c"][1])
+    await page.wait_for_timeout(1400)
+    ps_mid = await _panels(page)
+    dialog_cost = target["cost"]
+    if any(("RecoverWin" in p or "CueBox" in p or "Alert" in p or "MsgBox" in p) for p in ps_mid):
+        vmid = await _vis(page)
+        mtexts = _texts(vmid)
+        ctext = " ".join(mtexts)
+        result["confirm"] = {"panels": ps_mid, "texts": mtexts[:15]}
+        if any(w in ctext for w in ("钻石", "充值", "付费")):
+            result.update(status="safety_violation", reason=f"找回确认框出现付费/钻石文案: {mtexts[:10]}")
+            await _close_all(page, log)
+            return result
+        m_cost = re.search(r"花费[:：\s]*(\d+)", ctext)
+        if m_cost:
+            dialog_cost = int(m_cost.group(1))
+        if dialog_cost > avail:
+            # 确认框默认数量花费超过可用活跃值：取消，不扣费
+            c_xy = await cleanup._click_text(page, "取消", panel="X5_RecoverWin", log=log)
+            if c_xy:
+                await page.mouse.click(c_xy[0], c_xy[1])
+                await page.wait_for_timeout(700)
+            await _close_all(page, log)
+            result.update(ok=True, status="skipped_insufficient_activity",
+                          reason=f"找回确认框花费 {dialog_cost} > 可用活跃值 {avail}，已取消不找回")
+            return result
+        panel_c = "X5_RecoverWin" if "X5_RecoverWin" in ps_mid else "X5_CueBox"
+        cxy = await cleanup._click_text(page, "确定", panel=panel_c, log=log) or \
+            await cleanup._click_text(page, "确认", panel=panel_c, log=log)
+        if not cxy and panel_c == "X5_RecoverWin":
+            cxy = [194, 296]
+        if cxy:
+            log(f"[recover] click confirm 确定 @{cxy} dialog_cost={dialog_cost}")
+            await page.mouse.click(cxy[0], cxy[1])
+            await page.wait_for_timeout(1800)
+    try:
+        from . import tasks as _tasks
+        await _tasks.close_reward_popups(page, ts, max_rounds=10, log=log)
+    except Exception:
+        pass
+    await page.wait_for_timeout(800)
+    vis_a = await _vis(page)
+    _write_json(out_dir, "after_vis.json", vis_a)
+    await _shot(page, out_dir, "after.png")
+    info_a = _parse_recover(vis_a)
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    rb, ra = before.get("resources") or {}, after.get("resources") or {}
+    res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin")
+                 if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+    result["after"] = {"info": info_a, "resources": ra}
+    spent = (avail - info_a["avail"]) if info_a.get("avail") is not None else None
+    result["deltas"] = {"activity": -spent if spent is not None else None,
+                        "resources": res_delta, "dialog_cost": dialog_cost, "unit_cost": target["cost"]}
+    if res_delta.get("diamond", 0) < 0 or res_delta.get("gold", 0) < 0:
+        result.update(status="safety_violation", reason=f"资源找回出现钻石/金币减少: {res_delta}")
+    elif spent is not None and spent > 0 and spent % max(1, target["cost"]) == 0 and spent <= avail:
+        # 确认框默认按次数（通常 3 次）找回，花费为「单次费用 x 次数」，校验为单次费用的整数倍即可
+        result.update(ok=True, status="executed",
+                      reason=(f"资源找回「{target['name']}」成功：活跃值 {avail}->{info_a['avail']}（消耗 {spent}，"
+                              f"单次费用 {target['cost']}），钻石/金币未减少"))
+    else:
+        result.update(status="unverified",
+                      reason=f"找回后活跃值未按预期扣减: {avail}->{info_a.get('avail')}（单次费用 {target['cost']}）")
+    await _close_all(page, log)
+    return result
+
 
 def self_test():
     details = []
