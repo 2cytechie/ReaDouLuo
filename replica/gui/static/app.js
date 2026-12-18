@@ -1080,6 +1080,7 @@
     });
     updateStepsProgress();
     highlightCurrentStep();
+    renderTaskSideList();
   }
 
   // ── 逐步状态 ──
@@ -1668,15 +1669,12 @@
       row.className = "log-line " + lvCls;
       const ts = document.createElement("span");
       ts.className = "log-t";
-      ts.textContent = tsText;
-      const lv = document.createElement("span");
-      lv.className = "log-lv " + lvCls;
-      lv.textContent = lvText;
+      ts.textContent = `[${tsText}]`;
       const msg = document.createElement("span");
       msg.className = "log-msg";
       msg.textContent = line;
       row.title = `${tsText} [${lvText}] ${line}`;
-      row.append(ts, lv, msg);
+      row.append(ts, msg);
       frag.appendChild(row);
     }
     view.appendChild(frag);
@@ -1718,6 +1716,18 @@
     $("btnPause").textContent = job.pause_requested && !paused ? "暂停中..." : "暂停";
     renderLive(job);
     updateWindowGrid(job);
+    renderWindowList(job);
+    const curStepEl = $("ctrlCurrentStep");
+    if (curStepEl) {
+      const cs = job.current_step ? stepLabel(job.current_step) : (job.current_step_label || "");
+      curStepEl.textContent = cs || (job.running ? "准备中" : (job.status_text || jobStatusLabel(job.status) || "-"));
+    }
+    const curAccEl = $("ctrlCurrentAccount");
+    if (curAccEl) {
+      const accs = job.accounts || [];
+      const cur = accs.find((a) => a.current_step) || accs[0];
+      curAccEl.textContent = cur ? (cur.alias || cur.label || "当前任务") : "当前任务";
+    }
 
     const jidEnc = job.id ? encodeURIComponent(job.id) : "";
     const setDl = (el, href, enabled) => {
@@ -1742,6 +1752,7 @@
     const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
     bar.style.width = pct + "%";
     bar.className = "progress-bar" + (!running && job.status === "done" && failed === 0 ? " done" : (!running && failed > 0 ? " failed" : ""));
+    if ($("ctrlProgressText")) $("ctrlProgressText").textContent = pct + "%";
 
     updateStepsProgress();
     highlightCurrentStep();
@@ -2376,6 +2387,7 @@
       const note = sec.note ? `<p class="more-note">${escMore(sec.note)}</p>` : "";
       return `<div class="more-section" data-more-section="${escMore(sec.id || "")}"><div class="more-sec-head"><h3>${escMore(sec.title || "")}</h3></div><div class="more-fields">${fields}</div>${actions}${note}</div>`;
     }).join("");
+    if (tab.id === "hub") renderHubAuctionRefBlock(panel);
     if ($("moreSource")) {
       $("moreSource").textContent = `来源帧：${tab.source_frames || ""} · ${tab.summary || ""} · 对照依据：docs/13 §3/§4（工作区无 _guard_boot.py，按 docs/13 §4 静态摘要对照）`;
     }
@@ -3680,6 +3692,10 @@
     const modal = $("settingsModal");
     if (modal) modal.classList.add("hidden");
     if (revert) {
+      state.hubAuctionDirty = false;
+      state.hubAuctionEnable = undefined;
+      state.hubFreqMinDraft = undefined;
+      state.hubFreqMaxDraft = undefined;
       // 取消/关闭：丢弃未保存输入，按已保存状态重绘
       renderWindowLayoutCard();
       renderGameViewCard();
@@ -3693,6 +3709,7 @@
     const tab = state.spActiveTab || "daily";
     if (SHELL_MORE_TABS.includes(tab)) {
       await saveMoreSettings();
+      if (tab === "hub") await saveHubAuctionDraft();
       setSpStatus(`已保存「${SHELL_SP_LABELS[tab]}」；下次运行生效`, "sp-ok");
     } else if (tab === "window") {
       await saveWindowLayout();
@@ -3818,83 +3835,89 @@
     return "";
   }
 
+  function activeAccountRef() {
+    const list = state.accounts || [];
+    if (!list.length) return null;
+    if (state.activeAccountId) {
+      const hit = list.find((a) => a.id === state.activeAccountId);
+      if (hit) return hit;
+    }
+    const sel = selectedAccounts();
+    return sel[0] || list[0];
+  }
+
   function renderAccSidebar() {
     const tree = $("accSideTree");
     if (!tree) return;
     const total = state.accounts.length;
+    const enabled = state.accounts.filter((a) => a.enabled).length;
     const sel = selectedAccounts();
-    if ($("accSideCount")) $("accSideCount").textContent = `${sel.length}/${total}`;
+    const selEnabled = sel.filter((a) => a.enabled).length;
+    const active = activeAccountRef();
+    if ($("accSideCount")) $("accSideCount").textContent = `${sel.length} / ${total}`;
+    if ($("linkStatTotal")) $("linkStatTotal").textContent = String(total);
+    if ($("linkStatEnabled")) $("linkStatEnabled").textContent = String(enabled);
+    if ($("linkStatSelected")) $("linkStatSelected").textContent = String(selEnabled);
+    if ($("linkCheckMeta")) $("linkCheckMeta").textContent = `勾选 ${sel.length} / ${total}`;
+    if ($("linkCurrentMain")) $("linkCurrentMain").textContent = active ? active.alias : "未选账号";
+    if ($("linkCurrentSub")) {
+      $("linkCurrentSub").textContent = active ? (active.link_masked || "已脱敏保存") : "在下方列表勾选账号";
+      $("linkCurrentSub").title = active ? (active.link_masked || "") : "";
+    }
     tree.textContent = "";
     if (!total) {
-      const empty = document.createElement("div");
-      empty.className = "acc-pick-empty";
-      empty.textContent = "账号列表为空，点下方「管理账号 / ＋新增」添加";
-      tree.appendChild(empty);
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 2;
+      td.className = "acc-pick-empty";
+      td.textContent = "账号列表为空：点上方「添加链接 / 批量导入」添加";
+      tr.appendChild(td);
+      tree.appendChild(tr);
       return;
     }
-    // 分组顺序：优先 state.groups 顺序，再补账号里出现的分组
-    const order = [];
-    for (const g of (state.groups || [])) { const nm = g.name || g; if (nm && !order.includes(nm)) order.push(nm); }
-    for (const a of state.accounts) { const nm = a.group || "默认分组"; if (!order.includes(nm)) order.push(nm); }
-    for (const gname of order) {
-      const members = state.accounts.filter((a) => (a.group || "默认分组") === gname);
-      if (!members.length) continue;
-      const group = document.createElement("div");
-      group.className = "acc-side-group" + (state.collapsedGroups.has(gname) ? " is-collapsed" : "");
-      const head = document.createElement("button");
-      head.type = "button";
-      head.className = "acc-side-group-head";
-      const caret = document.createElement("span");
-      caret.className = "caret";
-      caret.textContent = state.collapsedGroups.has(gname) ? "▸" : "▾";
+    for (const a of state.accounts) {
+      const tr = document.createElement("tr");
+      const selected = state.selectedAccountIds.has(a.id) && !!a.enabled;
+      if (active && active.id === a.id) tr.classList.add("is-active");
+      if (!a.enabled) tr.classList.add("is-disabled");
+      tr.dataset.accountId = a.id;
+      tr.title = `${a.alias} · ${a.group || "默认分组"}${a.enabled ? "" : "（停用）"} · ${a.link_masked || ""}`;
+      const tdName = document.createElement("td");
+      const wrap = document.createElement("div");
+      wrap.className = "lt-name-wrap";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = selected;
+      cb.disabled = !a.enabled;
+      cb.title = a.enabled ? "勾选/取消该账号" : "账号已停用";
+      cb.addEventListener("click", (e) => e.stopPropagation());
+      cb.addEventListener("change", () => {
+        if (cb.checked) state.selectedAccountIds.add(a.id);
+        else state.selectedAccountIds.delete(a.id);
+        state.activeAccountId = a.id;
+        saveAccountSelection();
+        renderAccountsTable();
+        renderOverviewAccounts();
+        updateAccSelectionMeta();
+        renderWindowList(state.job);
+      });
       const nm = document.createElement("span");
-      nm.textContent = gname;
-      const cnt = document.createElement("span");
-      cnt.className = "gcount";
-      cnt.textContent = `${members.filter((a) => state.selectedAccountIds.has(a.id) && a.enabled).length}/${members.length}`;
-      head.append(caret, nm, cnt);
-      head.title = "折叠/展开分组";
-      head.addEventListener("click", () => {
-        if (state.collapsedGroups.has(gname)) state.collapsedGroups.delete(gname);
-        else state.collapsedGroups.add(gname);
+      nm.className = "lt-name-text";
+      nm.textContent = a.alias;
+      wrap.append(cb, nm);
+      tdName.appendChild(wrap);
+      const tdLink = document.createElement("td");
+      tdLink.className = "lt-link-cell";
+      tdLink.textContent = a.link_masked || "（无链接明文）";
+      tr.append(tdName, tdLink);
+      tr.addEventListener("click", () => {
+        state.activeAccountId = a.id;
         renderAccSidebar();
       });
-      group.appendChild(head);
-      const body = document.createElement("div");
-      body.className = "acc-side-group-body";
-      for (const a of members) {
-        const row = document.createElement("label");
-        const selected = state.selectedAccountIds.has(a.id) && !!a.enabled;
-        row.className = "acc-side-row" + (selected ? " is-selected" : "") + (a.enabled ? "" : " is-disabled");
-        row.title = `${a.alias} · ${a.group || "默认分组"}${a.enabled ? "" : "（停用）"} · ${a.link_masked || ""}`;
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = selected;
-        cb.disabled = !a.enabled;
-        cb.addEventListener("click", (e) => e.stopPropagation());
-        cb.addEventListener("change", () => {
-          if (cb.checked) state.selectedAccountIds.add(a.id);
-          else state.selectedAccountIds.delete(a.id);
-          saveAccountSelection();
-          renderAccountsTable();
-          renderOverviewAccounts();
-          updateAccSelectionMeta();
-        });
-        const dot = document.createElement("span");
-        const busy = !!(a.runtime && a.runtime.busy);
-        const bad = a.last_run && (a.last_run.status === "failed" || (a.last_run.status === "done" && !a.last_run.ok));
-        dot.className = "acc-side-dot" + (busy ? " busy" : (bad ? " err" : ""));
-        const alias = document.createElement("span");
-        alias.className = "acc-side-alias";
-        alias.textContent = a.alias;
-        const st = document.createElement("span");
-        st.className = "acc-side-state";
-        st.textContent = accSideStateText(a);
-        row.append(cb, dot, alias, st);
-        body.appendChild(row);
-      }
-      group.appendChild(body);
-      tree.appendChild(group);
+      tr.addEventListener("dblclick", () => {
+        if (typeof openAccountEdit === "function") openAccountEdit(a);
+      });
+      tree.appendChild(tr);
     }
   }
 
@@ -4075,8 +4098,368 @@
     });
   }
 
+  function updateKernelDisplay() {
+    const el = $("kernelDisplay");
+    if (!el) return;
+    const sel = $("optChannel");
+    const label = sel && sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : "";
+    const val = sel ? (sel.value || "") : "";
+    el.textContent = label || (val ? val : "自动（内置 Chromium / 系统 Chrome）");
+  }
+
+  function accountStatusFromJob(a, ja) {
+    if (!ja) {
+      const lr = a.last_run || {};
+      if (!a.enabled) return ["停用", "idle"];
+      if (lr.status === "done") return lr.ok ? ["✓ 完成", "done"] : ["有失败", "failed"];
+      if (lr.status === "failed") return ["失败", "failed"];
+      if (lr.status === "stopped") return ["已停止", "idle"];
+      return ["空闲", "idle"];
+    }
+    const st = ja.status || "queued";
+    const txt = ja.status_text || statusLabel(st);
+    if (st === "done") return [ja.ok === false ? "有失败" : "✓ 完成", ja.ok === false ? "failed" : "done"];
+    if (st === "running") {
+      const cs = ja.current_step ? stepLabel(ja.current_step) : "";
+      return [`执行中${cs ? "：" + cs : ""}`, "running"];
+    }
+    if (st === "queued") return ["排队中", "queued"];
+    if (st === "failed") return ["失败", "failed"];
+    if (st === "stopped") return ["已停止", "idle"];
+    if (st === "paused" || ja.paused) return ["已暂停", "queued"];
+    return [txt || "等待", "queued"];
+  }
+
+  function renderWindowList(job) {
+    const body = $("winTableBody");
+    if (!body) return;
+    const jobAccs = (job && Array.isArray(job.accounts)) ? job.accounts : [];
+    const selected = state.accounts.filter((a) => state.selectedAccountIds.has(a.id) && a.enabled);
+    const rows = [];
+    if (jobAccs.length) {
+      for (const ja of jobAccs) {
+        const acc = (state.accounts || []).find((a) => a.id === (ja.account_id || ja.id) || a.alias === (ja.alias || ja.label));
+        rows.push({ acc: acc || null, ja, alias: (acc && acc.alias) || ja.alias || ja.label || "账号" });
+      }
+    } else {
+      for (const a of selected) rows.push({ acc: a, ja: null, alias: a.alias });
+    }
+    // 原版固定 6 个窗口槽位：不足补「空闲」占位行
+    const slots = rows.slice(0, 6);
+    while (slots.length < 6) slots.push(null);
+    body.textContent = "";
+    slots.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      if (item && item.acc) {
+        cb.checked = state.selectedAccountIds.has(item.acc.id) && !!item.acc.enabled;
+        cb.disabled = !item.acc.enabled;
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.selectedAccountIds.add(item.acc.id);
+          else state.selectedAccountIds.delete(item.acc.id);
+          saveAccountSelection();
+          renderAccSidebar();
+          updateAccSelectionMeta();
+          renderWindowList(state.job);
+        });
+      } else {
+        cb.disabled = true;
+      }
+      const tdCb = document.createElement("td"); tdCb.className = "wt-cb"; tdCb.appendChild(cb);
+      const tdIdx = document.createElement("td"); tdIdx.className = "wt-idx"; tdIdx.textContent = String(idx + 1);
+      const tdAcc = document.createElement("td"); tdAcc.className = "wt-acc";
+      const tdTitle = document.createElement("td"); tdTitle.className = "wt-title";
+      const tdState = document.createElement("td"); tdState.className = "wt-state";
+      if (!item) {
+        tdAcc.textContent = "-";
+        tdTitle.textContent = "-";
+        tdState.textContent = "空闲";
+      } else {
+        tdAcc.textContent = item.alias;
+        tdTitle.textContent = item.alias;
+        const [stTxt, stCls] = accountStatusFromJob(item.acc || {}, item.ja);
+        tdState.textContent = stTxt;
+        tdState.classList.add("st-" + stCls);
+        tr.title = `${item.alias}${item.acc && item.acc.group ? " · " + item.acc.group : ""}`;
+      }
+      tr.append(tdCb, tdIdx, tdAcc, tdTitle, tdState);
+      if (item && item.acc) tr.dataset.accountId = item.acc.id;
+      body.appendChild(tr);
+    });
+  }
+
+  function renderTaskSideList() {
+    const box = $("taskSideList");
+    if (!box) return;
+    const steps = state.steps || [];
+    box.textContent = "";
+    steps.forEach((s, i) => {
+      const row = document.createElement("label");
+      row.className = "task-row" + (s.checked ? "" : " off");
+      row.title = `${i + 1}. ${s.label || s.id}（${s.id}）`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!s.checked;
+      cb.addEventListener("change", () => {
+        s.checked = cb.checked;
+        saveLayout();
+        renderSteps();
+        renderStepsCount();
+        if (!state.job || !state.job.running) renderStatusPreview();
+      });
+      const num = document.createElement("span");
+      num.className = "task-num";
+      num.textContent = `${i + 1}.`;
+      const label = document.createElement("span");
+      label.className = "task-label";
+      label.textContent = s.label || s.id;
+      row.append(cb, num, label);
+      box.appendChild(row);
+    });
+  }
+
+  const HUB_AUCTION_REF_ITEMS = [
+    ["金龙百锻礼包", 9000, "左"], ["龙鳞核心残片", 90000, "左"], ["战戟纹章残片", 21000, "左"],
+    ["龙翼之章残片", 7500, "左"], ["龙爪之章残片", 3500, "左"], ["古龙残魂", 5000, "左"],
+    ["神龙鳞片", 5000, "左"], ["山龙王头骨残骸", 90000, "左"],
+    ["时光宝箱", 5000, "右"], ["铠甲纹章残片", 30000, "右"], ["龙角之章残片", 8700, "右"],
+    ["龙鳞之章残片", 4000, "右"], ["龙尾之章残片", 3000, "右"], ["古龙残魂", 15000, "右"],
+    ["神龙鳞片", 15000, "右"],
+  ];
+  function hubAuctionEnabledDraft() {
+    if (state.hubAuctionEnable !== undefined && state.hubAuctionEnable !== null) return !!state.hubAuctionEnable;
+    return !!(state.auctionPermit && state.auctionPermit.enabled);
+  }
+  function hubItemChecked(name, price) {
+    return (state.auctionItemsDraft || []).some((it) => it.enabled !== false && String(it.name || "") === name
+      && Number(it.max_unit_price || 0) === Number(price));
+  }
+  function toggleHubItem(name, price, on) {
+    const draft = state.auctionItemsDraft || (state.auctionItemsDraft = []);
+    let hit = draft.find((it) => String(it.name || "") === name && Number(it.max_unit_price || 0) === Number(price));
+    if (on) {
+      if (hit) hit.enabled = true;
+      else {
+        hit = { tier_id: "", item_id: "", name: name, category: "中枢", enabled: true,
+          max_unit_price: Number(price) || 0, priority: draft.reduce((m, x) => Math.max(m, Number(x.priority || 0)), 0) + 1 };
+        draft.push(hit);
+      }
+    } else if (hit) {
+      hit.enabled = false;
+    }
+    state.hubAuctionDirty = true;
+  }
+  function renderHubAuctionRefBlock(panel) {
+    if (!panel) return;
+    const cfg = state.auctionPermit || {};
+    const plan = state.auctionPlan || {};
+    const sess = plan.session || {};
+    const freqMin = cfg.bid_interval_min_ms !== undefined ? cfg.bid_interval_min_ms : 4;
+    const freqMax = cfg.bid_interval_max_ms !== undefined ? cfg.bid_interval_max_ms : 16;
+    const enabled = hubAuctionEnabledDraft();
+    const selectedCount = (state.auctionItemsDraft || []).filter((it) => it.enabled !== false).length;
+    const left = HUB_AUCTION_REF_ITEMS.filter((x) => x[2] === "左");
+    const right = HUB_AUCTION_REF_ITEMS.filter((x) => x[2] === "右");
+    const renderItem = (arr) => arr.map(([name, price]) => {
+      const on = hubItemChecked(name, price);
+      return `<label class="hub-item${on ? " checked" : ""}" data-hub-name="${escMore(name)}" data-hub-price="${price}">` +
+        `<input type="checkbox" ${on ? "checked" : ""}>` +
+        `<span class="hub-item-name">${escMore(name)}</span>` +
+        `<span class="hub-item-price">一口价 ${Number(price).toLocaleString("en-US")}</span>` +
+        `<span class="hub-item-sub">（下一场1件·12-19 20:30）</span></label>`;
+    }).join("");
+    const serverLabel = sess.phase_text && sess.phase_text.includes("唐门") ? sess.phase_text : "唐门18709服";
+    const html = `<div class="hub-ref-card" id="hubAuctionRef">
+      <div class="hub-ref-title">中枢拍卖（跨服一口价）</div>
+      <label class="hub-ref-enable${enabled ? " on" : ""}"><input type="checkbox" id="hubAuctionEnable" ${enabled ? "checked" : ""}> 启用中枢拍卖</label>
+      <div class="hub-ref-actions">
+        <button type="button" class="ref-btn ref-btn-sm" id="hubRefreshCatalog">刷新商品表</button>
+      </div>
+      <div class="hub-ref-freq">调用频率：
+        <span class="hub-freq-box"><input type="number" id="hubFreqMin" min="1" max="2000" step="1" value="${escMore(freqMin)}"><span>ms</span><span class="hub-step" data-hub-step="min+" title="增加">+</span><span class="hub-step" data-hub-step="min-" title="减少">−</span></span>
+        <span class="hub-freq-sep">~</span>
+        <span class="hub-freq-box"><input type="number" id="hubFreqMax" min="1" max="2000" step="1" value="${escMore(freqMax)}"><span>ms</span><span class="hub-step" data-hub-step="max+" title="增加">+</span><span class="hub-step" data-hub-step="max-" title="减少">−</span></span>
+        <span class="hub-freq-hint">（每轮随机间隔）</span>
+      </div>
+      <div class="hub-items-head" id="hubItemsHead">${escMore(serverLabel)} 商品列表（已勾选 ${selectedCount} 个）</div>
+      <div class="hub-items-cols"><div class="hub-col">${renderItem(left)}</div><div class="hub-col">${renderItem(right)}</div></div>
+      <div class="hub-ref-btns">
+        <button type="button" class="ref-btn ref-btn-sm" id="hubSelectAll">全部全选</button>
+        <button type="button" class="ref-btn ref-btn-sm" id="hubSelectNone">全部全不选</button>
+        <button type="button" class="ref-btn ref-btn-sm" id="hubRunOnce">立即执行一次</button>
+      </div>
+      <div class="hub-ref-status"><div id="hubRefStatus"><b>状态：</b>已载入 1 个服 / ${HUB_AUCTION_REF_ITEMS.length} 个档位 · ${escMore(serverLabel)}</div>
+        <div>列表 = 拍卖行当前在售商品，每个价格档位独立一项。勾选后按最快速抢一口价；扫描与下单在同一段脚本内完成，无中间往返。只买【竞拍中且未被买断】的货，跨服场消耗积分，请在游戏内确认余额充足。</div>
+        <div>未校准提醒：商品行 / 保护期倒计时 / 一口价 / 确认弹窗坐标仍需活动开启后实测，未校准前保持只读待命、不盲点；保留单日预算闸与单件上限约束。</div></div>
+    </div>`;
+    panel.insertAdjacentHTML("beforeend", html);
+    const wrap = $("hubAuctionRef");
+    if (!wrap) return;
+    const refreshHead = () => {
+      const n = (state.auctionItemsDraft || []).filter((it) => it.enabled !== false).length;
+      const h = $("hubItemsHead");
+      if (h) h.textContent = `${serverLabel} 商品列表（已勾选 ${n} 个）`;
+    };
+    wrap.querySelectorAll(".hub-item input[type=checkbox]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const label = cb.closest(".hub-item");
+        const name = label ? label.dataset.hubName : "";
+        const price = Number(label ? label.dataset.hubPrice : 0) || 0;
+        toggleHubItem(name, price, cb.checked);
+        if (label) label.classList.toggle("checked", cb.checked);
+        refreshHead();
+      });
+    });
+    const enableCb = $("hubAuctionEnable");
+    if (enableCb) enableCb.addEventListener("change", () => {
+      state.hubAuctionEnable = enableCb.checked;
+      state.hubAuctionDirty = true;
+      const lab = enableCb.closest(".hub-ref-enable");
+      if (lab) lab.classList.toggle("on", enableCb.checked);
+    });
+    const bindFreq = (inputId, key) => {
+      const inp = $(inputId);
+      if (!inp) return;
+      inp.addEventListener("input", () => {
+        const v = Math.max(1, Math.min(2000, Number(inp.value) || 1));
+        state[key] = v; state.hubAuctionDirty = true;
+        const target = $("aucIntervalMin") && inputId === "hubFreqMin" ? $("aucIntervalMin") : (inputId === "hubFreqMax" ? $("aucIntervalMax") : null);
+        if (target) target.value = v;
+      });
+    };
+    bindFreq("hubFreqMin", "hubFreqMinDraft");
+    bindFreq("hubFreqMax", "hubFreqMaxDraft");
+    if (state.hubFreqMinDraft === undefined) state.hubFreqMinDraft = Number(freqMin) || 4;
+    if (state.hubFreqMaxDraft === undefined) state.hubFreqMaxDraft = Number(freqMax) || 16;
+    const aMin = $("hubFreqMin"); const aMax = $("hubFreqMax");
+    if (aMin) aMin.value = state.hubFreqMinDraft;
+    if (aMax) aMax.value = state.hubFreqMaxDraft;
+    wrap.querySelectorAll(".hub-step").forEach((el) => {
+      el.addEventListener("click", () => {
+        const which = el.dataset.hubStep || "";
+        const inp = which.startsWith("min") ? $("hubFreqMin") : $("hubFreqMax");
+        if (!inp) return;
+        const delta = which.endsWith("+") ? 1 : -1;
+        inp.value = Math.max(1, Math.min(2000, (Number(inp.value) || 0) + delta));
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    });
+    const setAll = (on) => {
+      HUB_AUCTION_REF_ITEMS.forEach(([name, price]) => toggleHubItem(name, price, on));
+      wrap.querySelectorAll(".hub-item").forEach((lab) => {
+        const cb = lab.querySelector("input");
+        if (cb) { cb.checked = on; lab.classList.toggle("checked", on); }
+      });
+      refreshHead();
+    };
+    if ($("hubSelectAll")) $("hubSelectAll").addEventListener("click", () => setAll(true));
+    if ($("hubSelectNone")) $("hubSelectNone").addEventListener("click", () => setAll(false));
+    if ($("hubRefreshCatalog")) $("hubRefreshCatalog").addEventListener("click", async () => {
+      try { await refreshAuctionCatalog(); } catch (e) { /* ignore */ }
+      renderHUBRefresh();
+    });
+    if ($("hubRunOnce")) $("hubRunOnce").addEventListener("click", () => {
+      toast("「立即执行一次」需拍卖许可开启且界面坐标校准完成后才执行；当前仅保存配置，不盲点", "ok", 5000);
+    });
+    function renderHUBRefresh() {
+      const old = $("hubAuctionRef");
+      if (old) old.remove();
+      renderHubAuctionRefBlock(panel);
+    }
+  }
+
+  async function saveHubAuctionDraft() {
+    if (!state.hubAuctionDirty) return;
+    const cfg = collectAuctionPermitConfig();
+    if (state.hubAuctionEnable !== undefined && state.hubAuctionEnable !== null) cfg.enabled = !!state.hubAuctionEnable;
+    if (state.hubFreqMinDraft !== undefined) cfg.bid_interval_min_ms = state.hubFreqMinDraft;
+    if (state.hubFreqMaxDraft !== undefined) cfg.bid_interval_max_ms = state.hubFreqMaxDraft;
+    if (cfg.enabled && !(state.auctionPermit && state.auctionPermit.risk_ack)) {
+      const ok = await askAuctionRiskConfirm();
+      if (!ok) { cfg.enabled = false; state.hubAuctionEnable = false; }
+      else cfg.risk_ack = true;
+    }
+    await saveAuctionPermit({ risk_ack: !!cfg.risk_ack, silent: true });
+    state.hubAuctionDirty = false;
+    state.hubAuctionEnable = undefined;
+    state.hubFreqMinDraft = undefined;
+    state.hubFreqMaxDraft = undefined;
+  }
+
   function wireShellEvents() {
     initWindowGrid();
+    const refBind = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+    const refreshTaskPanel = () => { renderTaskSideList(); renderWindowList(state.job); };
+    refBind("btnLinkAdd", () => { if ($("btnAccAdd")) $("btnAccAdd").click(); });
+    refBind("btnLinkBatch", () => { if ($("btnAccBatch")) $("btnAccBatch").click(); });
+    refBind("btnLinkEdit", () => {
+      const a = activeAccountRef();
+      if (!a) { toast("请先在列表中点击选择一个账号", "ok"); return; }
+      if (typeof openAccountEdit === "function") openAccountEdit(a);
+    });
+    refBind("btnLinkDelete", () => { if ($("btnAccDelete")) $("btnAccDelete").click(); });
+    refBind("btnLinkAll", () => {
+      state.selectedAccountIds = new Set(state.accounts.filter((a) => a.enabled).map((a) => a.id));
+      saveAccountSelection(); renderAccountsTable(); renderOverviewAccounts(); updateAccSelectionMeta();
+      renderWindowList(state.job); toast("已全选启用账号", "ok");
+    });
+    refBind("btnLinkNone", () => {
+      state.selectedAccountIds.clear();
+      saveAccountSelection(); renderAccountsTable(); renderOverviewAccounts(); updateAccSelectionMeta();
+      renderWindowList(state.job);
+    });
+    refBind("btnLinkAddGroup", () => openGroupModal());
+    refBind("btnLinkGroups", () => openGroupModal());
+    refBind("btnLinkRefresh", async () => {
+      await loadAccounts();
+      refreshTaskPanel(); updateKernelDisplay();
+      toast("账号列表已刷新", "ok");
+    });
+    refBind("btnAccSideManage2", () => { window.location.href = "/api/accounts/export"; });
+    refBind("btnRefreshWindowList", async () => {
+      await loadAccounts(); renderWindowList(state.job);
+      toast("窗口列表已刷新", "ok");
+    });
+    refBind("btnWinCloseAll", () => {
+      if (state.job && state.job.running) jobAction("close_browser", "已请求关闭游戏窗口");
+      else toast("当前没有运行中的任务", "ok");
+    });
+    refBind("btnWinLayoutQuick", () => openSettingsModal("window"));
+    refBind("btnWinPureQuick", () => openSettingsModal("window"));
+    refBind("btnWinHistoryQuick", () => openDrawer("history"));
+    refBind("btnTaskAll", () => {
+      state.steps.forEach((s) => { s.checked = true; });
+      saveLayout(); renderSteps(); renderStepsCount();
+      if (!state.job || !state.job.running) renderStatusPreview();
+    });
+    refBind("btnTaskNone", () => {
+      state.steps.forEach((s) => { s.checked = false; });
+      saveLayout(); renderSteps(); renderStepsCount();
+      if (!state.job || !state.job.running) renderStatusPreview();
+    });
+    refBind("btnKernelDetect", async () => {
+      try {
+        const b = await api("/api/bootstrap");
+        state.boot = b;
+        const sel = $("optChannel");
+        if (sel && Array.isArray(b.channel_options)) {
+          sel.textContent = "";
+          for (const c of b.channel_options) {
+            const opt = document.createElement("option");
+            opt.value = c.value; opt.textContent = c.label; sel.appendChild(opt);
+          }
+          let saved = null;
+          try { saved = JSON.parse(localStorage.getItem(OPTS_KEY) || "null"); } catch (e) {}
+          if (saved && saved.channel !== undefined) sel.value = saved.channel || "";
+          else if (b.default_channel === "chrome") sel.value = "chrome";
+        }
+        updateKernelDisplay();
+        toast("内核检测完成：" + ($("kernelDisplay") ? $("kernelDisplay").textContent : "自动"), "ok");
+      } catch (e) { toast("内核检测失败: " + e.message, "error", 4500); }
+    });
+    if ($("optChannel")) $("optChannel").addEventListener("change", updateKernelDisplay);
+    if ($("optShowWindow")) $("optShowWindow").addEventListener("change", () => { if ($("parShowWindow")) $("parShowWindow").checked = $("optShowWindow").checked; });
     try { state.sidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1"; } catch (e) { state.sidebarCollapsed = false; }
     applySidebarCollapsed();
     if ($("btnSidebarToggle")) $("btnSidebarToggle").addEventListener("click", () => setSidebarCollapsed(!state.sidebarCollapsed));
@@ -4516,6 +4899,7 @@
       if (boot.default_channel === "chrome" && !(savedOpts && savedOpts.channel !== undefined)) {
         sel.value = "chrome";
       }
+      updateKernelDisplay();
 
       state.spending = boot.spending_config || null;
       state.spendingPlan = boot.spending_plan || null;
@@ -4565,6 +4949,9 @@
       await loadHistory();
       renderTopAccountPicker();
       initWindowGrid();
+      renderTaskSideList();
+      renderWindowList(state.job);
+      updateKernelDisplay();
       window.setGuiView = (v) => {
         if (v === "accounts") openDrawer("accounts");
         else if (v === "parallel") openDrawer("parallel");
@@ -4573,7 +4960,7 @@
         else if (v === "settings") openSettingsModal(state.spActiveTab || "daily");
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小瑞日常 v" + (boot.version || "1.14");
+      document.title = "小瑞日常 v" + (boot.version || "1.15");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();
