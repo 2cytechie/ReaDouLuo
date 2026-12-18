@@ -31,6 +31,12 @@
     auctionCalibration: null,
     auctionItemsDraft: [],
     gameView: null,
+    moreData: null,
+    moreSchema: [],
+    moreConfig: {},
+    moreUncalibrated: {},
+    moreMeta: {},
+    moreTab: "daily",
     accounts: [],
     groups: [],
     accountStats: { total: 0, enabled: 0, disabled: 0, groups: 0 },
@@ -2173,6 +2179,290 @@
     }
   }
 
+  // ── 原版「更多设置」9 品类（日常/刷怪/背包清理/物品整理/荣誉兑换/中枢设置/自动换区/物品赠送/自动抽奖） ──
+  function moreClone(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function escMore(s) {
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+  }
+  function moreGet(obj, path) {
+    if (!path) return undefined;
+    const parts = String(path).split(".");
+    let cur = obj;
+    for (const p of parts) {
+      if (cur === null || cur === undefined || typeof cur !== "object") return undefined;
+      cur = cur[p];
+    }
+    return cur;
+  }
+  function moreSet(obj, path, value) {
+    const parts = String(path).split(".");
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const p = parts[i];
+      if (!cur[p] || typeof cur[p] !== "object" || Array.isArray(cur[p])) cur[p] = {};
+      cur = cur[p];
+    }
+    cur[parts[parts.length - 1]] = value;
+  }
+  function moreOptValue(o) { return (o && typeof o === "object" && !Array.isArray(o)) ? o.value : o; }
+  function moreOptLabel(o) { return (o && typeof o === "object" && !Array.isArray(o)) ? (o.label !== undefined ? o.label : o.value) : o; }
+  function moreValHas(arr, v) {
+    if (!Array.isArray(arr)) return false;
+    return arr.some((x) => String(x) === String(v));
+  }
+  function renderMoreField(f, cfg, tabId) {
+    if (f.type === "reference") {
+      return `<div class="more-field"><div class="more-ref"><b>${escMore(f.label)}</b>${escMore(f.text || "")}</div></div>`;
+    }
+    const path = f.key;
+    const val = moreGet(cfg, path);
+    const pid = escMore(path);
+    if (f.type === "bool") {
+      return `<label class="more-field more-bool"><input type="checkbox" data-more-path="${pid}" data-more-type="bool" ${val ? "checked" : ""}> ${escMore(f.label)}</label>`;
+    }
+    if (f.type === "number") {
+      return `<label class="more-field">${escMore(f.label)}<input type="number" data-more-path="${pid}" data-more-type="number" min="${f.min !== undefined ? f.min : 0}" max="${f.max !== undefined ? f.max : 999999}" step="1" value="${escMore(val === undefined || val === null ? "" : val)}"></label>`;
+    }
+    if (f.type === "text" || f.type === "time") {
+      return `<label class="more-field">${escMore(f.label)}<input type="${f.type === "time" ? "time" : "text"}" data-more-path="${pid}" data-more-type="text" value="${escMore(val || "")}"></label>`;
+    }
+    if (f.type === "select") {
+      const opts = (f.options || []).map((o) => {
+        const ov = String(moreOptValue(o));
+        return `<option value="${escMore(ov)}" ${String(val) === ov ? "selected" : ""}>${escMore(moreOptLabel(o))}</option>`;
+      }).join("");
+      return `<label class="more-field">${escMore(f.label)}<select data-more-path="${pid}" data-more-type="text">${opts}</select></label>`;
+    }
+    if (f.type === "lines") {
+      const txt = Array.isArray(val) ? val.join("\n") : String(val || "");
+      return `<label class="more-field" style="grid-column:1/-1">${escMore(f.label)}<textarea rows="2" data-more-path="${pid}" data-more-type="lines" placeholder="每行一项">${escMore(txt)}</textarea></label>`;
+    }
+    if (f.type === "multi") {
+      const arr = Array.isArray(val) ? val : [];
+      let html = `<div class="more-field more-multi"><div class="more-multi-head"><span>${escMore(f.label)}（已选 ${arr.length}/${(f.options || []).length}）</span>`;
+      html += `<span class="more-multi-tools"><button type="button" class="btn btn-sm" data-more-multi="all" data-more-path="${pid}">全选</button><button type="button" class="btn btn-sm" data-more-multi="none" data-more-path="${pid}">全不选</button></span></div><div class="more-multi-grid">`;
+      let lastGroup = "";
+      for (const o of (f.options || [])) {
+        const ov = moreOptValue(o);
+        const group = (o && typeof o === "object" && o.group) ? o.group : "";
+        if (group && group !== lastGroup) {
+          html += `<div class="more-group-label">${escMore(group)}</div>`;
+          lastGroup = group;
+        }
+        const checked = moreValHas(arr, ov);
+        const raw = escMore(JSON.stringify(ov));
+        html += `<label class="more-opt"><input type="checkbox" data-more-path="${pid}" data-more-type="multi" data-more-value="${raw}" ${checked ? "checked" : ""}> ${escMore(moreOptLabel(o))}</label>`;
+      }
+      html += "</div></div>";
+      return html;
+    }
+    if (f.type === "honor") {
+      const cur = (val && typeof val === "object") ? val : {};
+      let html = `<div class="more-field more-multi"><div class="more-multi-head"><span>${escMore(f.label)}（每个武魂最多 3 个，本日限购 1 次）</span></div><div class="more-honor">`;
+      for (const g of (f.options || [])) {
+        const picked = Array.isArray(cur[g.name]) ? cur[g.name] : [];
+        html += `<div class="more-honor-box"><h4><span>${escMore(g.name)}</span><span class="meta">${g.calibrated ? ("已选 " + picked.length + "/3") : "待校准"}</span></h4>`;
+        if (!g.skills || !g.skills.length) {
+          html += `<div class="more-honor-warn">视频 f_043–f_047 仅见该武魂名称与选中态，技能书清单待实机校准。</div>`;
+        } else {
+          html += `<div class="more-honor-skills">`;
+          for (const s of g.skills) {
+            const on = picked.includes(s.name);
+            const disabled = (!on && picked.length >= 3) ? "disabled" : "";
+            html += `<label class="more-opt"><input type="checkbox" data-more-type="honor" data-more-honor="${escMore(g.name)}" data-more-skill="${escMore(s.name)}" ${on ? "checked" : ""} ${disabled}> ${escMore(s.name)} <span class="meta">${escMore(s.price)}荣誉币</span></label>`;
+          }
+          html += "</div>";
+        }
+        html += "</div>";
+      }
+      html += "</div></div>";
+      return html;
+    }
+    return "";
+  }
+  function renderMoreSettingsCard() {
+    const tabsEl = $("moreTabs"); const panel = $("morePanel");
+    if (!tabsEl || !panel) return;
+    const schema = state.moreSchema || [];
+    const data = state.moreData || {};
+    const cfg = state.moreConfig || {};
+    const meta = state.moreMeta || {};
+    if ($("moreMeta")) {
+      $("moreMeta").textContent = `${schema.length} 个品类 · 配置文件 ${meta.config_file || "config.json"} · 保存后下次运行生效（未校准项不执行）`;
+    }
+    if (!schema.length) { tabsEl.innerHTML = ""; panel.innerHTML = '<p class="hint">更多设置加载中…</p>'; return; }
+    if (!schema.some((t) => t.id === state.moreTab)) state.moreTab = schema[0].id;
+    tabsEl.innerHTML = schema.map((t) => `<button type="button" role="tab" class="more-tab${t.id === state.moreTab ? " active" : ""}" data-more-tab="${escMore(t.id)}" aria-selected="${t.id === state.moreTab ? "true" : "false"}">${escMore(t.label)}</button>`).join("");
+    const tab = schema.find((t) => t.id === state.moreTab) || schema[0];
+    panel.innerHTML = (tab.sections || []).map((sec) => {
+      const fields = (sec.fields || []).map((f) => renderMoreField(f, cfg, tab.id)).join("");
+      const actions = (sec.actions || []).length
+        ? `<div class="more-section-actions">${sec.actions.map((a) => `<button type="button" class="btn btn-sm${a.danger ? " btn-danger" : ""}" data-more-action="${escMore(a.action)}">${escMore(a.label)}</button>`).join("")}</div>` : "";
+      const note = sec.note ? `<p class="more-note">${escMore(sec.note)}</p>` : "";
+      return `<div class="more-section" data-more-section="${escMore(sec.id || "")}"><div class="more-sec-head"><h3>${escMore(sec.title || "")}</h3></div><div class="more-fields">${fields}</div>${actions}${note}</div>`;
+    }).join("");
+    if ($("moreSource")) {
+      $("moreSource").textContent = `来源帧：${tab.source_frames || ""} · ${tab.summary || ""} · 对照依据：docs/13 §3/§4（工作区无 _guard_boot.py，按 docs/13 §4 静态摘要对照）`;
+    }
+    if ($("morePill")) $("morePill").textContent = `${schema.length} 品类`;
+  }
+  function loadMoreSettings(data) {
+    if (!data || !Array.isArray(data.schema)) return;
+    state.moreData = data;
+    state.moreSchema = data.schema || [];
+    state.moreConfig = moreClone(data.config || {});
+    state.moreUncalibrated = data.uncalibrated || {};
+    state.moreMeta = data.meta || {};
+    if (!state.moreTab || !state.moreSchema.some((t) => t.id === state.moreTab)) {
+      state.moreTab = state.moreSchema.length ? state.moreSchema[0].id : "daily";
+    }
+    renderMoreSettingsCard();
+  }
+  async function refreshMoreSettings() {
+    try {
+      const data = await api("/api/more-settings");
+      loadMoreSettings(data);
+    } catch (e) { /* ignore */ }
+  }
+  function moreSchemaField(path) {
+    const tab = (state.moreSchema || []).find((t) => t.id === state.moreTab);
+    for (const sec of ((tab && tab.sections) || [])) {
+      for (const f of (sec.fields || [])) {
+        if (f.key === path) return f;
+      }
+    }
+    return null;
+  }
+  function onMoreChange(e) {
+    const el = e.target;
+    if (!el || !el.dataset) return;
+    const type = el.dataset.moreType;
+    if (!type) return;
+    const draft = state.moreConfig || (state.moreConfig = {});
+    if (type === "bool") {
+      moreSet(draft, el.dataset.morePath, !!el.checked);
+      return;
+    }
+    if (type === "number") {
+      const n = el.value === "" ? 0 : Number(el.value);
+      moreSet(draft, el.dataset.morePath, Number.isFinite(n) ? n : 0);
+      return;
+    }
+    if (type === "text") {
+      moreSet(draft, el.dataset.morePath, el.value);
+      return;
+    }
+    if (type === "lines") {
+      const arr = String(el.value || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      moreSet(draft, el.dataset.morePath, arr);
+      return;
+    }
+    if (type === "multi") {
+      const path = el.dataset.morePath;
+      let v;
+      try { v = JSON.parse(el.dataset.moreValue); } catch (err) { v = el.dataset.moreValue; }
+      let arr = moreGet(draft, path);
+      arr = Array.isArray(arr) ? arr.slice() : [];
+      if (el.checked) {
+        if (!moreValHas(arr, v)) arr.push(v);
+      } else {
+        arr = arr.filter((x) => String(x) !== String(v));
+      }
+      moreSet(draft, path, arr);
+      renderMoreSettingsCard();
+      return;
+    }
+    if (type === "honor") {
+      const wuhun = el.dataset.moreHonor;
+      const skill = el.dataset.moreSkill;
+      const all = moreGet(draft, "honor_exchange_cfg");
+      const cur = (all && typeof all === "object") ? all : {};
+      let arr = Array.isArray(cur[wuhun]) ? cur[wuhun].slice() : [];
+      if (el.checked) {
+        if (!arr.includes(skill) && arr.length < 3) arr.push(skill);
+      } else {
+        arr = arr.filter((x) => x !== skill);
+      }
+      if (arr.length) cur[wuhun] = arr; else delete cur[wuhun];
+      moreSet(draft, "honor_exchange_cfg", cur);
+      renderMoreSettingsCard();
+    }
+  }
+  async function onMoreClick(e) {
+    const tabBtn = e.target.closest ? e.target.closest("[data-more-tab]") : null;
+    if (tabBtn) {
+      state.moreTab = tabBtn.dataset.moreTab;
+      if ($("moreSaved")) $("moreSaved").textContent = "";
+      if ($("moreActionStatus")) { $("moreActionStatus").classList.remove("show"); $("moreActionStatus").textContent = ""; }
+      renderMoreSettingsCard();
+      return;
+    }
+    const multiBtn = e.target.closest ? e.target.closest("[data-more-multi]") : null;
+    if (multiBtn) {
+      const path = multiBtn.dataset.morePath;
+      const mode = multiBtn.dataset.moreMulti;
+      const field = moreSchemaField(path);
+      const draft = state.moreConfig || (state.moreConfig = {});
+      const vals = (mode === "all") ? ((field && field.options) || []).map(moreOptValue) : [];
+      moreSet(draft, path, vals);
+      renderMoreSettingsCard();
+      return;
+    }
+    const actBtn = e.target.closest ? e.target.closest("[data-more-action]") : null;
+    if (actBtn) {
+      await runMoreAction(actBtn.dataset.moreAction, actBtn);
+    }
+  }
+  async function runMoreAction(action, btn) {
+    try {
+      if (btn) btn.disabled = true;
+      const res = await fetch("/api/more-settings/action", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tab: state.moreTab, action: action }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const st = $("moreActionStatus");
+      if (st) {
+        st.textContent = data.message || data.error || "操作完成";
+        st.classList.add("show");
+      }
+      toast(data.message || data.error || "操作完成", data.ok ? "ok" : "error", 4600);
+    } catch (e) {
+      toast("操作失败: " + e.message, "error", 4500);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  async function saveMoreSettings() {
+    try {
+      const data = await api("/api/more-settings", { method: "POST", body: JSON.stringify({ config: state.moreConfig }) });
+      loadMoreSettings(data);
+      const saved = $("moreSaved");
+      if (saved) saved.textContent = "已保存当前页（写入 config.json），下次运行生效；未校准项不执行";
+      toast("更多设置已保存，下次运行生效", "ok");
+      if (state.boot) state.boot.more_settings = data;
+      renderSteps();
+    } catch (e) {
+      toast("保存更多设置失败: " + e.message, "error", 5000);
+    }
+  }
+  async function resetMoreTab() {
+    const tab = state.moreTab;
+    if (!confirm("恢复当前页默认值？仅影响当前品类，其他设置不变。")) return;
+    try {
+      const data = await api("/api/more-settings/reset", { method: "POST", body: JSON.stringify({ tab: tab }) });
+      loadMoreSettings(data);
+      const saved = $("moreSaved");
+      if (saved) saved.textContent = "已恢复本页默认值";
+      toast("已恢复当前页默认值", "ok");
+      if (state.boot) state.boot.more_settings = data;
+    } catch (e) {
+      toast("恢复默认失败: " + e.message, "error", 5000);
+    }
+  }
+
   // ── 拍卖许可（威望，独立于钻石消费许可） ──
   function aucIntField(id, fallback = 0) {
     const n = parseInt(($(id) && $(id).value) || String(fallback), 10);
@@ -3032,6 +3322,14 @@
       const pill = $("gvPill");
       if (pill) { pill.textContent = on ? "纯净模式开启" : "纯净模式关闭（排查）"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
     });
+    // 更多设置（原版 9 品类）
+    if ($("moreTabs")) $("moreTabs").addEventListener("click", onMoreClick);
+    if ($("morePanel")) {
+      $("morePanel").addEventListener("click", onMoreClick);
+      $("morePanel").addEventListener("change", onMoreChange);
+    }
+    if ($("btnSaveMore")) $("btnSaveMore").addEventListener("click", saveMoreSettings);
+    if ($("btnResetMore")) $("btnResetMore").addEventListener("click", resetMoreTab);
     // 拍卖许可（威望）
     $("aucEnabled").addEventListener("change", async () => {
       const want = $("aucEnabled").checked;
@@ -3237,6 +3535,7 @@
       renderWindowLayoutCard();
       renderAuctionPermitCard();
       renderGameViewCard();
+      loadMoreSettings(boot.more_settings || null);
       const layout = loadLayout();
       const checkedMap = (layout && layout.checked) || {};
       let ordered = boot.steps.slice();
@@ -3283,6 +3582,7 @@
           renderWindowLayoutCard();
           renderAuctionPermitCard();
           renderGameViewCard();
+          refreshMoreSettings();
           refreshWindowLayoutPreview();
           api("/api/auction-permit").then((d) => {
             if (d && d.config) {

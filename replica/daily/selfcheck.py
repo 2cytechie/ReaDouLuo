@@ -404,6 +404,37 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"pure_view.self_test 异常: {e}")
     try:
+        from . import more_settings
+        ms_ok, ms_details = more_settings.self_test()
+        if not ms_ok:
+            for d in ms_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"more_settings.self_test 失败: {d}")
+        else:
+            summary.append(f"原版「更多设置」9 品类离线自检通过（{len(ms_details)} 项）")
+            if verbose:
+                for d in ms_details:
+                    summary.append("  more_settings: " + d)
+    except Exception as e:
+        errors.append(f"more_settings.self_test 异常: {e}")
+    try:
+        from . import daily_run as _dr_more
+        more_ids = ["hub_boss_reward", "item_transfer", "hub_world_boss",
+                    "auto_switch_region", "item_gift", "auto_draw"]
+        ok_more_steps = (
+            all(sid in _dr_more.STEP_DEFS and _dr_more.STEP_DEFS[sid].get("gated")
+                and not _dr_more.STEP_DEFS[sid].get("verified")
+                and _dr_more.STEP_DEFS[sid].get("uncalibrated")
+                and not _dr_more.STEP_DEFS[sid].get("in_default_sequence")
+                and sid not in _dr_more.DEFAULT_SEQUENCE for sid in more_ids)
+            and all(sid not in _dr_more.DEFAULT_SEQUENCE for sid in more_ids))
+        if not ok_more_steps:
+            errors.append(f"更多设置可选步骤定义检查失败: {more_ids}")
+        else:
+            summary.append("更多设置可选步骤定义通过（6 项 gated/未校准/不在默认序列）")
+    except Exception as e:
+        errors.append(f"更多设置可选步骤定义检查异常: {e}")
+    try:
         from . import paid_actions
         pa_ok, pa_details = paid_actions.self_test()
         if not pa_ok:

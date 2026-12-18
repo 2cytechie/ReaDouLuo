@@ -1501,6 +1501,28 @@ def _window_layout_response(count=0, cfg=None):
             "app_mode": "Chromium app 模式（--app=<链接>，无地址栏/标签栏/工具栏）"}
 
 
+def _more_settings_response():
+    from ..daily import more_settings
+    sc = more_settings.schema()
+    cfg = more_settings.load_settings()
+    p = more_settings.resolve_config_path()
+    return {
+        "ok": True,
+        "schema": sc["tabs"],
+        "managed_keys": sc["managed_keys"],
+        "uncalibrated": sc["uncalibrated"],
+        "guard_boot_present": sc["guard_boot_present"],
+        "guard_boot_note": sc["guard_boot_note"],
+        "config": cfg,
+        "meta": {
+            "tabs": len(sc["tabs"]),
+            "config_file": p.name,
+            "currency_note": more_settings.CURRENCY_NOTE,
+            "source": "原版操作视频 62.97s（1fps 抽帧 f_001–f_063，关键菜单加密查看）",
+        },
+    }
+
+
 # ────────────────────────── HTTP 服务 ──────────────────────────
 
 class GuiHandler(BaseHTTPRequestHandler):
@@ -1596,6 +1618,9 @@ class GuiHandler(BaseHTTPRequestHandler):
                 cnt = 0
             self._json(200, _window_layout_response(cnt))
             return
+        if path == "/api/more-settings":
+            self._json(200, _more_settings_response())
+            return
         if path == "/api/spending-plan":
             from ..daily import spending
             qs = parse_qs(parsed.query)
@@ -1643,6 +1668,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "game_view_config": pure_view.load_config(),
                 "window_layout_config": window_layout.load_layout(),
                 "window_layout_preview": _window_layout_response(1)["preview"],
+                "more_settings": _more_settings_response(),
                 "window_layout_options": {
                     "scale_presets": list(window_layout.SCALE_PRESETS),
                     "directions": [{"value": k, "label": v} for k, v in window_layout.DIRECTIONS.items()],
@@ -1997,6 +2023,43 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
                 return
             self._json(200, _auction_permit_response())
+            return
+        if path == "/api/more-settings":
+            from ..daily import more_settings
+            incoming = body.get("config") if isinstance(body.get("config"), dict) else body
+            try:
+                more_settings.save_settings(incoming)
+            except (OSError, ValueError) as e:
+                self._json(500, {"ok": False, "error": f"保存更多设置失败: {type(e).__name__}: {e}"})
+                return
+            resp = _more_settings_response()
+            resp["message"] = "已保存更多设置（写入 config.json，下次运行生效；未校准项不执行）"
+            self._json(200, resp)
+            return
+        if path == "/api/more-settings/reset":
+            from ..daily import more_settings
+            tab = str(body.get("tab") or "").strip()
+            if tab not in more_settings.TAB_KEYS:
+                self._json(400, {"ok": False, "error": f"未知设置标签: {tab or '(空)'}"})
+                return
+            try:
+                more_settings.reset_tab(tab)
+            except (OSError, ValueError) as e:
+                self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
+                return
+            resp = _more_settings_response()
+            resp["message"] = f"已恢复「{tab}」页默认值"
+            self._json(200, resp)
+            return
+        if path == "/api/more-settings/action":
+            from ..daily import more_settings
+            tab = str(body.get("tab") or "").strip()
+            action = str(body.get("action") or "").strip()
+            res = more_settings.safe_action(tab, action, body.get("payload"))
+            res["ok"] = bool(res.get("ok"))
+            res["tab"] = tab
+            res["action"] = action
+            self._json(200, res)
             return
         if path == "/api/window-layout":
             incoming = body.get("config") if isinstance(body.get("config"), dict) else body

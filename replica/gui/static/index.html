@@ -300,6 +300,26 @@
 
   <section id="settingsView" class="view settings-view">
     <div class="settings-grid">
+      <section class="card more-settings-card" id="moreSettingsCard">
+        <div class="card-head">
+          <div>
+            <h2>更多设置（原版 9 品类）</h2>
+            <span id="moreMeta" class="meta">日常设置 / 刷怪设置 / 背包清理 / 物品整理 / 荣誉兑换 / 中枢设置 / 自动换区 / 物品赠送 / 自动抽奖</span>
+          </div>
+          <span id="morePill" class="badge badge-ok">9 品类</span>
+        </div>
+        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存写入 config.json，下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
+        <div id="moreTabs" class="more-tabs" role="tablist"></div>
+        <div id="morePanel" class="more-panel"></div>
+        <div class="btn-row more-actions">
+          <button id="btnSaveMore" class="btn btn-primary btn-sm">保存当前页</button>
+          <button id="btnResetMore" class="btn btn-sm">恢复本页默认</button>
+          <span id="moreSaved" class="save-state"></span>
+        </div>
+        <div id="moreActionStatus" class="more-action-status meta"></div>
+        <p id="moreSource" class="meta more-source"></p>
+      </section>
+
       <section class="card window-layout-card" id="windowLayoutCard">
         <div class="card-head">
           <div>

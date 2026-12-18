@@ -659,6 +659,97 @@ STEP_DEFS = {
             "dry-run 列计划次数与预计总价；真实消费前读余额、后记账",
         ],
     },
+    # ── 原版「更多设置」补齐的可选步骤（默认不勾选；未校准，gated 不执行） ──
+    "hub_boss_reward": {
+        "label": "中枢BOSS奖励",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：中枢BOSS奖励双倍领取面板/按钮坐标与协议、各赛季物品列表完整字段（在「更多设置→刷怪设置」中配置）",
+        "note": "原版「刷怪设置」中枢BOSS奖励设置（按赛季勾选双倍领取物品）；未校准默认不执行",
+        "validation_points": [
+            "对照视频 f_028–f_036：第1~15赛季物品双倍领取勾选，步骤仅保存设置/输出计划",
+            "未校准前真实运行返回 skipped_uncalibrated，不点击领取",
+        ],
+    },
+    "item_transfer": {
+        "label": "物品整理",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：目标账号/物品类别选择 UI 与交易确认弹窗、VIP6 校验与跨服交易协议（在「更多设置→物品整理」中配置）",
+        "note": "原版物品整理：多账号中枢养成物品交易到目标账号（需VIP6）；未校准默认不执行",
+        "validation_points": [
+            "对照视频 f_041–f_042：刷新账号→选目标→勾类别→开始整理；VIP6 才能交易",
+            "未校准前真实运行返回 skipped_uncalibrated，不自动交易",
+        ],
+    },
+    "hub_world_boss": {
+        "label": "神界大陆（跨服BOSS）",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：神界大陆跨服BOSS入口/归属判断/挑战按钮坐标、疲劳次数与返回主城流程（在「更多设置→中枢设置」中配置）",
+        "note": "原版中枢设置·神界大陆（跨服BOSS）；未校准默认不执行",
+        "validation_points": [
+            "对照视频 f_048–f_057：只进存活且无人争夺的怪；归属已是别人立即退出；疲劳用尽/全部不可打返回主城",
+            "未校准前真实运行返回 skipped_uncalibrated，不进入跨服BOSS",
+        ],
+    },
+    "auto_switch_region": {
+        "label": "自动换区",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：区服选择下拉 UI 与重开窗口 CDP 重连实测、区服表拉取顺序（在「更多设置→自动换区」中配置）",
+        "note": "原版自动换区（作为最后一个任务）：关闭窗口→用链接重开→选区服→进入游戏→重塑任务；未校准默认不执行",
+        "validation_points": [
+            "对照视频 f_058：跑完最后一区从头循环、换区后等待10s、页面加载120s/落地150s、停止换区",
+            "未校准前真实运行返回 skipped_uncalibrated，不关闭/重开窗口",
+        ],
+    },
+    "item_gift": {
+        "label": "物品赠送",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：加好友/赠送弹窗坐标与协议、背包/仓库/魂核物品扫描（在「更多设置→物品赠送」中配置）",
+        "note": "原版物品赠送（背包/仓库/魂核）；需对方ID/区服/数量/留言；未校准默认不执行",
+        "validation_points": [
+            "对照视频 f_059–f_061：刷新物品→勾选物品→填对方ID/区服/数量/留言→执行赠送",
+            "未校准前真实运行返回 skipped_uncalibrated，不赠送物品",
+        ],
+    },
+    "auto_draw": {
+        "label": "自动抽奖",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：自选奖励/十连抽确认弹窗坐标与协议、奖励池刷新与钻石消费确认（在「更多设置→自动抽奖」中配置；涉及钻石，需钻石消费许可）",
+        "note": "原版自动抽奖：按钻石余额选账号自动提交自选奖励+十连抽；涉及钻石，未校准且需消费许可，默认不执行",
+        "validation_points": [
+            "对照视频 f_062：参与账号数按钻石排序、每号目标大奖数、刷新奖励池/一键配置/开始/停止",
+            "未校准前真实运行返回 skipped_uncalibrated，不抽奖不消耗钻石",
+        ],
+    },
 }
 
 
@@ -761,6 +852,15 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
                                              f"如开启并按当前上限，预计最大 {item.get('max_spend_text')}（不点击购买）")
                 except Exception as e:
                     res["reason"] = f"dry-run 计划步骤（消费计划计算失败: {e}）"
+            try:
+                from . import more_settings as _ms
+                mp = _ms.plan_for_step(sid)
+                if mp:
+                    res["more_plan"] = mp
+                    if mp.get("note"):
+                        res["reason"] = (res["reason"] + "；" if res["reason"] else "") + mp["note"]
+            except Exception:
+                pass
             if log:
                 log(f"[dry-run] 步骤 {sid}: {label} -> {status}（{status_label(status)}） {res['reason']}")
             results.append(res)
@@ -1775,6 +1875,18 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
     executors["pay_pray"] = step_pay_pray
 
+    # ── 原版「更多设置」可选步骤：未校准统一安全跳过（不点击/不交易/不抽奖） ──
+    async def step_more_uncalibrated(sid):
+        from . import more_settings as _ms
+        missing = _ms.UNCALIBRATED.get(sid, [])
+        reason = "未校准，不执行" + ("：" + "；".join(missing) if missing else "")
+        return {"id": sid, "step": sid, "label": STEP_DEFS[sid]["label"], "ok": True,
+                "status": "skipped_uncalibrated", "reason": reason, "elapsed_s": 0.0}
+
+    for _sid in ("hub_boss_reward", "item_transfer", "hub_world_boss",
+                 "auto_switch_region", "item_gift", "auto_draw"):
+        executors[_sid] = step_more_uncalibrated
+
     return executors
 
 
@@ -1937,6 +2049,15 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                                                  "failed_ids", "steps_already_done", "already_done_ids",
                                                  "status_counts")})
         else:
+            # 原版「更多设置→日常设置→进入游戏等待时长」：进入游戏完成后等待再运行任务（0=不等）
+            try:
+                from . import more_settings as _ms_wait
+                _wait_s = float(_ms_wait.load_settings().get("enter_game_wait") or 0)
+            except Exception:
+                _wait_s = 0.0
+            if _wait_s > 0:
+                _log(f"[wait] 进入游戏完成，等待 {_wait_s:g} 秒后开始执行任务（更多设置→日常设置→进入游戏等待时长）")
+                await asyncio.sleep(min(_wait_s, 3600.0))
             executors = _make_executors(page, ts, out, _log, policy, unlock_gated=unlock_gated,
                                         entry_state=entry_state, entry_url=link,
                                         confirm_spend=bool(confirm_spend))
