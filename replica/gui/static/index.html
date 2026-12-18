@@ -3,80 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>斗罗大陆日常控制台（ReaDouLuo）</title>
+  <title>小瑞日常 v1.13</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-view="overview" class="slim-ui">
 <div class="app slim-app">
   <header class="slim-topbar">
     <div class="tb-brand">
+      <button type="button" id="btnSidebarToggle" class="icon-btn tb-icon-btn" title="展开/折叠账号列表">☰</button>
       <span class="tb-logo" aria-hidden="true">◆</span>
-      <span class="tb-title">斗罗大陆日常控制台</span>
+      <span class="tb-title">小瑞日常</span>
       <span id="versionTag" class="tb-ver">v-</span>
-      <span id="connBadge" class="tb-conn">连接中</span>
     </div>
     <div class="tb-bar">
-      <div class="acc-picker" id="accPicker">
-        <button type="button" id="btnAccPicker" class="tb-btn acc-pick-btn" title="选择本次要运行的账号">账号：<span id="accPickLabel">0 个</span><span class="caret">▾</span></button>
-        <div id="accPickerMenu" class="acc-picker-menu hidden">
-          <div class="acc-menu-head">
-            <span>选择账号</span>
-            <span class="tb-spacer"></span>
-            <button type="button" class="link-btn" id="btnAccPickAll">全选启用</button>
-            <button type="button" class="link-btn" id="btnAccPickNone">清空</button>
-          </div>
-          <div id="accPickList" class="acc-pick-list"><div class="acc-pick-empty">账号库加载中...</div></div>
-          <div class="acc-menu-foot">
-            <button type="button" class="link-btn" data-open-drawer="accounts">管理账号</button>
-            <button type="button" class="link-btn" data-open-drawer="tasks">步骤与运行</button>
-            <button type="button" class="link-btn" data-open-drawer="history">历史与截图</button>
-            <button type="button" class="link-btn" data-open-drawer="mapping">任务映射/定时</button>
-            <button type="button" class="link-btn" data-open-drawer="parallel">并行详情</button>
-          </div>
-        </div>
-      </div>
-      <span class="tb-sep"></span>
-      <button id="btnRealRun" class="tb-btn primary" type="button">开始运行</button>
-      <button id="btnDryRun" class="tb-btn" type="button">试运行</button>
-      <button id="btnStop" class="tb-btn danger" type="button" disabled>停止</button>
+      <button id="btnRealRun" class="tb-btn primary" type="button" title="开始运行"><span class="ico">▶</span>开始</button>
+      <button id="btnStop" class="tb-btn danger" type="button" title="停止" disabled><span class="ico">■</span>停止</button>
       <span class="tb-sep"></span>
       <span id="jobPill" class="tb-pill">空闲</span>
-      <span id="jobStatus" class="tb-meta">-</span>
+      <span id="jobStatus" class="d-none">-</span>
       <span class="tb-spacer"></span>
-      <button id="btnOpenAuction" class="tb-btn" type="button">拍卖控制台</button>
-      <button id="btnMoreSettings" class="tb-btn" type="button">更多设置</button>
-      <button id="btnLogDir" class="tb-btn" type="button">日志目录</button>
+      <button id="btnMoreSettings" class="tb-btn" type="button" title="设置"><span class="ico">⚙</span>设置</button>
+      <button id="btnLogDir" class="tb-btn" type="button" title="日志"><span class="ico">▤</span>日志</button>
+      <button id="btnOpenAuction" class="tb-btn" type="button" title="拍卖"><span class="ico">⚖</span>拍卖</button>
+      <span id="connBadge" class="tb-conn">连接中</span>
     </div>
   </header>
 
-  <main class="slim-main">
-    <section class="win-board">
-      <div class="win-board-head">
-        <span class="wb-title">游戏窗口</span>
-        <span class="wb-sub">2×3 平铺 · 实时缩略图</span>
+  <div class="slim-workspace" id="slimWorkspace">
+    <aside id="accSidebar" class="acc-sidebar">
+      <div class="acc-side-head">
+        <span class="acc-side-title">账号列表</span>
+        <span id="accSideCount" class="acc-side-count">0</span>
         <span class="tb-spacer"></span>
-        <span id="liveState" class="wb-meta">等待运行</span>
-        <span id="liveStep" class="wb-meta"></span>
-        <span id="jobElapsed" class="wb-meta">0.0s</span>
-        <span class="wb-progress-wrap"><span id="progressBar" class="wb-progress"></span></span>
+        <button type="button" id="btnAccSidebarCollapse" class="icon-btn" title="折叠账号列表">«</button>
       </div>
-      <div id="winGrid" class="win-grid"></div>
-    </section>
+      <div id="accSideTree" class="acc-side-tree">
+        <div class="acc-pick-empty">加载账号中...</div>
+      </div>
+      <div class="acc-side-foot">
+        <button type="button" class="link-btn" id="btnAccSideManage">管理账号</button>
+        <button type="button" class="link-btn" id="btnAccSideAdd">＋ 新增</button>
+        <button type="button" class="link-btn" id="btnDryRun" title="按已勾选步骤演练一遍（不操作游戏）">演练</button>
+      </div>
+    </aside>
+    <button type="button" id="btnAccSidebarExpand" class="acc-sidebar-expand hidden" title="展开账号列表">»</button>
+    <main class="slim-main">
+      <section class="win-board">
+        <div class="win-board-head">
+          <span class="wb-title">游戏窗口</span>
+          <span class="wb-sub">2×3 平铺 · 实时缩略图</span>
+          <span class="tb-spacer"></span>
+          <span id="liveState" class="wb-meta">等待运行</span>
+          <span id="liveStep" class="wb-meta"></span>
+          <span id="jobElapsed" class="wb-meta">0.0s</span>
+          <span class="wb-progress-wrap"><span id="progressBar" class="wb-progress"></span></span>
+        </div>
+        <div id="winGrid" class="win-grid"></div>
+      </section>
 
-    <section class="log-dock" id="logDock">
-      <div class="log-dock-head">
-        <span class="ld-title">日志</span>
-        <span id="logDockMeta" class="ld-meta">0 行</span>
-        <span id="jobOutDir" class="ld-meta ld-out" title="日志输出目录">-</span>
-        <span class="tb-spacer"></span>
-        <label class="ld-opt"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
-        <a id="btnDownloadLog" class="ld-link disabled-link" aria-disabled="true">下载</a>
-        <button id="btnClearLogView" class="ld-link" type="button">清屏</button>
-        <button id="btnLogDockHistory" class="ld-link" type="button">历史/截图</button>
-      </div>
-      <div id="logView" class="log-view compact-log" aria-live="polite"></div>
-    </section>
-  </main>
+      <section class="log-dock" id="logDock">
+        <div class="log-dock-head">
+          <span class="ld-title">日志</span>
+          <span id="logDockMeta" class="ld-meta">0 行</span>
+          <span id="jobOutDir" class="ld-meta ld-out" title="日志目录">-</span>
+          <span class="tb-spacer"></span>
+          <label class="ld-opt"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+          <a id="btnDownloadLog" class="ld-link disabled-link" aria-disabled="true">下载</a>
+          <button id="btnClearLogView" class="ld-link" type="button">清空</button>
+          <button id="btnLogDockHistory" class="ld-link" type="button">历史/截图</button>
+        </div>
+        <div id="logView" class="log-view compact-log" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
 
   <span id="jobId" class="d-none">-</span>
   <span id="jobModeBadge" class="d-none">空闲</span>
@@ -115,7 +114,7 @@
           <button id="btnImportLegacyOverview" class="btn btn-sm">导入 链接.txt</button>
           <button id="btnOverviewSelectAll" class="btn btn-sm">选全部启用</button>
         </div>
-        <p class="hint">链接以本地密钥加密保存在 accounts.json（不进 git/发布包），仅脱敏显示；导出默认不含链接明文。</p>
+        <p class="hint">链接仅保存在本机账号库中，界面与导出仅显示脱敏信息（token/sign 为 ***）。</p>
       </section>
           <section id="accountsView" class="accounts-view legacy-panel">
     <div class="card view-head-card">
@@ -129,10 +128,10 @@
           <button id="btnAccBatch" class="btn btn-sm">批量粘贴</button>
           <button id="btnAccImport" class="btn btn-sm">导入 链接.txt</button>
           <button id="btnAccGroups" class="btn btn-sm">分组管理</button>
-          <a id="btnAccExport" class="btn btn-sm" href="/api/accounts/export" download>导出脱敏 JSON</a>
+          <a id="btnAccExport" class="btn btn-sm" href="/api/accounts/export" download>导出账号</a>
         </div>
       </div>
-      <p class="hint">链接使用本地密钥加密保存，页面与导出仅显示脱敏链接（token/sign 为 ***）；兼容旧 链接.txt 自动/手动导入。同一账号或相同链接不允许并发重复运行（防顶号）；窗口关闭后自动释放占用。</p>
+      <p class="hint">链接仅保存在本机账号库中，界面与导出仅显示脱敏信息；兼容旧 链接.txt 导入。同一账号或相同链接不允许并发重复运行，窗口关闭后自动释放占用。</p>
       <div class="acc-toolbar">
         <label class="opt">分组筛选
           <select id="accGroupFilter"><option value="all">全部分组</option></select>
@@ -156,7 +155,7 @@
         <div class="acc-runbar-right">
           <label class="opt">并发数 <input type="number" id="optConcurrency" min="1" max="6" step="1" value="2"></label>
           <button id="btnAccRunSelected" class="btn btn-primary btn-sm">运行选中（真实）</button>
-          <button id="btnAccDrySelected" class="btn btn-secondary btn-sm">试运行选中</button>
+          <button id="btnAccDrySelected" class="btn btn-secondary btn-sm">演练选中</button>
           <button id="btnAccRunGroup" class="btn btn-sm">运行本组</button>
         </div>
       </div>
@@ -220,8 +219,8 @@
           <h2>本次运行汇总</h2>
           <div class="card-tools">
             <span id="summaryMode" class="meta"></span>
-            <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON 报告</a>
-            <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV 表格</a>
+            <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出报告</a>
+            <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出表格</a>
           </div>
         </div>
         <div id="summaryBody" class="summary-body empty">尚未运行</div>
@@ -277,8 +276,8 @@
           </label>
           <label class="opt">定时运行模式
             <select id="schedMode">
-              <option value="real">真实运行</option>
-              <option value="dry_run">试运行预览</option>
+              <option value="real">运行</option>
+              <option value="dry_run">演练</option>
             </select>
           </label>
           <button id="btnSaveSchedule" class="btn btn-primary btn-sm">保存定时设置</button>
@@ -313,7 +312,7 @@
           <button id="btnParRunSelected" class="btn btn-primary btn-sm">运行选中</button>
           <button id="btnParRetile" class="btn btn-sm">重新平铺窗口</button>
           <button id="btnParRunGroup" class="btn btn-sm">运行本组</button>
-          <button id="btnParDryRun" class="btn btn-secondary btn-sm">试运行</button>
+          <button id="btnParDryRun" class="btn btn-secondary btn-sm">演练</button>
           <label class="opt">本组
             <select id="parGroupSelect"><option value="all">全部启用账号</option></select>
           </label>
@@ -323,8 +322,8 @@
           <button id="btnParResumeAll" class="btn btn-sm" disabled>全部继续</button>
           <button id="btnParStopAll" class="btn btn-sm btn-stop" disabled>全部停止</button>
           <button id="btnParCloseAll" class="btn btn-sm" disabled>关闭全部窗口</button>
-          <a id="btnParExport" class="btn btn-sm disabled-link" aria-disabled="true">导出汇总 JSON</a>
-          <a id="btnParExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出汇总 CSV</a>
+          <a id="btnParExport" class="btn btn-sm disabled-link" aria-disabled="true">导出汇总</a>
+          <a id="btnParExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出汇总表</a>
         </div>
       </div>
       <div id="parConcurrencyWarn" class="warn-banner hidden"></div>
@@ -344,7 +343,7 @@
           <h2>账号运行卡片</h2>
           <span id="parCardsMeta" class="meta">—</span>
         </div>
-        <div id="parCards" class="par-cards"><p class="hint">在「账号管理」勾选账号后点击「运行选中」；每个账号独立浏览器 context/窗口、独立日志/步骤/截图/报告，失败互不影响。</p></div>
+        <div id="parCards" class="par-cards"><p class="hint">在「账号管理」勾选账号后点击「运行选中」；每个账号独立内核 context/窗口、独立日志/步骤/截图/报告，失败互不影响。</p></div>
       </div>
       <aside class="card par-detail-card">
         <div class="card-head">
@@ -376,7 +375,7 @@
           <span class="lock-chip">购买</span>
           <span class="lock-chip">复活</span>
         </div>
-        <p id="safetyNote" class="hint">钻石/付费操作改由下方「钻石消费许可」独立总闸控制（默认关闭、开启需风险确认与逐项上限）；其余固定禁用，日志令牌脱敏，服务仅监听本机。</p>
+        <p id="safetyNote" class="hint">钻石/付费操作由「钻石许可」独立总闸控制（默认关闭、开启需确认风险与逐项上限）；其余固定禁用，日志中的令牌/签名已脱敏。</p>
       </section>
           <p class="hint">钻石消费许可与拍卖许可已收进「更多设置」弹窗底部标签。</p>
         </div>
@@ -389,7 +388,7 @@
     <div class="settings-dialog">
       <div class="settings-head">
         <span class="sd-title" id="settingsModalTitle">更多设置</span>
-        <span id="spFooterHint" class="ld-meta">保存写入 config.json，下次运行生效</span>
+        <span id="spFooterHint" class="ld-meta">保存后下次运行生效</span>
         <span class="tb-spacer"></span>
         <button type="button" class="icon-btn" id="btnCloseSettings" title="关闭">×</button>
       </div>
@@ -417,7 +416,7 @@
           </div>
           <span id="morePill" class="badge badge-ok">9 品类</span>
         </div>
-        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存写入 config.json，下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
+        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存后下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
         <div id="moreTabs" class="more-tabs" role="tablist"></div>
         <div id="morePanel" class="more-panel"></div>
         <div class="btn-row more-actions">
@@ -433,12 +432,12 @@
           <div class="sp-section sp-run-opts">
             <div class="sp-sec-title">运行参数</div>
             <div class="opts">
-          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式：独立 app 窗口，无地址栏/标签栏；尺寸与平铺见「更多设置 → 窗口布局」，默认 273×519）</label>
+          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（独立窗口，无地址栏/标签栏；尺寸与平铺见「设置 → 窗口与画面」，默认 273×519）</label>
           <label class="opt">并发账号数
             <input type="number" id="optConcurrencyOv" min="1" max="6" step="1" value="2">
             <span class="meta">（默认 2，上限 6；&gt;4 会提醒内存/CPU）</span>
           </label>
-          <label class="opt">浏览器
+          <label class="opt">内核
             <select id="optChannel"></select>
           </label>
           <div class="opts-inline">
@@ -458,11 +457,11 @@
         <div class="card-head">
           <div>
             <h2>窗口布局</h2>
-            <span id="wlMeta" class="meta">独立 app 窗口（Chromium --app，无地址栏/标签栏/工具栏）· 自动平铺</span>
+            <span id="wlMeta" class="meta">独立游戏窗口（无地址栏/标签栏）· 自动平铺</span>
           </div>
           <span id="wlPill" class="badge badge-ok">app 模式</span>
         </div>
-        <p class="hint">有头真实运行时每个账号打开独立 app 窗口，按屏幕可用区域自动平铺；无头模式不涉及布局。保存后下次运行生效，也可应用到当前已打开窗口或重新平铺。Windows 125%/150% 缩放时按 devicePixelRatio 与实测窗口外框校正，保证内容区接近设定尺寸。</p>
+        <p class="hint">有头运行时每个账号打开独立 app 窗口，按屏幕可用区域自动平铺；无头模式不涉及布局。保存后下次运行生效，也可应用到当前已打开窗口或重新平铺。Windows 125%/150% 缩放时按 devicePixelRatio 与实测窗口外框校正，保证内容区接近设定尺寸。</p>
         <div class="wl-grid">
           <label class="opt">窗口宽（默认 273）<input type="number" id="wlWidth" min="120" max="1600" step="1" value="273"></label>
           <label class="opt">窗口高（默认 519）<input type="number" id="wlHeight" min="160" max="3000" step="1" value="519"></label>
@@ -508,16 +507,16 @@
         </div>
         <label class="opt spend-master">
           <input type="checkbox" id="gvPureMode" checked>
-          <span>纯净模式（只显示游戏画面；关闭用于排查网页外壳/悬浮条）</span>
+          <span>纯净模式（只显示游戏画面；关闭用于排查外层界面/悬浮条）</span>
         </label>
-        <p class="hint">开启后仅对顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等外壳/兄弟/浮层做 <code>visibility:hidden + pointer-events:none</code>；<strong>不移动 canvas、不改动 Laya 的 DOM 层级</strong>，保留 canvas 及其直系父容器并铺满视口，canvas 仍按游戏原始比例 273:519 显示（不拉伸，必要时居中留黑边）并触发 Laya 的 window resize；所有点击/模板匹配按 273×519 逻辑坐标 ↔ 窗口屏幕坐标换算。加载后 3~5 秒采样画布像素，若接近全黑会<strong>自动退出纯净模式并重新加载一次</strong>（日志写中文原因，本次运行保留网页外壳）；也可手动关闭下方开关排查。保存后下次运行生效。</p>
+        <p class="hint">开启后仅对顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等外壳/兄弟/浮层做 <code>visibility:hidden + pointer-events:none</code>；<strong>不移动 canvas、不改动 Laya 的 DOM 层级</strong>，保留 canvas 及其直系父容器并铺满视口，canvas 仍按游戏原始比例 273:519 显示（不拉伸，必要时居中留黑边）并触发 Laya 的 window resize；所有点击/模板匹配按 273×519 逻辑坐标 ↔ 窗口屏幕坐标换算。加载后 3~5 秒采样画布像素，若接近全黑会<strong>自动退出纯净模式并重新加载一次</strong>（日志写中文原因，本次运行保留外层界面）；也可手动关闭下方开关排查。保存后下次运行生效。</p>
         <div id="gvState" class="wl-effective meta">纯净模式：开启（默认）；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标</div>
         <div class="btn-row wl-actions">
           <button id="btnSaveGameView" class="btn btn-primary btn-sm">保存画面设置</button>
           <button id="btnQuickHideFloating" class="btn btn-sm">快捷隐藏悬浮条（即时生效）</button>
           <span id="gvSaved" class="save-state"></span>
         </div>
-        <p class="hint">「快捷隐藏悬浮条」对当前已打开的游戏窗口立即生效（即使纯净模式关闭也可用）；其余网页外壳的完整隐藏由纯净模式控制。</p>
+        <p class="hint">「快捷隐藏悬浮条」对当前已打开的游戏窗口立即生效（即使纯净模式关闭也可用）；其余外层界面的完整隐藏由纯净模式控制。</p>
       </section>
         </div>
         <div class="sp-panel hidden" data-sp-panel="auction">
@@ -712,7 +711,7 @@
     </div>
   </div>
 
-  <footer class="footer slim-footer">本地服务仅监听 127.0.0.1 · 日志令牌/签名已脱敏 · 钻石/付费默认关闭受许可约束</footer>
+  <footer class="footer slim-footer">小瑞日常 · 本地运行 · 仅限本人有权控制的账号</footer>
 </div>
 <div id="lightbox" class="lightbox hidden">
   <div class="lightbox-inner">

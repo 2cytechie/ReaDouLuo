@@ -32,8 +32,9 @@ from ..account_store import AccountStore, AccountStoreError, DEFAULT_GROUP, link
 from ..links_io import parse_links, read_links
 from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
                            mode_label, status_counts_text, status_from_label, status_label)
+from . import app_shell
 
-VERSION = "1.10"
+VERSION = "1.13"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -82,21 +83,25 @@ def probe_existing_console(host, port, timeout=1.0):
         return False
 
 
-def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None, max_age=10.0):
-    """按需自动打开系统默认浏览器：禁用/已有活跃窗口则不重复开。
+def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None, max_age=10.0,
+                               root=None, channel=None, log=None):
+    """按需打开独立控制台 app 窗口（Chromium/系统 Chrome --app，无地址栏/标签栏/工具栏）。
 
     返回：disabled（--no-browser / 环境变量）、existing_window（已有窗口心跳）、opened、failed。
+    opener 仅保留给旧调用/测试注入；正常路径不再用系统默认浏览器标签打开。
     """
     if no_browser or os.environ.get("REPLICA_GUI_NO_BROWSER"):
         return "disabled"
-    if manager is not None and manager.has_recent_client(max_age=max_age):
+    if manager is not None and manager.has_recent_client(max_age=max_age, use_file=False):
         return "existing_window"
-    fn = opener or webbrowser.open
-    try:
-        ok = fn(url, new=0, autoraise=True)
-    except Exception:
-        return "failed"
-    return "opened" if ok else "failed"
+    if opener is not None:
+        try:
+            ok = opener(url, new=0, autoraise=True)
+        except Exception:
+            return "failed"
+        return "opened" if ok else "failed"
+    res = app_shell.launch_console_app(url, root or app_root(), channel=channel, log=log)
+    return "opened" if res.get("ok") else "failed"
 
 
 class _RunStopped(BaseException):
@@ -955,8 +960,8 @@ class JobManager:
     def stop_scheduler(self):
         self.scheduler.stop()
 
-    def touch_client(self):
-        """浏览器控制台页面心跳：更新内存时间戳与标记文件（用于已有窗口时不重复开浏览器）。"""
+    def touch_client(self, geometry=None, app_window=False):
+        """控制台窗口心跳：更新内存时间戳与标记文件；app 窗口额外记住位置/尺寸。"""
         now = time.time()
         self.last_client_ts = now
         try:
@@ -964,11 +969,21 @@ class JobManager:
             self.alive_marker.write_text(f"{now:.3f}\n", encoding="utf-8")
         except OSError:
             pass
+        if app_window and isinstance(geometry, dict):
+            try:
+                w = float(geometry.get("width") or 0)
+                h = float(geometry.get("height") or 0)
+                if w >= 400 and h >= 300:
+                    app_shell.save_window_geometry(self.root, geometry)
+            except Exception:
+                pass
 
-    def has_recent_client(self, max_age=10.0):
+    def has_recent_client(self, max_age=10.0, use_file=True):
         now = time.time()
         if now - float(self.last_client_ts or 0.0) <= max_age:
             return True
+        if not use_file:
+            return False
         try:
             st = self.alive_marker.stat()
             return (now - st.st_mtime) <= max_age
@@ -1704,8 +1719,8 @@ class GuiHandler(BaseHTTPRequestHandler):
                     "note": "付费操作仅在「钻石消费许可」开启且不超过逐项上限时执行；日志中的令牌/签名统一脱敏；仅监听本机。",
                 },
                 "channel_options": [
-                    {"value": "", "label": "内置 Chromium（Playwright）"},
-                    {"value": "chrome", "label": "系统 Chrome（channel=chrome）"},
+                    {"value": "", "label": "内置内核（Chromium）"},
+                    {"value": "chrome", "label": "系统 Chrome"},
                 ],
                 "default_channel": "chrome" if os.environ.get("REPLICA_DEFAULT_CHANNEL", "").strip().lower() == "chrome" else "",
                 "default_show_window": True,
@@ -2429,7 +2444,8 @@ class GuiHandler(BaseHTTPRequestHandler):
             self._json(200, st)
             return
         if path == "/api/presence":
-            self.manager.touch_client()
+            self.manager.touch_client(geometry=body.get("geometry") if isinstance(body, dict) else None,
+                                      app_window=bool(isinstance(body, dict) and body.get("app")))
             self._json(200, {"ok": True, "recent_clients": True})
             return
         if path.startswith("/api/job/"):
@@ -2558,10 +2574,22 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m replica.gui", description="ReaDouLuo 本地 Web 控制台")
     ap.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1，仅本机）")
     ap.add_argument("--port", type=int, default=8760, help="监听端口（默认 8760）")
-    ap.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器（调试用）")
+    ap.add_argument("--no-browser", action="store_true", help="启动后不自动打开控制台窗口（调试用）")
+    ap.add_argument("--app-shell", action="store_true",
+                    help="以 Chromium/Chrome --app 独立窗口打开控制台（默认行为；无地址栏/标签栏/工具栏）")
     ap.add_argument("--links", default=None, help="链接文件路径（默认 应用根目录/链接.txt）")
     ap.add_argument("--root", default=None, help="工作目录（默认应用根目录）")
     args = ap.parse_args(argv)
+    try:
+        app_root_dir = Path(args.root).resolve() if args.root else app_root()
+    except Exception:
+        app_root_dir = app_root()
+    try:
+        app_channel = "chrome" if (
+            os.environ.get("REPLICA_DEFAULT_CHANNEL", "").strip().lower() == "chrome"
+            or (app_root_dir / ".use_system_chrome").is_file()) else None
+    except Exception:
+        app_channel = None
 
     def _say(msg):
         try:
@@ -2574,11 +2602,21 @@ def main(argv=None):
     if args.port and probe_existing_console(connect_host, args.port):
         url = f"http://{connect_host}:{args.port}/"
         _say(f"[replica.gui] 检测到本地控制台已在运行，复用已有窗口: {url}")
-        res = maybe_open_console_browser(url, None, no_browser=args.no_browser)
+        marker = app_root_dir / "open_verify" / ".gui_client_alive"
+        fresh = False
+        try:
+            fresh = marker.is_file() and (time.time() - marker.stat().st_mtime) < 8.0
+        except OSError:
+            fresh = False
+        if fresh:
+            _say("[replica.gui] 已有控制台窗口在线，跳过重复启动")
+            return 0
+        res = maybe_open_console_browser(url, None, no_browser=args.no_browser,
+                                         root=app_root_dir, channel=app_channel, log=_say)
         if res == "opened":
-            _say("[replica.gui] 已尝试用系统默认浏览器打开已有控制台（新开标签会自动聚焦/复用原窗口）")
+            _say("[replica.gui] 已用独立应用窗口打开已有控制台（app 模式，无地址栏/标签栏）")
         elif res == "failed":
-            _say("[replica.gui] 自动打开浏览器失败，请手动访问上面的地址")
+            _say("[replica.gui] 独立应用窗口启动失败（未找到 Chromium/Chrome），请安装 Chrome 或保留 Playwright 内置 Chromium")
         return 0
 
     srv = create_server(args.host, args.port, args.root, args.links)
@@ -2588,13 +2626,14 @@ def main(argv=None):
     _say(f"[replica.gui] 链接文件: {srv.manager.links_path}")
 
     def _auto_open():
-        res = maybe_open_console_browser(url, srv.manager, no_browser=args.no_browser)
+        res = maybe_open_console_browser(url, srv.manager, no_browser=args.no_browser,
+                                         root=app_root_dir, channel=app_channel, log=_say)
         if res == "opened":
-            _say("[replica.gui] 已尝试用系统默认浏览器打开控制台（--no-browser 可关闭自动打开）")
+            _say("[replica.gui] 已打开独立应用窗口（Chromium app 模式，无地址栏/标签栏/工具栏；--no-browser 可关闭）")
         elif res == "existing_window":
-            _say("[replica.gui] 检测到已有控制台窗口，跳过重复打开浏览器")
+            _say("[replica.gui] 检测到已有控制台窗口在线，跳过重复打开")
         elif res == "failed":
-            _say("[replica.gui] 自动打开浏览器失败，请手动访问上面的地址")
+            _say("[replica.gui] 独立应用窗口启动失败（未找到 Chromium/Chrome），请安装 Chrome 或保留 Playwright 内置 Chromium")
 
     threading.Timer(1.0, _auto_open).start()
     try:

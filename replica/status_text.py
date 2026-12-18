@@ -28,7 +28,7 @@ STATUS_TEXT = {
     "queued": "排队中",
     "running": "运行中",
     "planned": "计划执行",
-    "dry_run": "试运行预览",
+    "dry_run": "演练",
     "read_only": "只读检查",
     "probe_only": "只读探测",
     "max_level": "跳过（已满级）",
@@ -166,7 +166,7 @@ STATUS_TEXT = {
     "recropped_real": "已用真实截图重裁",
 }
 
-MODE_TEXT = {"dry_run": "试运行预览", "real": "真实运行"}
+MODE_TEXT = {"dry_run": "演练", "real": "运行"}
 JOB_STATUS_TEXT = {
     "queued": "排队中",
     "running": "运行中",
@@ -272,7 +272,7 @@ def self_test():
     check(status_label("some_new_success") == "未知状态（some_new_success）"
           and status_label("skipped_new_case").startswith("跳过（"),
           "未知状态保留内部 id 并给出中文兜底")
-    check(mode_label("dry_run") == "试运行预览" and mode_label("real") == "真实运行"
+    check(mode_label("dry_run") == "演练" and mode_label("real") == "运行"
           and job_status_label("done") == "已完成"
           and "暂停" in job_status_label("paused") and "接管" in job_status_label("paused")
           and status_counts_text({"success": 2, "failed": 1})

@@ -11,11 +11,11 @@ if not exist "%PY%" (
   exit /b 1
 )
 echo ============================================
-echo  ReaDouLuo 本地 Web 控制台
-echo  地址：http://127.0.0.1:8760/ （启动后自动打开浏览器）
+echo  小瑞日常 桌面控制台（独立应用窗口）
+echo  窗口：Chromium/Chrome app 模式（无地址栏/标签栏/工具栏；默认 1280×800 并记住位置）
 echo  停止：在本窗口按 Ctrl+C，或直接关闭窗口
 echo ============================================
-"%PY%" -m replica.gui %*
+"%PY%" -m replica.gui --app-shell %*
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
   echo.
