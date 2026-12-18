@@ -272,6 +272,44 @@ FEATURE_DECISIONS = {
 }
 
 
+# 占位模板清理记录（2026-12-18）：此前探测时为通过 ENTRY 模板加载临时生成 4 个随机噪声 BMP，
+# 绝不允许占位图参与点击匹配。记录占位文件 sha256 供 selfcheck 全目录扫描拦截。
+TEMPLATE_CLEANUP = {
+    "奖励弹窗X": {
+        "placeholder_sha256": "701267a52efe7bedd719011157ab6a3439d43a5e9f368a219a92ac2fd2861f72",
+        "status": "recropped_real",
+        "source": "open_verify/probe_pid7/evidence/page_final.png 14x14 @(162,258) center=(169,265)",
+        "used_by": ["tasks.close_reward_popups 模板回退点击（仅运行时未识别 CommonHint 时）"],
+        "click_capable": True,
+        "note": "已用真实主界面奖励弹窗截图重裁替换；模板中心 (169,265) 与运行时关闭节点一致",
+    },
+    "资源找回": {
+        "placeholder_sha256": "f0442c91bdac892995c720700a2960a08f6b29a9742947e67aa58404b3fbe15a",
+        "status": "recropped_real",
+        "source": "open_verify/probe_pid7/crops/daytask_panel.png 40x28 @(156,453) center=(176,467)（真实 DayTaskPanel 底部「资源找回」标签；点击后 X5_Recover 打开）",
+        "used_by": ["tasks.resource_reclaim_steps 导航点击", "daily_run resource_recover gated 探测标签模板"],
+        "click_capable": True,
+        "note": "已用真实截图重裁替换；resource_recover 仍默认 gated 不执行",
+    },
+    "重登录确定": {
+        "placeholder_sha256": "651ba65a3e62c27dcd660bc8461fc29a2ef1fb342cee4ea092529d8db9ecf848",
+        "status": "placeholder_removed_fallback_disabled",
+        "source": "无真实 X5_CueBox 顶号截图可裁",
+        "used_by": ["tasks.dismiss_relogin_cuebox 模板回退点击", "recovery.recover_from_relogin 模板回退点击"],
+        "click_capable": True,
+        "note": "删除占位 BMP 并禁用模板回退点击分支；仅保留 Laya 运行时 X5_CueBox 定位（已验证路径）",
+    },
+    "维护中": {
+        "placeholder_sha256": "31adac64f3ac2402555699836eb249070d0263adafdb17a8640bf89201a18390",
+        "status": "placeholder_removed_template_disabled",
+        "source": "无真实维护弹窗截图可裁",
+        "used_by": ["maintenance.detect_maintenance 模板匹配（只读检测）"],
+        "click_capable": False,
+        "note": "删除占位 BMP 并禁用模板匹配分支；保留 DOM 文本关键字（维护中/服务器维护/停机维护/系统维护/maintenance）只读检测",
+    },
+}
+
+
 def _hhmm_to_min(s):
     h, m = s.split(":")
     return int(h) * 60 + int(m)
@@ -379,4 +417,16 @@ def self_test():
           and fd["equip_compose"]["implemented"] and fd["account_switch"]["implemented"]
           and all(x.get("reason") for x in fd.values()),
           "剩余功能项处置明确：拟态 deprecated / auctionbuy 付费禁用 / 窗口同步与自动换区依赖 exe 不实现 / 装备合成与切号已实现")
+    # 占位模板清理：4 个占位 BMP 有 hash/状态/来源记录；无法重裁的已移除并禁用回退
+    tcl = TEMPLATE_CLEANUP
+    check(set(tcl) == {"奖励弹窗X", "资源找回", "重登录确定", "维护中"}
+          and all(len(x.get("placeholder_sha256", "")) == 64 and x.get("status") and x.get("note")
+                  and x.get("used_by") for x in tcl.values()),
+          "4 个占位模板均记录 sha256/引用/处置状态与原因")
+    check(tcl["奖励弹窗X"]["status"] == "recropped_real" and tcl["资源找回"]["status"] == "recropped_real"
+          and tcl["重登录确定"]["status"] == "placeholder_removed_fallback_disabled"
+          and tcl["重登录确定"]["click_capable"]
+          and tcl["维护中"]["status"] == "placeholder_removed_template_disabled"
+          and not tcl["维护中"]["click_capable"],
+          "占位模板处置：可重裁 2 个已替换真实截图；重登录/维护中占位移除并禁用回退（不参与点击）")
     return ok, details

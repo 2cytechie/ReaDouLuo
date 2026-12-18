@@ -60,7 +60,9 @@ async def detect_maintenance(page, ts, shot=None, log=None):
 
     if shot is None:
         shot = await screen.capture(page)
-    tpl_hit = ts.find(shot, MAINTENANCE_TPL, MAINTENANCE_THRESH)
+    # 占位模板已清理：缺少真实「维护中」模板时禁用模板匹配分支（只读检测），仅保留 DOM 文本关键字
+    tpl_available = bool(getattr(ts, "has", lambda _n: False)(MAINTENANCE_TPL))
+    tpl_hit = ts.find(shot, MAINTENANCE_TPL, MAINTENANCE_THRESH) if tpl_available else None
     body = ""
     try:
         body = await page.inner_text("body")
@@ -72,6 +74,7 @@ async def detect_maintenance(page, ts, shot=None, log=None):
     except Exception:
         laya_ready = None
     res = classify_maintenance(tpl_hit=tpl_hit, body_text=body, laya_ready=laya_ready)
+    res["template_available"] = tpl_available
     res["shot_xy"] = [tpl_hit["x"] + tpl_hit["w"] // 2, tpl_hit["y"] + tpl_hit["h"] // 2] if tpl_hit else None
     if res["maintenance"] and log:
         log(f"[maintenance] 检测到服务器维护：{'; '.join(res['reasons'])}"

@@ -512,6 +512,10 @@ PANEL_CLOSE_XY = {
     "X5_Bag": (253, 36),
     "X5_WuHunPanel": (253, 36),
     "X5_HunHuanStrengthenPanel": (253, 36),
+    # 神祇突破面板（role_up 探测入口被接管时打开；左下角返回箭头，不点突破/付费）
+    "X5_GodheadLinePanel": (16, 484),
+    # 斗罗之路结算面板：右侧「确认」按钮（左侧为伤害统计，不点；重复通关无奖励）
+    "X5_SoulRoadResultPanel": (179, 344),
 }
 
 

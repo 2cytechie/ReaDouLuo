@@ -47,6 +47,10 @@ class TemplateSet:
         self._cache[name] = img
         return img
 
+    def has(self, name):
+        """模板文件是否存在（不抛异常；用于禁用缺失模板回退分支）。"""
+        return bool(self._path(name))
+
     def names(self):
         out = []
         for f in sorted(os.listdir(self.dir)):

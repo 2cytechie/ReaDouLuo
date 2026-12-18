@@ -89,6 +89,11 @@ async def recover_from_relogin(page, ts, relogin=None, log=print, out_dir=None,
     if confirm:
         clicked = [int(confirm["x"]), int(confirm["y"])]
     else:
+        # 占位模板已清理：缺少真实模板时禁用模板回退点击，仅允许运行时控件定位
+        if not getattr(ts, "has", lambda _n: False)(RELOGIN_TEMPLATE):
+            return {"recovered": False,
+                    "reason": "顶号提示确定按钮不可定位（模板回退已禁用：缺少真实模板 重登录确定）",
+                    "relogin": relogin}
         shot = await screen.capture(page)
         m = ts.find(shot, RELOGIN_TEMPLATE, RELOGIN_TEMPLATE_THRESH)
         if not m:

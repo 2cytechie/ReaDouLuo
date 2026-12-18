@@ -25,6 +25,12 @@ REWARD_POPUP_SETTLE_MS = 500
 REWARD_POPUP_CLICK_WAIT_MS = 450      # 运行时节点关闭后等待队列切换（原模板等待 900ms）
 RELOGIN_CUEBOX_TPL = "重登录确定"      # X5_CueBox「帐号已在其它地方登录」的确定按钮（66×24）
 RELOGIN_CUEBOX_THRESH = 0.80
+# 占位模板清理（2026-12-18）：重登录确定无真实顶号截图可裁，已移除占位 BMP 并禁用模板回退点击分支；
+# 运行时 X5_CueBox 定位路径（Laya 树）仍保留且优先使用，绝不让占位图参与点击匹配。
+DISABLED_TEMPLATE_FALLBACKS = {
+    "重登录确定": "无真实 X5_CueBox 顶号截图，已移除占位图并禁用模板回退点击（仅保留 Laya 运行时 X5_CueBox 定位）",
+    "维护中": "无真实维护弹窗截图，已移除占位图并禁用模板匹配分支（仅保留 DOM 文本关键字只读检测）",
+}
 RELOGIN_CUEBOX_ACTIONS = ("confirm", "cancel")
 # 7tu7tu 左侧悬浮按钮 #vspBox 实测 rect=(0, 155.7, 30, 28)，覆盖主界面任务入口中心
 # (16,163)；改点其上方 (16,150)（元素顶层为 canvas）可正常打开 X5_DayTaskPanel。
@@ -238,6 +244,9 @@ async def dismiss_relogin_cuebox(page, ts, action="confirm", remember=False, log
     elif isinstance(info, dict) and info.get("laya") and not info.get("box"):
         return None
     # 图像模板回退（运行时不可用 / 控件均不可见）
+    # 占位模板已清理：缺少真实模板时禁用该回退点击分支，绝不让占位图参与点击
+    if not ts.has(RELOGIN_CUEBOX_TPL):
+        return None
     shot = await screen.capture(page)
     m = ts.find(shot, RELOGIN_CUEBOX_TPL, RELOGIN_CUEBOX_THRESH)
     if not m:

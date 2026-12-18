@@ -441,6 +441,33 @@ async def open_daytask_panel(page, ts, log=print, dry_run=False, after_ms=1200):
     return {"ok": True, "panels": ps, "switched_from_recover": switched}
 
 
+async def _drag_bar(page, x1, y1, x2, y2):
+    """在底部页签栏内水平拖动（仅用于活动/武魂标签栏滚动，不点击页签本身）。"""
+    await page.mouse.move(x1, y1)
+    await page.mouse.down()
+    for i in range(1, 13):
+        await page.mouse.move(x1 + (x2 - x1) * i / 12, y1 + (y2 - y1) * i / 12)
+        await page.wait_for_timeout(22)
+    await page.mouse.up()
+    await page.wait_for_timeout(500)
+
+
+async def find_tab_with_scroll(page, ts, name, thresh=0.75, max_swipes=2):
+    """查找底部标签模板；未命中时左右拖动活动页签栏（横向可滚动）后重试。"""
+    shot = await screen.capture(page)
+    m = ts.find(shot, name, thresh)
+    if m:
+        return m
+    # 先向左拖（露出右侧标签），再向右拖（露出左侧标签）
+    for x1, x2 in ((232, 92), (232, 92), (92, 232), (92, 232)):
+        await _drag_bar(page, x1, 465, x2, 465)
+        shot = await screen.capture(page)
+        m = ts.find(shot, name, thresh)
+        if m:
+            return m
+    return None
+
+
 async def open_sign_view(page, ts, log=print, dry_run=False):
     """主界面 → 活动福利 →（若默认非签到页）用签到标签模板进入 X5_SignView。"""
     r = await _click_template(page, ts, "活动福利", 0.85, 3, log, dry_run=dry_run)
@@ -453,18 +480,12 @@ async def open_sign_view(page, ts, log=print, dry_run=False):
     if "X5_SignView" in ps:
         await page.wait_for_timeout(1000)
         return {"ok": True, "panels": ps, "sign_tab_clicked": False}
-    # 当前落到其他子页（如摇钱树）：用签到标签模板定位并校验位置后点击
-    m = None
-    for _ in range(12):
-        shot = await screen.capture(page)
-        m = ts.find(shot, "签到", 0.75)
-        if m:
-            break
-        await page.wait_for_timeout(300)
+    # 当前落到其他子页（如摇钱树/特训）：用签到标签模板定位（必要时横向拖动页签栏）并校验位置后点击
+    m = await find_tab_with_scroll(page, ts, "签到", 0.75)
     if not m:
-        return {"ok": False, "reason": "未匹配到签到标签模板", "panels": ps}
+        return {"ok": False, "reason": "未匹配到签到标签模板（含页签栏左右滚动重试）", "panels": ps}
     cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
-    if not (205 <= cx <= 240 and 450 <= cy <= 480):
+    if not (60 <= cx <= 260 and 448 <= cy <= 488):
         return {"ok": False, "reason": f"签到标签位置异常 ({cx},{cy})，不点击", "match": m, "panels": ps}
     await page.mouse.click(cx, cy)
     if log:

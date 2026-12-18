@@ -104,6 +104,24 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
                 errors.append(f"模板尺寸超出窗口: {p.name} {w}x{h} > {win_w}x{win_h}")
     if template_files:
         summary.append(f"模板可加载（{len(template_files)} 个文件）")
+    # 2b) 占位模板拦截：任何模板文件命中已知占位 BMP sha256 即报错
+    try:
+        import hashlib
+        from . import combat_plan as _cp
+        ph_hashes = {v.get("placeholder_sha256"): k for k, v in _cp.TEMPLATE_CLEANUP.items()
+                     if v.get("placeholder_sha256")}
+        if template_files and ph_hashes:
+            for p in template_files:
+                try:
+                    hx = hashlib.sha256(p.read_bytes()).hexdigest()
+                except OSError:
+                    continue
+                if hx in ph_hashes:
+                    errors.append(f"检测到占位模板参与匹配: {p.name}（对应 {ph_hashes[hx]} 占位图，必须替换或删除）")
+            if not any("占位模板" in e for e in errors):
+                summary.append("占位模板扫描通过（无占位 BMP 参与匹配）")
+    except Exception as e:
+        errors.append(f"占位模板扫描异常: {e}")
 
     # 3) 步骤/常量引用的模板存在且可加载
     ts = matcher.TemplateSet(str(pic_path))
@@ -122,7 +140,13 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
                  tasks.RELOGIN_CUEBOX_TPL):
         refs.append(name)
     unique_refs = sorted(set(refs))
+    disabled_fallbacks = dict(getattr(tasks, "DISABLED_TEMPLATE_FALLBACKS", {}))
+    checked_refs = []
     for name in unique_refs:
+        if name in disabled_fallbacks and not ts.has(name):
+            # 占位模板已清理且无真实模板：回退分支已在代码中禁用，允许缺失
+            continue
+        checked_refs.append(name)
         try:
             img = ts.get(name)
         except Exception as e:
@@ -132,7 +156,8 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
         if w > win_w or h > win_h:
             errors.append(f"步骤引用模板超出窗口: {name} {w}x{h}")
     if not any("步骤引用模板" in e for e in errors):
-        summary.append(f"步骤引用模板均存在且可加载（{len(unique_refs)} 个）")
+        summary.append(f"步骤引用模板均存在且可加载（{len(checked_refs)} 个；"
+                       f"已禁用回退缺失模板 {len(unique_refs) - len(checked_refs)} 个）")
     if verbose and source_info:
         summary.append("模板引用来源: " + ", ".join(source_info))
 

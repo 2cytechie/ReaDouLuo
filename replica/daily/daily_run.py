@@ -881,10 +881,16 @@ async def _ensure_daytask_panel(page, ts, log):
 
 async def _click_tab_validated(page, ts, tpl, out_dir, log, x_range=(90, 245), y_range=(448, 488)):
     shot = await framework.screen.capture(page)
-    m = ts.find(shot, tpl, 0.75)
     framework.screen.save_image(str(Path(out_dir) / f"tab_{tpl}_before.png"), shot)
+    m = ts.find(shot, tpl, 0.75)
     if not m:
-        return {"ok": False, "reason": f"未匹配到标签模板 {tpl}"}
+        # 活动页签栏可横向滚动：未命中时左右拖动页签栏重试，再校验位置
+        m = await framework.find_tab_with_scroll(page, ts, tpl, 0.75)
+        if m:
+            shot = await framework.screen.capture(page)
+            framework.screen.save_image(str(Path(out_dir) / f"tab_{tpl}_after_scroll.png"), shot)
+    if not m:
+        return {"ok": False, "reason": f"未匹配到标签模板 {tpl}（含页签栏滚动重试）"}
     cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
     if not (x_range[0] <= cx <= x_range[1] and y_range[0] <= cy <= y_range[1]):
         return {"ok": False, "reason": f"标签 {tpl} 位置异常 ({cx},{cy})，不点击", "match": m}

@@ -2969,7 +2969,16 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
             result_buttons = btns
             log(f"[soulroad_battle] RESULT at {el}s texts={json.dumps(tx[:55], ensure_ascii=False)}")
             await _shot(page, out_dir, "result.png")
-            xy = await _click_text_prefix(page, "确认", panel="X5_SoulRoadResultPanel", log=log)
+            xy = None
+            # 结算按钮可能稍晚渲染/文本未暴露：轮询「确认」，超时后用已校准坐标 (179,344)
+            for _ in range(12):
+                xy = await _click_text_prefix(page, "确认", panel="X5_SoulRoadResultPanel", log=log)
+                if xy:
+                    break
+                await page.wait_for_timeout(500)
+            if not xy:
+                xy = [179, 344]
+                log("[soulroad_battle] 未定位到确认文字，使用结算确认坐标 @(179,344)（不点伤害统计/复活）")
             if xy:
                 log(f"[soulroad_battle] click result confirm @{xy}")
                 await page.mouse.click(xy[0], xy[1])
