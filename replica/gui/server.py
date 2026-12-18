@@ -885,6 +885,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                     {"value": "", "label": "内置 Chromium（Playwright）"},
                     {"value": "chrome", "label": "系统 Chrome（channel=chrome）"},
                 ],
+                "default_channel": "chrome" if os.environ.get("REPLICA_DEFAULT_CHANNEL", "").strip().lower() == "chrome" else "",
                 "latest_job_id": latest.id if latest else None,
                 "root": str(self.manager.root),
                 "frozen": bool(getattr(sys, "frozen", False)),

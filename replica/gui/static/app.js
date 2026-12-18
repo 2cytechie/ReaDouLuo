@@ -1139,8 +1139,10 @@
         opt.textContent = c.label;
         sel.appendChild(opt);
       }
+      let savedOpts = null;
       try {
-        const o = JSON.parse(localStorage.getItem(OPTS_KEY) || "null");
+        savedOpts = JSON.parse(localStorage.getItem(OPTS_KEY) || "null");
+        const o = savedOpts;
         if (o) {
           $("optHeadless").checked = o.headless !== false;
           $("optSwitch").checked = o.account_switch !== false;
@@ -1151,6 +1153,9 @@
           $("optEntryDelay").value = o.entry_retry_delay_s !== undefined ? o.entry_retry_delay_s : 5;
         }
       } catch (e) { /* ignore */ }
+      if (boot.default_channel === "chrome" && !(savedOpts && savedOpts.channel !== undefined)) {
+        sel.value = "chrome";
+      }
 
       const layout = loadLayout();
       const checkedMap = (layout && layout.checked) || {};

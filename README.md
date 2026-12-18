@@ -10,13 +10,16 @@
 
 ## 三步直接使用（普通用户无需预装 Python）
 
-1. **解压**：把源码便携包 zip（`ReaDouLuo-源码便携包-v1.4.zip`）解压到任意目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
+1. **解压**：把源码便携包 zip（`ReaDouLuo-源码便携包-v1.5.zip`）解压到任意英文短路径目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
 2. **安装**：双击 `install.bat`——全自动完成：检测 `py -3` / `python` / `py`（要求 3.10+）→ 没有则 `winget` 静默安装 Python 3.12，winget 不可用则下载 python.org 官方 3.12 amd64 安装包静默安装并刷新 PATH → 创建 `.venv` → 安装依赖（默认清华源，失败回退阿里云/官方源）→ 下载 Chromium（默认国内镜像，失败回退官方源/改用系统 Chrome）；全程中文分步提示，失败写 `install.log` 并给出原因与手动方案。
 3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先试运行预览或开始真实运行。
 
-- 安装失败：双击 `诊断.bat` 生成 `诊断.txt`（系统/Python/venv/依赖/Chromium或Chrome/端口占用），连同 `install.log` 一起排查。
-- 绿色便携版（`ReaDouLuo-绿色便携版-v1.4.zip`，约 12.7MB）：内置 Windows 嵌入式 Python 3.12.10 + get-pip + 源码/模板，解压后双击 `绿色启动.bat`；首次启动仍需联网安装 Python 依赖（约 100MB）与 Chromium（约 150MB；若已有系统 Chrome 可跳过），详细说明见 docs/14 §1.5。
-- **Windows 实机未验证提示**：bat 链路已做 Linux 侧编码/语法/三路径桩模拟（`python packaging/verify_install_bats.py`），但 winget/Python 安装包静默安装/绿色版嵌入式 Python 仍需在 Windows 上首次实测确认。
+- 安装失败：双击 `诊断.bat` 生成 `诊断.txt`（系统/Python/venv/依赖/Chromium或Chrome/端口占用，已修复 v1.4 中途退出导致内容截断的问题），连同 `install.log` / `绿色启动.log` 一起排查；绿色版故障见 docs/14 §7.5。
+- 绿色便携版（`ReaDouLuo-绿色便携版-v1.5.zip`，约 15.7MB，sha256 见下方“交付校验”）：内置 Windows 嵌入式 Python 3.12.10 + **现代 pip 26.3.1（已预装到 `python\Lib\site-packages`，并附 `wheels\pip-*.whl` + `bootstrap_pip.py` 离线兜底）** + 源码/93 模板，**不再使用旧版 get-pip.py**（v1.4 启动失败根因：旧 get-pip 内嵌 pip 20.3.4 在 Python 3.12 上因缺 `distutils` 报 `ModuleNotFoundError`）；解压到英文短路径后双击 `绿色启动.bat`；首次启动需联网安装 Python 依赖（约 100MB）与 Chromium（约 150MB；若已有系统 Chrome 会校验失败后自动改用并默认选中 `channel=chrome`），首次完成后写 `python\.green_ready`，之后可离线启动；详细说明见 docs/14 §1.5 / §7.5。
+- **交付校验**：
+  - `ReaDouLuo-绿色便携版-v1.5.zip`：`sha256:ea40965e2b11cb408ac955d07fcdd76aecaf782f991963058907aed5be162f11`；
+  - `ReaDouLuo-源码便携包-v1.5.zip`：`sha256:9ed66c9a294f3ea0b3396a0afad0c4bbf1810be9362a3cbfb6cad38dbebfecf5`。
+- **Windows 实机未验证提示**：v1.4 启动失败日志已在 Linux 侧完整复现并定位（解码旧 get-pip 内嵌 pip 20.3.4 → `pip/_internal/cli/cmdoptions.py:18 from distutils.util import strtobool` 在无 distutils 环境报错），v1.5 修复分支已做静态/桩模拟与 `bootstrap_pip.py` 实际解压运行验证（`python packaging/verify_install_bats.py --green-zip ...`），但 Windows 上运行 `install.bat`/`绿色启动.bat`/`诊断.bat` 仍待实机首次确认。
 
 > Linux/命令行等价：`pip install -r requirements.txt && python -m playwright install chromium && python -m replica.gui`。
 > 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（源码便携包）」、§1.1 Windows 一键脚本、§1.5 安装链路/诊断/绿色版与 §1.2。

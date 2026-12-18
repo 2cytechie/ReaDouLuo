@@ -4,11 +4,15 @@
 说明：Linux 无 cmd.exe/wine，无法实机执行 .bat；本脚本验证：
 1) 编码：UTF-8 无 BOM + CRLF；2) 标签/跳转结构；3) 关键命令/顺序/参数/中文提示；
 4) 用桩环境模拟三种路径（有 Python / 无 Python 但有 winget / 无 Python 且 winget 不可用→官网下载安装）；
-5) 镜像回退顺序、Chromium 国内镜像/官方源/系统 Chrome 回退、诊断/绿色版脚本结构。
+5) 镜像回退顺序、Chromium 国内镜像/官方源/系统 Chrome 回退、诊断/绿色版脚本结构；
+6) v1.5 绿色便携版故障复现与修复验证：
+   - 复现旧 get-pip.py（pip 20.3.4）在无 distutils（Python 3.12+）环境下的导入失败；
+   - 校验绿色 zip 内嵌文件（预装现代 pip、_pth、bootstrap_pip.py、pip wheel、无旧 get-pip）；
+   - 在临时目录用系统 Python 实际执行 bootstrap_pip.py 解压 pip wheel 并运行 `python -m pip --version`。
 Windows 实机行为仍需在 Windows 上验证。
 """
 from __future__ import annotations
-import argparse, json, re, sys
+import argparse, base64, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +114,7 @@ def verify_install(text):
     if not (pw < pwi < pd):
         errs.append("winget 分支顺序异常")
     # pip 镜像回退顺序
-    t1 = idx(text, "PIP_MIRROR_1") if False else idx(text, 'pip install -i "%PIP_MIRROR_1%"')
+    t1 = idx(text, 'pip install -i "%PIP_MIRROR_1%"')
     t2 = idx(text, 'pip install -i "%PIP_MIRROR_2%"')
     t3 = idx(text, "pip install --timeout 60 --retries 2 %PIP_ARGS%")
     if not (t1 < t2 < t3):
@@ -160,38 +164,240 @@ def verify_diag(text):
     errs = []
     for label, s in [
         ("系统版本 ver", "ver >>"), ("系统版本 PowerShell", "OSVersion.VersionString"),
-        ("Python 启动器", "where py"), ("python 命令", "where python"), ("venv 状态", "%VENV_PY%"),
-        ("依赖版本", "for m in ('pip','playwright','cv2','numpy')"),
+        ("处理器架构", "PROCESSOR_ARCHITECTURE"),
+        ("Python 启动器", "where py"), ("py -3 版本", "py -3 --version"), ("py -0p 列表", "py -0p"),
+        ("python 命令", "where python"), ("python 版本", "python --version"),
+        ("venv 状态", "%VENV_PY%"), ("绿色 Python 状态", "%GREEN_PY%"),
+        ("_pth 内容检查", "python\\python312._pth"), ("内置 pip 检查", "python\\Lib\\site-packages\\pip\\__init__.py"),
+        ("依赖版本", "for m in ('pip', 'playwright', 'cv2', 'numpy')"),
         ("Playwright 缓存", "%LOCALAPPDATA%\\ms-playwright"),
         ("Chrome 路径", "Google\\Chrome\\Application\\chrome.exe"),
         ("端口 8760 netstat", 'netstat -ano | findstr ":8760 "'),
         ("端口 8760 PowerShell", "Get-NetTCPConnection -LocalPort 8760"),
-        ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"),
+        ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"), ("空行 echo(", "echo("),
     ]:
         if s not in text:
             errs.append(f"诊断.bat 缺少 {label}: {s}")
+    if 'call :out ""' in text:
+        errs.append("诊断.bat 仍用 call :out \"\"（会输出 ECHO is off.）")
+    first_exit = text.find("exit /b")
+    done_pos = text.find("诊断完成")
+    if first_exit < 0 or done_pos < 0 or first_exit < done_pos:
+        errs.append("诊断.bat 可能在生成完整内容前提前 exit（v1.4 截断问题回归）")
     return errs
 
 
 def verify_green(text, builder_text):
     errs = []
     for label, s in [
-        ("嵌入式 Python", "python\\python.exe"), ("get-pip.py", "get-pip.py"),
-        ("启用 site", "import site"), ("镜像", "PIP_MIRROR_1"),
-        ("Chromium 镜像", "PLAYWRIGHT_DOWNLOAD_HOST"), ("系统 Chrome 回退", "Google\\Chrome\\Application\\chrome.exe"),
-        ("GUI 启动", "-m replica.gui"), ("首次联网说明", "首次"),
+        ("嵌入式 Python", "python\\python.exe"), ("site-packages 检查", "site-packages"),
+        ("启用 site", "import site"), ("_pth 修复", "python312._pth"),
+        ("根目录 .. 路径", "Where-Object { $_ -eq '..' }"),
+        ("pip 检查", "-m pip --version"), ("离线 pip 引导", "bootstrap_pip.py"),
+        ("pip wheel 目录", "wheels\\pip-*.whl"), ("离线依赖 wheel", "wheels\\opencv_python-*.whl"),
+        ("镜像1", "PIP_MIRROR_1"), ("镜像2", "PIP_MIRROR_2"),
+        ("官方源回退", "pip install --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"),
+        ("Chromium 镜像", "PLAYWRIGHT_DOWNLOAD_HOST"), ("npmmirror", "https://npmmirror.com/mirrors/playwright"),
+        ("Chromium 可执行校验", "p.chromium.executable_path"),
+        ("系统 Chrome 回退", "Google\\Chrome\\Application\\chrome.exe"),
+        ("系统 Chrome 默认通道", "REPLICA_DEFAULT_CHANNEL=chrome"),
+        ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
+        ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
+        ("日志", "绿色启动.log"), ("英文路径建议", "英文"),
     ]:
         if s not in text:
             errs.append(f"绿色启动.bat 缺少 {label}: {s}")
-    for label, s in [("embeddable URL", "embed-amd64.zip"), ("get-pip URL", "get-pip.py"), ("压缩输出", "Compress-Archive")]:
+    if "get-pip" in text.lower():
+        errs.append("绿色启动.bat 仍引用旧 get-pip（v1.4 根因，改用随包 pip wheel/bootstrap_pip.py）")
+    # 分支顺序：_pth/site → pip → bootstrap → 依赖安装 → Chromium → 启动
+    order = [
+        ("_pth", idx(text, "call :ensure_pth")),
+        ("pip", idx(text, '"-m pip"') if False else idx(text, '-m pip --version')),
+        ("bootstrap_pip", idx(text, "bootstrap_pip.py")),
+        ("deps", idx(text, "call :pip_install_deps")),
+        ("chromium", idx(text, "call :pw_install")),
+        ("launch", idx(text, "runpy.run_module")),
+    ]
+    vals = [v for _, v in order]
+    if not all(vals[i] < vals[i + 1] for i in range(len(vals) - 1)):
+        errs.append("绿色启动.bat 分支顺序异常: " + str(order))
+    # 绿色启动.bat 失败分支均有 pause + exit /b 1
+    for lab in ("fail_nopy", "fail_py_broken", "fail_pth", "fail_pip_bootstrap", "fail_pip", "fail_deps_import", "fail_pw"):
+        p0 = label_pos(text, lab)
+        if p0 >= 10**8:
+            errs.append(f"绿色启动.bat 缺少失败分支 :{lab}")
+            continue
+        blk = text[p0:p0 + 800]
+        nxt = re.search(r"\n:", blk[1:])
+        blk = blk[:nxt.start() + 1] if nxt else blk
+        if "pause" not in blk or "exit /b 1" not in blk:
+            errs.append(f"绿色启动.bat 失败分支 :{lab} 缺少 pause/exit /b 1")
+    # 生成脚本
+    for label, s in [
+        ("embeddable URL", "embed-amd64.zip"), ("npmmirror 备用", "npmmirror.com/mirrors/python"),
+        ("pip wheel 下载", "pip download"), ("wheels 目录", "wheels"), ("bootstrap_pip.py", "bootstrap_pip.py"),
+        ("_pth 修正", "python312._pth"), ("根目录 .. 路径", "Where-Object { $_ -eq '..' }"),
+        ("压缩输出", "Compress-Archive"),
+    ]:
         if s not in builder_text:
             errs.append(f"build_green_portable.bat 缺少 {label}: {s}")
+    if "get-pip.py" in builder_text.lower():
+        errs.append("build_green_portable.bat 仍引用旧 get-pip.py")
+    # 绿色版显式校验 pip 已预装可用：检查 pip 版本后不需要旧 get-pip
     return errs
+
+
+def reproduce_old_getpip():
+    """在 Linux 上复现 v1.4 失败：解码旧 get-pip.py 内嵌的 pip 20.3.4，导入 cmdoptions 触发缺 distutils。"""
+    old = ROOT / "open_verify" / "green_download" / "get-pip.py"
+    res = {"available": old.is_file(), "ok": False}
+    if not old.is_file():
+        res["note"] = "未找到旧 get-pip.py 样本（open_verify 为本地验证目录，包内不含）"
+        return res
+    raw = old.read_bytes()
+    m = re.search(rb'DATA = b"""\n(.*?)\n"""', raw, re.S)
+    if not m:
+        res["note"] = "旧 get-pip.py 格式不符合预期"
+        return res
+    data = base64.b85decode(m.group(1).replace(b"\n", b""))
+    tmp = Path(tempfile.mkdtemp(prefix="oldpip_"))
+    try:
+        with zipfile.ZipFile(__import__("io").BytesIO(data)) as z:
+            res["embedded_pip_files"] = len(z.namelist())
+            z.extractall(tmp)
+            cmdoptions = z.read("pip/_internal/cli/cmdoptions.py").decode("utf-8", "replace").splitlines()
+            line_no, line_txt = None, None
+            for i, line in enumerate(cmdoptions, 1):
+                if "distutils" in line:
+                    line_no, line_txt = i, line.strip()
+                    break
+            res["cmdoptions_line"] = line_no
+            res["cmdoptions_code"] = line_txt
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(tmp)
+        p = subprocess.run([sys.executable, "-c", "import pip._internal.cli.cmdoptions"],
+                           env=env, capture_output=True, text=True)
+        res["import_rc"] = p.returncode
+        err_lines = [x for x in (p.stderr or "").strip().splitlines() if x.strip()]
+        res["import_error"] = err_lines[-1] if err_lines else ""
+        res["ok"] = (p.returncode != 0 and "No module named 'distutils'" in res["import_error"]
+                     and res.get("cmdoptions_line") == 18 and "distutils" in (line_txt or ""))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return res
+
+
+def verify_green_package(zip_path: Path):
+    """校验绿色便携版 zip 内容并模拟 bootstrap_pip.py（Linux 侧，不运行 Windows python.exe）。"""
+    res = {"path": str(zip_path), "exists": zip_path.is_file(), "errors": [], "checks": {}}
+    errs = res["errors"]
+    if not zip_path.is_file():
+        errs.append("绿色 zip 不存在")
+        return res
+    res["bytes"] = zip_path.stat().st_size
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+        res["files"] = len([n for n in names if not n.endswith("/")])
+        nameset = set(names)
+        req = [
+            "绿色启动.bat", "诊断.bat", "bootstrap_pip.py", "requirements.txt", "README.md",
+            "python/python.exe", "python/python312._pth",
+            "python/Lib/site-packages/pip/__init__.py",
+            "python/Lib/site-packages/pip/_internal/cli/cmdoptions.py",
+            "replica/gui/server.py", "客户端/config.json", "客户端/pic/签到.bmp",
+        ]
+        checks = res["checks"]
+        checks["required_files"] = all(n in nameset for n in req)
+        missing = [n for n in req if n not in nameset]
+        if missing:
+            errs.append("缺少关键文件: " + ", ".join(missing))
+        wheels = [n for n in names if re.match(r"^wheels/pip-.*\.whl$", n)]
+        checks["pip_wheel_bundled"] = bool(wheels)
+        if not wheels:
+            errs.append("缺少 wheels/pip-*.whl 兜底")
+        pics = [n for n in names if n.startswith("客户端/pic/") and not n.endswith("/")]
+        res["pic_count"] = len(pics)
+        checks["pic_93"] = len(pics) >= 93
+        if len(pics) < 93:
+            errs.append(f"客户端/pic 模板不足：{len(pics)}")
+        bad = []
+        for n in names:
+            low = n.lower()
+            if low == "get-pip.py" or low.endswith("/get-pip.py") or low.endswith("链接.txt") or low.endswith("链接1.txt"):
+                bad.append(n)
+            if low.endswith(".log") or ".venv/" in low or low.startswith("open_verify/") or ".attachments/" in low or "/__pycache__/" in low:
+                bad.append(n)
+            if re.search(r"(^|/)[^/]*token[^/]*\.txt$", low):
+                bad.append(n)
+        checks["no_forbidden"] = not bad
+        if bad:
+            errs.append("包内出现禁止文件: " + ", ".join(bad[:10]))
+        pth = z.read("python/python312._pth").decode("utf-8", "replace")
+        pth_lines = [x.strip() for x in pth.splitlines()]
+        res["pth"] = pth_lines
+        checks["pth_site"] = ("import site" in pth_lines and "Lib\\site-packages" in pth_lines and ".." in pth_lines)
+        if not checks["pth_site"]:
+            errs.append("python312._pth 缺少 import site / Lib\\site-packages / ..")
+        pip_init = z.read("python/Lib/site-packages/pip/__init__.py").decode("utf-8", "replace")
+        m = re.search(r'__version__\s*=\s*"([0-9.]+)"', pip_init)
+        res["preinstalled_pip_version"] = m.group(1) if m else ""
+        checks["pip_modern"] = bool(m and int(m.group(1).split(".")[0]) >= 23)
+        if not checks["pip_modern"]:
+            errs.append(f"预装 pip 版本异常: {res['preinstalled_pip_version']}")
+        cmd = z.read("python/Lib/site-packages/pip/_internal/cli/cmdoptions.py").decode("utf-8", "replace")
+        checks["pip_no_distutils_import"] = not re.search(r"^\s*(from|import)\s+distutils", cmd, re.M)
+        if not checks["pip_no_distutils_import"]:
+            errs.append("预装 pip 仍 import distutils")
+        # zip 内 bat 编码/结构
+        for bn in ("绿色启动.bat", "诊断.bat"):
+            raw = z.read(bn)
+            txt = raw.decode("utf-8")
+            checks[f"bat_{bn}_crlf"] = (not raw.startswith(b"\xef\xbb\xbf")) and ("\r\n" in txt) and not re.search(r"(?<!\r)\n", txt)
+            if not checks[f"bat_{bn}_crlf"]:
+                errs.append(f"zip 内 {bn} 编码/换行异常")
+        # 实际在临时目录执行 bootstrap_pip.py（用当前系统 Python）验证兜底脚本可用
+        tmp = Path(tempfile.mkdtemp(prefix="green_bootstrap_"))
+        try:
+            (tmp / "wheels").mkdir()
+            wz = zipfile.ZipFile(zip_path)
+            (tmp / "bootstrap_pip.py").write_bytes(wz.read("bootstrap_pip.py"))
+            wheel_name = wheels[0]
+            (tmp / "wheels" / Path(wheel_name).name).write_bytes(wz.read(wheel_name))
+            wz.close()
+            site = tmp / "python" / "Lib" / "site-packages"
+            site.mkdir(parents=True, exist_ok=True)
+            env0 = dict(os.environ)
+            env0["PYTHONPATH"] = str(site)
+            # 模拟 v1.4 失败分支：site-packages 为空（无 pip），用 -S 隔离系统 site-packages
+            p_before = subprocess.run(
+                [sys.executable, "-S", "-c", "import importlib.util as u, sys; sys.exit(0 if u.find_spec('pip') else 1)"],
+                env=env0, capture_output=True, text=True)
+            p = subprocess.run([sys.executable, str(tmp / "bootstrap_pip.py"), str(tmp)],
+                               capture_output=True, text=True)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(site)
+            p2 = subprocess.run([sys.executable, "-S", "-m", "pip", "--version"], env=env, capture_output=True, text=True)
+            res["bootstrap_sim"] = {
+                "before_pip_missing_rc": p_before.returncode,
+                "bootstrap_rc": p.returncode,
+                "bootstrap_out": (p.stdout or "").strip(),
+                "pip_rc": p2.returncode,
+                "pip_version_out": (p2.stdout or "").strip(),
+            }
+            checks["bootstrap_sim_ok"] = (p_before.returncode != 0 and p.returncode == 0 and p2.returncode == 0
+                                          and "pip " in (p2.stdout or ""))
+            if not checks["bootstrap_sim_ok"]:
+                errs.append("bootstrap_pip.py 模拟解压/运行失败: " + json.dumps(res["bootstrap_sim"], ensure_ascii=False))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    res["ok"] = not errs
+    return res
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--green-zip", default="", help="可选：校验绿色便携版 zip 内容与 bootstrap 模拟")
     a = ap.parse_args(argv)
     report = {"files": {}, "simulations": [], "ok": True}
     texts = {}
@@ -228,7 +434,16 @@ def main(argv=None):
         report["simulations"] = sims
         if not all(s["ok"] for s in sims):
             report["ok"] = False
-    report["note"] = "Linux 侧静态/桩分支模拟，不执行 cmd.exe；Windows 实机（含安装器静默参数/winget/镜像下载）未验证"
+    repro = reproduce_old_getpip()
+    report["root_cause_repro"] = repro
+    if repro.get("available") and not repro.get("ok"):
+        report["ok"] = False
+    if a.green_zip:
+        gr = verify_green_package(Path(a.green_zip))
+        report["green_package"] = gr
+        if not gr.get("ok"):
+            report["ok"] = False
+    report["note"] = "Linux 侧静态/桩分支模拟与旧 get-pip 失败复现，不执行 cmd.exe/Windows python.exe；Windows 实机未验证"
     if a.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
     else:
@@ -238,6 +453,19 @@ def main(argv=None):
                 print("   -", e)
         for s in report["simulations"]:
             print(f"[{'OK' if s['ok'] else 'FAIL'}] 桩模拟 {s['scenario']}: {s['expected']}")
+        if repro.get("available"):
+            print(f"[{'OK' if repro['ok'] else 'FAIL'}] 根因复现：旧 get-pip 内嵌 pip 导入 cmdoptions 第 {repro.get('cmdoptions_line')} 行 {repro.get('cmdoptions_code')} → {repro.get('import_error')}")
+        else:
+            print("[SKIP] 根因复现：", repro.get("note"))
+        if "green_package" in report:
+            gr = report["green_package"]
+            print(f"[{'OK' if gr.get('ok') else 'FAIL'}] 绿色便携版 zip：{gr['path']} ({gr.get('bytes',0)} 字节, {gr.get('files',0)} 文件)")
+            for k, v in gr.get("checks", {}).items():
+                print(f"   - {k}: {'OK' if v else 'FAIL'}")
+            if gr.get("bootstrap_sim"):
+                print("   - bootstrap 模拟:", json.dumps(gr["bootstrap_sim"], ensure_ascii=False))
+            for e in gr.get("errors", []):
+                print("   !", e)
         print("说明:", report["note"])
         print("VERIFY_INSTALL_BATS_OK" if report["ok"] else "VERIFY_INSTALL_BATS_FAILED")
     return 0 if report["ok"] else 1
