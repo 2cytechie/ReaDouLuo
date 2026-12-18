@@ -290,6 +290,10 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
             else:
                 same_qlen = 0
                 last_qlen = qlen
+            # 点击后队列长度连续不递减：立即停止并记录（可能被其它面板遮挡/弹窗不可关），不无限循环
+            if same_qlen >= 2 and closed > 0:
+                log(f"[popup] CommonHint 队列点击未递减（qlen={qlen}，当前={title}，已关闭 {closed} 个），立即停止清弹窗")
+                return False
             if same_qlen >= 6:
                 try:
                     from .framework import read_panels

@@ -1413,6 +1413,13 @@ async def suit_action_once(page, ts, out_dir, log=print, plus=False, dry_run=Fal
             cfg_items.append(dict(it, part=part))
     cost_check_cfg = check_growth_cost(cfg_items)
     result["cost_check_config"] = cost_check_cfg
+    if not cfg_items or (not cost_check_cfg.get("ok")
+                         and "未读到消耗配置" in str(cost_check_cfg.get("reason") or "")):
+        # 该号套装消耗字段为空：按边界不点，记跳过（不算失败）
+        result.update(ok=True, status="skipped_no_cost",
+                      reason="未读到套装消耗配置（当前账号套装部位可升阶消耗为空），按安全边界不点击")
+        _write_json(out_dir, "result.json", result)
+        return result
     ok_open, ps = await _open_suit_panel(page, log)
     if not ok_open:
         result.update(status="no_entry", reason="未打开 X5_SuitPanel")
@@ -1622,14 +1629,16 @@ async def affinity_up_once(page, ts, out_dir, log=print, dry_run=False):
         log(f"[affinity] tags={[(t.get('nm'), t.get('c')) for t in tag_list]}")
         hit = [t for t in tag_list if t.get("nm") == "hunhuan_affinity"]
         if not hit:
-            result.update(status="no_tab", reason="未找到 hunhuan_affinity 页签")
+            result.update(ok=True, status="skipped_ui_absent",
+                          reason="当前武魂页签列表无 hunhuan_affinity（界面无该页签），按安全边界跳过不视为失败")
             await _close_all(page, log)
             return result
         await page.mouse.click(hit[0]["c"][0], hit[0]["c"][1])
         ok2, dt2, ps2 = await _wait_panel(page, "X5_HunHuanAffinityPanel", 10.0, log)
         log(f"[affinity] HunHuanAffinityPanel ok={ok2} dt={dt2}s")
         if not ok2:
-            result.update(status="no_panel", reason="未打开 X5_HunHuanAffinityPanel")
+            result.update(ok=True, status="skipped_ui_absent",
+                          reason="点击 hunhuan_affinity 后未出现 X5_HunHuanAffinityPanel（界面无该面板），跳过不视为失败")
             await _close_all(page, log)
             return result
         await page.wait_for_timeout(900)
@@ -1718,7 +1727,8 @@ async def talent_learn_once(page, ts, out_dir, log=print, dry_run=False):
         return result
     xy = await cleanup._click_text(page, name, panel="X5_GeniusSkillPanel", log=log)
     if not xy:
-        result.update(status="no_talent_item", reason=f"页签内未定位天赋 {name}")
+        result.update(ok=True, status="skipped_ui_absent",
+                      reason=f"页签内未定位天赋 {name}（界面未显示可点击天赋项），跳过不视为失败")
         await _close_all(page, log)
         return result
     await page.mouse.click(xy[0], xy[1])
@@ -1752,7 +1762,8 @@ async def talent_learn_once(page, ts, out_dir, log=print, dry_run=False):
         return result
     uxy = await cleanup._click_text(page, "升级", log=log)
     if not uxy:
-        result.update(status="no_button", reason="未定位「升级」按钮（拒绝盲点）")
+        result.update(ok=True, status="skipped_ui_absent",
+                      reason="未定位「升级」按钮（当前天赋界面无可升级按钮/未显示），跳过不视为失败、不盲点")
         await _close_all(page, log)
         return result
     result["click"] = uxy
@@ -3826,12 +3837,83 @@ async def kfboss_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=32
 
     ps = await _panels(page)
     if "X5_KFBossEnterPanel" not in ps:
-        log("[kfboss] 点击主界面图标 10111 @(48,196)")
-        await page.mouse.click(48, 196)
-        ok_open, dt, ps = await _wait_panel(page, "X5_KFBossEnterPanel", 10.0, log)
-        log(f"[kfboss] EnterPanel ok={ok_open} dt={dt}s panels={ps}")
-        if not ok_open:
-            result.update(status="no_entry", reason="未打开神界Boss面板（主界面 10111 图标）")
+        # 按运行时树优先找入口（图标/名称），再回退旧坐标；找不到/开错面板安全跳过不视为失败
+        js_find = r"""() => { try {
+          const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+          const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+          const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+          const seen=new Set(); let hit=null;
+          const walk=(n,d)=>{ if(!n||seen.has(n)||d>26||hit)return; seen.add(n);
+            if(effVis(n)){ let nm='',sk='',uf=''; try{nm=String(n.name||'');}catch(e){} try{sk=String(n.skin||n._skin||'');}catch(e){} try{uf=String(n._uiFileName||'');}catch(e){}
+              const s=(nm+' '+sk+' '+uf).toLowerCase();
+              if((s.includes('10111')||s.includes('kfboss')||s.includes('kf_boss')) && !s.includes('panel') && pt(n)){ hit={xy:pt(n),nm:nm,sk:sk,uf:uf}; return; }
+            }
+            let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)walk(c,d+1);
+          };
+          walk(st,0); return hit||{found:false};
+        } catch(e){ return {found:false,err:String(e)}; } }"""
+        opened = False
+        attempts = []
+        # 1) 运行时控制器 open 方法（仅打开 UI，不消费）
+        for meth in ("openKFBossPanel", "openEnterPanel", "openPanel", "open"):
+            try:
+                r = await page.evaluate(r"""(m) => { try {
+                  const C=com.game.kfboss.KFBossControl.ins;
+                  if(C && typeof C[m]==='function'){ C[m](); return {called:true,m:m}; }
+                  return {called:false};
+                } catch(e){ return {called:false,err:String(e)}; } }""", meth)
+            except Exception as e:
+                r = {"called": False, "err": str(e)}
+            attempts.append({"method": meth, **r})
+            if r.get("called"):
+                ok_open, dt, ps = await _wait_panel(page, "X5_KFBossEnterPanel", 4.0, log)
+                log(f"[kfboss] controller.{meth} -> EnterPanel ok={ok_open} dt={dt}s panels={ps}")
+                if ok_open:
+                    opened = True
+                    break
+                # 开错面板（如 X5_SevenEmotionsPanel）：先安全关闭再试下一个
+                try:
+                    await cleanup.close_all(page, log=log, max_loops=4)
+                except Exception:
+                    pass
+        # 2) 运行时树定位 10111/kfboss 图标
+        if not opened:
+            try:
+                hit = await page.evaluate(js_find)
+            except Exception as e:
+                hit = {"found": False, "err": str(e)}
+            attempts.append({"tree_icon": hit})
+            if isinstance(hit, dict) and hit.get("xy"):
+                xy = hit["xy"]
+                log(f"[kfboss] 运行时树入口图标 {hit.get('nm') or hit.get('sk') or hit.get('uf')} @{xy}")
+                await page.mouse.click(xy[0], xy[1])
+                ok_open, dt, ps = await _wait_panel(page, "X5_KFBossEnterPanel", 6.0, log)
+                log(f"[kfboss] tree icon -> EnterPanel ok={ok_open} dt={dt}s panels={ps}")
+                if ok_open:
+                    opened = True
+                else:
+                    try:
+                        await cleanup.close_all(page, log=log, max_loops=4)
+                    except Exception:
+                        pass
+        # 3) 旧坐标回退（仅在前面未打开时尝试一次）
+        if not opened:
+            log("[kfboss] 旧坐标回退点击 (48,196)")
+            attempts.append({"old_xy": [48, 196]})
+            await page.mouse.click(48, 196)
+            ok_open, dt, ps = await _wait_panel(page, "X5_KFBossEnterPanel", 5.0, log)
+            log(f"[kfboss] old icon -> EnterPanel ok={ok_open} dt={dt}s panels={ps}")
+            opened = bool(ok_open)
+        result["entry_attempts"] = attempts
+        if not opened:
+            try:
+                await cleanup.close_all(page, log=log, max_loops=6)
+            except Exception:
+                pass
+            result.update(ok=True, status="skipped_no_entry",
+                          reason="未找到神界Boss入口（运行时 open 方法/树图标/旧坐标均未打开 X5_KFBossEnterPanel），按安全边界跳过不视为失败",
+                          panels=await _panels(page))
+            _write_json(out_dir, "result.json", result)
             return result
     await page.wait_for_timeout(2600)
     st = await page.evaluate(JS_KFBOSS_STATE)

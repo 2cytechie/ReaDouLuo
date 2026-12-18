@@ -818,11 +818,6 @@ async def _ensure_main(page, ts, log, max_rounds=3, handle_cuebox=True):
             pass
         log("[ensure_main] 检测到 X5_CueBox 顶号提示，点确定后返回失败（需重新登录取新链接）")
         return False
-    if "X5_CommonHintBox" in ps0:
-        try:
-            await task_mod.close_reward_popups(page, ts, max_rounds=30, log=log)
-        except Exception:
-            pass
     if "X5_CopyEndPanel" in ps0:
         try:
             from . import growth
@@ -834,26 +829,44 @@ async def _ensure_main(page, ts, log, max_rounds=3, handle_cuebox=True):
                 await page.wait_for_timeout(1800)
         except Exception as e:
             log(f"[ensure_main] CopyEndPanel confirm err: {e}")
-    ps = await framework.read_panels(page)
+    # 多策略收口：CommonHint（不递减立即停止）→ 运行时关闭/坐标表/Esc/返回模板循环；
+    # 先关上层未知面板（如 X5_SevenEmotionsPanel）再重试清弹窗，避免一步失败级联后续步骤。
+    from . import cleanup
+    _ign = {"X5_MainTop", "X5_MainBottom", "X5_KeepOnlineRewardEffectPanel", "X5_SmallChat",
+            "X5_GameMenu", "X5_TransJobTopPanel", "X5_FirstPayTopPanel", "X5_MapLoading2",
+            "X5_MapNamePanel", "X5_MainInterfaceChatPanel", "X5_BtnQuickFight", "X5_MainBuffold"}
     panel_names = ("X5_DayTaskPanel", "X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel", "X5_Recover", "X5_Mail",
                    "X5_SoulRoadPanel", "X5_AllianceBaseInfoView", "X5_WorldBossPage", "X5_MallBox",
                    "X5_AllowancePanel", "X5_DailyGiftPanel", "X5_AllianceTreasuryView")
-    for _ in range(max_rounds):
+    for _round in range(max_rounds + 1):
         ps = await framework.read_panels(page)
-        if not any(p in ps for p in panel_names):
-            break
-        r = await framework._click_template(page, ts, "返回", 0.80, 2, log)
-        if not r.get("ok"):
-            # 部分面板用关闭3
-            r = await framework._click_template(page, ts, "关闭3", 0.85, 1, log)
-        if not r.get("ok"):
-            break
-        await page.wait_for_timeout(1000)
-    for _ in range(12):
+        if "X5_CommonHintBox" in ps:
+            try:
+                await task_mod.close_reward_popups(page, ts, max_rounds=12, log=log)
+            except Exception:
+                pass
+            ps = await framework.read_panels(page)
+        if any(p in ps for p in panel_names):
+            for _ in range(3):
+                r = await framework._click_template(page, ts, "返回", 0.80, 2, log)
+                if not r.get("ok"):
+                    r = await framework._click_template(page, ts, "关闭3", 0.85, 1, log)
+                if not r.get("ok"):
+                    break
+                await page.wait_for_timeout(900)
+            ps = await framework.read_panels(page)
+        blockers = [p for p in ps if p not in _ign]
+        if blockers:
+            log(f"[ensure_main] 检测到未收口面板 {blockers}，执行多策略关闭（close/Esc/返回坐标）")
+            try:
+                await cleanup.close_all(page, log=log, max_loops=6, allow_escape=True)
+            except Exception as e:
+                log(f"[ensure_main] close_all err: {e}")
+            await page.wait_for_timeout(500)
         shot = await framework.screen.capture(page)
         if ts.find(shot, "活动福利", 0.85):
             return True
-        await page.wait_for_timeout(400)
+        await page.wait_for_timeout(500)
     return False
 
 

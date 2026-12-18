@@ -519,7 +519,14 @@ PANEL_CLOSE_XY = {
 }
 
 
-async def close_all(page, log=print, max_loops=8):
+_ESCAPE_TRIED = set()
+_FALLBACK_COORDS = [(253, 36), (244, 86), (16, 484), (40, 467), (31, 460), (16, 500)]
+
+
+async def close_all(page, log=print, max_loops=8, allow_escape=True):
+    """多策略关闭顶部面板：运行时 close 控件 → 坐标表 → Esc → 校准返回坐标轮询。"""
+    tried_by_top = {}
+    esc_done = {}
     for _ in range(max_loops):
         st = await page.evaluate(JS_TOP_CLOSE)
         top = st.get("top")
@@ -532,9 +539,20 @@ async def close_all(page, log=print, max_loops=8):
         elif top in PANEL_CLOSE_XY:
             xy = list(PANEL_CLOSE_XY[top])
             log(f"[close] top={top} via PANEL_CLOSE_XY @{xy}")
+        elif allow_escape and not esc_done.get(top):
+            esc_done[top] = True
+            log(f"[close] top={top} no close btn; 尝试 Esc")
+            try:
+                await page.keyboard.press("Escape")
+            except Exception:
+                pass
+            await page.wait_for_timeout(700)
+            continue
         else:
-            xy = [244, 86]
-            log(f"[close] top={top} no close btn; fallback @{xy}")
+            n = tried_by_top.get(top, 0)
+            xy = list(_FALLBACK_COORDS[n % len(_FALLBACK_COORDS)])
+            tried_by_top[top] = n + 1
+            log(f"[close] top={top} no close btn; 兜底返回坐标#{n + 1} @{xy}")
         await page.mouse.click(xy[0], xy[1])
         await page.wait_for_timeout(900)
     return False, await _panels(page)
