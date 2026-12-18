@@ -605,33 +605,31 @@ def _():
 
 @test("18. CLI: activate → 本地 license.key 写入 → verify_saved_license OK")
 def _():
-    work = _make_workdir()
-    try:
-        serial, code, _ = _issue_and_get_code(work, days=30, features="login,daily")
-        revl = _get_revocation(work)
-        # 复制吊销列表到用户目录
-        from pathlib import Path
-        rev_dst = Path.home() / ".rea_douluo" / "revocation.bin"
-        rev_dst.parent.mkdir(parents=True, exist_ok=True)
-        rev_dst.write_bytes((work / "rev.bin").read_bytes())
+    def run():
+        work = _make_workdir()
+        try:
+            serial, code, _ = _issue_and_get_code(work, days=30, features="login,daily")
+            # 复制吊销列表到当前用户数据目录（测试已隔离到临时 REA_DOULUO_HOME）
+            from replica.licensing.license_store import license_file_path
+            from replica.licensing.state import state_file_path
+            rev_dst = state_file_path().parent / "revocation.bin"
+            rev_dst.parent.mkdir(parents=True, exist_ok=True)
+            rev_dst.write_bytes((work / "rev.bin").read_bytes())
 
-        # activate
-        r = subprocess.run(["/tmp/licenv/bin/python", "-m", "replica.cli", "license", "activate", code],
-                           capture_output=True, text=True)
-        assert_eq(r.returncode, 0, f"activate failed: {r.stdout} {r.stderr}")
-        assert_("成功" in r.stdout)
+            # activate
+            r = subprocess.run(["/tmp/licenv/bin/python", "-m", "replica.cli", "license", "activate", code],
+                               capture_output=True, text=True)
+            assert_eq(r.returncode, 0, f"activate failed: {r.stdout} {r.stderr}")
+            assert_("成功" in r.stdout)
 
-        # verify_saved_license
-        from replica.licensing.license_store import verify_saved_license as vsl
-        res = vsl()
-        assert_ok(res)
-        assert_eq(res.payload.serial, serial)
-
-        # 清掉
-        lk = Path.home() / ".rea_douluo" / "license.key"
-        if lk.exists(): lk.unlink()
-    finally:
-        shutil.rmtree(work)
+            # verify_saved_license
+            from replica.licensing.license_store import verify_saved_license as vsl
+            res = vsl()
+            assert_ok(res)
+            assert_eq(res.payload.serial, serial)
+        finally:
+            shutil.rmtree(work)
+    _with_isolated_home(run)
 
 
 @test("19. 吊销列表 verify_revocation：自签 + CRC 校验")
@@ -678,15 +676,197 @@ def _():
     assert_eq(status, "ok")
 
 
+def _with_isolated_home(fn):
+    """在独立 REA_DOULUO_HOME 下执行 fn，避免污染真实用户授权数据。"""
+    old_home = os.environ.get("REA_DOULUO_HOME")
+    home = _make_workdir()
+    os.environ["REA_DOULUO_HOME"] = str(home)
+    try:
+        return fn()
+    finally:
+        if old_home is None:
+            os.environ.pop("REA_DOULUO_HOME", None)
+        else:
+            os.environ["REA_DOULUO_HOME"] = old_home
+        shutil.rmtree(home, ignore_errors=True)
+
+
+@test("21. 激活失败不覆盖旧授权 + 状态映射（未授权/有效/将到期）")
+def _():
+    def run():
+        from replica.licensing.license_store import activate_license_code, build_license_status
+        work = _make_workdir()
+        try:
+            st0 = build_license_status()
+            assert_eq(st0["status"], "unlicensed")
+            assert_eq(st0["status_label"], "未授权")
+            assert_eq(st0["ok"], False)
+
+            serial, code, _ = _issue_and_get_code(work, days=365, features="login,daily,multi",
+                                                   max_windows=3, edition=1)
+            bad = code[:25] + ("0" if code[25] != "0" else "1") + code[26:]
+            r_bad = activate_license_code(bad)
+            assert_(not r_bad.ok)
+            assert_eq(build_license_status()["status"], "unlicensed", "失败码不应写入授权")
+
+            r_ok = activate_license_code(code)
+            assert_ok(r_ok)
+            st1 = build_license_status()
+            assert_(st1["ok"] and st1["status"] == "valid")
+            assert_eq(st1["license"]["serial"], serial)
+            assert_eq(st1["license"]["flags"], ["login", "daily", "multi"])
+            assert_eq(st1["license"]["max_windows"], 3)
+            assert_eq(st1["license"]["edition_name"], "专业版")
+
+            # 再次粘贴错误码：不覆盖旧授权
+            r_bad2 = activate_license_code(bad)
+            assert_(not r_bad2.ok)
+            st2 = build_license_status()
+            assert_(st2["ok"] and st2["status"] == "valid", "错误激活不得覆盖已有授权")
+            assert_eq(st2["license"]["serial"], serial)
+
+            # 将到期（5 天）
+            serial_e, code_e, _ = _issue_and_get_code(work, days=5, features="login")
+            assert_ok(activate_license_code(code_e))
+            st3 = build_license_status()
+            assert_eq(st3["status"], "expiring")
+            assert_eq(st3["status_label"], "将到期")
+            assert_(st3["alert"] is not None and "5 天后到期" in st3["alert"]["message"],
+                    f"alert={st3['alert']}")
+            assert_eq(st3["license"]["days_remaining"], 5)
+
+            # 到期提醒边界：15 天 → 将到期；16 天 → 有效且无提醒
+            _, code_15, _ = _issue_and_get_code(work, days=15, features="login")
+            assert_ok(activate_license_code(code_15))
+            st15 = build_license_status()
+            assert_eq(st15["status"], "expiring")
+            assert_eq(st15["license"]["days_remaining"], 15)
+            assert_(st15["alert"] is not None)
+
+            _, code_16, _ = _issue_and_get_code(work, days=16, features="login")
+            assert_ok(activate_license_code(code_16))
+            st16 = build_license_status()
+            assert_(st16["ok"] and st16["status"] == "valid")
+            assert_(st16["alert"] is None, f"16 天不应提醒: {st16['alert']}")
+            assert_eq(st16["license"]["days_remaining"], 16)
+        finally:
+            shutil.rmtree(work)
+    _with_isolated_home(run)
+
+
+@test("22. 状态映射：过期 → expired / 码损坏 → corrupted")
+def _():
+    def run():
+        import time as _time
+        import datetime as _dt
+        from replica.licensing.license_store import (
+            activate_license_code, build_license_status, license_file_path,
+        )
+        work = _make_workdir()
+        try:
+            serial, code, _ = _issue_and_get_code(work, days=0, features="login")
+            assert_ok(activate_license_code(code))
+            st = build_license_status()
+            assert_(st["ok"] and st["status"] == "expiring")
+            assert_eq(st["license"]["days_remaining"], 0)
+
+            # 把水位线推到下一个北京时间 0 点后 1 秒（<24h 属小回拨告警，不会阻断；但已跨日 → 过期）
+            now = _time.time()
+            bj = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=8)))
+            nxt = (bj + _dt.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+            last_seen = nxt.timestamp() + 1
+            if last_seen - now >= 86400:
+                last_seen = now + 86399
+            LicenseState(last_seen_utc=last_seen).save()
+
+            st2 = build_license_status()
+            assert_eq(st2["status"], "expired")
+            assert_eq(st2["status_label"], "已过期")
+            assert_(not st2["ok"])
+            assert_("到期" in st2["message"], f"message={st2['message']!r}")
+            assert_(st2["license"]["days_remaining"] < 0)
+
+            # 码损坏
+            license_file_path().write_text("RDLC1-NOT-A-VALID-CODE\n", encoding="utf-8")
+            st3 = build_license_status()
+            assert_eq(st3["status"], "corrupted")
+            assert_eq(st3["status_label"], "码损坏")
+        finally:
+            shutil.rmtree(work)
+    _with_isolated_home(run)
+
+
+@test("23. 控制台 API：status/activate/catalog 返回正确中文状态")
+def _():
+    def run():
+        import threading
+        import urllib.request
+        import urllib.error
+        from replica.console.server import create_server
+
+        work = _make_workdir()
+        httpd = create_server("127.0.0.1", 0, quiet=True)
+        port = httpd.server_address[1]
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{port}"
+
+        def getj(path):
+            with urllib.request.urlopen(base + path, timeout=5) as r:
+                return json.loads(r.read().decode("utf-8"))
+
+        def postj(path, obj):
+            req = urllib.request.Request(
+                base + path, data=json.dumps(obj).encode("utf-8"),
+                headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    return json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                return json.loads(e.read().decode("utf-8"))
+
+        try:
+            st = getj("/api/license/status")
+            assert_eq(st["status"], "unlicensed")
+            mc = st["machine_code"]
+            serial, code, _ = _issue_and_get_code(work, days=30, features="login,daily", max_windows=2)
+
+            bad = postj("/api/license/activate", {"code": "RDLC1-BROKEN"})
+            assert_(bad["ok"] is False and bad["activation"]["ok"] is False)
+            assert_("授权码" in bad["activation"]["message"] or "校验" in bad["activation"]["message"],
+                    f"message={bad['activation']['message']!r}")
+            assert_eq(getj("/api/license/status")["status"], "unlicensed")
+
+            okr = postj("/api/license/activate", {"code": code})
+            assert_(okr["ok"] is True and okr["activation"]["ok"] is True)
+            st2 = getj("/api/license/status")
+            assert_(st2["ok"] and st2["status"] == "valid")
+            assert_eq(st2["machine_code"], mc)
+            assert_eq(st2["license"]["serial"], serial)
+            assert_eq(st2["license"]["max_windows"], 2)
+            assert_eq(st2["license"]["flags"], ["login", "daily"])
+
+            cat = getj("/api/catalog")
+            assert_(cat["count"] >= 10, f"catalog count={cat.get('count')}")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            shutil.rmtree(work)
+    _with_isolated_home(run)
+
+
 # ===================================================================
 # 运行全部用例
 # ===================================================================
 
 if __name__ == "__main__":
+    # 全部用例隔离到临时用户数据目录，不读写真实 ~/.rea_douluo
+    _RUN_HOME = tempfile.mkdtemp(prefix="rdlic_selfcheck_home_")
+    os.environ["REA_DOULUO_HOME"] = _RUN_HOME
     print(f"\n{'='*60}")
     print(f"  ReaDouLuo 授权体系自检")
     print(f"  Dev key: /tmp/licdev/licensegen_priv.pem")
     print(f"  Python:  {sys.executable}")
+    print(f"  隔离目录: {_RUN_HOME}")
     print(f"{'='*60}\n")
 
     total = len(_cases)
@@ -713,4 +893,5 @@ if __name__ == "__main__":
     print(f"  结果：\033[32m{PASS}\033[0m 通过 / \033[31m{FAIL}\033[0m 失败 / 共 {total}")
     print(f"{'='*60}")
 
+    shutil.rmtree(_RUN_HOME, ignore_errors=True)
     sys.exit(1 if FAIL else 0)

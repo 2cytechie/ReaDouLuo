@@ -22,6 +22,10 @@ from typing import Optional, Tuple, List
 
 
 def _state_dir() -> Path:
+    # 开发/测试隔离：可把授权码、水位线、吊销列表重定向到独立目录（不影响校验逻辑，不是绕过开关）
+    override = os.environ.get("REA_DOULUO_HOME")
+    if override:
+        return Path(override).expanduser()
     if platform.system() == "Windows":
         root = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
         return Path(root) / "ReaDouLuo"

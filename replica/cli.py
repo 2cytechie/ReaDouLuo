@@ -113,7 +113,7 @@ def _cmd_license(argv: List[str]) -> int:
     from .licensing.machine import get_machine_identity
     from .licensing.license_store import (
         save_license, load_license, verify_saved_license,
-        print_status_report, revocation_import_path,
+        activate_license_code, print_status_report, revocation_import_path,
     )
     from .licensing.verify import Severity
 
@@ -139,15 +139,14 @@ def _cmd_license(argv: List[str]) -> int:
             print("❌ 授权码为空，请粘贴完整的单行或多行授权码。")
             print("   示例：python -m replica.cli license activate RDLC1-040G0-...")
             return 2
-        # 写入前先校验一次（需要吊销列表）
-        save_license(code)
-        print("📝 授权码已保存，正在校验...")
-        result = verify_saved_license()
+        # 先完整校验，通过后才写入（失败不覆盖旧授权）
+        print("📝 正在校验授权码...")
+        result = activate_license_code(code)
         if result.ok:
             p = result.payload
             from .licensing.codec import date_for_epoch_day
             flags_txt = "、".join(result.summary_flags) or "(无)"
-            print(f"✅  激活成功")
+            print(f"✅  激活成功（授权码已保存）")
             print(f"   serial:       {p.serial}")
             print(f"   到期日:       {date_for_epoch_day(p.expiry_day)}")
             print(f"   功能:         {flags_txt}")

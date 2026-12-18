@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReaDouLuo 控制台 · 小瑞日常</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f5bd5'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E7%91%9E%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" id="brand-home" aria-label="ReaDouLuo 控制台首页">
+      <span class="brand-mark" aria-hidden="true">瑞</span>
+      <span class="brand-text">
+        <strong>ReaDouLuo</strong>
+        <small>小瑞日常控制台</small>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <button type="button" id="topbar-license-chip" class="license-chip theme-neutral"
+              data-testid="topbar-license-chip" data-status="loading" title="查看授权管理">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="chip-text">检查授权…</span>
+      </button>
+
+      <div class="menu-wrap">
+        <button type="button" id="tool-menu-button" class="btn btn-ghost" data-testid="tool-menu-button"
+                aria-haspopup="true" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>工具</span>
+          <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="tool-menu" class="dropdown hidden" role="menu" data-testid="tool-menu">
+          <button type="button" class="dropdown-item" id="menu-license" data-testid="menu-license" role="menuitem">
+            <span class="dropdown-ico">🔑</span>
+            <span><strong>授权管理</strong><small>机器码 · 激活 · 续期</small></span>
+          </button>
+          <button type="button" class="dropdown-item" id="menu-copy-mc" data-testid="menu-copy-mc" role="menuitem">
+            <span class="dropdown-ico">📋</span>
+            <span><strong>复制本机机器码</strong><small>发给签发方办理授权</small></span>
+          </button>
+          <button type="button" class="dropdown-item" id="menu-catalog" data-testid="menu-catalog" role="menuitem">
+            <span class="dropdown-ico">🧭</span>
+            <span><strong>平台目录</strong><small>查看支持的平台与入口</small></span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
+          <button type="button" class="dropdown-item" id="menu-about" data-testid="menu-about" role="menuitem">
+            <span class="dropdown-ico">ℹ️</span>
+            <span><strong>关于控制台</strong><small>版本与合规说明</small></span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="settings-button" class="btn btn-ghost" data-testid="settings-button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>设置</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- 首页顶部：未授权引导 / 快到期提醒 / 错误提示（有效授权时为空） -->
+  <section id="home-alert" class="home-alert-slot hidden" data-testid="home-alert" aria-live="polite"></section>
+
+  <section class="hero">
+    <div class="hero-main">
+      <p class="eyebrow">控制台 · 首页</p>
+      <h1>欢迎使用小瑞日常控制台</h1>
+      <p class="hero-sub">管理上号器、日常任务与多开窗口；授权状态实时同步，激活后立即生效。</p>
+    </div>
+    <div class="hero-date" id="hero-date">—</div>
+  </section>
+
+  <section class="stats-grid" aria-label="授权概览">
+    <article class="stat-card" data-testid="stat-status">
+      <div class="stat-head">
+        <span class="stat-label">授权状态</span>
+        <span class="stat-icon">🛡️</span>
+      </div>
+      <div class="stat-value"><span class="status-badge theme-neutral" id="stat-status-badge" data-testid="stat-status-badge">—</span></div>
+      <div class="stat-sub" id="stat-status-sub">正在检查…</div>
+    </article>
+    <article class="stat-card" data-testid="stat-expiry">
+      <div class="stat-head">
+        <span class="stat-label">到期日</span>
+        <span class="stat-icon">📅</span>
+      </div>
+      <div class="stat-value stat-value-text" id="stat-expiry-value">—</div>
+      <div class="stat-sub" id="stat-expiry-sub">—</div>
+    </article>
+    <article class="stat-card" data-testid="stat-flags">
+      <div class="stat-head">
+        <span class="stat-label">可用功能</span>
+        <span class="stat-icon">🧩</span>
+      </div>
+      <div class="stat-value stat-value-text" id="stat-flags-value">—</div>
+      <div class="stat-sub chips" id="stat-flags-chips"></div>
+    </article>
+    <article class="stat-card" data-testid="stat-windows">
+      <div class="stat-head">
+        <span class="stat-label">窗口上限</span>
+        <span class="stat-icon">🪟</span>
+      </div>
+      <div class="stat-value" id="stat-windows-value">—</div>
+      <div class="stat-sub">同时运行的受管窗口上限</div>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>功能模块</h2>
+          <p class="panel-note">命令行入口，可一键复制</p>
+        </div>
+      </div>
+
+      <div class="feature-list">
+        <article class="feature-card" data-feature="login">
+          <div class="feature-icon theme-indigo" aria-hidden="true">🔐</div>
+          <div class="feature-main">
+            <div class="feature-title-row">
+              <h3>上号器</h3>
+              <span class="feature-badge" data-feature-badge="login">需要 login</span>
+            </div>
+            <p class="feature-desc">浏览器登录平台账号，抓取 token / time / sign 并生成直连链接。</p>
+            <div class="cmd-row">
+              <code>python -m replica.cli &lt;platform&gt; &lt;account&gt; &lt;password&gt;</code>
+              <button type="button" class="btn-icon copy-cmd" data-copy="python -m replica.cli &lt;platform&gt; &lt;account&gt; &lt;password&gt;" aria-label="复制命令">复制</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature-card" data-feature="daily">
+          <div class="feature-icon theme-teal" aria-hidden="true">🌿</div>
+          <div class="feature-main">
+            <div class="feature-title-row">
+              <h3>日常任务</h3>
+              <span class="feature-badge" data-feature-badge="daily">需要 daily</span>
+            </div>
+            <p class="feature-desc">图像驱动的自动日常：截图 → 模板匹配 → 点击签到、邮件等任务。</p>
+            <div class="cmd-row">
+              <code>python -m replica.cli daily --file 链接.txt</code>
+              <button type="button" class="btn-icon copy-cmd" data-copy="python -m replica.cli daily --file 链接.txt" aria-label="复制命令">复制</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature-card" data-feature="multi">
+          <div class="feature-icon theme-amber" aria-hidden="true">🪟</div>
+          <div class="feature-main">
+            <div class="feature-title-row">
+              <h3>多开窗口</h3>
+              <span class="feature-badge" data-feature-badge="multi">需要 multi</span>
+            </div>
+            <p class="feature-desc">按直连链接批量开窗；受授权中的最大窗口数限制，超限会被拒绝。</p>
+            <div class="cmd-row">
+              <code>python -m replica.cli open --file 链接.txt --keep</code>
+              <button type="button" class="btn-icon copy-cmd" data-copy="python -m replica.cli open --file 链接.txt --keep" aria-label="复制命令">复制</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <aside class="panel side-panel">
+      <div class="panel-head">
+        <div>
+          <h2>授权与设备</h2>
+          <p class="panel-note">本机授权摘要</p>
+        </div>
+        <button type="button" class="link-btn" id="side-open-license" data-testid="side-open-license">管理授权 →</button>
+      </div>
+
+      <div class="device-block">
+        <span class="label">本机机器码</span>
+        <div class="code-box">
+          <code id="side-machine-code" data-testid="machine-code-side">—</code>
+          <button type="button" class="btn btn-small" id="side-copy-mc" data-testid="copy-machine-code-side">复制</button>
+        </div>
+        <p class="hint">换机、续期或联系签发方时，请提供此机器码。</p>
+      </div>
+
+      <div class="info-list" id="side-license-info"></div>
+    </aside>
+  </section>
+
+  <footer class="footer">
+    <span>ReaDouLuo Console · v1.0</span>
+    <span>仅用于本人有权控制的账号 · 游戏自动化风险自担</span>
+  </footer>
+</main>
+
+<!-- ===================== 设置弹窗 ===================== -->
+<div id="settings-modal" class="modal-overlay hidden" data-testid="settings-modal"
+     role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <div>
+        <h2 id="settings-title">设置</h2>
+        <p class="modal-sub">控制台偏好与授权管理</p>
+      </div>
+      <button type="button" id="modal-close" class="icon-btn" data-testid="modal-close" aria-label="关闭设置">×</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="设置分类">
+      <button type="button" class="tab active" data-tab="general" data-testid="tab-general" role="tab" aria-selected="true">通用</button>
+      <button type="button" class="tab" data-tab="license" data-testid="tab-license" role="tab" aria-selected="false">授权</button>
+      <button type="button" class="tab" data-tab="about" data-testid="tab-about" role="tab" aria-selected="false">关于</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- 通用 -->
+      <section class="tab-panel" data-panel="general" data-testid="panel-general">
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">默认游戏窗口尺寸</div>
+              <p class="hint">与游戏 H5 页面推荐视口一致，开窗时使用。</p>
+            </div>
+            <span class="setting-value">273 × 519</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">链接文件</div>
+              <p class="hint">批量开窗 / 日常默认读取的直连链接文件。</p>
+            </div>
+            <span class="setting-value">links.txt</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">激活成功后自动清空输入框</div>
+              <p class="hint">避免完整授权码停留在界面中。</p>
+            </div>
+            <label class="switch" aria-label="激活成功后自动清空输入框">
+              <input type="checkbox" id="pref-autoclear" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="setting-title">本地文件位置</div>
+          <div class="path-row"><span>授权码</span><code id="path-license-key">—</code></div>
+          <div class="path-row"><span>状态水位线</span><code id="path-state">—</code></div>
+          <div class="path-row"><span>吊销列表</span><code id="path-revocation">—</code></div>
+        </div>
+      </section>
+
+      <!-- 授权 -->
+      <section class="tab-panel hidden" data-panel="license" data-testid="panel-license">
+        <div class="license-head">
+          <div class="license-status-wrap">
+            <span class="status-badge theme-neutral" id="lic-status-badge" data-testid="license-status-badge" data-status="loading">—</span>
+            <div>
+              <h3 id="lic-status-title">授权状态</h3>
+              <p id="lic-status-desc" class="muted">正在读取授权状态…</p>
+            </div>
+          </div>
+          <button type="button" id="lic-refresh" class="btn btn-ghost btn-small" data-testid="license-refresh">刷新</button>
+        </div>
+
+        <div class="card machine-card">
+          <div class="card-row">
+            <div>
+              <div class="label">本机机器码</div>
+              <p class="hint">把机器码发给签发方，获取与这台设备绑定的授权码。</p>
+            </div>
+            <button type="button" id="lic-copy-mc" class="btn btn-secondary btn-small" data-testid="copy-machine-code">复制机器码</button>
+          </div>
+          <code class="machine-code" id="lic-machine-code" data-testid="machine-code-license">—</code>
+        </div>
+
+        <div class="detail-grid" id="lic-details" data-testid="license-details"></div>
+
+        <div id="lic-warnings" class="warn-list" data-testid="license-warnings"></div>
+
+        <form id="activate-form" class="activate-card" autocomplete="off" novalidate>
+          <div class="activate-head">
+            <label for="license-code-input" class="label-strong">激活 / 续期授权码</label>
+            <p class="hint">支持多行分段粘贴，自动去除空格与连字符；激活成功后立即生效，无需重启。</p>
+          </div>
+          <textarea id="license-code-input" data-testid="license-code-input" rows="4" spellcheck="false"
+                    placeholder="粘贴授权码（RDLC1-…），可整段粘贴多行内容"></textarea>
+          <div class="input-meta">
+            <span id="code-count" data-testid="code-count">已识别 0 / 160 字符</span>
+            <button type="button" id="clear-code" class="link-btn">清空</button>
+          </div>
+          <div id="activation-message" class="message hidden" data-testid="activation-message" role="alert"></div>
+          <div class="form-actions">
+            <button type="submit" id="activate-button" class="btn btn-primary" data-testid="activate-button">激活授权</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 关于 -->
+      <section class="tab-panel hidden" data-panel="about" data-testid="panel-about">
+        <div class="about-hero">
+          <span class="brand-mark large" aria-hidden="true">瑞</span>
+          <div>
+            <h3>ReaDouLuo 控制台</h3>
+            <p class="muted">小瑞日常 · 上号器与图像驱动日常工具</p>
+          </div>
+        </div>
+        <div class="info-list">
+          <div class="info-row"><span>版本</span><span>v1.0</span></div>
+          <div class="info-row"><span>授权体系</span><span>自研离线授权 v1 · Ed25519 验签 · 设备绑定</span></div>
+          <div class="info-row"><span>运行方式</span><span>本地控制台（127.0.0.1），不连接外部授权服务器</span></div>
+        </div>
+        <div class="notice">
+          <strong>合规声明</strong>
+          <p>本工具仅用于本人有权控制的账号；不内嵌厂商密钥、不绕过第三方授权、不做反检测规避。游戏自动化可能违反用户协议，请自行评估风险。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 平台目录弹窗 ===================== -->
+<div id="catalog-modal" class="modal-overlay hidden" data-testid="catalog-modal"
+     role="dialog" aria-modal="true" aria-labelledby="catalog-title">
+  <div class="modal modal-wide" role="document">
+    <div class="modal-head">
+      <div>
+        <h2 id="catalog-title">平台目录</h2>
+        <p class="modal-sub" id="catalog-sub">支持的上号器平台与登录入口</p>
+      </div>
+      <button type="button" id="catalog-close" class="icon-btn" data-testid="catalog-close" aria-label="关闭平台目录">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="catalog-body" class="catalog-body">正在加载…</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

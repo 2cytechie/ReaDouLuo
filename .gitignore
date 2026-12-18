@@ -27,6 +27,7 @@ _probe_*.json
 **/license_ledger.json
 **/license_ledger*.json
 **/revocation.bin
+!replica/data/revocation.bin
 **/revocation.txt
 **/revocation_*.bin
 *.pem.enc

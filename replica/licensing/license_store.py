@@ -47,12 +47,17 @@ def load_license() -> Optional[str]:
         return None
 
 
+def normalize_license_input(code_text: str) -> str:
+    """去掉所有空白/换行（多行分段粘贴），保留连字符与前缀（b32_decode 都能处理）。"""
+    return "".join((code_text or "").split())
+
+
 def save_license(code_text: str) -> None:
-    """写入用户粘贴的授权码。"""
+    """写入用户粘贴的授权码（单行规范化，去掉换行）。"""
     p = license_file_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".key.tmp")
-    tmp.write_text(code_text.strip() + "\n", encoding="utf-8")
+    tmp.write_text(normalize_license_input(code_text) + "\n", encoding="utf-8")
     os.replace(tmp, p)
 
 
@@ -76,7 +81,7 @@ def verify_saved_license(
 
     找不到授权码时返回 L1 empty。
     revocation_list 为 None 时自动 default_revocation_list()；
-    identity/state 为 None 时用本机默认值。
+    identity/state 为 None 时用本机默认值（state 从水位线文件加载）。
     """
     code = load_license()
     if code is None:
@@ -88,8 +93,8 @@ def verify_saved_license(
     if identity is None:
         identity = get_machine_identity()
     if state is None:
-        state = LicenseState()
-    return verify_license_code(
+        state = LicenseState.load()
+    result = verify_license_code(
         code_text=code,
         revocation_list=revl,
         identity=identity,
@@ -97,6 +102,212 @@ def verify_saved_license(
         skip_clock=skip_clock,
         skip_expiry=skip_expiry,
     )
+    if result.ok and not skip_clock:
+        try:
+            state.touch()
+            state.save()
+        except Exception:
+            pass
+    return result
+
+
+def activate_license_code(
+    code_text: str,
+    revocation_list: Optional[RevocationList] = None,
+    identity=None,
+    state: Optional[LicenseState] = None,
+) -> VerificationResult:
+    """校验授权码，只有通过才写入 license.key（失败不覆盖旧授权）。"""
+    if identity is None:
+        identity = get_machine_identity()
+    if state is None:
+        state = LicenseState.load()
+    revl = revocation_list if revocation_list is not None else default_revocation_list()
+    cleaned = normalize_license_input(code_text)
+    result = verify_license_code(
+        code_text=cleaned,
+        revocation_list=revl,
+        identity=identity,
+        state=state,
+    )
+    if result.ok:
+        save_license(cleaned)
+        if result.payload is not None:
+            state.license_serial = int(result.payload.serial)
+        try:
+            state.touch()
+            state.save()
+        except Exception:
+            pass
+    return result
+
+
+# ---------------------------------------------------------------------------
+# 状态 JSON（控制台 / GUI 用）
+# ---------------------------------------------------------------------------
+EDITION_NAMES = {0: "个人版", 1: "专业版", 2: "团队版", 3: "试用版"}
+FLAG_LABELS = {
+    "login": "上号器登录",
+    "daily": "日常任务",
+    "multi": "多开",
+    "sync": "窗口同步",
+    "speed": "倍速",
+    "batch": "批量操作",
+}
+EXPIRING_DAYS = 15
+
+# verify 错误码 → (status, 中文 label)
+_ERROR_STATUS_MAP = {
+    "expired": ("expired", "已过期"),
+    "revoked": ("revoked", "已吊销"),
+    "kid_revoked": ("revoked", "已吊销"),
+    "kid_revoked_in_list": ("revoked", "已吊销"),
+    "machine_mismatch": ("mismatch", "机器不匹配"),
+    "format": ("corrupted", "码损坏"),
+    "crc": ("corrupted", "码损坏"),
+    "payload_bad": ("corrupted", "码损坏"),
+    "empty": ("corrupted", "码损坏"),
+    "sig_invalid": ("invalid", "授权码无效"),
+    "unknown_kid": ("invalid", "授权码无效"),
+    "ver_unknown": ("invalid", "授权码无效"),
+    "edition_unknown": ("invalid", "授权码无效"),
+    "expiry_before_issue": ("invalid", "授权码无效"),
+    "max_windows_bad": ("invalid", "授权码无效"),
+    "reserved_bad": ("invalid", "授权码无效"),
+    "machine_fp_all_zero": ("invalid", "授权码无效"),
+    "machine_fp_sparse": ("invalid", "授权码无效"),
+    "flags_empty": ("invalid", "授权码无效"),
+    "flags_unknown_bits": ("invalid", "授权码无效"),
+    "clock_rollback_24h": ("clock_error", "时钟异常"),
+    "clock_rollback_strikes": ("clock_error", "时钟异常"),
+}
+
+
+def _revocation_summary(revl: Optional[RevocationList]) -> Optional[dict]:
+    if revl is None:
+        return None
+    try:
+        import datetime as _dt
+        issued = _dt.datetime.fromtimestamp(revl.issued_at, _dt.timezone.utc) + _dt.timedelta(hours=8)
+        return {
+            "version": revl.list_version,
+            "issued_at": issued.date().isoformat(),
+            "entries": len(revl.entries),
+            "issuer_kid": revl.issuer_kid,
+        }
+    except Exception:
+        return None
+
+
+def build_license_status() -> dict:
+    """构造控制台「授权」页所需的完整状态 JSON（可直接 json 序列化）。"""
+    import time as _time
+    from .codec import date_for_epoch_day, flags_to_names
+
+    identity = get_machine_identity()
+    state = LicenseState.load()
+    code = load_license()
+    revl = default_revocation_list()
+    now_utc = _time.time()
+    today_beijing = LicenseState.utc_to_beijing_day(now_utc)
+
+    doc = {
+        "ok": False,
+        "status": "unlicensed",
+        "status_label": "未授权",
+        "machine_code": identity.code,
+        "machine_fp": identity.fp.hex(),
+        "license": None,
+        "message": "尚未激活授权码",
+        "detail": "",
+        "warnings": [],
+        "alert": None,
+        "revocation": _revocation_summary(revl),
+        "today": today_beijing.isoformat(),
+        "paths": {
+            "license_key": str(license_file_path()),
+            "state": str(state_file_path()),
+            "revocation": str(revocation_import_path()),
+        },
+    }
+    if code is None:
+        return doc
+
+    result = verify_license_code(code, revl, identity, state)
+    err = result.error
+    # 刷新水位线（时钟阻断时不动状态）
+    if not (err and err.code.startswith("clock_rollback")):
+        try:
+            state.touch()
+            state.save()
+        except Exception:
+            pass
+
+    payload = result.payload
+    license_info = None
+    if payload is not None:
+        expiry_date = date_for_epoch_day(payload.expiry_day)
+        issue_date = date_for_epoch_day(payload.issue_day)
+        # 与校验一致：用有效时间（水位线与当前时间取较晚者）计算剩余天数
+        effective_now = max(now_utc, state.last_seen_utc or 0.0)
+        effective_today = LicenseState.utc_to_beijing_day(effective_now)
+        days_left = (expiry_date - effective_today).days
+        flags = list(result.summary_flags or flags_to_names(payload.flags))
+        license_info = {
+            "edition": payload.edition,
+            "edition_name": EDITION_NAMES.get(payload.edition, f"未知({payload.edition})"),
+            "serial": payload.serial,
+            "kid": payload.kid,
+            "issue_date": issue_date.isoformat(),
+            "expiry_date": expiry_date.isoformat(),
+            "days_remaining": days_left,
+            "flags": flags,
+            "flag_labels": [FLAG_LABELS.get(f, f) for f in flags],
+            "max_windows": payload.max_windows,
+        }
+    doc["license"] = license_info
+    doc["warnings"] = [
+        {"code": i.code, "message": i.message}
+        for i in result.issues if i.severity == Severity.WARN
+    ]
+
+    if result.ok:
+        days_left = license_info["days_remaining"] if license_info else 0
+        if 0 <= days_left <= EXPIRING_DAYS and license_info:
+            doc["ok"] = True
+            doc["status"] = "expiring"
+            doc["status_label"] = "将到期"
+            if days_left == 0:
+                msg = f"授权将于今天（{license_info['expiry_date']}）到期，请及时续期。"
+            else:
+                msg = f"授权将在 {days_left} 天后到期（{license_info['expiry_date']}），请及时续期。"
+            doc["message"] = msg
+            doc["alert"] = {
+                "type": "expiring",
+                "days": days_left,
+                "expiry": license_info["expiry_date"],
+                "message": msg,
+            }
+        else:
+            doc["ok"] = True
+            doc["status"] = "valid"
+            doc["status_label"] = "有效"
+            doc["message"] = "授权有效"
+        return doc
+
+    err_code = err.code if err else ""
+    status, label = _ERROR_STATUS_MAP.get(err_code, ("error", "授权异常"))
+    doc["ok"] = False
+    doc["status"] = status
+    doc["status_label"] = label
+    doc["message"] = err.message if err else "授权校验失败"
+    doc["detail"] = err.detail if err else ""
+    doc["alert"] = {
+        "type": status,
+        "message": doc["message"],
+        "detail": doc["detail"],
+    }
+    return doc
 
 
 # ---------------------------------------------------------------------------
