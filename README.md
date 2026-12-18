@@ -8,14 +8,18 @@
 > 仅用于**本人有权控制**的账号；游戏自动化通常违反用户协议，风险自担。
 > 不内嵌厂商密钥、不绕过授权、不做反检测规避。
 
-## 三步直接使用（源码便携包）
+## 三步直接使用（普通用户无需预装 Python）
 
-1. **解压**：把源码便携包 zip 解压到任意目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
-2. **安装**：双击 `install.bat`（创建 `.venv`、安装 `requirements.txt`、下载 Playwright Chromium）。
-3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先 试运行预览或开始真实运行。
+1. **解压**：把源码便携包 zip（`ReaDouLuo-源码便携包-v1.4.zip`）解压到任意目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
+2. **安装**：双击 `install.bat`——全自动完成：检测 `py -3` / `python` / `py`（要求 3.10+）→ 没有则 `winget` 静默安装 Python 3.12，winget 不可用则下载 python.org 官方 3.12 amd64 安装包静默安装并刷新 PATH → 创建 `.venv` → 安装依赖（默认清华源，失败回退阿里云/官方源）→ 下载 Chromium（默认国内镜像，失败回退官方源/改用系统 Chrome）；全程中文分步提示，失败写 `install.log` 并给出原因与手动方案。
+3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先试运行预览或开始真实运行。
+
+- 安装失败：双击 `诊断.bat` 生成 `诊断.txt`（系统/Python/venv/依赖/Chromium或Chrome/端口占用），连同 `install.log` 一起排查。
+- 绿色便携版（`ReaDouLuo-绿色便携版-v1.4.zip`，约 12.7MB）：内置 Windows 嵌入式 Python 3.12.10 + get-pip + 源码/模板，解压后双击 `绿色启动.bat`；首次启动仍需联网安装 Python 依赖（约 100MB）与 Chromium（约 150MB；若已有系统 Chrome 可跳过），详细说明见 docs/14 §1.5。
+- **Windows 实机未验证提示**：bat 链路已做 Linux 侧编码/语法/三路径桩模拟（`python packaging/verify_install_bats.py`），但 winget/Python 安装包静默安装/绿色版嵌入式 Python 仍需在 Windows 上首次实测确认。
 
 > Linux/命令行等价：`pip install -r requirements.txt && python -m playwright install chromium && python -m replica.gui`。
-> 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（源码便携包）」与 §1.2。
+> 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（源码便携包）」、§1.1 Windows 一键脚本、§1.5 安装链路/诊断/绿色版与 §1.2。
 
 ## 快速开始
 
