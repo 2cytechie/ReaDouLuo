@@ -474,11 +474,11 @@ def summarize_kfboss_result(before, after, end_info=None, texts=None,
     a = dict(after or {})
     ei = dict(end_info or {})
     problems, safety = [], []
+    fatigue_ok = False
     try:
         bt = int(b.get("tired"))
         at = int(a.get("tired"))
-        if at != bt + 1:
-            problems.append(f"疲劳值未按预期 +1: {bt}->{at}")
+        fatigue_ok = (at == bt + 1)
     except Exception:
         bt = at = None
         problems.append("疲劳值不可读")
@@ -498,9 +498,18 @@ def summarize_kfboss_result(before, after, end_info=None, texts=None,
     rewards = ei.get("rewards") or []
     killed = bool(ei.get("killed"))
     owner = ei.get("owner_name") or ei.get("killer_name")
-    status = "safety_violation" if safety else ("executed" if not problems else "verify_failed")
+    owner_is_me = bool(ei.get("owner_is_me"))
+    other_owner_no_reward = bool(
+        bt is not None and at is not None and not fatigue_ok and at == bt
+        and not owner_is_me and owner and not rewards
+        and not ei.get("killed_by_me"))
+    if bt is not None and not fatigue_ok and not other_owner_no_reward:
+        problems.append(f"疲劳值未按预期 +1: {bt}->{at}")
+    status = ("safety_violation" if safety else
+              ("skipped_no_reward_other_owner" if other_owner_no_reward and not problems else
+               ("executed" if not problems else "verify_failed")))
     return {
-        "ok": status == "executed",
+        "ok": status in ("executed", "skipped_no_reward_other_owner"),
         "status": status,
         "tired_before": bt, "tired_after": at,
         "total": a.get("total"),
@@ -513,9 +522,10 @@ def summarize_kfboss_result(before, after, end_info=None, texts=None,
         "diamond_revive_clicked": False,
         "problems": problems + safety,
         "reason": ("; ".join(problems + safety) if (problems or safety)
-                   else (f"神界Boss 1 次挑战：疲劳 {bt}->{at}/{a.get('total')}，"
-                         f"目标 mapId={ei.get('target_map_id')}，造成伤害 {damage}，"
-                         f"击杀={killed}，奖励 {len(rewards)} 项，钻石复活未点击")),
+                   else (f"神界Boss 结算归属为他人({owner})且无奖励，疲劳 {bt}->{at}/{a.get('total')}，未消耗次数/资源，按非失败跳过" if other_owner_no_reward
+                         else f"神界Boss 1 次挑战：疲劳 {bt}->{at}/{a.get('total')}，"
+                              f"目标 mapId={ei.get('target_map_id')}，造成伤害 {damage}，"
+                              f"击杀={killed}，奖励 {len(rewards)} 项，钻石复活未点击")),
     }
 
 
@@ -554,6 +564,30 @@ def summarize_divpvp_state(state):
                    "未参战、未移动、未买复活（付费复活默认拒绝）"),
     }
     return summary
+
+
+def evaluate_divpvp_free_battle(state):
+    """神界PVP 免费参战门禁：仅参战时段+存活+status=2(PREPARE_ATK) 才允许；否则只读跳过。"""
+    s = dict(state or {})
+    if not s or s.get("err"):
+        return {"ok": False, "allowed": False, "free": False, "status": "state_error",
+                "reason": f"神界PVP状态不可读: {(s or {}).get('err')}"}
+    self_info = dict(s.get("self") or {})
+    status = self_info.get("status")
+    in_fight = bool(s.get("inFight") or s.get("inFight2"))
+    cur_total = s.get("curTotalState")
+    if cur_total in (0, None) or not in_fight:
+        return {"ok": True, "allowed": False, "free": True, "status": "skipped_not_in_fight",
+                "reason": (f"当前非神界PVP参战时段（curTotalState={cur_total}、inFight={s.get('inFight')}、"
+                           f"inFight2={s.get('inFight2')}），保持只读不参战、不点复活/购买/钻石")}
+    if status == 5:
+        return {"ok": True, "allowed": False, "free": True, "status": "skipped_dead_no_revive",
+                "reason": "神界PVP角色阵亡(status=5)，按安全边界不点复活/付费/购买，保持只读"}
+    if status != 2:
+        return {"ok": True, "allowed": False, "free": True, "status": "skipped_not_attack_ready",
+                "reason": f"神界PVP角色状态 status={status} 非可攻击(2=PREPARE_ATK)，不盲点参战"}
+    return {"ok": True, "allowed": True, "free": True, "status": "free_ready",
+            "reason": "参战时段且存活/可攻击(status=2)；但具体参战目标/按钮尚未校准，本步骤仍不盲点只读"}
 
 
 # ────────────────────────── 荣誉兑换 / 魂师补贴 / 每日礼包 / 宗门宝箱 纯逻辑 ──────────────────────────
@@ -855,7 +889,8 @@ def summarize_treasury_claim_result(before, after, target_key=None):
             return None
         return v1 - v0
 
-    d_gold, d_coin, d_int, d_bing, d_jin = (d(k) for k in ("gold", "coin", "integral", "bing", "jin"))
+    d_gold, d_coin, d_int, d_bing, d_jin, d_contrib = (
+        d(k) for k in ("gold", "coin", "integral", "bing", "jin", "contribution"))
 
     def find(tr, key):
         for it in (tr.get("items") or []):
@@ -893,7 +928,7 @@ def summarize_treasury_claim_result(before, after, target_key=None):
         if acan != bcan - 1:
             problems.append(f"可领取数Δ={acan - bcan}（预期 -1）")
     for k, dv in (("gold", d_gold), ("coin", d_coin), ("integral", d_int),
-                  ("bing", d_bing), ("jin", d_jin)):
+                  ("bing", d_bing), ("jin", d_jin), ("contribution", d_contrib)):
         if dv is None:
             problems.append(f"{k}不可读")
         elif dv < 0:
@@ -907,8 +942,9 @@ def summarize_treasury_claim_result(before, after, target_key=None):
             reward_num = int(reward.get("num") or 0)
         except Exception:
             reward_mode = reward_num = None
-    if reward_mode in (1, 2, 23, 24) and reward_num:
-        key_map = {1: ("gold", d_gold), 2: ("coin", d_coin), 23: ("bing", d_bing), 24: ("jin", d_jin)}
+    if reward_mode in (1, 2, 6, 23, 24) and reward_num:
+        key_map = {1: ("gold", d_gold), 2: ("coin", d_coin), 6: ("contribution", d_contrib),
+                   23: ("bing", d_bing), 24: ("jin", d_jin)}
         ck, dv = key_map[reward_mode]
         gain_ok = isinstance(dv, (int, float)) and dv >= reward_num
         gain_desc = f"货币 {ck} Δ={dv}（预期≥{reward_num}）"
@@ -925,7 +961,8 @@ def summarize_treasury_claim_result(before, after, target_key=None):
         b0 = ((before or {}).get("bag") or {}).get("counts") or {}
         b1 = ((after or {}).get("bag") or {}).get("counts") or {}
         bag_up = any((b1.get(k, 0) or 0) - (b0.get(k, 0) or 0) > 0 for k in set(b0) | set(b1))
-        gain_ok = bag_up or any(isinstance(x, (int, float)) and x > 0 for x in (d_gold, d_coin, d_int, d_bing, d_jin))
+        gain_ok = bag_up or any(isinstance(x, (int, float)) and x > 0
+                                for x in (d_gold, d_coin, d_int, d_bing, d_jin, d_contrib))
         gain_desc = f"宝箱奖励(条目已移除) bag_up={bag_up}"
     if not gain_ok:
         problems.append(f"未检测到宝箱奖励入账（{gain_desc or '奖励不可读'}）")
@@ -938,7 +975,7 @@ def summarize_treasury_claim_result(before, after, target_key=None):
             "target_key": str(target_key) if target_key is not None else None,
             "can_get_before": bcan, "can_get_after": acan,
             "gold_delta": d_gold, "coin_delta": d_coin, "integral_delta": d_int,
-            "bing_delta": d_bing, "jin_delta": d_jin,
+            "bing_delta": d_bing, "jin_delta": d_jin, "contribution_delta": d_contrib,
             "reward": reward, "reward_check": gain_desc,
             "problems": problems + safety}
 
@@ -1385,31 +1422,47 @@ async def suit_action_once(page, ts, out_dir, log=print, plus=False, dry_run=Fal
     await page.mouse.click(tab_xy[0], tab_xy[1])
     await page.wait_for_timeout(1300)
     await _shot(page, out_dir, "panel.png")
-    # 点击左侧首个套装位打开 X5_SuitPartTipPanel
-    tip_ok = False
+    # 点击左侧套装位打开 X5_SuitPartTipPanel；若该部位已满阶（无【升阶需要】）则只关 tips 后尝试下一部位
+    tip_texts = None
+    tried_slots = []
     for slot_xy in ((52, 182), (51, 230), (53, 278)):
         await page.mouse.click(slot_xy[0], slot_xy[1])
         ok_tip, dt_tip, ps_tip = await _wait_panel(page, "X5_SuitPartTipPanel", 5.0, log)
         log(f"[suit:{step}] slot {slot_xy} -> PartTip ok={ok_tip} dy={dt_tip}s")
-        if ok_tip:
-            tip_ok = True
+        if not ok_tip:
+            continue
+        await page.wait_for_timeout(1000)
+        vis_b = await _vis(page)
+        texts = _texts(vis_b)
+        has_cost = any("升阶需要" in _norm(t) for t in texts)
+        tried_slots.append({"slot": list(slot_xy), "has_cost": has_cost,
+                            "head": texts[:3]})
+        if has_cost:
+            _write_json(out_dir, "tip_before_vis.json", vis_b)
+            await _shot(page, out_dir, "tip_before.png")
+            tip_texts = texts
             break
-    if not tip_ok:
-        result.update(status="no_tip", reason="点击套装位未打开 X5_SuitPartTipPanel")
+        log(f"[suit:{step}] slot {slot_xy} 无【升阶需要】（可能已满阶），关闭 tips 继续下一部位")
+        await cleanup.close_all(page, log=log, max_loops=1)
+        await page.wait_for_timeout(500)
+    result["tried_slots"] = tried_slots
+    if tip_texts is None:
+        if not tried_slots:
+            result.update(status="no_tip", reason="点击套装位未打开 X5_SuitPartTipPanel")
+        else:
+            result.update(ok=True, status="skipped_no_upgrade_cost",
+                          reason="所有可点套装位均未显示【升阶需要】/已满阶，未点击升阶")
         await _close_all(page, log)
         return result
-    await page.wait_for_timeout(1000)
-    vis_b = await _vis(page)
-    _write_json(out_dir, "tip_before_vis.json", vis_b)
-    await _shot(page, out_dir, "tip_before.png")
-    tip_texts = _texts(vis_b)
     result["tip_texts"] = tip_texts
-    # 校验消耗显示（owned/need 对）与禁词
-    pairs = re.findall(r"(\d+)\s*/\s*(\d+)", " ".join(tip_texts))
+    # 校验消耗显示（仅解析【升阶需要】之后的 owned/need 对，避免把套装件数 (1/3) 误当消耗）
+    need_idx = next((i for i, t in enumerate(tip_texts) if "升阶需要" in _norm(t)), None)
+    need_texts = tip_texts[need_idx:] if need_idx is not None else tip_texts
+    pairs = re.findall(r"(\d+)\s*/\s*(\d+)", " ".join(need_texts))
     insufficient = [p for p in pairs if p[0].isdigit() and p[1].isdigit() and int(p[0]) < int(p[1])]
     blocked_ui = [t for t in tip_texts if is_blocked_text(t)]
-    if "升阶需要" not in _norm("".join(tip_texts)):
-        result.update(status="precheck_failed", reason="tips 未出现【升阶需要】文案", blocked_ui=blocked_ui)
+    if need_idx is None:
+        result.update(ok=True, status="skipped_no_upgrade_cost", reason="tips 未出现【升阶需要】文案，未点击升阶")
         await _close_all(page, log)
         return result
     if blocked_ui:
@@ -1422,7 +1475,8 @@ async def suit_action_once(page, ts, out_dir, log=print, plus=False, dry_run=Fal
         await _close_all(page, log)
         return result
     if insufficient:
-        result.update(status="insufficient", reason=f"材料不足: {insufficient}", pairs=pairs)
+        result.update(ok=True, status="skipped_insufficient_material",
+                      reason=f"材料不足: {insufficient}，未点击升阶", pairs=pairs)
         await _close_all(page, log)
         return result
     xy = await cleanup._click_text(page, "升 阶", log=log)
@@ -2385,6 +2439,110 @@ JS_WORLD_BOSS_ENTRY = r"""() => { try {
     isOpen:M.isOpen, enterCDEnd:num(M.getEnterCDEndTime?M.getEnterCDEndTime():mi._enterCDEnd)};
 } catch(e){ return {err:String(e)}; } }"""
 
+
+JS_WORLD_BOSS_PAGE = r"""(target) => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  let panel=null; const seen=new Set();
+  const find=(n,d)=>{if(!n||seen.has(n)||d>26||panel)return;seen.add(n);
+    try{if(n._uiFileName==='X5_NeutralBossPage'){panel=n;return;}}catch(e){}
+    let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const c of ch)find(c,d+1);};
+  find(st,0);
+  if(!panel) return {found:false};
+  const list=panel.list||{};
+  const arr=Array.isArray(list.array)?list.array.map(x=>num(x)):[];
+  const cells=[];
+  const cs=list._cells||[];
+  for(let i=0;i<cs.length;i++){
+    try{
+      const c=cs[i]; let xy=null;
+      if(c && c.visible){ const q=c.localToGlobal(new L.Point((c.width||0)/2,(c.height||0)/2)); xy=[Math.round(q.x*sx),Math.round(q.y*sy)]; }
+      cells.push({i:i, mapId:num(c&&c._mapId), vis:!!(c&&c.visible), xy:xy});
+    }catch(e){}
+  }
+  let enter=null;
+  try{ const bv=panel._bossRewardView; const b=bv&&(bv.btnEnter||bv.btnGo); if(b){ const q=b.localToGlobal(new L.Point((b.width||0)/2,(b.height||0)/2)); enter=[Math.round(q.x*sx),Math.round(q.y*sy)]; } }catch(e){}
+  const t=num(target); const idx=arr.indexOf(t);
+  return {found:true, array:arr, selectedIndex:num(list.selectedIndex), cells:cells, enter_xy:enter, target_idx:idx,
+          page_select:num(panel._selectIndex)};
+} catch(e){ return {found:false, err:String(e)}; } }"""
+
+
+JS_WORLD_BOSS_SCROLL = r"""(target) => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const L=window.Laya, st=L.stage; let panel=null; const seen=new Set();
+  const find=(n,d)=>{if(!n||seen.has(n)||d>26||panel)return;seen.add(n);
+    try{if(n._uiFileName==='X5_NeutralBossPage'){panel=n;return;}}catch(e){}
+    let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const c of ch)find(c,d+1);};
+  find(st,0); if(!panel||!panel.list) return {ok:false, err:'no panel/list'};
+  const arr=(panel.list.array||[]).map(x=>num(x));
+  const idx=arr.indexOf(num(target));
+  if(idx<0) return {ok:false, err:'not in array', array:arr};
+  try{ panel.list.scrollTo(idx); }catch(e){}
+  return {ok:true, idx:idx, array:arr};
+} catch(e){ return {ok:false, err:String(e)}; } }"""
+
+
+JS_WORLD_BOSS_FORCE_SELECT = r"""(target) => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const L=window.Laya, st=L.stage; let panel=null; const seen=new Set();
+  const find=(n,d)=>{if(!n||seen.has(n)||d>26||panel)return;seen.add(n);
+    try{if(n._uiFileName==='X5_NeutralBossPage'){panel=n;return;}}catch(e){}
+    let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const c of ch)find(c,d+1);};
+  find(st,0); if(!panel||!panel.list) return {ok:false, err:'no panel/list'};
+  const idx=(panel.list.array||[]).map(x=>num(x)).indexOf(num(target));
+  if(idx<0) return {ok:false, err:'not in array'};
+  try{ panel.list.selectedIndex=idx; if(panel.onSelectBoss) panel.onSelectBoss(); }catch(e){ return {ok:false, err:String(e)}; }
+  return {ok:true, idx:idx};
+} catch(e){ return {ok:false, err:String(e)}; } }"""
+
+
+JS_WORLD_BOSS_FIGHT = r"""() => { try {
+  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
+  const S=v=>{try{ if(v==null)return null; if(['string','number','boolean'].includes(typeof v))return typeof v==='string'?v.slice(0,120):v; if(v&&typeof v.toNumber==='function')return v.toNumber(); return String(v).slice(0,120);}catch(e){return '<err>';}};
+  const out={};
+  try{ const U=com.game.model.UserObj.ins; const p=U.playerInfo||{}; out.me={personId:String(p.personId||''), name:String(p.name||p.nickName||'')}; }catch(e){ out.me={}; }
+  const mc=com.game.map.control.MapControl.ins;
+  try{ const c=mc.curMapCfg; out.map={id:num(c.id),name:c.name,isNeutral:mc.isNeutral?mc.isNeutral():null,isNeutralBoss:mc.isNeutralBoss?mc.isNeutralBoss():null}; }catch(e){ out.map={err:String(e)}; }
+  try{ const nc=com.game.neutral.NeutralControl.ins, M=nc.model;
+    out.neutral={tired:num(M.tiredValue()),total:num(M.totalTiredTimes),curSelect:num(M.curSelectMapId),pathToMapId:num(M.pathToMapId),findMapID:num(M.findMapID)};
+    out.control={bossFightOpen:!!(nc._bossFightPanel&&nc._bossFightPanel.isOpen),fightOpen:!!(nc._fightPanel&&nc._fightPanel.isOpen),endOpen:nc.isOpenEndPanel?nc.isOpenEndPanel():false,gotoOpen:!!(nc._gotoPanel&&nc._gotoPanel.isOpen)};
+  }catch(e){ out.neutral={err:String(e)}; out.control={}; }
+  try{ const lg=mc.curMapLogic; if(lg){ const o={};
+    for(const k of ['m_pass','m_inspireTimes','m_enterTimes','m_playerNum','m_rate','latterCount']){try{o[k]=S(lg[k]);}catch(e){}}
+    for(const k of ['m_ownerName','m_ownerAllianceId']){try{o[k]=S(lg[k]);}catch(e){}}
+    try{ const mp=lg.m_mainPlayer; o.mainPlayer=(mp&&typeof mp==='object')?(mp.name||mp.nickName||String(mp)):S(mp); }catch(e){}
+    out.logic=o; } else out.logic=null; }catch(e){ out.logic={err:String(e)}; }
+  const L=window.Laya, st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  const vis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const collect=(root)=>{const r={texts:[],buttons:[]};const seen=new Set();
+    const w=(n,d)=>{if(!n||seen.has(n)||d>18)return;seen.add(n);
+      if(vis(n)){let tx='';try{if(typeof n.text==='string')tx=n.text.trim();else if(typeof n.label==='string')tx=n.label.trim();}catch(e){}
+        if(tx && tx.length<60 && !r.texts.includes(tx) && r.texts.length<70) r.texts.push(tx);
+        let click=false;try{click=!!(n._events&&n._events.click);}catch(e){}
+        if(click){const q=pt(n);if(q&&r.buttons.length<40){let nm='',sk='';try{nm=String(n.name||'');}catch(e){};try{sk=String(n.skin||n._skin||'');}catch(e){};r.buttons.push({nm:nm,tx:tx.slice(0,30),sk:sk.slice(-35),c:q});}}
+      }
+      let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const c of ch)w(c,d+1);
+    }; w(root,0); return r; };
+  const panels=[]; const pdata={}; const seen=new Set();
+  const scan=(n,d)=>{ if(!n||seen.has(n)||d>22)return; seen.add(n);
+    let uf=''; try{uf=String(n._uiFileName||'');}catch(e){}
+    if(uf){ panels.push(uf);
+      if(/NeutralBossEnd|NeutralBossFight|BossInfo|CopyInfo|Relive|复活|CueBox|CommonHint/.test(uf)){ try{ pdata[uf]=collect(n); }catch(e){} }
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){};if(ch)for(const c of ch)scan(c,d+1);
+  };
+  scan(st,0);
+  out.panels=panels; out.panel_data=pdata;
+  out.end_present = panels.some(p=>/NeutralBossEnd|BossEndPanel|ResultPanel/.test(p)) || !!(out.control&&out.control.endOpen);
+  out.relive_panels = panels.filter(p=>/Relive|复活|TiredRelive/.test(p));
+  let end={texts:[],buttons:[]};
+  for(const pn of Object.keys(pdata)){ if(/NeutralBossEnd|BossEndPanel|ResultPanel/.test(pn)) end=pdata[pn]; }
+  out.end=end;
+  return out;
+} catch(e){ return {err:String(e)}; } }"""
+
 JS_TANGMEN_READ = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
   const C=com.game.tangMenTrain.TangMenTrainControl.ins; const M=C&&C.model;
@@ -2448,6 +2606,43 @@ JS_SOULTRIAL_STATE = r"""() => { try {
       recover:C.recover,damageCount:C.damageCount,evilExp:num(C.evilExp),curMonsterNum:C.curMonsterNum,hpCount:C.hpCount},
     historyPass:C.historyPass||null};
 } catch(e){ return {err:String(e)}; } }"""
+
+
+JS_COPY_END_CONFIRM = r"""() => { try {
+  const L=window.Laya, st=L.stage;
+  const sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+  const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+  const txt=n=>{try{let s='';if(typeof n.text==='string')s=n.text.trim();if(!s&&n.htmlText)s=String(n.htmlText).replace(/<[^>]+>/g,'').trim();if(!s&&typeof n.label==='string')s=n.label.trim();return s;}catch(e){return '';}};
+  const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+  const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+  let panel=null; const seen=new Set();
+  const find=(n,d)=>{if(!n||seen.has(n)||d>24||panel)return;seen.add(n);
+    try{ if(n._uiFileName==='X5_CopyEndPanel' && effVis(n)){ panel=n; return; } }catch(e){}
+    let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)find(c,d+1);
+  };
+  find(st,0);
+  if(!panel) return {panel:false, found:false};
+  const cands=[]; const seen2=new Set();
+  const walk=(n,d)=>{
+    if(!n||seen2.has(n)||d>30)return; seen2.add(n);
+    if(effVis(n)){
+      let nm='';try{nm=n.name||'';}catch(e){}
+      let sk='';try{sk=n.skin||n._skin||'';}catch(e){}
+      const t=txt(n).replace(/\s+/g,'');
+      const bad = /复活|购买|钻石|消费|取消/.test(t);
+      const isOk = !bad && (nm==='confirmBtn' || (t && (t.indexOf('确认')>=0 || t.indexOf('确定')>=0)));
+      if(isOk){
+        let a=n,c=null;
+        for(let i=0;i<5&&a;i++){ if(hasClick(a)){ c=pt(a); if(c){ cands.push({xy:c, nm:nm, sk:sk, t:txt(n), node:nm}); break; } } a=a.parent; }
+        if(!cands.length || cands[cands.length-1].node!==nm){ const c2=pt(n); if(c2) cands.push({xy:c2, nm:nm, sk:sk, t:txt(n), node:nm, noClick:true}); }
+      }
+    }
+    let ch=null;try{ch=n._childs||null;}catch(e){}if(ch)for(const c of ch)walk(c,d+1);
+  };
+  walk(panel,0);
+  let pick=cands.find(x=>x.nm==='confirmBtn') || cands.find(x=>x.t && (x.t.indexOf('确认')>=0 || x.t.indexOf('确定')>=0)) || cands[0] || null;
+  return {panel:true, found:!!pick, xy:pick?pick.xy:null, label:pick?pick.t:null, node:pick?pick.nm:null, cands:cands.slice(0,5), fallback:[136,343]};
+} catch(e){ return {panel:false, found:false, err:String(e)}; } }"""
 
 JS_KFBOSS_STATE = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
@@ -2535,6 +2730,8 @@ JS_DIVPVP_STATE = r"""() => { try {
   const extra=M._extraInfo||{};
   return {checkInGame:!!(C.checkInGamePanel&&C.checkInGamePanel()),
     curTotalState:num(M.curTotalState), curCityInfo:M.curCityInfo,
+    inFight:!!(M.inFight!==undefined?M.inFight:M._inFight), inFight2:!!(M.inFight2!==undefined?M.inFight2:M._inFight2),
+    isNewSeason:!!M.isNewSeason, schedule:M.schedule||null,
     usePoolTimes:num(M.usePoolTimes), useOutofBattleTimes:num(M.useOutofBattleTimes),
     useTeleportTimes:num(M.useTeleportTimes), firstToDead:!!M.firstToDead,
     cityCount:M._cityInfoMap?Object.keys(M._cityInfoMap).length:0,
@@ -2864,12 +3061,49 @@ async def soul_road_battle_once(page, ts, out_dir, log=print, mode="normal", cha
 
 # ────────────────────────── 10) 世界首领（NeutralBoss）只读门禁 ──────────────────────────
 
-async def world_boss_challenge_once(page, ts, out_dir, log=print, dry_run=False):
+async def _world_boss_safe_exit(page, log=print):
+    """世界首领安全退出：仅调用公开 exitMap/reqExitNeutralMap 回城/关面板，不点复活/购买/钻石。"""
+    out = {}
+    try:
+        r = await page.evaluate(r"""() => { try {
+          const nc=com.game.neutral.NeutralControl.ins; const out=[];
+          try{ if(nc.exitMap){ nc.exitMap(); out.push('exitMap'); } }catch(e){ out.push('exitMap_err:'+String(e)); }
+          try{ if(nc.closeRelivePanel){ nc.closeRelivePanel(); } }catch(e){}
+          return out; } catch(e){ return [String(e)]; } }""")
+        out["exitMap"] = r
+        log(f"[world_boss] exitMap -> {r}")
+    except Exception as e:
+        out["exitMap_err"] = str(e)
+    await page.wait_for_timeout(1500)
+    try:
+        r2 = await page.evaluate(r"""() => { try {
+          const nc=com.game.neutral.NeutralControl.ins;
+          if(nc.reqExitNeutralMap){ nc.reqExitNeutralMap(); return 'reqExitNeutralMap'; }
+          return 'none'; } catch(e){ return String(e); } }""")
+        out["reqExit"] = r2
+        log(f"[world_boss] reqExitNeutralMap -> {r2}")
+    except Exception as e:
+        out["reqExit_err"] = str(e)
+    await page.wait_for_timeout(3000)
+    try:
+        ps = await _panels(page)
+        extra = [p for p in ps if p in ("X5_CueBox", "X5_CommonHintBox", "X5_NeutralBossEndPanel",
+                                        "X5_NeutralBossFightPanel", "X5_NeutralFightPanel")]
+        if extra:
+            await _close_all(page, log)
+        out["panels"] = await _panels(page)
+    except Exception as e:
+        out["close_err"] = str(e)
+    return out
+
+
+async def world_boss_challenge_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=180):
     """世界首领入口：主界面图标(16,196)→X5_WorldBossPage→世界首领页签(131,464)→X5_NeutralBossPage。
 
-    读取疲劳值/存活 BOSS/进入按钮；仅当 gate 免费且非 dry_run 时才考虑进入挑战。
-    当前疲劳值 2/2 已满（免费次数耗尽，进入无法造成伤害/无归属），购买1点属购买/付费，
-    因此只记录 skipped_fatigue_full，不点击任何 BOSS/进入/购买按钮。
+    读取疲劳值/存活 BOSS/进入按钮；仅当 gate 免费、非 dry_run 且当日尚未消耗疲劳时：
+    按运行时存活列表选最低 mapId → 切分组页签并滚动/点选目标 → 动态定位「进 入」→ 中转图自动寻路
+    → 目标 BOSS 地图自动战斗 → 等结算面板 → 点免费「退 出」→ exitMap/reqExitNeutralMap 回城。
+    安全边界：每日仅自动挑战 1 次（tired>=1 记 already_done 不重复进入）；不买疲劳、不点复活/购买/钻石。
     """
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     result = {"step": "world_boss_challenge", "ok": False, "status": "init", "reason": "",
@@ -2939,11 +3173,198 @@ async def world_boss_challenge_once(page, ts, out_dir, log=print, dry_run=False)
                       reason=f"世界首领疲劳未满（剩余 {gate.get('remaining')} 次），dry_run 未点击进入/未挑战")
         await _close_all(page, log)
         return result
-    # 免费次数存在时：当前未实机校准选怪→进入→战斗的完整链路，按安全边界不盲点
-    result.update(ok=True, status="gated_free_selector_unverified",
-                  reason=("世界首领疲劳未满，但选怪/进入/战斗链路尚未实机校准（当前账号疲劳已满无法演练），"
-                          "按安全边界不盲点；仅记录可挑战状态与存活候选"))
-    await _close_all(page, log)
+    # 每日仅自动挑战 1 次：若当日疲劳已消耗（例如已手动打过/之前跑过），不重复进入/不买疲劳
+    if int(st.get("tired") or 0) >= 1:
+        result.update(ok=True, status="already_done",
+                      reason=(f"当日世界首领疲劳已消耗 {st.get('tired')}/{st.get('total')}；"
+                              "本步骤每日仅自动挑战 1 次（首次免费），不重复进入、不买疲劳、不复活；未点击任何按钮"))
+        await _close_all(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+    if not alive_pick:
+        result.update(ok=True, status="skipped_no_alive_boss", reason="无存活世界首领目标，未进入不购买")
+        await _close_all(page, log)
+        return result
+    target = int(alive_pick["mapId"])
+    boss_hp_start = int(alive_pick.get("curHp") or alive_pick.get("maxHp") or 0)
+    result["target"] = alive_pick
+    result["boss_hp_start"] = boss_hp_start
+    log(f"[world_boss] 目标 mapId={target} curHp={alive_pick.get('curHp')}/{alive_pick.get('maxHp')}")
+
+    # 1) 切到目标所在分组页签（5=丛林猛兽 203xx / 4=洪荒异兽 204xx / 3=上古神兽 205xx）并校验列表含目标
+    pg = None
+    tab_used = None
+    for tab_id, txy in (("5", (61, 398)), ("4", (139, 398)), ("3", (216, 398))):
+        await page.mouse.click(txy[0], txy[1])
+        await page.wait_for_timeout(1300)
+        pg = await page.evaluate(JS_WORLD_BOSS_PAGE, target)
+        if pg.get("found") and int(pg.get("target_idx", -1)) >= 0:
+            tab_used = tab_id
+            break
+    _write_json(out_dir, "select_page.json", pg or {})
+    if not pg or not pg.get("found") or int(pg.get("target_idx", -1)) < 0:
+        result.update(status="select_failed", reason=f"目标 BOSS {target} 不在任何分组列表: {pg}")
+        await _close_all(page, log)
+        return result
+    idx = int(pg["target_idx"])
+    sc = await page.evaluate(JS_WORLD_BOSS_SCROLL, target)
+    await page.wait_for_timeout(700)
+    pg2 = await page.evaluate(JS_WORLD_BOSS_PAGE, target)
+    cell = next((c for c in (pg2.get("cells") or [])
+                 if int(c.get("mapId") or 0) == target and c.get("vis") and c.get("xy")), None)
+    log(f"[world_boss] tab={tab_used} idx={idx} scroll={sc} cell={cell}")
+    if cell:
+        await page.mouse.click(cell["xy"][0], cell["xy"][1])
+        await page.wait_for_timeout(900)
+    st_sel = await page.evaluate(JS_WORLD_BOSS_ENTRY)
+    if int(st_sel.get("curSelectMapId") or 0) != target:
+        r = await page.evaluate(JS_WORLD_BOSS_FORCE_SELECT, target)
+        await page.wait_for_timeout(800)
+        st_sel = await page.evaluate(JS_WORLD_BOSS_ENTRY)
+        log(f"[world_boss] fallback force select {r} -> curSelect={st_sel.get('curSelectMapId')}")
+    if int(st_sel.get("curSelectMapId") or 0) != target:
+        result.update(status="select_failed",
+                      reason=f"选择存活目标 {target} 失败: curSelect={st_sel.get('curSelectMapId')}")
+        await _close_all(page, log)
+        return result
+    if int(st_sel.get("tired") or 0) >= int(st_sel.get("total") or 0):
+        result.update(ok=True, status="skipped_fatigue_full", reason="进入前疲劳值已满，未进入不购买")
+        await _close_all(page, log)
+        return result
+    pg3 = await page.evaluate(JS_WORLD_BOSS_PAGE, target)
+    ebtn = pg3.get("enter_xy") or [137, 290]
+    target_name = ((st_sel.get("curMapConfig") or {}).get("name") or "")
+    result["enter_xy"] = ebtn
+    result["target_name"] = target_name
+    log(f"[world_boss] 点击进入 @{ebtn}（tired {st_sel.get('tired')}/{st_sel.get('total')}）")
+    await page.mouse.click(ebtn[0], ebtn[1])
+
+    # 2) 中转图自动寻路 → 目标 BOSS 地图自动战斗 → 等待结算面板（不点任何复活/购买/钻石）
+    t0 = time.time()
+    last_sig = ""
+    flow = []
+    end_seen = False
+    end_state = None
+    relive_seen = False
+    while time.time() - t0 < float(max_wait_s):
+        await page.wait_for_timeout(1500)
+        fs = await page.evaluate(JS_WORLD_BOSS_FIGHT)
+        el = round(time.time() - t0, 1)
+        lg = fs.get("logic") or {}
+        sig = json.dumps({
+            "m": (fs.get("map") or {}).get("id"), "panels": fs.get("panels"),
+            "end": fs.get("end_present"), "relive": fs.get("relive_panels"),
+            "tired": (fs.get("neutral") or {}).get("tired"), "pass": lg.get("m_pass"),
+            "owner": lg.get("m_ownerName"), "end_texts": (fs.get("end") or {}).get("texts"),
+        }, ensure_ascii=False, sort_keys=True)
+        if sig != last_sig:
+            log(f"[world_boss:{el}s] map={fs.get('map')} neutral={fs.get('neutral')} "
+                f"control={fs.get('control')} logic={lg} panels={fs.get('panels')}")
+            if fs.get("end_present"):
+                log(f"[world_boss] end texts={(fs.get('end') or {}).get('texts')} "
+                    f"buttons={[(b.get('nm'), b.get('tx'), b.get('c')) for b in ((fs.get('end') or {}).get('buttons') or [])][:20]}")
+            if fs.get("relive_panels"):
+                log(f"[world_boss] 检测到复活面板 {fs.get('relive_panels')} -> 拒绝一切复活/购买/钻石，不点击")
+            last_sig = sig
+        flow.append({"t": el, "map": fs.get("map"), "neutral": fs.get("neutral"),
+                     "logic": lg, "panels": fs.get("panels")})
+        if fs.get("relive_panels"):
+            relive_seen = True
+            break
+        if fs.get("end_present") or lg.get("m_pass") is True:
+            await page.wait_for_timeout(1500)
+            fs2 = await page.evaluate(JS_WORLD_BOSS_FIGHT)
+            end_state = fs2
+            end_seen = True
+            log(f"[world_boss:{el}s] END map={fs2.get('map')} neutral={fs2.get('neutral')} "
+                f"control={fs2.get('control')} end_texts={(fs2.get('end') or {}).get('texts')}")
+            await _shot(page, out_dir, "end.png")
+            _write_json(out_dir, "end_state.json", fs2)
+            break
+    result["flow"] = flow[-40:]
+    result["relive_seen"] = relive_seen
+    _write_json(out_dir, "flow.json", flow[-40:])
+
+    if relive_seen:
+        result.update(ok=True, status="skipped_relive_blocked",
+                      reason="世界首领战斗中检测到复活面板，按安全边界不点击任何复活/购买/钻石，已安全中止回城")
+        result["exit"] = await _world_boss_safe_exit(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
+
+    # 3) 结算：点免费「退 出」→ exitMap/reqExitNeutralMap 回主城
+    end = (end_state or {}).get("end") or {}
+    end_texts = end.get("texts") or []
+    end_btns = end.get("buttons") or []
+    exit_btn = None
+    for b in end_btns:
+        tx = re.sub(r"\s+", "", str(b.get("tx") or b.get("nm") or ""))
+        if any(k in tx for k in ("退出", "离开", "返回", "关闭", "确定", "确认")) and not any(
+                w in tx for w in ("复活", "购买", "钻石", "鼓舞", "再来")):
+            exit_btn = b
+            break
+    if exit_btn and exit_btn.get("c"):
+        log(f"[world_boss] 点击结算退出（免费，非复活） {exit_btn}")
+        await page.mouse.click(exit_btn["c"][0], exit_btn["c"][1])
+        await page.wait_for_timeout(2500)
+    elif end_seen:
+        log("[world_boss] 未找到免费退出按钮，等待后调用 exitMap 兜底")
+        await page.wait_for_timeout(1500)
+    exit_info = await _world_boss_safe_exit(page, log)
+    result["exit"] = exit_info
+
+    # 4) 结算后读取疲劳/资源，校验无安全违规
+    st_after = await page.evaluate(JS_WORLD_BOSS_ENTRY)
+    after = await _core(page)
+    _write_json(out_dir, "after_core.json", after)
+    res1 = after.get("resources") or {}
+    res_delta = {k: (res1.get(k) or 0) - (res0.get(k) or 0) for k in ("diamond", "gold", "coin", "level")}
+    result["resources_after"] = res1
+    result["resource_delta"] = res_delta
+    result["tired_before"] = st.get("tired")
+    result["tired_after"] = st_after.get("tired")
+    result["total"] = st_after.get("total")
+    result["end_texts"] = end_texts[:60]
+    result["end_buttons"] = [{"nm": b.get("nm"), "tx": b.get("tx"), "c": b.get("c")} for b in end_btns[:30]]
+    if any(int(res_delta.get(k) or 0) < 0 for k in ("diamond", "gold", "coin")):
+        result.update(ok=False, status="safety_violation",
+                      reason=f"世界首领战斗期间资源减少（疑似付费/复活）: {res_delta}")
+        _write_json(out_dir, "result.json", result)
+        return result
+    lg_end = (end_state or {}).get("logic") or {}
+    me_name = str(((end_state or {}).get("me") or {}).get("name") or "")
+    owner_name = str(lg_end.get("m_ownerName") or "")
+    owner_is_me = bool(me_name and owner_name and owner_name == me_name)
+    try:
+        tb = int(st.get("tired") or 0)
+        ta = int(st_after.get("tired") or 0)
+        fatigue_ok = (ta == tb + 1)
+    except Exception:
+        tb = ta = None
+        fatigue_ok = False
+    rewards_ok = any(k in "".join(end_texts) for k in ("获得魂环", "获得物品", "退 出", "退出"))
+    if end_seen and fatigue_ok and owner_is_me and rewards_ok:
+        damage = boss_hp_start
+        result["damage"] = damage
+        result["owner_name"] = owner_name
+        result["rewards"] = {"texts": end_texts[:30], "icons": [b for b in end_btns if b.get("nm") == "rwItem"][:12]}
+        result.update(ok=True, status="executed",
+                      reason=(f"世界首领 1 次免费挑战：目标 mapId={target} {target_name} "
+                              f"BOSS血量 {boss_hp_start}→0（击杀归属 {owner_name}，伤害 {damage}），"
+                              f"疲劳 {tb}→{ta}/{st_after.get('total')}，结算「{'/'.join(end_texts[:4])}」，"
+                              f"资源Δ={res_delta}，未购买疲劳/未复活"))
+    elif not end_seen:
+        result.update(ok=False, status="timeout", reason=f"世界首领 {max_wait_s}s 内未等到结算面板（未点复活/购买）")
+    else:
+        problems = []
+        if not fatigue_ok:
+            problems.append(f"疲劳值未按预期 +1: {tb}->{ta}")
+        if not owner_is_me:
+            problems.append(f"击杀归属非本人: owner={owner_name} me={me_name}")
+        if not rewards_ok:
+            problems.append(f"结算面板未检测到奖励文案: {end_texts[:10]}")
+        result.update(ok=False, status="verify_failed", reason="; ".join(problems) or "世界首领结算校验失败")
+    _write_json(out_dir, "result.json", result)
     return result
 
 
@@ -3095,13 +3516,17 @@ async def soulpray_once(page, ts, out_dir, log=print, dry_run=False):
         return result
     confirm_btn = next((b for b in dbuttons
                         if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确定", "确认"))), None)
-    if "X5_CueBox" not in psd or not confirm_btn or not confirm_btn.get("c"):
+    cxy = confirm_btn.get("c") if confirm_btn else None
+    if "X5_CueBox" in psd and not cxy:
+        cxy = await _click_text_prefix(page, "确定", panel="X5_CueBox", log=log)
+        if not cxy:
+            cxy = await _click_text_prefix(page, "确认", panel="X5_CueBox", log=log)
+    if "X5_CueBox" not in psd or not cxy:
         result.update(status="no_confirm",
                       reason=f"未出现确认弹框/确定按钮（panels={psd}，buttons={[b.get('txt') for b in dbuttons]}）")
         await _close_all(page, log)
         return result
-    cxy = confirm_btn["c"]
-    log(f"[soulpray] 点击确认 {confirm_btn}")
+    log(f"[soulpray] 点击确认 {confirm_btn or cxy}")
     await page.mouse.click(cxy[0], cxy[1])
 
     end_seen = False
@@ -3329,23 +3754,37 @@ async def soultrial_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s
                       reason=f"神魂试炼期间货币减少（疑似付费/购买）: {res_delta}")
         return result
 
-    # 结算确认：只点「确认/确定」（不点复活/购买/钻石）
+    # 结算确认：只点「确认/确定/confirmBtn」（不点复活/购买/钻石）
     if end_seen:
         conf = next((b for b in end_buttons
-                     if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确认", "确定"))
+                     if (any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确认", "确定"))
+                         or str(b.get("nm") or "") == "confirmBtn")
                      and not any(w in str(b.get("txt") or "") for w in ("复活", "购买", "钻石", "取消"))), None)
-        if conf and conf.get("c"):
-            log(f"[soultrial] 点击结算确认 {conf}")
-            await page.mouse.click(conf["c"][0], conf["c"][1])
+        confirm_xy = list(conf["c"]) if conf and conf.get("c") else None
+        if not confirm_xy:
+            info = await page.evaluate(JS_COPY_END_CONFIRM)
+            _write_json(out_dir, "end_confirm_btn.json", info)
+            log(f"[soultrial] end confirm btn info={info}")
+            if (info or {}).get("panel"):
+                confirm_xy = (info or {}).get("xy") or (info or {}).get("fallback")
+        for _attempt in range(3):
+            if not confirm_xy:
+                break
+            log(f"[soultrial] 点击结算确认 @{confirm_xy} (attempt={_attempt + 1})")
+            await page.mouse.click(confirm_xy[0], confirm_xy[1])
+            gone = False
             for _ in range(16):
                 await page.wait_for_timeout(700)
                 ps_after = await _panels(page)
                 st_now = await page.evaluate(JS_SOULTRIAL_STATE)
                 if (st_now.get("map") or {}).get("id") != target_map and "X5_CopyEndPanel" not in ps_after:
+                    gone = True
                     break
-            result["confirm_clicked"] = conf["c"]
-        else:
-            result["confirm_clicked"] = None
+            if gone:
+                break
+            info = await page.evaluate(JS_COPY_END_CONFIRM)
+            confirm_xy = (info or {}).get("xy") or ((info or {}).get("fallback") if (info or {}).get("panel") else None)
+        result["confirm_clicked"] = confirm_xy
         result["panels_after_confirm"] = await _panels(page)
         result["map_after"] = ((await page.evaluate(JS_SOULTRIAL_STATE)).get("map") or {}).get("id")
         after2 = await _core(page)
@@ -3622,7 +4061,7 @@ async def kfboss_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=32
         owner_name = str(logic_end.get("ownerName"))
     if not owner_name and "成功击杀" in end_txt_name:
         owner_name = end_txt_name[:20]
-    killed_by_me = bool(logic_end.get("pass")) or bool(owner_is_me and (rewards or target_dead))
+    killed_by_me = bool(rewards) or bool(owner_is_me and (logic_end.get("pass") or target_dead))
     killed = bool(killed_by_me or target_dead)
     if killed_by_me or owner_is_me:
         damage = max(0, boss_hp_start - (0 if killed_by_me else boss_hp_min))
@@ -3747,8 +4186,10 @@ async def divpvp_readonly_once(page, ts, out_dir, log=print, dry_run=True):
     st = await page.evaluate(JS_DIVPVP_STATE)
     _write_json(out_dir, "state.json", st)
     sm = summarize_divpvp_state(st)
+    gate = evaluate_divpvp_free_battle(st)
     result["state"] = st
     result["summary"] = sm
+    result["free_battle_gate"] = gate
     result["read_only_assert"] = {"fought": False, "moved": False, "bought_relive": False,
                                   "revive_blocked": True, "no_click": True}
     log(f"[divpvp] {sm.get('reason')}")
@@ -3766,7 +4207,8 @@ async def divpvp_readonly_once(page, ts, out_dir, log=print, dry_run=True):
         result.update(ok=False, status="safety_violation",
                       reason=f"神界PVP只读期间资源变化: {res_delta}")
     else:
-        result.update(ok=True, status="read_only", reason=sm["reason"])
+        result.update(ok=True, status="read_only",
+                      reason=f"{sm['reason']}；free_battle_gate={gate.get('status')}（{gate.get('reason')}）")
     _write_json(out_dir, "result.json", result)
     return result
 
@@ -4637,9 +5079,9 @@ def self_test():
         {"key": "72", "status": 1, "itemModelId": 113326, "boxName": "首领·曼陀罗蛇宝箱", "item": {"itemModeId": 113326, "num": 1}},
     ]}
     tg = evaluate_treasury_claim(tstate)
-    tb = {"player": {"gold": 25864, "coin": 3038641812, "integral": 251615, "bing": 0, "jin": 0},
+    tb = {"player": {"gold": 25864, "coin": 3038641812, "integral": 251615, "bing": 0, "jin": 0, "contribution": 502520},
           "treasury": tstate, "bag": {"counts": {}, "names": {}}}
-    ta = {"player": {"gold": 25864, "coin": 3038645812, "integral": 251615, "bing": 0, "jin": 0},
+    ta = {"player": {"gold": 25864, "coin": 3038645812, "integral": 251615, "bing": 0, "jin": 0, "contribution": 502520},
           "treasury": {"canGetNum": 257, "items": [
               {"key": "71", "status": 2, "itemModelId": 113311, "boxName": "首领·嗜血狼盗宝箱", "item": {"itemModeId": 2, "num": 4000}},
               {"key": "72", "status": 1, "itemModelId": 113326, "boxName": "首领·曼陀罗蛇宝箱", "item": {"itemModeId": 113326, "num": 1}},
@@ -4647,12 +5089,19 @@ def self_test():
     tsm = summarize_treasury_claim_result(tb, ta, target_key="71")
     tsm2 = summarize_treasury_claim_result(tb, ta, target_key=None)
     tbad = summarize_treasury_claim_result(tb, dict(ta, player=dict(ta["player"], gold=25854)), target_key="71")
+    ta2 = {"player": {"gold": 25864, "coin": 3038641812, "integral": 251615, "bing": 0, "jin": 0, "contribution": 502550},
+           "treasury": {"canGetNum": 257, "items": [
+               {"key": "71", "status": 2, "itemModelId": 113311, "boxName": "首领·嗜血狼盗宝箱", "item": {"itemModeId": 6, "num": 30}},
+               {"key": "72", "status": 1, "itemModelId": 113326, "boxName": "首领·曼陀罗蛇宝箱", "item": {"itemModeId": 113326, "num": 1}},
+           ]}, "bag": {"counts": {}, "names": {}}}
+    tsm3 = summarize_treasury_claim_result(tb, ta2, target_key="71")
     if (tg["ok"] and tg["free"] and tg["target"]["key"] == "71"
             and tsm["ok"] and tsm["status"] == "executed"
             and tsm2["ok"] and tsm2["target_key"] == "71"
             and tsm["coin_delta"] == 4000 and tsm["can_get_after"] == 257
+            and tsm3["ok"] and tsm3["contribution_delta"] == 30
             and (not tbad["ok"]) and tbad["status"] == "safety_violation"):
-        details.append("PASS 宗门宝箱：选首个status=1/领取校验status1→2+可领数-1+魂币+4000/资源减少safety_violation")
+        details.append("PASS 宗门宝箱：选首个status=1/领取校验status1→2+可领数-1+魂币+4000/宗门贡献+30/资源减少safety_violation")
     else:
-        ok = False; details.append(f"FAIL 宗门宝箱逻辑异常: tg={tg} tsm={tsm} tbad={tbad}")
+        ok = False; details.append(f"FAIL 宗门宝箱逻辑异常: tg={tg} tsm={tsm} tbad={tbad} tsm3={tsm3}")
     return ok, details

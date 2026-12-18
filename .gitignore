@@ -11,7 +11,9 @@ env/
 *.env
 .env
 链接.txt
+链接*.txt
 *links*.txt
+*token*.txt
 !links.example.txt
 secrets.json
 _probe_*.json
@@ -29,6 +31,9 @@ _extracted_manuals.txt
 core.pak
 ADLData/
 pye_decoded/
+
+# ── 运行产物 / 证据目录（截图、状态 JSON、日志可能含链接/token）──
+open_verify/
 
 # ── 运行时截图 / 游戏素材 / 日志（含账号信息）──
 replica/_cap_*.png

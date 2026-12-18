@@ -267,10 +267,12 @@ def locate_row_action(tree, title, labels=("领取",), y_tolerance=30, title_x_m
             dy = abs((an.get("y") or 0) - (tn.get("y") or 0))
             if dy > y_tolerance:
                 continue
-            # 按钮应是该行最近的标题
+            # 按钮应是该行最近的标题（只在同列标题中比较，排除底部居中说明文字等干扰）
             nearest = None
             if all_titles:
-                nearest = min(all_titles, key=lambda q: abs((q.get("y") or 0) - (an.get("y") or 0)))
+                col = [q for q in all_titles
+                       if abs((q.get("x") or 0) - (tn.get("x") or 0)) <= 20]
+                nearest = min(col or all_titles, key=lambda q: abs((q.get("y") or 0) - (an.get("y") or 0)))
             nearest_ok = bool(nearest and normalize_text(nearest.get("text")) == nt)
             score = (0 if nearest_ok else 1, dy)
             if best is None or score < best[0]:
@@ -409,11 +411,34 @@ async def open_daytask_panel(page, ts, log=print, dry_run=False, after_ms=1200):
     await page.mouse.click(x, y)
     if log:
         log(f"[nav] click DayTask entry @({x},{y})")
-    ok, ps = await wait_panel(page, "X5_DayTaskPanel", timeout_ms=8000)
+    ok, ps = await wait_any_panel(page, ("X5_DayTaskPanel", "X5_Recover"), timeout_ms=8000)
     if not ok:
-        return {"ok": False, "reason": "点击后未出现 X5_DayTaskPanel", "panels": ps}
+        return {"ok": False, "reason": "点击后未出现 X5_DayTaskPanel/X5_Recover", "panels": ps}
+    switched = False
+    if "X5_Recover" in ps and "X5_DayTaskPanel" not in ps:
+        # 游戏记住上次子标签可能落到资源找回；点「每日必做」标签切回
+        m = None
+        for _ in range(12):
+            shot = await screen.capture(page)
+            m = ts.find(shot, "每日必做", 0.75)
+            if m:
+                break
+            await page.wait_for_timeout(300)
+        if not m:
+            return {"ok": False, "reason": "落到 X5_Recover 且未匹配到每日必做标签", "panels": ps}
+        cx, cy = m["x"] + m["w"] // 2, m["y"] + m["h"] // 2
+        if not (60 <= cx <= 110 and 448 <= cy <= 488):
+            return {"ok": False, "reason": f"每日必做标签位置异常 ({cx},{cy})，不点击", "match": m, "panels": ps}
+        await page.mouse.click(cx, cy)
+        if log:
+            log(f"[nav-tab] X5_Recover -> 每日必做 @({cx},{cy}) score={m['score']:.2f}")
+        ok2, ps2 = await wait_panel(page, "X5_DayTaskPanel", timeout_ms=8000)
+        if not ok2:
+            return {"ok": False, "reason": "点击每日必做标签后未出现 X5_DayTaskPanel", "panels": ps2, "match": m}
+        ps = ps2
+        switched = True
     await page.wait_for_timeout(after_ms)
-    return {"ok": True, "panels": ps}
+    return {"ok": True, "panels": ps, "switched_from_recover": switched}
 
 
 async def open_sign_view(page, ts, log=print, dry_run=False):
@@ -708,4 +733,13 @@ def self_test():
     if okp:
         return False, ["策略关闭免费领取未生效"]
     details.append("策略开关生效")
+    # 7) 底部居中说明文字（x=137）不应干扰同列标题的最近行校验
+    tree_footer = dict(tree)
+    tree_footer["nodes"] = list(tree.get("nodes", [])) + [{
+        "vis": True, "text": "每日5点刷新进度重置状态", "name": "", "uf": "", "me": False,
+        "x": 137, "y": 290, "lx": 137, "ty": 282, "r": 137, "b": 298, "depth": 0, "path": "/footer"}]
+    r3 = locate_row_action(tree_footer, "每日登录", ("领取",))
+    if not (r3["ok"] and r3["click_xy"] == [207, 300]):
+        return False, [f"底部说明文字干扰最近标题校验: {r3}"]
+    details.append("底部居中说明文字不干扰行标题校验")
     return True, details

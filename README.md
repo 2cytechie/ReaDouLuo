@@ -10,6 +10,11 @@
 
 ## 快速开始
 
+Windows：双击 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
+在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）。
+
+Linux：
+
 ```bash
 pip install -r requirements.txt
 python -m playwright install chromium
@@ -32,6 +37,7 @@ python -m replica.daily.selfcheck -v              # 离线回归：py_compile/�
 ## 文档
 
 - **[HANDOFF.md](HANDOFF.md)** — 项目交接文档：架构、状态、踩坑、坐标表、TODO。**接手请先读它。**
+- **[docs/14-最终使用文档.md](docs/14-最终使用文档.md)** — 最终使用文档（安装/Windows 脚本/链接文件/常用命令/35 步含义/安全边界/未验证项/故障排查）。
 - `docs/` — 逆向与复刻全部文档（`docs/README.md` 为索引）。
 - `replica/README.md` — 上号器复刻细节。
 

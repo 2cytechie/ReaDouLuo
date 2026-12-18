@@ -570,6 +570,11 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
 
 def summarize(results, *, dry_run=False, maintenance=False):
     bad = [r for r in results if (not r.get("ok")) and r.get("status") not in ("gated", "planned")]
+    status_counts = {}
+    for r in results:
+        stx = r.get("status") or "unknown"
+        status_counts[stx] = status_counts.get(stx, 0) + 1
+    already_ids = [r["id"] for r in results if r.get("status") in ("already_done", "already_clean")]
     return {
         "ok": len(bad) == 0,
         "dry_run": bool(dry_run),
@@ -578,6 +583,9 @@ def summarize(results, *, dry_run=False, maintenance=False):
         "steps_ok": sum(1 for r in results if r.get("ok")),
         "steps_failed": len(bad),
         "failed_ids": [r["id"] for r in bad],
+        "steps_already_done": len(already_ids),
+        "already_done_ids": already_ids,
+        "status_counts": status_counts,
         "steps": results,
     }
 
@@ -671,8 +679,34 @@ async def _shot(page, out_dir, name, log):
 
 async def _ensure_main(page, ts, log, max_rounds=3):
     """关闭已知面板回到主界面（只点已校准的返回模板，不点其他按钮）。"""
+    ps0 = await framework.read_panels(page)
+    if "X5_CueBox" in ps0:
+        try:
+            await task_mod.dismiss_relogin_cuebox(page, ts, log=log)
+        except Exception:
+            pass
+        log("[ensure_main] 检测到 X5_CueBox 顶号提示，点确定后返回失败（需重新登录取新链接）")
+        return False
+    if "X5_CommonHintBox" in ps0:
+        try:
+            await task_mod.close_reward_popups(page, ts, max_rounds=30, log=log)
+        except Exception:
+            pass
+    if "X5_CopyEndPanel" in ps0:
+        try:
+            from . import growth
+            info = await page.evaluate(growth.JS_COPY_END_CONFIRM)
+            xy = (info or {}).get("xy") or ((info or {}).get("fallback") if (info or {}).get("panel") else None)
+            if xy:
+                log(f"[ensure_main] 检测到 X5_CopyEndPanel，点击确认 @{xy}")
+                await page.mouse.click(xy[0], xy[1])
+                await page.wait_for_timeout(1800)
+        except Exception as e:
+            log(f"[ensure_main] CopyEndPanel confirm err: {e}")
     ps = await framework.read_panels(page)
-    panel_names = ("X5_DayTaskPanel", "X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel", "X5_Recover", "X5_Mail")
+    panel_names = ("X5_DayTaskPanel", "X5_SignView", "X5_MoneyTree", "X5_QuickBattlePanel", "X5_Recover", "X5_Mail",
+                   "X5_SoulRoadPanel", "X5_AllianceBaseInfoView", "X5_WorldBossPage", "X5_MallBox",
+                   "X5_AllowancePanel", "X5_DailyGiftPanel", "X5_AllianceTreasuryView")
     for _ in range(max_rounds):
         ps = await framework.read_panels(page)
         if not any(p in ps for p in panel_names):
@@ -739,6 +773,12 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     async def step_clear_popups(sid):
         d = _step_dir(out_dir, sid)
         await _shot(page, d, "01_before_clear_popups.png", log)
+        ps_cue = await framework.read_panels(page)
+        if "X5_CueBox" in ps_cue:
+            cue = await task_mod.dismiss_relogin_cuebox(page, ts, log=log)
+            await _shot(page, d, "01b_cuebox.png", log)
+            return {"ok": False, "status": "failed",
+                    "reason": "检测到 X5_CueBox 顶号提示（帐号已在其它地方登录），需重新登录取新链接", "cue": cue}
         rs = await task_mod._hint_popup_state(page)
         present = bool(rs.get("present")) if isinstance(rs, dict) else False
         if not present:
@@ -1216,11 +1256,11 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
 
 # ────────────────────────── 主入口 ──────────────────────────
 
-async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
-                    max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
-                    maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
-                    unlock_gated=False, log=print):
-    """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
+async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
+                             max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                             maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
+                             unlock_gated=False, log=print, browser=None, account_label=None):
+    """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
     selected = select_steps(only=only, skip=skip)
     if out_dir is None:
         out_dir = str(Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
@@ -1243,6 +1283,9 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
         "maintenance_retries": maintenance_retries,
         "maintenance_interval_s": maintenance_interval_s,
     }
+    if account_label:
+        plan["account_label"] = account_label
+        plan["isolated"] = "playwright-context-per-account"
     (out / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
 
     if dry_run:
@@ -1258,10 +1301,14 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
     ts = TemplateSet()
     policy = policy or framework.SafetyPolicy()
     summary = {"ok": False, "dry_run": False, "maintenance": False, "selected": selected, "steps": []}
-
-    async with async_playwright() as pw:
+    t_start = time.time()
+    pw = None
+    owned = browser is None
+    if owned:
+        pw = await async_playwright().start()
         browser = await pw.chromium.launch(headless=headless)
-        ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+    ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+    try:
         page = await ctx.new_page()
 
         async def enter_once():
@@ -1280,7 +1327,6 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
         entry_state = {"ok": bool(entry.get("ok")), "status": "success" if entry.get("ok") else "failed",
                        "reason": entry.get("reason", ""), "attempts": entry.get("attempts")}
         if not entry.get("ok"):
-            # 入口失败/维护：后续步骤全部标记跳过，不空转
             skipped = []
             for sid in selected:
                 if sid == "entry":
@@ -1301,12 +1347,184 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
                                               unlock_gated=unlock_gated, log=_log)
             summary["steps"] = results
             base = summarize(results, dry_run=False, maintenance=False)
-            summary.update({k: base[k] for k in ("ok", "steps_total", "steps_ok", "steps_failed", "failed_ids")})
-        await browser.close()
+            summary.update({k: base[k] for k in ("ok", "steps_total", "steps_ok", "steps_failed",
+                                                 "failed_ids", "steps_already_done", "already_done_ids",
+                                                 "status_counts")})
+    finally:
+        try:
+            await ctx.close()
+        except Exception:
+            pass
+        summary["elapsed_s"] = round(time.time() - t_start, 2)
+        if owned:
+            try:
+                await browser.close()
+            except Exception:
+                pass
+            if pw is not None:
+                try:
+                    await pw.stop()
+                except Exception:
+                    pass
+        if account_label:
+            _log(f"context closed (window closed)")
 
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "daily_run.log").write_text("\n".join(logsf), encoding="utf-8")
     return summary
+
+
+async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
+                    max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                    maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
+                    unlock_gated=False, log=print):
+    """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
+    return await _run_daily_session(
+        link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
+        max_popup_rounds=max_popup_rounds, maintenance_retries=maintenance_retries,
+        maintenance_interval_s=maintenance_interval_s, policy=policy,
+        unlock_gated=unlock_gated, log=log)
+
+
+def _normalize_links(links):
+    """链接列表/文本 → 去重保序链接列表（支持粘连/多行）。"""
+    from ..links_io import parse_links
+    if links is None:
+        return []
+    if isinstance(links, str):
+        raw = parse_links(links)
+    else:
+        raw = []
+        for x in links:
+            raw.extend(parse_links(str(x)))
+    seen, out = set(), []
+    for u in raw:
+        if u not in seen:
+            seen.add(u)
+            out.append(u)
+    return out
+
+
+def plan_accounts(links):
+    """多账号执行计划（脱敏；单账号也返回结构）。"""
+    norm = _normalize_links(links)
+    accounts = [{"index": i + 1, "label": f"account_{i + 1:02d}",
+                 "link_redacted": "<redacted>", "isolated": "playwright-context-per-account"}
+                for i in range(len(norm))]
+    return {"multi_account": len(accounts) > 1, "accounts_total": len(accounts), "accounts": accounts}
+
+
+def summarize_accounts(account_results):
+    """聚合多账号汇总（不含 token）。"""
+    accounts = list(account_results or [])
+    failed = [a for a in accounts if not a.get("ok")]
+    return {
+        "ok": len(failed) == 0,
+        "multi_account": True,
+        "accounts_total": len(accounts),
+        "accounts_ok": sum(1 for a in accounts if a.get("ok")),
+        "accounts_failed": len(failed),
+        "failed_accounts": [a.get("label") or a.get("index") for a in failed],
+        "steps_total": sum(int(a.get("steps_total") or 0) for a in accounts),
+        "steps_ok": sum(int(a.get("steps_ok") or 0) for a in accounts),
+        "steps_failed": sum(int(a.get("steps_failed") or 0) for a in accounts),
+        "steps_already_done": sum(int(a.get("steps_already_done") or 0) for a in accounts),
+        "elapsed_s": round(sum(float(a.get("elapsed_s") or 0) for a in accounts), 2),
+        "accounts": accounts,
+    }
+
+
+async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, only=None, skip=None,
+                          max_popup_rounds=120, maintenance_retries=MAINTENANCE_MAX_RETRIES,
+                          maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
+                          unlock_gated=False, log=print, account_delay_s=1.0):
+    """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
+
+    - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
+    - 多账号：单 Chromium，每账号新建 context → 跑完整步骤 → ctx.close() → 延时切下一账号；
+    - 单账号异常隔离；每账号输出 account_NN/，根 summary.json 聚合且不含 token。
+    """
+    norm = _normalize_links(links)
+    if not norm:
+        return {"ok": False, "multi_account": False, "accounts_total": 0, "accounts_ok": 0,
+                "accounts_failed": 0, "failed_accounts": [], "steps_total": 0, "steps_ok": 0,
+                "steps_failed": 0, "steps_already_done": 0, "elapsed_s": 0.0, "accounts": [],
+                "reason": "链接为空"}
+    if len(norm) == 1:
+        return await run_daily(norm[0], out_dir=out_dir, headless=headless, dry_run=dry_run,
+                               only=only, skip=skip, max_popup_rounds=max_popup_rounds,
+                               maintenance_retries=maintenance_retries,
+                               maintenance_interval_s=maintenance_interval_s, policy=policy,
+                               unlock_gated=unlock_gated, log=log)
+    root = Path(out_dir) if out_dir else (Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
+    root.mkdir(parents=True, exist_ok=True)
+    plan = plan_accounts(norm)
+    plan["dry_run"] = bool(dry_run)
+    (root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+    results = []
+    if dry_run:
+        for i, link in enumerate(norm):
+            adir = root / f"account_{i + 1:02d}"
+            adir.mkdir(parents=True, exist_ok=True)
+            res = await run_daily(link, out_dir=str(adir), headless=headless, dry_run=True,
+                                  only=only, skip=skip, max_popup_rounds=max_popup_rounds,
+                                  maintenance_retries=maintenance_retries,
+                                  maintenance_interval_s=maintenance_interval_s, policy=policy,
+                                  unlock_gated=unlock_gated, log=lambda *a: None)
+            results.append({"label": f"account_{i + 1:02d}", "index": i + 1, "ok": bool(res.get("ok")),
+                            "steps_total": res.get("steps_total", 0), "steps_ok": res.get("steps_ok", 0),
+                            "steps_failed": res.get("steps_failed", 0),
+                            "steps_already_done": res.get("steps_already_done", 0),
+                            "failed_ids": res.get("failed_ids", []), "elapsed_s": res.get("elapsed_s", 0)})
+    else:
+        from playwright.async_api import async_playwright
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(headless=headless)
+            try:
+                for i, link in enumerate(norm):
+                    label = f"account_{i + 1:02d}"
+                    adir = root / label
+                    adir.mkdir(parents=True, exist_ok=True)
+
+                    def acct_log(*a, _label=label, _i=i + 1):
+                        log(f"[account {_i}/{len(norm)}] " + " ".join(str(x) for x in a))
+
+                    acct_log("context opened (isolated Playwright context)")
+                    t0 = time.time()
+                    try:
+                        res = await _run_daily_session(
+                            link, out_dir=str(adir), headless=headless, dry_run=False,
+                            only=only, skip=skip, max_popup_rounds=max_popup_rounds,
+                            maintenance_retries=maintenance_retries,
+                            maintenance_interval_s=maintenance_interval_s, policy=policy,
+                            unlock_gated=unlock_gated, log=acct_log, browser=browser,
+                            account_label=label)
+                    except Exception as e:
+                        res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
+                               "failed_ids": ["exception"], "steps_already_done": 0,
+                               "reason": f"{type(e).__name__}: {e}"}
+                        acct_log(f"context error: {res['reason']}")
+                    elapsed = round(time.time() - t0, 2)
+                    acct_log(f"done ok={bool(res.get('ok'))} elapsed={elapsed}s failed={res.get('failed_ids')}")
+                    results.append({
+                        "label": label, "index": i + 1, "ok": bool(res.get("ok")),
+                        "steps_total": int(res.get("steps_total") or 0),
+                        "steps_ok": int(res.get("steps_ok") or 0),
+                        "steps_failed": int(res.get("steps_failed") or 0),
+                        "steps_already_done": int(res.get("steps_already_done") or 0),
+                        "failed_ids": res.get("failed_ids") or [],
+                        "elapsed_s": res.get("elapsed_s") or elapsed,
+                    })
+                    if i + 1 < len(norm):
+                        await asyncio.sleep(max(0.0, float(account_delay_s)))
+            finally:
+                try:
+                    await browser.close()
+                except Exception:
+                    pass
+    agg = summarize_accounts(results)
+    (root / "summary.json").write_text(json.dumps(agg, ensure_ascii=False, indent=1), encoding="utf-8")
+    return agg
 
 
 # ────────────────────────── 离线自检 ──────────────────────────

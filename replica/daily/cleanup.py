@@ -42,7 +42,7 @@ def read_cleanup_labels():
 BACKPACK_HANDLERS = {
     "出售装备": {"kind": "sell_equip"},
     "出售道具": {"kind": "sell_props"},
-    "经验丹使用": {"kind": "use_item", "ids": [34], "names": ["经验丹", "VIP经验丹"]},
+    "经验丹使用": {"kind": "use_item", "names": ["经验丹"], "exclude_names": ["VIP"]},
     "20钻石使用": {"kind": "blocked_paid", "reason": "钻石相关项（不碰钻石）"},
     "金币使用": {"kind": "use_item", "names": ["金币"]},
     "魂币使用": {"kind": "use_item", "ids": [109220, 109221, 109222], "names": ["魂币"]},
@@ -701,6 +701,11 @@ async def _safe_cell_point(page, xy):
 async def _find_bag_item(page, spec, log=print):
     ids = set(spec.get("ids") or [])
     names = [str(x) for x in (spec.get("names") or [])]
+    excludes = [str(x) for x in (spec.get("exclude_names") or [])]
+
+    def _excluded(nm):
+        nm = str(nm or "")
+        return any(x and x in nm for x in excludes)
     last_sig = None
     retry_swipe = False
     empty_wait = 0
@@ -722,7 +727,7 @@ async def _find_bag_item(page, spec, log=print):
         for it in items:
             if it.get("empty") or it.get("i", 99) >= 35:
                 continue
-            if is_blocked_name(it.get("name")):
+            if is_blocked_name(it.get("name")) or _excluded(it.get("name")):
                 continue
             if it.get("name") in names or it.get("itemModeId") in ids:
                 match = it
@@ -732,7 +737,7 @@ async def _find_bag_item(page, spec, log=print):
                 if it.get("empty") or it.get("i", 99) >= 35:
                     continue
                 nm = str(it.get("name") or "")
-                if is_blocked_name(nm):
+                if is_blocked_name(nm) or _excluded(nm):
                     continue
                 if any(nm and (n and (n in nm)) for n in names):
                     match = it
@@ -1044,12 +1049,17 @@ async def hunyin_decompose_once(page, ts, out_dir, log=print, dry_run=False):
     target_index = sel["indexId"]
     if len(rl) > 1:
         ok_sel = await _hunyin_deselect_others(page, target_index, log=log)
-        await _shot(page, out_dir, "hunyin_selected_one.png")
         st2 = await page.evaluate(JS_HUNYIN_STATE)
         rl2 = st2.get("resolveList") or []
+        if (not ok_sel) or len(rl2) != 1 or rl2[0].get("indexId") != target_index:
+            log("[hunyin] 首次隔离选中未成功，重试一次")
+            ok_sel = await _hunyin_deselect_others(page, target_index, log=log)
+            st2 = await page.evaluate(JS_HUNYIN_STATE)
+            rl2 = st2.get("resolveList") or []
+        await _shot(page, out_dir, "hunyin_selected_one.png")
         if not ok_sel or len(rl2) != 1 or rl2[0].get("indexId") != target_index:
-            result.update(status="isolate_failed", reason="无法只保留 1 个目标魂印选中，已中止不分解",
-                          resolveList=rl2)
+            result.update(ok=True, status="skipped_isolate_failed",
+                          reason="无法只保留 1 个目标魂印选中，重试后仍失败，安全中止不分解", resolveList=rl2)
             await close_all(page, log=log)
             return result
     cur = await page.evaluate(JS_HUNYIN_CELLS)
@@ -1151,7 +1161,14 @@ async def _sell_props(page, out_dir, log=print, dry_run=False):
     await _shot(page, out_dir, "sell_props_before.png")
     cells = [c for c in (fs.get("cells") or []) if not c.get("empty") and c.get("checkbox") and not is_blocked_name(c.get("name"))]
     if not cells:
-        res.update(status="no_items", reason="未发现可出售道具或未定位到勾选框", state=fs.get("cells"))
+        texts = [t.get("t") for t in (fs.get("texts") or []) if t.get("t")]
+        empty = any("暂时没有道具可出售" in t for t in texts)
+        if empty:
+            res.update(ok=True, status="no_items",
+                       reason="无道具可出售（面板提示“暂时没有道具可出售”，无变更）",
+                       texts=[t for t in texts if "暂" in t or "预计" in t][:4])
+        else:
+            res.update(status="no_items", reason="未发现可出售道具或未定位到勾选框", state=fs.get("cells"))
         await close_all(page, log=log)
         return res
     # 选低价值：优先单位售价低且数量少（总价值低）
@@ -1169,8 +1186,12 @@ async def _sell_props(page, out_dir, log=print, dry_run=False):
         await close_all(page, log=log)
         return res
     cb = pick["checkbox"]["c"]
-    log(f"[cleanup:sell_props] select {pick.get('name')} id={pick.get('itemModeId')} checkbox@{cb}")
-    await page.mouse.click(cb[0], cb[1])
+    already_sel = bool(pick.get("isSelect"))
+    if already_sel:
+        log(f"[cleanup:sell_props] {pick.get('name')} 已预选中，跳过勾选点击避免反选")
+    else:
+        log(f"[cleanup:sell_props] select {pick.get('name')} id={pick.get('itemModeId')} checkbox@{cb}")
+        await page.mouse.click(cb[0], cb[1])
     await page.wait_for_timeout(800)
     fs2 = await page.evaluate(JS_FUSION_STATE)
     vis2 = await page.evaluate(JS_VIS)
@@ -1183,9 +1204,8 @@ async def _sell_props(page, out_dir, log=print, dry_run=False):
         if c.get("i") == pick.get("i") and c.get("isSelect"):
             sel_ok = True
     sel_state = [c.get("isSelect") for c in (fs2.get("cells") or []) if c.get("i") == pick.get("i")]
-    log(f"[cleanup:sell_props] after select isSelect={sel_state} expected={exp_texts}")
+    log(f"[cleanup:sell_props] after select isSelect={sel_state} expected={exp_texts} already_sel={already_sel}")
     if not sel_ok:
-        # 尝试点击图标中心（部分项勾选区域在格子角落）
         res.update(status="select_failed", reason="勾选未生效，已中止不出售", expected=exp_texts)
         await close_all(page, log=log)
         return res
@@ -1359,9 +1379,24 @@ async def _use_item(page, label, spec, out_dir, log=print, dry_run=False):
         res.update(status="no_use_button", reason="道具详情无「使用」按钮（可能不可使用）")
         await close_all(page, log=log)
         return res
+    txts = [t.get("t") or "" for t in (tips.get("texts") or [])]
+    joined = " ".join(txts)
+    if any(k in joined for k in ("选择宝箱", "可从下列道具中选择", "任选")):
+        res.update(ok=True, status="skipped_choice_box", reason="选择类宝箱（需自选奖励），按安全边界跳过不使用")
+        await close_all(page, log=log)
+        return res
+    if any(k in joined for k in ("VIP", "成为VIP后可使用", "VIP经验", "再充值")):
+        res.update(ok=True, status="skipped_vip_paid", reason="VIP/充值类道具，按付费边界跳过不使用")
+        await close_all(page, log=log)
+        return res
     await page.mouse.click(use_xy[0], use_xy[1])
     await page.wait_for_timeout(1200)
     ps = await _panels(page)
+    if any(p in ps for p in ("X5_UseWishful", "X5_Vip")):
+        res.update(ok=True, status="skipped_choice_box" if "X5_UseWishful" in ps else "skipped_vip_paid",
+                   reason=f"点击后打开 {'/'.join(p for p in ps if p in ('X5_UseWishful', 'X5_Vip'))}，按边界跳过不选择/不充值")
+        await close_all(page, log=log)
+        return res
     if "X5_BatchUsePanel" in ps:
         await _shot(page, out_dir, "batch_dialog.png")
         ok1 = await _set_batch_one(page, log=log)
@@ -1585,15 +1620,19 @@ async def backpack_cleanup(page, ts, out_dir, log=print, dry_run=False, only=Non
         except Exception as e:
             r = {"label": lb, "kind": item["kind"], "ok": False, "status": "error", "reason": f"{type(e).__name__}: {e}"}
         results.append(r)
-        _write_json(out_dir, f"result_{re.sub(r'[^\\w\\u4e00-\\u9fff]+', '_', lb)}.json", r)
+        _write_json(out_dir, f"result_{re.sub(r'[^\w\u4e00-\u9fff]+', '_', lb)}.json", r)
         log(f"[cleanup] {lb} -> {r.get('status')} ok={r.get('ok')} {r.get('reason','')}")
+    nonfail = ("executed", "absent", "blocked_paid", "dry_run", "no_items",
+               "probe_only", "skipped_choice_box", "skipped_vip_paid")
     summary = {"total": len(results),
                "executed": sum(1 for r in results if r.get("status") == "executed"),
                "absent": sum(1 for r in results if r.get("status") == "absent"),
                "blocked": sum(1 for r in results if r.get("status") == "blocked_paid"),
                "dry_run": sum(1 for r in results if r.get("status") == "dry_run"),
                "no_items": sum(1 for r in results if r.get("status") == "no_items"),
-               "other": sum(1 for r in results if r.get("status") not in ("executed", "absent", "blocked_paid", "dry_run", "no_items")),
+               "skipped": sum(1 for r in results if r.get("status") in ("skipped_choice_box", "skipped_vip_paid")),
+               "probe_only": sum(1 for r in results if r.get("status") == "probe_only"),
+               "other": sum(1 for r in results if r.get("status") not in nonfail),
                "results": results}
     _write_json(out_dir, "summary.json", summary)
     try:

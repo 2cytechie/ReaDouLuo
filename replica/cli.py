@@ -86,6 +86,8 @@ def _cmd_daily(args):
                     help="运行日常编排器：入口→清弹窗→每日登录/魂兽森林/特训/世界首领→签到→邮件→活跃宝箱→活动子标签→资源找回(受控)")
     ap.add_argument("--only", default="", help="daily_run 仅执行指定步骤（逗号分隔）")
     ap.add_argument("--skip", default="", help="daily_run 跳过指定步骤（逗号分隔）")
+    ap.add_argument("--account-delay", type=float, default=1.0,
+                    help="多账号切换时每账号结束后的等待秒数（默认 1.0）")
     ap.add_argument("--maintenance-retries", type=int, default=3,
                     help="维护时入口最大尝试次数（默认 3）")
     ap.add_argument("--maintenance-interval", type=float, default=30.0,
@@ -100,12 +102,15 @@ def _cmd_daily(args):
         return
 
     link = a.link
-    if not link and a.file:
-        ls = read_links(a.file)
-        link = ls[0] if ls else None
-    if not link:
+    links = []
+    if a.file:
+        links = read_links(a.file)
+    if link:
+        links = [link] + list(links)
+    if not links:
         print("需要 link 或 --file")
         return
+    link = links[0]
 
     if a.calibrate:
         asyncio.run(entry_and_shot(link, a.calibrate, headless=a.headless))
@@ -115,22 +120,31 @@ def _cmd_daily(args):
         return
 
     if a.daily_run:
-        from .daily.daily_run import run_daily
+        from .daily.daily_run import run_daily_multi
         from .daily.framework import SafetyPolicy
         pol = SafetyPolicy(allow_purchase_related=a.allow_purchase_related,
                            allow_consumable=a.allow_consumable,
                            allow_paid=a.allow_paid)
-        res = asyncio.run(run_daily(
-            link, out_dir=a.out_dir or None, headless=a.headless, dry_run=a.dry_run,
+        res = asyncio.run(run_daily_multi(
+            links, out_dir=a.out_dir or None, headless=a.headless, dry_run=a.dry_run,
             only=a.only or None, skip=a.skip or None,
             max_popup_rounds=a.max_popup_rounds,
             maintenance_retries=a.maintenance_retries,
             maintenance_interval_s=a.maintenance_interval,
-            policy=pol, unlock_gated=a.unlock_gated))
-        print(json.dumps({"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
-                          "maintenance": bool(res.get("maintenance")),
-                          "steps_failed": res.get("steps_failed", 0),
-                          "failed_ids": res.get("failed_ids", [])}, ensure_ascii=False))
+            policy=pol, unlock_gated=a.unlock_gated,
+            account_delay_s=a.account_delay))
+        out = {"ok": bool(res.get("ok")), "dry_run": bool(res.get("dry_run")),
+               "maintenance": bool(res.get("maintenance")),
+               "steps_failed": res.get("steps_failed", 0),
+               "failed_ids": res.get("failed_ids", []),
+               "steps_already_done": res.get("steps_already_done", 0),
+               "elapsed_s": res.get("elapsed_s")}
+        if res.get("multi_account"):
+            out.update({"accounts_total": res.get("accounts_total"),
+                        "accounts_ok": res.get("accounts_ok"),
+                        "accounts_failed": res.get("accounts_failed"),
+                        "failed_accounts": res.get("failed_accounts")})
+        print(json.dumps(out, ensure_ascii=False))
         return
 
     if a.claim_daytask or a.claim_sign:

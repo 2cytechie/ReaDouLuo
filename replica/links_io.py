@@ -9,7 +9,7 @@ import re
 
 def parse_links(text):
     urls = []
-    for tok in (text or "").split():
+    for tok in (text or "").lstrip("\ufeff").split():
         if not tok.lower().startswith("http"):
             continue
         parts = tok.split("://")
@@ -29,5 +29,6 @@ def parse_links(text):
 
 
 def read_links(path):
-    with open(path, encoding="utf-8", errors="ignore") as f:
+    # utf-8-sig 兼容 Windows 记事本保存的 UTF-8 BOM
+    with open(path, encoding="utf-8-sig", errors="ignore") as f:
         return parse_links(f.read())

@@ -267,6 +267,8 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
     max_rounds = max(0, int(max_rounds))
     closed = 0
     stable = 0
+    last_qlen = None
+    same_qlen = 0
     while True:
         rs = await _hint_popup_state(page)
         if isinstance(rs, dict) and rs.get("present"):
@@ -274,6 +276,20 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
             qlen = rs.get("queue_len")
             title = rs.get("title") or ""
             xy = rs.get("close_xy")
+            if qlen == last_qlen:
+                same_qlen += 1
+            else:
+                same_qlen = 0
+                last_qlen = qlen
+            if same_qlen >= 6:
+                try:
+                    from .framework import read_panels
+                    ps_cur = await read_panels(page)
+                except Exception:
+                    ps_cur = []
+                if "X5_CueBox" in ps_cur:
+                    log(f"[popup] CommonHint 队列 stuck={qlen} 且检测到 X5_CueBox（疑似顶号），停止清弹窗")
+                    return False
             if dry_run:
                 if closed >= max_rounds:
                     log(f"[dry-run] CommonHint 弹窗未清空：队列剩余 {qlen}，上限 {max_rounds}")

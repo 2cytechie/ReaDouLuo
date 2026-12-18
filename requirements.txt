@@ -1,3 +1,6 @@
+# ReaDouLuo 日常编排依赖（Python 3.9+，Windows / Linux 通用）
+# Windows：双击 install.bat（会创建 .venv、安装本清单并执行 playwright install chromium）
+# Linux：  .venv/bin/pip install -r requirements.txt && .venv/bin/python -m playwright install chromium
 playwright>=1.40
 opencv-python>=4.8
 numpy>=1.24
