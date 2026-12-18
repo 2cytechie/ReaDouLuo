@@ -1606,6 +1606,64 @@ async def _open_ring_resolve_panel(page, ts, out_dir, log=print):
     return {"ok": False, "panels": ps, "reason": f"未打开魂环分解面板（panels={ps}）"}
 
 
+async def _select_only_ring_via_api(page, target, log=print):
+    """用 X5_HunHuanResolve 面板/模型 API 直接设置仅目标勾选（不靠坐标盲点）。
+
+    实测结构：面板 root 有 list.cells（每 cell 含 hunHuanVo/_hunHunVo 与 check_box）与
+    selectedArr（引用 WuHunModel.ins.selectedArr 数组）；root.updateView(true) 重建列表，
+    root.resolveGoods() 刷新分解获得；设置 selectedArr 仅目标并同步 cell/checkbox 后回读。
+    """
+    js = r"""(onlyId) => { try {
+      const L=window.Laya, st=L.stage;
+      const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+      let root=null; const seen=new Set();
+      const find=(n,d)=>{ if(!n||seen.has(n)||d>24||root)return; seen.add(n); let uf='';try{uf=n._uiFileName||'';}catch(e){}; if(uf==='X5_HunHuanResolve'&&effVis(n)){root=n;return;} let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const c of ch)find(c,d+1); };
+      find(st,0); if(!root) return {ok:false,err:'no X5_HunHuanResolve panel'};
+      const M=com.game.wuHun.model.WuHunModel.ins;
+      const normId=v=>{ if(v==null) return ''; try{ if(typeof v==='object'&&typeof v.toNumber==='function') return String(v.toNumber()); }catch(e){} return String(v); };
+      const tgt=normId(onlyId);
+      const findVo=(arr)=>{ try{ if(!arr) return null; for(const x of arr){ const v=(x&&x.vo)?x.vo:x; if(v&&normId(v.onlyId)===tgt) return v; } }catch(e){} return null; };
+      let vo=null;
+      try{ const r=M.getHunhuanByOnlyId&&M.getHunhuanByOnlyId(onlyId); if(r && typeof r==='object'){ if(normId(r.onlyId)===tgt) vo=r; else if(Array.isArray(r)) vo=findVo(r); } }catch(e){}
+      if(!vo) vo=findVo(M.selectedArr);
+      if(!vo){ try{ const bi=M.hunhuanBagInfo||M._hunhuanBagInfo||{}; vo=findVo(bi.list||bi._list); }catch(e){} }
+      if(!vo) vo=findVo(root._showArr);
+      if(!vo){ try{ for(const c of ((root.list&&root.list.cells)||[])){ const v=c.hunHuanVo||c._hunHunVo; if(v&&normId(v.onlyId)===tgt){ vo=v; break; } } }catch(e){} }
+      if(!vo) return {ok:false,err:'target vo not found in model/panel', tgt:tgt, arrLen:(M.selectedArr||[]).length, arrSample:(M.selectedArr||[]).slice(0,4).map(x=>x&&normId(x.onlyId)), hasGet:typeof M.getHunhuanByOnlyId};
+      const handler=root.selectedHunHuanHandler;
+      const cells=()=>((root.list&&root.list.cells)||[]);
+      const cellFor=(oid)=>cells().find(c=>{ const v=c.hunHuanVo||c._hunHunVo; return v&&normId(v.onlyId)===oid; });
+      const toggled=[];
+      // 1) 用游戏自身勾选处理器取消其它已选项（不靠坐标，cell 对象由运行时树/列表取得）
+      for(const sel of Array.from(M.selectedArr||[])){
+        const oid=normId(sel&&sel.onlyId); if(oid===tgt) continue;
+        const c=cellFor(oid);
+        if(c && typeof handler==='function'){ try{ handler({type:'click', currentTarget:c}); toggled.push(oid); }catch(e){} }
+      }
+      let selNow=(M.selectedArr||[]).map(x=>normId(x&&x.onlyId));
+      // 2) 若目标未勾选，同样用处理器勾上
+      if(!selNow.includes(tgt)){
+        const c=cellFor(tgt);
+        if(c && typeof handler==='function'){ try{ handler({type:'click', currentTarget:c}); toggled.push(tgt); }catch(e){} }
+      }
+      selNow=(M.selectedArr||[]).map(x=>normId(x&&x.onlyId));
+      // 3) 仍有偏差（如已选项不在可见 cells）时直接设置模型数组并同步面板引用
+      if(!(selNow.length===1 && selNow[0]===tgt)){
+        try{ M.selectedArr=[vo]; root._selectedArr=M.selectedArr; selNow=[tgt]; }catch(e){}
+      }
+      try{ if(typeof root.resolveGoods==='function') root.resolveGoods(); }catch(e){}
+      const cellsOut=[]; try{ for(const c of cells()){ const v=c.hunHuanVo||c._hunHunVo; cellsOut.push({onlyId:v?normId(v.onlyId):null, checked:!!(c.check_box&&c.check_box.selected), seleted:!!c.seleted}); } }catch(e){}
+      return {ok: selNow.length===1 && selNow[0]===tgt, method:'handlerApi', selected:selNow, toggled:toggled, visibleSelected:cellsOut.filter(x=>x.checked).length, cells:cellsOut};
+    } catch(e){ return {ok:false,err:String(e)}; } }"""
+    try:
+        res = await page.evaluate(js, str(target.get("onlyId")))
+    except Exception as e:
+        res = {"ok": False, "err": f"{type(e).__name__}: {e}"}
+    if log:
+        log(f"[ring] API 设置仅目标勾选 onlyId={target.get('onlyId')} -> {res}")
+    return res if isinstance(res, dict) else {"ok": False, "err": "invalid result"}
+
+
 def _ring_cells(st):
     return st.get("cells") or []
 
@@ -1768,19 +1826,29 @@ async def ring_decompose_once(page, ts, out_dir, log=print, dry_run=False, now=N
             await _close_all(page, log)
             return _ret(result, out_dir)
         log(f"[ring] target low-value={target} bagLen={st0.get('bagLen')} selected={st0.get('selected')}")
-        sel_res = await _isolate_ring_selection(page, st0, target, log)
-        result["selection"] = sel_res
-        if not sel_res.get("ok"):
-            await _shot(page, out_dir, "isolate_failed.png")
-            result.update(ok=True, status="skipped_isolate_failed",
-                          reason=(sel_res.get("reason") or "无法仅保留目标魂环勾选") + "，安全中止不分解")
-            await _close_all(page, log)
-            return _ret(result, out_dir)
-        st_sel = await page.evaluate(JS_RING_STATE)
-        _write_json(out_dir, "selected_state.json", st_sel)
-        await _shot(page, out_dir, "selected_one.png")
-        sel_ids = _ring_selected(st_sel)
         tgt = str(target["onlyId"])
+        api_sel = await _select_only_ring_via_api(page, target, log)
+        result["api_selection"] = api_sel
+        st_sel = await page.evaluate(JS_RING_STATE)
+        _write_json(out_dir, "selected_state_api.json", st_sel)
+        sel_ids = _ring_selected(st_sel)
+        if not (api_sel.get("ok") and len(sel_ids) == 1 and sel_ids[0] == tgt):
+            # API 未成功时回退既有隔离流程（仍不盲点，失败安全中止）
+            log(f"[ring] API 勾选未达预期（sel={sel_ids}），回退隔离勾选流程")
+            sel_res = await _isolate_ring_selection(page, st0, target, log)
+            result["selection"] = sel_res
+            if not sel_res.get("ok"):
+                await _shot(page, out_dir, "isolate_failed.png")
+                result.update(ok=True, status="skipped_isolate_failed",
+                              reason=(sel_res.get("reason") or "无法仅保留目标魂环勾选") + "，安全中止不分解")
+                await _close_all(page, log)
+                return _ret(result, out_dir)
+            st_sel = await page.evaluate(JS_RING_STATE)
+            _write_json(out_dir, "selected_state.json", st_sel)
+            sel_ids = _ring_selected(st_sel)
+        else:
+            result["selection"] = api_sel
+        await _shot(page, out_dir, "selected_one.png")
         if len(sel_ids) != 1 or sel_ids[0] != tgt:
             result.update(ok=True, status="skipped_isolate_failed",
                           reason=f"隔离选中校验失败（当前选中={sel_ids}，目标={tgt}），不分解")

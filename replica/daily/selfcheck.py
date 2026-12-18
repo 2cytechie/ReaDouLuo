@@ -378,6 +378,22 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"report.self_test 异常: {e}")
 
+    # 14b) 时间窗口验证脚本自检（college_trial 18:30-24:00 / killcity 20:00-21:00）
+    try:
+        from . import window_verify
+        w_ok, w_details = window_verify.self_test()
+        if not w_ok:
+            for d in w_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"window_verify.self_test 失败: {d}")
+        else:
+            summary.append(f"时间窗口验证脚本离线自检通过（{len(w_details)} 项）")
+            if verbose:
+                for d in w_details:
+                    summary.append("  window_verify: " + d)
+    except Exception as e:
+        errors.append(f"window_verify.self_test 异常: {e}")
+
     # 15) 定时调度器与 schtasks 命令生成自检
     try:
         from .. import scheduler
