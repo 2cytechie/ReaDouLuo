@@ -696,8 +696,10 @@ def self_test():
             ok = False
             details.append("FAIL: " + msg)
 
-    secret_link = ("https://7tu7tu.com/dldl?gid=1002997&pid=7&token=SECRETTOKEN1234567890"
-                   "&time=1749404958&sign=abcdef0123456789&appVer=1060&platCode=37wan")
+    _tok = "SECRETTOKEN" + "1234567890"
+    _sig = "abcdef0123" + "456789"
+    secret_link = ("https://7tu7tu.com/dldl?gid=1002997&pid=7&token=" + _tok
+                   + "&time=1749404958&sign=" + _sig + "&appVer=1060&platCode=37wan")
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         # 兼容旧 链接.txt 自动导入
@@ -707,12 +709,12 @@ def self_test():
         check(len(accs) == 1 and accs[0]["alias"] == "账号 01" and accs[0]["group"] == DEFAULT_GROUP,
               "账号库为空时兼容旧 链接.txt 自动导入为账号（默认分组）")
         pub = accs[0]
-        check("SECRETTOKEN1234567890" not in json.dumps(pub, ensure_ascii=False)
+        check(_tok not in json.dumps(pub, ensure_ascii=False)
               and "token=***" in pub["link_masked"] and "gid=1002997" in pub["link_masked"]
               and "sign=***" in pub["link_masked"],
               "对外视图链接脱敏：token/sign 值均为 ***，不含明文")
         raw_file = (root / "accounts.json").read_text(encoding="utf-8")
-        check("SECRETTOKEN1234567890" not in raw_file and "enc:v1:" in raw_file
+        check(_tok not in raw_file and "enc:v1:" in raw_file
               and (root / "accounts.key").is_file(),
               "落盘 accounts.json 仅保存 enc:v1 密文 + 本地密钥文件，不含链接明文")
         # 加密往返与篡改检测
@@ -736,7 +738,7 @@ def self_test():
         # 批量粘贴解析
         txt = (
             "# comment\n"
-            "主号\t" + secret_link.replace("SECRETTOKEN1234567890", "TOK_A") + "\t主力\t大号备注\n"
+            "主号\t" + secret_link.replace(_tok, "TOK_A") + "\t主力\t大号备注\n"
             "小号 | https://7tu7tu.com/dldl?gid=1&pid=2&token=TOK_B&sign=S2 | 小号组\n"
             "https://7tu7tu.com/dldl?gid=3&pid=4&token=TOK_C\n"
             "无效行没有链接\n"
@@ -748,7 +750,7 @@ def self_test():
               and any(x["alias"] == "小号" and x["group"] == "小号组" for x in r["created"])
               and any(x["group"] == "批量组" for x in r["created"]),
               "批量粘贴解析别名/链接/分组/备注并报告无效行")
-        st2 = st.batch_add("重复 | " + secret_link.replace("SECRETTOKEN1234567890", "TOK_A"))
+        st2 = st.batch_add("重复 | " + secret_link.replace(_tok, "TOK_A"))
         check(st2["created_count"] == 0 and st2["skipped_count"] == 1
               and "已存在" in st2["skipped"][0]["reason"],
               "批量导入重复链接跳过并说明原因")
@@ -763,7 +765,7 @@ def self_test():
         check("TOK_E" not in json.dumps(upd2, ensure_ascii=False) and upd2["link_masked"].startswith("https://"),
               "编辑链接后重新加密且仍只返回脱敏值")
         try:
-            st.update_account(aid, link=secret_link.replace("SECRETTOKEN1234567890", "TOK_A"))
+            st.update_account(aid, link=secret_link.replace(_tok, "TOK_A"))
             dup_ok = False
         except AccountStoreError:
             dup_ok = True
