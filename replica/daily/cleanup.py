@@ -516,6 +516,8 @@ PANEL_CLOSE_XY = {
     "X5_GodheadLinePanel": (16, 484),
     # 斗罗之路结算面板：右侧「确认」按钮（左侧为伤害统计，不点；重复通关无奖励）
     "X5_SoulRoadResultPanel": (179, 344),
+    # 海神九考结算面板：免费「离 开」按钮
+    "X5_SeaGodEndPanel": (137, 345),
 }
 
 

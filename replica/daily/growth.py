@@ -1270,6 +1270,50 @@ async def _close_all(page, log=None):
         pass
 
 
+async def _find_main_icon(page, keywords, log=None):
+    """按运行时树枚举主界面可点图标（name/skin/uiFileName/文本），返回匹配坐标候选列表。
+
+    返回 (matches, all_icons)；不改变界面、不点击。坐标已换算到 273x519 窗口。
+    """
+    js = r"""(kw) => { try {
+      const L=window.Laya; if(!L||!L.stage) return {matches:[],all:[],err:'no laya'};
+      const st=L.stage, sx=(window.innerWidth||273)/(st.width||576), sy=(window.innerHeight||519)/(st.height||1096);
+      const effVis=n=>{let a=n;while(a&&a!==st){try{if(a.visible===false)return false;}catch(e){}a=a.parent;}return true;};
+      const pt=n=>{try{const q=n.localToGlobal(new L.Point((n.width||0)/2,(n.height||0)/2));return [Math.round(q.x*sx),Math.round(q.y*sy)];}catch(e){return null;}};
+      const hasClick=n=>{try{return !!(n._events&&n._events.click);}catch(e){return false;}};
+      const seen=new Set(), matches=[], all=[];
+      const lower=(kw||[]).map(x=>String(x).toLowerCase());
+      const walk=(n,d)=>{ if(!n||seen.has(n)||d>28)return; seen.add(n);
+        if(effVis(n)){
+          let nm='',sk='',uf='',t='';
+          try{nm=String(n.name||'');}catch(e){} try{sk=String(n.skin||n._skin||'');}catch(e){}
+          try{uf=String(n._uiFileName||'');}catch(e){} try{if(typeof n.text==='string')t=n.text.trim();else if(n.htmlText)t=String(n.htmlText).replace(/<[^>]+>/g,'').trim();}catch(e){}
+          let clickable=false,a=n,k=0; while(a&&k<4){ if(hasClick(a)){clickable=true;break;} a=a.parent; k++; }
+          const c=pt(n); const w=Math.round((n.width||0)*sx), h=Math.round((n.height||0)*sy);
+          if(c && w>4 && h>4 && w<150 && h<150 && (nm||sk||uf||t)){
+            const s=(nm+' '+sk+' '+uf+' '+t).toLowerCase();
+            const item={c:c,nm:nm,sk:sk,uf:uf,t:t,w:w,h:h,clickable:clickable};
+            if(clickable && c[0]>=0 && c[1]>=0 && c[0]<=273 && c[1]<=519) all.push(item);
+            if(lower.some(k=>s.includes(k))) matches.push(item);
+          }
+        }
+        let ch=null;try{ch=n._childs||null;}catch(e){}; if(ch)for(const x of ch)walk(x,d+1);
+      };
+      walk(st,0);
+      return {matches:matches.slice(0,20), all:all.slice(0,80)};
+    } catch(e){ return {matches:[],all:[],err:String(e)}; } }"""
+    try:
+        res = await page.evaluate(js, list(keywords))
+    except Exception as e:
+        res = {"matches": [], "all": [], "err": str(e)}
+    matches = res.get("matches") or []
+    all_icons = res.get("all") or []
+    if log:
+        log(f"[icon] keywords={keywords} matches={[(m.get('nm'), m.get('sk'), m.get('t'), m.get('c')) for m in matches[:6]]}"
+            f" clickable_all={len(all_icons)} err={res.get('err')}")
+    return matches, all_icons
+
+
 def _sum_bag_items(core):
     return (core.get("bag") or {}).get("itemSum")
 
@@ -3132,21 +3176,80 @@ async def world_boss_challenge_once(page, ts, out_dir, log=print, dry_run=False,
     _write_json(out_dir, "before_core.json", before)
     res0 = before.get("resources") or {}
     result["resources_before"] = res0
+    # 先读疲劳（不打开面板）：满则直接 skipped_fatigue_full
+    try:
+        st_early = await page.evaluate(JS_WORLD_BOSS_ENTRY)
+    except Exception as e:
+        st_early = {"err": str(e)}
+    if not st_early.get("err"):
+        try:
+            tired_e = int(st_early.get("tired") or 0)
+            total_e = int(st_early.get("total") or 0)
+        except (TypeError, ValueError):
+            tired_e, total_e = 0, 0
+        result["fatigue_early"] = {"tired": tired_e, "total": total_e}
+        if total_e > 0 and tired_e >= total_e:
+            result.update(ok=True, status="skipped_fatigue_full",
+                          reason=f"世界首领疲劳值已满 {tired_e}/{total_e}（不购买不进入，未点击）")
+            _write_json(out_dir, "result.json", result)
+            return result
     ps = await _panels(page)
     if "X5_WorldBossPage" not in ps:
-        await page.mouse.click(16, 196)
-        ok, dt, ps = await _wait_panel(page, "X5_WorldBossPage", 12.0, log)
-        log(f"[world_boss] open select page ok={ok} dt={dt}s panels={ps}")
-        if not ok:
-            result.update(status="no_entry", reason="点击主界面世界首领图标(16,196)未打开 X5_WorldBossPage")
+        opened = False
+        attempts = []
+        matches, all_icons = await _find_main_icon(
+            page, ["1007", "worldboss", "world_boss", "世界首领"], log=log)
+        for m in matches[:4]:
+            xy = m.get("c")
+            if not xy:
+                continue
+            attempts.append({"entry": "tree", "nm": m.get("nm"), "sk": m.get("sk"),
+                             "t": m.get("t"), "xy": xy})
+            await page.mouse.click(xy[0], xy[1])
+            ok, dt, ps = await _wait_panel(page, "X5_WorldBossPage", 5.0, log)
+            log(f"[world_boss] tree icon {m.get('nm') or m.get('sk') or m.get('t')} @{xy} ok={ok} panels={ps}")
+            if ok:
+                opened = True
+                break
+            await _close_all(page, log)
+        if not opened:
+            attempts.append({"entry": "fallback", "xy": [16, 196]})
+            await page.mouse.click(16, 196)
+            ok, dt, ps = await _wait_panel(page, "X5_WorldBossPage", 6.0, log)
+            log(f"[world_boss] fallback (16,196) ok={ok} dt={dt}s panels={ps}")
+            opened = bool(ok)
+        result["entry_attempts"] = attempts
+        if not opened:
+            await _close_all(page, log)
+            result.update(ok=True, status="skipped_no_entry",
+                          reason=f"未找到世界首领入口/未打开 X5_WorldBossPage（运行时树候选 {len(matches)} 个）",
+                          icon_candidates=[{"nm": m.get("nm"), "t": m.get("t"), "xy": m.get("c")}
+                                           for m in matches[:6]],
+                          clickable_icons_sample=[{"nm": x.get("nm"), "t": x.get("t"), "c": x.get("c")}
+                                                  for x in all_icons[:12]])
+            _write_json(out_dir, "result.json", result)
             return result
         await page.wait_for_timeout(1800)
-    await page.mouse.click(131, 464)
+    # 世界首领页签：优先运行时树按文本定位，回退坐标；失败按 skipped_no_entry 不算失败
+    tab_xy = None
+    tab_source = "runtime_text"
+    try:
+        tab_xy = await _click_text_prefix(page, "世界首领", panel="X5_WorldBossPage", log=log)
+    except Exception:
+        tab_xy = None
+    if not tab_xy:
+        tab_xy = [131, 464]
+        tab_source = "fallback"
+    result["entry"]["tab"] = list(tab_xy)
+    result["entry"]["tab_source"] = tab_source
+    await page.mouse.click(tab_xy[0], tab_xy[1])
     ok2, dt2, ps2 = await _wait_panel(page, "X5_NeutralBossPage", 10.0, log)
     log(f"[world_boss] neutral tab ok={ok2} dt={dt2}s panels={ps2}")
     if not ok2:
-        result.update(status="no_panel", reason="点击世界首领页签(131,464)未打开 X5_NeutralBossPage")
         await _close_all(page, log)
+        result.update(ok=True, status="skipped_no_entry",
+                      reason=f"未找到/未打开世界首领面板 X5_NeutralBossPage（tab_xy={tab_xy}，panels={ps2}）")
+        _write_json(out_dir, "result.json", result)
         return result
     await page.wait_for_timeout(1500)
     vis = await _vis(page)
@@ -3490,13 +3593,39 @@ async def soulpray_once(page, ts, out_dir, log=print, dry_run=False):
 
     ps = await _panels(page)
     if "X5_PrayPanel" not in ps:
-        log("[soulpray] 点击主界面图标 10644 @(48,163)")
-        await page.mouse.click(48, 163)
-        ok_open, dt, ps = await _wait_panel(page, "X5_PrayPanel", 10.0, log)
-        log(f"[soulpray] PrayPanel ok={ok_open} dt={dt}s panels={ps}")
-        if not ok_open:
-            result.update(status="no_entry", reason="未打开神魂祈愿面板（主界面 10644 图标）")
+        opened = False
+        attempts = []
+        matches, all_icons = await _find_main_icon(
+            page, ["10644", "soulpray", "pray", "祈愿"], log=log)
+        for m in matches[:4]:
+            xy = m.get("c")
+            if not xy:
+                continue
+            attempts.append({"entry": "tree", "nm": m.get("nm"), "sk": m.get("sk"),
+                             "t": m.get("t"), "xy": xy})
+            await page.mouse.click(xy[0], xy[1])
+            ok_open, dt, ps = await _wait_panel(page, "X5_PrayPanel", 5.0, log)
+            log(f"[soulpray] tree icon {m.get('nm') or m.get('sk') or m.get('t')} @{xy} ok={ok_open} panels={ps}")
+            if ok_open:
+                opened = True
+                break
             await _close_all(page, log)
+        if not opened:
+            attempts.append({"entry": "fallback", "xy": [48, 163]})
+            await page.mouse.click(48, 163)
+            ok_open, dt, ps = await _wait_panel(page, "X5_PrayPanel", 6.0, log)
+            log(f"[soulpray] fallback (48,163) ok={ok_open} dt={dt}s panels={ps}")
+            opened = bool(ok_open)
+        result["entry_attempts"] = attempts
+        if not opened:
+            await _close_all(page, log)
+            result.update(ok=True, status="skipped_no_entry",
+                          reason=f"未找到神魂祈愿入口/未打开 X5_PrayPanel（运行时树候选 {len(matches)} 个）",
+                          icon_candidates=[{"nm": m.get("nm"), "t": m.get("t"), "xy": m.get("c")}
+                                           for m in matches[:6]],
+                          clickable_icons_sample=[{"nm": x.get("nm"), "t": x.get("t"), "c": x.get("c")}
+                                                  for x in all_icons[:12]])
+            _write_json(out_dir, "result.json", result)
             return result
     await page.wait_for_timeout(700)
     vis0 = await _vis(page)

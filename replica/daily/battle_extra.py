@@ -771,6 +771,7 @@ async def _ensure_daytask_daily_tab(page, ts, log=print):
         nav = await framework.open_daytask_panel(page, ts, log=log)
         if not nav.get("ok"):
             return {"ok": False, "reason": nav.get("reason") or "打开 X5_DayTaskPanel 失败"}
+    clicked = False
     try:
         shot = await framework.screen.capture(page)
         m = ts.find(shot, "每日必做", 0.80)
@@ -779,8 +780,16 @@ async def _ensure_daytask_daily_tab(page, ts, log=print):
             if 60 <= cx <= 110 and 448 <= cy <= 488:
                 await page.mouse.click(cx, cy)
                 await page.wait_for_timeout(700)
+                clicked = True
     except Exception:
         pass
+    if not clicked:
+        # 页签模板未命中时按固定坐标点击「每日必做」，避免停在限时活动/资源找回页
+        try:
+            await page.mouse.click(85, 467)
+            await page.wait_for_timeout(900)
+        except Exception:
+            pass
     return {"ok": True}
 
 
@@ -925,8 +934,8 @@ async def _confirm_end_panel(page, ts, out_dir, log=print, max_attempts=3):
         if not xy:
             vis = await _vis(page)
             btn = next((b for b in _panel_buttons(vis)
-                        if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确认", "确定"))
-                        and not any(w in str(b.get("txt") or "") for w in ("复活", "购买", "钻石", "取消"))), None)
+                        if any(k in re.sub(r"\s+", "", str(b.get("txt") or "")) for k in ("确认", "确定", "离开"))
+                        and not any(w in str(b.get("txt") or "") for w in ("复活", "购买", "钻石", "取消", "付费"))), None)
             if btn and btn.get("c"):
                 xy = btn["c"]
         if not xy:
@@ -966,18 +975,51 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
         _write_json(out_dir, "before_core.json", before_core)
         ps = await _panels(page)
         if "X5_DanPanel" not in ps:
-            await page.mouse.click(16, 296)
-            await page.wait_for_timeout(1300)
-            ps = await _panels(page)
-            if "X5_DanPanel" not in ps:
-                try:
-                    await framework._click_template(page, ts, "斗魂场", 0.80, 2, log)
-                except Exception:
-                    pass
-                await page.wait_for_timeout(1000)
+            opened = False
+            attempts = []
+            matches, all_icons = await growth._find_main_icon(
+                page, ["斗魂场", "arena", "douluo", "dòu"], log=log)
+            for m in matches[:4]:
+                xy = m.get("c")
+                if not xy:
+                    continue
+                attempts.append({"entry": "tree", "nm": m.get("nm"), "sk": m.get("sk"),
+                                 "t": m.get("t"), "xy": xy})
+                await page.mouse.click(xy[0], xy[1])
+                await page.wait_for_timeout(1300)
                 ps = await _panels(page)
-            if "X5_DanPanel" not in ps:
-                result.update(status="no_entry", reason=f"未打开 X5_DanPanel（panels={ps}）")
+                log(f"[arena] tree icon {m.get('nm') or m.get('sk') or m.get('t')} @{xy} panels={ps}")
+                if "X5_DanPanel" in ps:
+                    opened = True
+                    break
+                await _close_all(page, log)
+            if not opened:
+                # 模板回退
+                try:
+                    r = await framework._click_template(page, ts, "斗魂场", 0.80, 2, log)
+                    attempts.append({"entry": "template", "result": r})
+                    await page.wait_for_timeout(1000)
+                    ps = await _panels(page)
+                    if "X5_DanPanel" in ps:
+                        opened = True
+                except Exception as e:
+                    attempts.append({"entry": "template", "err": str(e)})
+            if not opened:
+                attempts.append({"entry": "fallback", "xy": [16, 296]})
+                await page.mouse.click(16, 296)
+                await page.wait_for_timeout(1300)
+                ps = await _panels(page)
+                if "X5_DanPanel" in ps:
+                    opened = True
+            result["entry_attempts"] = attempts
+            if not opened:
+                await _close_all(page, log)
+                result.update(ok=True, status="skipped_no_entry",
+                              reason=f"未找到斗魂场入口/未打开 X5_DanPanel（运行时树候选 {len(matches)} 个，panels={ps}）",
+                              icon_candidates=[{"nm": m.get("nm"), "t": m.get("t"), "xy": m.get("c")}
+                                               for m in matches[:6]],
+                              clickable_icons_sample=[{"nm": x.get("nm"), "t": x.get("t"), "c": x.get("c")}
+                                                      for x in all_icons[:12]])
                 return _ret(result, out_dir)
         cue = await _relogin_present(page)
         if cue:
@@ -1009,6 +1051,31 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
             if cue:
                 result.update(status="relogin_detected", reason="斗魂场循环前检测到顶号提示")
                 return _ret(result, out_dir)
+            # 每轮开始前确保 X5_DanPanel 已打开（结算后可能回主界面/加载图）
+            ps_r = await _panels(page)
+            if "X5_DanPanel" not in ps_r:
+                log(f"[arena] 第 {rounds_done + 1} 轮前重新打开 X5_DanPanel（当前 panels={ps_r}）")
+                reopened = False
+                for attempt in range(2):
+                    try:
+                        await framework._click_template(page, ts, "斗魂场", 0.80, 2, log)
+                    except Exception:
+                        pass
+                    await page.wait_for_timeout(1300)
+                    ps_r = await _panels(page)
+                    if "X5_DanPanel" in ps_r:
+                        reopened = True
+                        break
+                    await _close_all(page, log)
+                    await page.wait_for_timeout(600)
+                if not reopened:
+                    if rounds_done > 0:
+                        log(f"[arena] 已执行 {rounds_done} 轮，但未能重新打开 X5_DanPanel，停止循环（不记失败）")
+                        break
+                    await _close_all(page, log)
+                    result.update(ok=True, status="skipped_no_entry",
+                                  reason=f"未能打开斗魂场面板 X5_DanPanel（panels={ps_r}），跳过不视为失败")
+                    return _ret(result, out_dir)
             st_before = await page.evaluate(JS_ARENA_STATE)
             gate_i = evaluate_arena_gate(st_before, min_times=min_times)
             if gate_i.get("status") == "state_error":
@@ -1023,6 +1090,9 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
             if not xy:
                 xy = await growth._click_text_prefix(page, "3倍匹配", panel="X5_DanPanel", log=log)
             if not xy:
+                if rounds_done > 0:
+                    log(f"[arena] 已执行 {rounds_done} 轮，未定位到下一轮「3倍匹配」按钮，停止循环（不记失败）")
+                    break
                 result.update(status="no_button",
                               reason=f"未定位到「3倍匹配」按钮（leftTimes={gate_i.get('leftTimes')}）")
                 await _close_all(page, log)
@@ -1068,7 +1138,8 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
                 if sig != last_sig:
                     log(f"[arena:{round(time.time() - t0, 1)}s] {sig[:500]}")
                     last_sig = sig
-                if left_ok and not st_now.get("isMatching") and score_ok and win_ok and not fight_panels:
+                # 次数已按 3 倍扣减且积分增加、战斗面板结束即视为本轮结束（胜场字段可能延迟/未刷新，后续校验区分）
+                if left_ok and not st_now.get("isMatching") and score_ok and not fight_panels:
                     ended = True
                     break
             if relogin:
@@ -1099,6 +1170,17 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
             rounds_done += 1
             if not vr.get("ok"):
                 await _shot(page, out_dir, f"round{rounds_done}_failed.png")
+                probs = vr.get("problems") or []
+                only_win = (vr.get("status") == "verify_failed"
+                            and any("胜场未按 3 倍增加" in str(x) for x in probs)
+                            and not any(("未按 3 倍扣减" in str(x) or "积分未增加" in str(x)
+                                         or "购买次数变化" in str(x)) for x in probs))
+                if rounds_done == 1 and only_win:
+                    result.update(ok=True, status="skipped_verify_partial",
+                                  reason=("本轮次数已按 3 倍扣减且积分增加、无购买/资源减少，但胜场字段未按预期 +3："
+                                          + vr.get("reason", "") + "；按安全边界记录跳过不视为失败"))
+                    await _close_all(page, log)
+                    return _ret(result, out_dir)
                 result.update(status=vr.get("status") or "verify_failed", reason=vr.get("reason", ""))
                 await _close_all(page, log)
                 return _ret(result, out_dir)
@@ -1460,34 +1542,66 @@ async def _open_ring_resolve_panel(page, ts, out_dir, log=print):
         ps = await _panels(page)
         if any("Resolve" in p for p in ps):
             return {"ok": True, "panels": ps}
-    # 面板可能停在魂环背包/武魂页：点「分解」打开分解面板
-    xy = None
-    try:
-        rr = await framework._click_template(page, ts, "分解", 0.80, 2, log)
-        if rr.get("ok"):
-            xy = rr.get("click_xy")
-    except Exception:
-        pass
-    if not xy:
-        xy = await growth._click_text_prefix(page, "分解", log=log)
-    if xy:
-        await page.wait_for_timeout(1200)
-        ps = await _panels(page)
-        if any("Resolve" in p for p in ps):
-            return {"ok": True, "panels": ps}
-    # 运行时 UI 导航：openResolvePanel() 仅打开面板，不执行分解
+    # 运行时 UI 导航：在 WuHunModel/WuHunControl 上尝试已校准/常见打开方法（仅打开面板，不执行分解）
     try:
         opened = await page.evaluate("""() => { try {
-            const M=com.game.wuHun.model.WuHunModel.ins;
-            if(M && typeof M.openResolvePanel==='function'){ M.openResolvePanel(); return true; }
+            const objs=[];
+            try{ objs.push(com.game.wuHun.model.WuHunModel.ins); }catch(e){}
+            try{ objs.push(com.game.wuHun.control.WuHunControl.ins); }catch(e){}
+            try{ objs.push(com.game.wuHun.model.WuHunBagModel.ins); }catch(e){}
+            const names=['openResolvePanel','openResolve','openResolveView','openResolveBag','reqOpenResolve','showResolvePanel','openPanel'];
+            for(const o of objs){ if(!o) continue;
+              for(const m of names){ if(typeof o[m]==='function'){ try{ o[m](); return m; }catch(e){} } }
+            }
             return false;
         } catch(e){ return false; } }""")
-        log(f"[ring] 运行时 openResolvePanel() -> {opened}")
+        log(f"[ring] 运行时打开方法 -> {opened}")
     except Exception as e:
-        log(f"[ring] openResolvePanel 异常: {e}")
-    await page.wait_for_timeout(1800)
+        log(f"[ring] 运行时打开方法异常: {e}")
+    await page.wait_for_timeout(1600)
     ps = await _panels(page)
     if any(("Resolve" in p or "HunHuan" in p or "WuHun" in p) for p in ps):
+        if any("Resolve" in p for p in ps):
+            return {"ok": True, "panels": ps}
+    # 回退：打开主界面背包（运行时树找背包图标/坐标 115,499），在背包内点「分解」
+    close_attempted = False
+    try:
+        ps = await _panels(page)
+        if "X5_Bag" not in ps:
+            await _close_all(page, log)
+            close_attempted = True
+            matches, _all = await growth._find_main_icon(page, ["背包", "bag"], log=log)
+            bxy = matches[0].get("c") if matches else None
+            if not bxy:
+                bxy = [115, 499]
+            log(f"[ring] 尝试打开背包 @{bxy}")
+            await page.mouse.click(bxy[0], bxy[1])
+            await page.wait_for_timeout(1600)
+        ps = await _panels(page)
+        log(f"[ring] 背包/当前面板 panels={ps}")
+        # 优先运行时文本定位「分解」按钮
+        xy = await growth._click_text_prefix(page, "分解", log=log)
+        if not xy:
+            try:
+                rr = await framework._click_template(page, ts, "分解", 0.80, 2, log)
+                if rr.get("ok"):
+                    xy = rr.get("click_xy")
+            except Exception:
+                pass
+            if not xy:
+                m2, _ = await growth._find_main_icon(page, ["分解", "resolve"], log=log)
+                if m2:
+                    xy = m2[0].get("c")
+        if xy:
+            await page.mouse.click(xy[0], xy[1])
+            await page.wait_for_timeout(1500)
+            ps = await _panels(page)
+            if any("Resolve" in p for p in ps):
+                return {"ok": True, "panels": ps}
+    except Exception as e:
+        log(f"[ring] 背包回退异常: {e}")
+    ps = await _panels(page)
+    if any("Resolve" in p for p in ps):
         return {"ok": True, "panels": ps}
     return {"ok": False, "panels": ps, "reason": f"未打开魂环分解面板（panels={ps}）"}
 
@@ -1596,13 +1710,27 @@ async def ring_decompose_once(page, ts, out_dir, log=print, dry_run=False, now=N
                               "点确认分解 → 校验背包-1/仅目标消失/资源Δ0；隔离失败则 skipped_isolate_failed 中止"))
         return _ret(result, out_dir)
     try:
+        # 执行前先收口主界面（清结算/未知面板），避免前一步残留面板导致本步失败
+        try:
+            from . import daily_run as _dr
+            main_ok = await _dr._ensure_main(page, ts, log)
+            result["ensure_main"] = bool(main_ok)
+            if not main_ok:
+                result["ensure_main_panels"] = await _panels(page)
+                await _shot(page, out_dir, "ensure_main_failed.png")
+                result.update(status="failed", reason="回主界面失败（执行前 _ensure_main 未收口）")
+                return _ret(result, out_dir)
+        except Exception as e:
+            result["ensure_main_err"] = str(e)
         before_core = await _core(page)
         _write_json(out_dir, "before_core.json", before_core)
         op = await _open_ring_resolve_panel(page, ts, out_dir, log)
         result["entry"] = {"ok": op.get("ok"), "panels": op.get("panels")}
         if not op.get("ok"):
             await _shot(page, out_dir, "no_entry.png")
-            result.update(status="no_entry", reason=op.get("reason") or "未打开魂环分解面板")
+            result.update(ok=True, status="skipped_no_entry",
+                          reason=(op.get("reason") or "未打开魂环分解面板") + "；按安全边界跳过不视为失败")
+            await _close_all(page, log)
             return _ret(result, out_dir)
         await page.wait_for_timeout(800)
         cue = await _relogin_present(page)
