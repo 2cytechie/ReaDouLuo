@@ -289,6 +289,22 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"cleanup.self_test 异常: {e}")
 
+    # 12b) 补充战斗/分解步骤离线自检（斗魂场/杀戮之都/学院/海神/魂环分解）
+    try:
+        from . import battle_extra
+        b_ok, b_details = battle_extra.self_test()
+        if not b_ok:
+            for d in b_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"battle_extra.self_test 失败: {d}")
+        else:
+            summary.append(f"斗魂场/杀戮/学院/海神/魂环分解离线自检通过（{len(b_details)} 项）")
+            if verbose:
+                for d in b_details:
+                    summary.append("  battle_extra: " + d)
+    except Exception as e:
+        errors.append(f"battle_extra.self_test 异常: {e}")
+
     # 12) 装备/养成链受控单步离线自检
     try:
         from . import growth

@@ -57,6 +57,12 @@ DEFAULT_SEQUENCE = [
     "daily_gift",
     "alliance_treasury_box",
     "resource_recover",
+    # 35+5：已人工验证流程接入（时间窗口/次数读取/结算上限/顶号恢复/失败隔离）
+    "arena",
+    "killcity",
+    "college_trial",
+    "seagod_trial",
+    "ring_decompose",
 ]
 
 STEP_DEFS = {
@@ -462,6 +468,80 @@ STEP_DEFS = {
             "任何消耗活跃值/次数的情况默认拒绝并记录",
         ],
     },
+    "arena": {
+        "label": "斗魂场 → 3 倍匹配循环到剩余次数<3（次数-3/积分增加/胜场+3/资源Δ0；不购买次数/不复活）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "time_window": "00:00-24:00",
+        "validation_points": [
+            "时间窗口门禁（全天）→ 主界面斗魂场(16,296) 或模板「斗魂场」打开 X5_DanPanel",
+            "读 DanControl/DanModel：leftTimes/baseTimes/isMatching/detail(currScore/winNum/useTime/buyTime/inCD)",
+            "剩余次数 0 → skipped_no_times；不足 3 次 → skipped_insufficient_times；匹配中/CD → skipped；均不购买次数",
+            "每轮仅点「3倍匹配」1 次（leftTimes>0 分支无购买/钻石）→ 等待 ≤180s 结算与 detail 刷新",
+            "校验 leftTimes-3、useTime+3、currScore 增加、winNum+3、buyTime 不变、diamond/gold/coin 无减少；异常 safety_violation/verify_failed/timeout",
+        ],
+    },
+    "killcity": {
+        "label": "杀戮之都 → 2 倍挑战（20:00-21:00 窗口；等结算面板确认后校验次数/资源；不购买/不复活）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "time_window": "20:00-21:00",
+        "validation_points": [
+            "时间窗口 20:00-21:00 外 → skipped_out_of_window（不算失败）；每日必做「杀戮之都」行滚动定位+同行「前往」校验",
+            "进入 X5_CopyKillCityPanel 读「剩余次数：X/Y」；0 次 → skipped_no_times；按 min(2, 剩余) 预计消耗",
+            "仅点运行时「2倍挑战」1 次（不点 + 购买次数/VIP/复活）；等待结算面板 ≤420s（X5_CopyEndPanel/EndPanel）",
+            "结算面板只点确认/确定；超时则 CopyControl.ins.exitCopy() 安全退出并记 timeout；轮询检测 X5_CueBox 顶号→恢复重试",
+            "校验次数按预计扣减、结算文案含奖励、diamond/gold/coin 无减少；异常 safety_violation/verify_failed",
+        ],
+    },
+    "college_trial": {
+        "label": "学院试炼 → 2 倍扫荡（18:30-24:00 窗口；立即结算确认；校验次数/奖励/资源Δ0）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "time_window": "18:30-24:00",
+        "validation_points": [
+            "时间窗口 18:30-24:00 外 → skipped_out_of_window（不算失败）；每日必做「学院试炼」行滚动定位+同行「前往」校验",
+            "进入 X5_CopySelectPanel3 读「剩余次数：X/Y」；0 次 → skipped_no_times；按 min(2, 剩余) 预计消耗",
+            "仅点运行时「2倍扫荡」1 次（不点 + 购买次数/VIP）；等结算面板 X5_CopyEndPanel（≤120s）并只点确认",
+            "校验次数扣减、结算文案/魂币或背包奖励、diamond/gold/coin 无减少；超时 exitCopy 安全退出记 timeout",
+        ],
+    },
+    "seagod_trial": {
+        "label": "海神九考 → 单人 2 倍进入并等结算（读 LeftTime/curDoubleTimes；次数0跳过；不购买/不复活）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "time_window": "00:00-24:00",
+        "validation_points": [
+            "时间窗口（全天）→ 每日必做滚动定位「海神九考」前往（失败回退 SeaGodControl.ins.openPanel() 仅导航）→ X5_SeaGodPanel",
+            "读 SeaGodControl.LeftTime()/MaxTime()/model(curDoubleTimes/isOpenDouble/mapId)；0 次 → skipped_no_times；无2倍 → skipped_no_double",
+            "仅点「单人2倍进入」1 次；确认框校验无钻石/购买/付费/复活禁词后点确定；等候 ≤420s 结算面板",
+            "结算只点确认；校验 LeftTime 按预计扣减、结算文案含奖励/评价、diamond/gold/coin 无减少；超时 exitCopy 安全退出记 timeout",
+            "轮询检测 X5_CueBox 顶号→relogin_detected 交恢复流程重试；任何复活/购买/钻石面板立即中止",
+        ],
+    },
+    "ring_decompose": {
+        "label": "魂环分解 → 只保留 1 个低价值未佩戴魂环（取消其余勾选）后分解（隔离失败安全中止）",
+        "kind": "growth",
+        "gated": False,
+        "verified": True,
+        "in_default_sequence": True,
+        "time_window": "00:00-24:00",
+        "validation_points": [
+            "时间窗口（全天）→ 每日必做「魂环分解」前往 或 背包「分解」/WuHunModel.openResolvePanel() 打开分解面板",
+            "读 WuHunModel：hunhuanBagInfo.list（onlyId/itemModeId/starLv/yearLevel/ageLimit/lv/adorned）、selectedArr、resolveDailyNum",
+            "每日次数为 0 → skipped_no_times；按 (starLv, yearLevel/ageLimit, lv) 最低且未佩戴（星≤2、年份≤1000）选 1 个低价值目标",
+            "只保留目标勾选、逐个取消其余；读回 selectedArr 仅目标后才点「确认分解」；无法隔离 → skipped_isolate_failed 不分解",
+            "确认分解后可能有二次确认（无付费/钻石文案才点确认）；校验背包魂环数 -1、仅目标消失、其余种类数量不变、资源无减少",
+        ],
+    },
     # 可选步骤（不在默认序列中，需 --only money_tree_free；默认 gated）
     "money_tree_free": {
         "label": "摇钱树 → 免费招财一次（未实机验证，默认 gated）",
@@ -690,10 +770,13 @@ async def _shot(page, out_dir, name, log):
     return img
 
 
-async def _ensure_main(page, ts, log, max_rounds=3):
+async def _ensure_main(page, ts, log, max_rounds=3, handle_cuebox=True):
     """关闭已知面板回到主界面（只点已校准的返回模板，不点其他按钮）。"""
     ps0 = await framework.read_panels(page)
     if "X5_CueBox" in ps0:
+        if not handle_cuebox:
+            log("[ensure_main] 检测到 X5_CueBox，交由顶号恢复流程处理")
+            return False
         try:
             await task_mod.dismiss_relogin_cuebox(page, ts, log=log)
         except Exception:
@@ -776,7 +859,7 @@ async def _click_tab_validated(page, ts, tpl, out_dir, log, x_range=(90, 245), y
     return {"ok": True, "click_xy": [cx, cy], "score": m["score"]}
 
 
-def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_state=None):
+def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_state=None, entry_url=None):
     executors = {}
 
     async def step_entry(sid):
@@ -1077,17 +1160,50 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             status = "success"
         elif ok:
             status = st or "skipped"
+        elif st and st not in ("init", "executed"):
+            status = st
         else:
             status = "failed"
         return {"ok": ok, "status": status, "reason": r.get("reason", ""), "detail": r}
 
+    async def _recover_for_step(sid, d, r):
+        """统一顶号恢复：步骤返回 relogin_detected 或页面可见 X5_CueBox 时恢复并允许重试一次。"""
+        from . import recovery
+        det = (r.get("detail") or {}).get("status") if isinstance(r, dict) else None
+        cue = None
+        try:
+            cue = await recovery.detect_relogin_cuebox(page)
+        except Exception:
+            cue = None
+        matched = bool((cue or {}).get("matched") or (cue or {}).get("present"))
+        if det != "relogin_detected" and not matched:
+            return None
+        log(f"[recovery] 步骤 {sid} 检测到顶号提示，执行恢复（ENTRY+回主界面）后重试一次")
+        rec = await recovery.recover_from_relogin(page, ts, cue if matched else None,
+                                                  log=log, out_dir=d, entry_url=entry_url)
+        return rec
+
     async def _run_growth(sid, fn):
-        from . import growth
         d = _step_dir(out_dir, sid)
-        if not await _ensure_main(page, ts, log):
-            return {"ok": False, "status": "failed", "reason": "回主界面失败"}
-        r = await fn(page, ts, d, log=log, dry_run=False)
-        return _map_growth(r)
+
+        async def _once():
+            if not await _ensure_main(page, ts, log, handle_cuebox=False):
+                return {"ok": False, "status": "failed", "reason": "回主界面失败"}
+            r = await fn(page, ts, d, log=log, dry_run=False)
+            return _map_growth(r)
+
+        r = await _once()
+        rec = await _recover_for_step(sid, d, r)
+        if rec is not None:
+            if rec.get("recovered"):
+                r2 = await _once()
+                r2["relogin_recovered"] = True
+                r2["recovery"] = {"method": rec.get("method"), "entry_ok": rec.get("entry_ok"),
+                                  "clicked": rec.get("clicked")}
+                return r2
+            return {"ok": False, "status": "relogin_failed",
+                    "reason": f"顶号恢复失败: {rec.get('reason') or rec}", "detail": rec}
+        return r
 
     async def step_equip_onekey_wear(sid):
         from . import growth
@@ -1218,6 +1334,36 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         return await _run_growth(sid, growth.alliance_treasury_box_once)
 
     executors["alliance_treasury_box"] = step_alliance_treasury_box
+
+    async def step_arena(sid):
+        from . import battle_extra
+        return await _run_growth(sid, battle_extra.arena_once)
+
+    executors["arena"] = step_arena
+
+    async def step_killcity(sid):
+        from . import battle_extra
+        return await _run_growth(sid, battle_extra.killcity_once)
+
+    executors["killcity"] = step_killcity
+
+    async def step_college_trial(sid):
+        from . import battle_extra
+        return await _run_growth(sid, battle_extra.college_trial_once)
+
+    executors["college_trial"] = step_college_trial
+
+    async def step_seagod_trial(sid):
+        from . import battle_extra
+        return await _run_growth(sid, battle_extra.seagod_trial_once)
+
+    executors["seagod_trial"] = step_seagod_trial
+
+    async def step_ring_decompose(sid):
+        from . import battle_extra
+        return await _run_growth(sid, battle_extra.ring_decompose_once)
+
+    executors["ring_decompose"] = step_ring_decompose
 
     async def step_gated_probe(sid):
         from .js_adapter import probe_panel
@@ -1360,7 +1506,7 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
             summary["ok"] = False
         else:
             executors = _make_executors(page, ts, out, _log, policy, unlock_gated=unlock_gated,
-                                        entry_state=entry_state)
+                                        entry_state=entry_state, entry_url=link)
             results = await orchestrate_steps(selected, executors, dry_run=False,
                                               unlock_gated=unlock_gated, log=_log)
             summary["steps"] = results
@@ -1578,8 +1724,18 @@ def self_test():
                 "soul_road_battle", "world_boss_challenge", "tangmen_readonly",
                 "soulpray", "soultrial", "kfboss", "divpvp",
                 "honor_exchange", "allowance_subsidy", "daily_gift", "alliance_treasury_box",
-                "resource_recover"]
-    check(select_steps() == expected, "默认步骤顺序与要求一致")
+                "resource_recover",
+                "arena", "killcity", "college_trial", "seagod_trial", "ring_decompose"]
+    check(select_steps() == expected, "默认步骤顺序与要求一致（35+5=40 步）")
+    check(all(STEP_DEFS[s]["verified"] and not STEP_DEFS[s]["gated"]
+              and STEP_DEFS[s]["in_default_sequence"]
+              for s in ("arena", "killcity", "college_trial", "seagod_trial", "ring_decompose")),
+          "斗魂场/杀戮之都/学院试炼/海神九考/魂环分解 5 步已注册并接入默认序列")
+    check(STEP_DEFS["killcity"].get("time_window") == "20:00-21:00"
+          and STEP_DEFS["college_trial"].get("time_window") == "18:30-24:00"
+          and all(STEP_DEFS[s].get("time_window") for s in
+                  ("arena", "killcity", "college_trial", "seagod_trial", "ring_decompose")),
+          "新增 5 步均声明时间窗口元数据（杀戮之都20-21/学院18:30-24/其余全天）")
     check(STEP_DEFS["ring_enhance"]["verified"] and not STEP_DEFS["ring_enhance"]["gated"],
           "ring_enhance 已实机验证并接入默认序列")
     check(STEP_DEFS["hunyin_decompose"]["verified"] and not STEP_DEFS["hunyin_decompose"]["gated"],
@@ -1647,6 +1803,10 @@ def self_test():
           "dry-run 仅计划不执行")
     check(next(x for x in r_dry if x["id"] == "resource_recover")["status"] == "gated",
           "dry-run 中 gated 步骤标记 gated")
+    check(len(r_dry) == 40 and all(
+        next(x for x in r_dry if x["id"] == s)["status"] == "planned"
+        for s in ("arena", "killcity", "college_trial", "seagod_trial", "ring_decompose")),
+        "dry-run 覆盖新增 5 步（40 步全部 planned，不执行/不点击）")
 
     # 5) 失败隔离：某步抛异常/返回失败，后续仍执行
     ran = []

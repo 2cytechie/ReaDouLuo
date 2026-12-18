@@ -11,7 +11,7 @@
 ## 快速开始
 
 Windows：双击 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
-在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）；
+在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35+5=40 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）；
 或运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §1.2）。
 
 Linux：
@@ -31,7 +31,8 @@ python -m replica.daily.selfcheck -v              # 离线回归：py_compile/�
 桌面版打包（PyInstaller onedir，Windows）：`build.bat`（可选 `build.bat bundle` 附带便携 Chromium），
 配置在 `packaging/ReaDouLuoGUI.spec`，分发/体积/首次运行说明见 [docs/14](docs/14-最终使用文档.md) §8。
 功能进度盘点（以 docs/13 覆盖表 43 项为准）见 [docs/13](docs/13-全功能复刻覆盖表.md) §9：
-已验证 24/43（55.8%）、未验证 7/43（16.3%）、未实现 12/43（27.9%）；默认 35 步端到端 35/35（100%）。
+已验证 27/43（62.8%）、未验证 11/43（25.6%）、未实现 5/43（11.6%）；已实现合计 38/43（88.4%）。
+默认序列已扩展为 **35+5=40 步**（新增斗魂场/杀戮之都/学院试炼/海神九考/魂环分解，含时间窗口、次数门禁、结算等待上限、顶号恢复与失败隔离）。
 
 > ⚠️ 日常的模板图片（`客户端/pic`）**不在此仓库**（游戏素材+体积）。请自备，
 > 或改 `replica/daily/matcher.py` 的 `PIC_DIR`。详见 [HANDOFF.md](HANDOFF.md) §2 / §11。

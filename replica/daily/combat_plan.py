@@ -220,6 +220,19 @@ TIME_WINDOWS = {
         "pause_note": "斗魂争霸赛期间暂停开放",
         "title_xy": [89, 339], "action_xy": [207, 352], "enabled": False,
     },
+    # 以下为统一时间窗口门禁接口：未发现开放时段限制，按全天 00:00-24:00 登记
+    "斗魂场": {
+        "start": "00:00", "end": "24:00", "source": "未发现时段限制（全天可进入；按剩余次数/积分/胜场校验）",
+        "pause_note": "", "title_xy": [16, 296], "action_xy": None, "enabled": False,
+    },
+    "海神九考": {
+        "start": "00:00", "end": "24:00", "source": "未发现时段限制（每日必做滚动行；按可获奖励次数门禁）",
+        "pause_note": "", "title_xy": None, "action_xy": [207, 249], "enabled": False,
+    },
+    "魂环分解": {
+        "start": "00:00", "end": "24:00", "source": "未发现时段限制（分解功能全天开放；按每日次数/低价值目标门禁）",
+        "pause_note": "", "title_xy": None, "action_xy": [207, 146], "enabled": False,
+    },
 }
 
 
@@ -308,13 +321,15 @@ def self_test():
         ("学院试炼", (23, 59), True), ("学院试炼", (0, 0), False),
         ("杀戮之都", (19, 59), False), ("杀戮之都", (20, 0), True),
         ("杀戮之都", (20, 59), True), ("杀戮之都", (21, 0), False),
+        ("斗魂场", (0, 0), True), ("斗魂场", (23, 59), True),
+        ("海神九考", (0, 0), True), ("魂环分解", (12, 0), True),
     ]
     bad_tw = []
     for nm, (hh, mm), expect in cases:
         got = time_window_state(nm, datetime(2026, 12, 17, hh, mm))["in_window"]
         if got != expect:
             bad_tw.append(f"{nm}@{hh:02d}:{mm:02d}={got}!={expect}")
-    check(not bad_tw, f"时间窗口条件判定正确（学院试炼18:30-24:00/杀戮之都20:00-21:00；异常 {bad_tw}）")
+    check(not bad_tw, f"时间窗口条件判定正确（学院试炼18:30-24:00/杀戮之都20:00-21:00/其余全天；异常 {bad_tw}）")
     check(all(not cfg.get("enabled") for cfg in TIME_WINDOWS.values()),
           "时间窗口任务均未启用自动点击（enabled=False）")
     return ok, details
