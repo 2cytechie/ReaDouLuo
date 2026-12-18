@@ -1752,8 +1752,13 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                              channel=None, step_interval_s=STEP_INTERVAL_DEFAULT_S,
                              entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
                              keep_browser_open=False, on_browser=None, pause_gate=None,
-                             pw_instance=None, confirm_spend=False, browser_args=None):
-    """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
+                             pw_instance=None, confirm_spend=False, browser_args=None,
+                             app_window=None):
+    """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。
+
+    app_window={width,height,x,y} 且非无头时：以 Chromium app 模式（--app=<链接>，无地址栏/标签栏）
+    启动独立窗口，Playwright 通过 CDP 连接该 app 窗口的 page；无头时不涉及布局。
+    """
     selected = select_steps(only=only, skip=skip, order=order)
     if out_dir is None:
         out_dir = str(Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
@@ -1803,26 +1808,57 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
     t_start = time.time()
     pw = None
     owned = browser is None
-    if owned:
+    use_app = bool(app_window) and (not headless) and browser is None
+    app_handle = None
+    if use_app:
+        from .. import window_layout
         pw = await async_playwright().start()
-        launch_kw = {"headless": headless}
-        if channel:
-            launch_kw["channel"] = channel
-        if browser_args:
-            launch_kw["args"] = [str(x) for x in browser_args if x]
-        browser = await pw.chromium.launch(**launch_kw)
+        try:
+            app_handle = await window_layout.launch_app_window(
+                pw, link, out, app_window["width"], app_window["height"] or 519,
+                app_window.get("x", 0), app_window.get("y", 0),
+                channel=channel, log=_log)
+        except Exception:
+            try:
+                await pw.stop()
+            except Exception:
+                pass
+            raise
+        app_handle["pw"] = pw
+        browser = app_handle["browser"]
+        ctx = app_handle["context"]
+        page = app_handle["page"]
+        app_first_nav = [True]
     else:
-        pw = pw_instance
-    ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+        if owned:
+            pw = await async_playwright().start()
+            launch_kw = {"headless": headless}
+            if channel:
+                launch_kw["channel"] = channel
+            if browser_args:
+                launch_kw["args"] = [str(x) for x in browser_args if x]
+            browser = await pw.chromium.launch(**launch_kw)
+        else:
+            pw = pw_instance
+        ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+        page = None
+        app_first_nav = [False]
     aborted = False
-    page = None
     try:
-        page = await ctx.new_page()
+        if not use_app:
+            page = await ctx.new_page()
         if pause_gate is not None:
             await pause_gate()
 
         async def enter_once():
-            await page.goto(link, wait_until="domcontentloaded", timeout=40000)
+            if use_app and app_first_nav[0]:
+                app_first_nav[0] = False
+                try:
+                    await page.wait_for_load_state("domcontentloaded", timeout=15000)
+                except Exception:
+                    pass
+            else:
+                await page.goto(link, wait_until="domcontentloaded", timeout=40000)
             return await task_mod.run_steps(page, ts, task_mod.ENTRY, log=_log,
                                             max_popup_rounds=max_popup_rounds, dry_run=False)
 
