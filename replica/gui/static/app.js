@@ -1012,8 +1012,16 @@
     const view = $("logView");
     const frag = document.createDocumentFragment();
     for (const item of logs) {
-      const t = typeof item.t === "number" ? item.t.toFixed(1).padStart(7, " ") : "      -";
-      frag.appendChild(document.createTextNode(`${t}s  ${item.line}\n`));
+      const row = document.createElement("div");
+      row.className = "log-line";
+      const ts = document.createElement("span");
+      ts.className = "log-t";
+      ts.textContent = typeof item.t === "number" ? `${item.t.toFixed(1)}s` : "-";
+      const msg = document.createElement("span");
+      msg.className = "log-msg";
+      msg.textContent = item.line || "";
+      row.append(ts, msg);
+      frag.appendChild(row);
     }
     view.appendChild(frag);
     if ($("autoScroll").checked) view.scrollTop = view.scrollHeight;
@@ -1094,6 +1102,7 @@
     else if (job.show_window && job.mode === "real" && job.status === "done") stateBits.push("游戏窗口：已关闭");
     if (job.show_window && job.mode === "dry_run") stateBits.push("试运行预览不打开窗口");
     $("liveState").textContent = stateBits.join(" · ");
+    $("liveState").title = stateBits.join(" · ");
     const shots = job.screenshots || [];
     const latest = job.latest_shot || (shots.length ? shots[shots.length - 1] : null);
     const img = $("liveShot");
@@ -1115,6 +1124,7 @@
     }
     const where = latest.account ? `${accountLabel(latest.account)} / ` : "";
     cap.textContent = `最近截图：${where}${latest.step ? stepLabel(latest.step) : "根目录"} / ${latest.name}`;
+    cap.title = cap.textContent;
   }
 
   async function jobAction(kind, okMsg) {
