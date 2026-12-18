@@ -35,10 +35,11 @@ from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_l
 from . import app_shell
 from . import desktop
 
-VERSION = "1.15"
+VERSION = "1.16"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
+_LICENSE_LOCK = threading.Lock()
 
 
 def app_root():
@@ -1550,6 +1551,47 @@ def _more_settings_response():
     }
 
 
+# ────────────────────────── 授权状态 / 激活 ──────────────────────────
+
+def _license_status_safe():
+    """读取授权状态；缺依赖或异常时返回中文可读的失败状态（不静默）。"""
+    try:
+        from ..licensing.license_store import build_license_status
+        return build_license_status()
+    except Exception as e:
+        msg = f"无法读取授权状态：{type(e).__name__}: {mask_secrets(e)}"
+        return {
+            "ok": False,
+            "status": "error",
+            "status_label": "授权组件异常",
+            "machine_code": "",
+            "license": None,
+            "message": msg,
+            "detail": "请确认已安装依赖：pip install -r requirements.txt（需要 cryptography>=41.0）",
+            "warnings": [],
+            "alert": {"type": "error", "message": msg, "detail": ""},
+            "revocation": None,
+            "paths": {},
+        }
+
+
+def _license_activate(code_text):
+    """校验并激活授权码；通过后才写入本地，失败不覆盖旧授权。"""
+    from ..licensing.license_store import activate_license_code
+    with _LICENSE_LOCK:
+        result = activate_license_code(code_text or "")
+        err = result.error
+        activation = {
+            "ok": bool(result.ok),
+            "severity": err.severity.value if err else "ok",
+            "code": err.code if err else "",
+            "message": err.message if err else "激活成功",
+            "detail": err.detail if err else "",
+        }
+        status = _license_status_safe()
+    return {"ok": bool(result.ok), "activation": activation, "status": status}
+
+
 # ────────────────────────── HTTP 服务 ──────────────────────────
 
 class GuiHandler(BaseHTTPRequestHandler):
@@ -1626,6 +1668,9 @@ class GuiHandler(BaseHTTPRequestHandler):
                 ctype = "text/html; charset=utf-8"
             self._send_bytes(200, fp.read_bytes(), ctype)
             return
+        if path == "/api/license/status":
+            self._json(200, _license_status_safe())
+            return
         if path == "/api/spending-config":
             self._json(200, _spending_response())
             return
@@ -1689,6 +1734,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "job_status_text": JOB_STATUS_TEXT,
                 "mode_text": MODE_TEXT,
                 "task_config": tc,
+                "license": _license_status_safe(),
                 "accounts": {
                     "stats": self.manager.account_store.stats(),
                     "groups": self.manager.account_store.groups_summary(),
@@ -1962,6 +2008,18 @@ class GuiHandler(BaseHTTPRequestHandler):
             body = self._read_json()
         except ValueError as e:
             self._json(400, {"ok": False, "error": str(e)})
+            return
+        if path == "/api/license/activate":
+            code = body.get("code", "")
+            if not isinstance(code, str):
+                self._json(400, {"ok": False, "error": "授权码参数类型错误"})
+                return
+            try:
+                res = _license_activate(code)
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+                return
+            self._json(200, res)
             return
         if path == "/api/spending-config":
             from ..daily import spending
@@ -2629,6 +2687,18 @@ def main(argv=None):
         except Exception:
             pass
         _append_shell_log(msg)
+
+    # 启动校验：始终读取授权状态；未授权/过期/吊销/机器不匹配等中文提示，剩余 >15 天不打扰
+    _startup_license = _license_status_safe()
+    if not _startup_license.get("ok"):
+        _say(f"[授权] {_startup_license.get('status_label')}：{_startup_license.get('message')}")
+        if _startup_license.get("detail"):
+            _say(f"[授权] {_startup_license.get('detail')}")
+        if _startup_license.get("machine_code"):
+            _say(f"[授权] 本机机器码：{_startup_license.get('machine_code')}")
+        _say("[授权] 可在主界面顶部横幅点击「去激活」，或进入 设置 → 授权 粘贴授权码激活")
+    elif _startup_license.get("status") == "expiring":
+        _say(f"[授权提醒] {_startup_license.get('message')}")
 
     connect_host = "127.0.0.1" if args.host in ("0.0.0.0", "::", "") else args.host
     if args.port and probe_existing_console(connect_host, args.port):

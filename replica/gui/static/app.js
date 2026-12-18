@@ -33,6 +33,9 @@
     auctionConsole: null,
     auctionConsoleTimer: null,
     auctionConsoleLoading: false,
+    license: null,
+    licenseLoading: false,
+    licActivating: false,
     gameView: null,
     moreData: null,
     moreSchema: [],
@@ -3599,12 +3602,317 @@
     }
   }
 
+  // ────────────────────────── 授权体系（顶部横幅/徽标 + 设置「授权」标签页） ──────────────────────────
+  const LICENSE_STATUS_META = {
+    valid: { theme: "ok", title: "授权有效" },
+    expiring: { theme: "warn", title: "授权即将到期" },
+    expired: { theme: "danger", title: "授权已过期" },
+    unlicensed: { theme: "neutral", title: "尚未激活授权" },
+    revoked: { theme: "danger", title: "授权已吊销" },
+    mismatch: { theme: "danger", title: "机器不匹配" },
+    corrupted: { theme: "danger", title: "授权码损坏" },
+    invalid: { theme: "danger", title: "授权码无效" },
+    clock_error: { theme: "danger", title: "系统时间异常" },
+    error: { theme: "danger", title: "授权异常" },
+  };
+
+  function licenseMeta(status) {
+    return LICENSE_STATUS_META[status] || { theme: "danger", title: "授权异常" };
+  }
+
+  function licenseRemainingText(lic) {
+    if (!lic || lic.days_remaining === null || lic.days_remaining === undefined) return "—";
+    const d = Number(lic.days_remaining);
+    if (d > 0) return `剩余 ${d} 天`;
+    if (d === 0) return "今天到期";
+    return `已过期 ${Math.abs(d)} 天`;
+  }
+
+  function licenseShortRemaining(lic) {
+    if (!lic || lic.days_remaining === null || lic.days_remaining === undefined) return "";
+    const d = Number(lic.days_remaining);
+    if (d > 0) return `剩 ${d} 天`;
+    if (d === 0) return "今天到期";
+    return `过期 ${Math.abs(d)} 天`;
+  }
+
+  function licenseCleanCode(text) {
+    let s = String(text || "").toUpperCase();
+    s = s.replace(/[\s\-–—]+/g, "");
+    if (s.indexOf("RDLC1") === 0) s = s.slice(5);
+    return s;
+  }
+
+  function licenseFormatCode(text) {
+    const clean = licenseCleanCode(text);
+    if (!clean) return "";
+    const groups = clean.match(/.{1,5}/g) || [];
+    const lines = [];
+    for (let i = 0; i < groups.length; i += 8) {
+      lines.push(groups.slice(i, i + 8).join("-"));
+    }
+    return lines.join("\n");
+  }
+
+  function licenseCopyText(text, okMessage) {
+    if (!text) { toast("没有可复制的内容", "error"); return; }
+    const fallback = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        if (!ok) throw new Error("copy failed");
+        toast(okMessage || "已复制", "ok");
+      } catch (e) {
+        toast("复制失败，请手动选择文本复制", "error");
+      }
+    };
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => toast(okMessage || "已复制", "ok")).catch(fallback);
+        return;
+      }
+    } catch (e) { /* fallback */ }
+    fallback();
+  }
+
+  function renderLicenseBadge() {
+    const el = $("licenseBadge");
+    if (!el) return;
+    const st = state.license;
+    if (!st) {
+      el.className = "ref-license-badge neutral";
+      el.textContent = "授权检查中";
+      return;
+    }
+    const meta = licenseMeta(st.status);
+    el.className = "ref-license-badge " + meta.theme;
+    if (st.ok && st.license) {
+      el.textContent = `${st.license.edition_name} · ${licenseShortRemaining(st.license)}`;
+    } else {
+      el.textContent = st.status_label || meta.title;
+    }
+    el.title = "点击打开 设置 → 授权";
+  }
+
+  function renderLicenseBanner() {
+    const slot = $("licenseBanner");
+    if (!slot) return;
+    const st = state.license;
+    if (!st || st.status === "valid") {
+      slot.className = "license-banner hidden";
+      slot.innerHTML = "";
+      return;
+    }
+    const mc = st.machine_code || "";
+    if (st.status === "expiring") {
+      slot.className = "license-banner warn";
+      slot.innerHTML = `
+        <span class="lb-icon" aria-hidden="true">!</span>
+        <div class="lb-text"><strong>授权即将到期</strong><span>${escMore((st.alert && st.alert.message) || st.message || "")}</span></div>
+        <div class="lb-actions">
+          ${mc ? '<button type="button" class="ref-btn ref-btn-sm" id="btnBannerCopy">复制机器码</button>' : ""}
+          <button type="button" class="ref-btn ref-btn-sm" id="btnBannerActivate">查看授权 / 续期</button>
+        </div>`;
+      const copyBtn = $("btnBannerCopy");
+      if (copyBtn) copyBtn.addEventListener("click", () => licenseCopyText(mc, "机器码已复制"));
+      const actBtn = $("btnBannerActivate");
+      if (actBtn) actBtn.addEventListener("click", () => openSettingsModal("license"));
+      return;
+    }
+    const danger = st.status !== "unlicensed";
+    const label = st.status_label || "未授权";
+    const msg = st.status === "unlicensed"
+      ? "尚未激活授权码，激活后才能使用上号器、日常任务与多开窗口。"
+      : (st.message || "授权校验失败");
+    const detail = st.detail ? `<span class="lb-detail">详情：${escMore(st.detail)}</span>` : "";
+    slot.className = "license-banner " + (danger ? "danger" : "neutral");
+    slot.innerHTML = `
+      <span class="lb-icon" aria-hidden="true">!</span>
+      <div class="lb-text">
+        <strong>${escMore(label)}</strong><span>${escMore(msg)}</span>${detail}
+        ${mc ? `<span class="lb-detail">本机机器码：<code class="lb-machine">${escMore(mc)}</code></span>` : ""}
+      </div>
+      <div class="lb-actions">
+        ${mc ? '<button type="button" class="ref-btn ref-btn-sm" id="btnBannerCopy">复制机器码</button>' : ""}
+        <button type="button" class="ref-btn ref-btn-green" id="btnBannerActivate">去激活</button>
+      </div>`;
+    const copyBtn = $("btnBannerCopy");
+    if (copyBtn) copyBtn.addEventListener("click", () => licenseCopyText(mc, "机器码已复制"));
+    const actBtn = $("btnBannerActivate");
+    if (actBtn) actBtn.addEventListener("click", () => openSettingsModal("license"));
+  }
+
+  function renderLicenseDetails() {
+    const badge = $("licStatusBadge");
+    if (!badge) return;
+    const st = state.license;
+    if (!st) {
+      badge.className = "lic-badge neutral";
+      badge.textContent = "读取中";
+      if ($("licStatusTitle")) $("licStatusTitle").textContent = "授权状态";
+      if ($("licStatusDesc")) $("licStatusDesc").textContent = "正在读取授权状态…";
+      return;
+    }
+    const meta = licenseMeta(st.status);
+    badge.className = "lic-badge " + meta.theme;
+    badge.textContent = st.status_label || meta.title;
+    badge.dataset.status = st.status || "";
+    if ($("licStatusTitle")) $("licStatusTitle").textContent = meta.title;
+    let desc = st.message || "";
+    if (st.detail) desc += (desc ? " · " : "") + st.detail;
+    if ($("licStatusDesc")) $("licStatusDesc").textContent = desc || "—";
+    if ($("licMachineCode")) $("licMachineCode").textContent = st.machine_code || "—";
+    const lic = st.license;
+    const flagsHtml = (lic && lic.flag_labels && lic.flag_labels.length)
+      ? lic.flag_labels.map((l) => `<span class="lic-flag-chip">${escMore(l)}</span>`).join("")
+      : '<span class="lic-detail-muted">—</span>';
+    if ($("licDetails")) {
+      $("licDetails").innerHTML = `
+        <div class="lic-detail-cell"><div class="lic-detail-label">授权状态</div><div class="lic-detail-value">${escMore(st.status_label || meta.title)}</div></div>
+        <div class="lic-detail-cell"><div class="lic-detail-label">授权类型</div><div class="lic-detail-value">${escMore(lic ? lic.edition_name : "—")}</div></div>
+        <div class="lic-detail-cell"><div class="lic-detail-label">到期日</div><div class="lic-detail-value" data-testid="lic-detail-expiry">${escMore(lic ? lic.expiry_date : "—")}</div></div>
+        <div class="lic-detail-cell"><div class="lic-detail-label">剩余天数</div><div class="lic-detail-value" data-testid="lic-detail-remaining">${escMore(lic ? licenseRemainingText(lic) : "—")}</div></div>
+        <div class="lic-detail-cell"><div class="lic-detail-label">最大窗口数</div><div class="lic-detail-value" data-testid="lic-detail-windows">${escMore(lic ? String(lic.max_windows) : "—")}</div></div>
+        <div class="lic-detail-cell"><div class="lic-detail-label">签发日</div><div class="lic-detail-value">${escMore(lic ? lic.issue_date : "—")}</div></div>
+        <div class="lic-detail-cell"><div class="lic-detail-label">序列号 / 密钥</div><div class="lic-detail-value">${escMore(lic ? `#${lic.serial} · kid=${lic.kid}` : "—")}</div></div>
+        <div class="lic-detail-cell wide"><div class="lic-detail-label">功能位</div><div class="lic-detail-value" data-testid="lic-detail-flags">${flagsHtml}</div></div>`;
+    }
+    if ($("licWarnings")) {
+      const warnings = (st.warnings || []).filter((w) => !(st.status === "expiring" && w.code === "expiry_reminder"));
+      $("licWarnings").innerHTML = warnings.map((w) => `<div class="lic-warn-item">注意：${escMore(w.message || "")}</div>`).join("");
+    }
+  }
+
+  function renderLicenseUI() {
+    renderLicenseBadge();
+    renderLicenseBanner();
+    renderLicenseDetails();
+  }
+
+  function updateLicCodeCount() {
+    const input = $("licenseCodeInput");
+    const count = $("licCodeCount");
+    if (!input || !count) return;
+    const len = licenseCleanCode(input.value).length;
+    count.textContent = `已识别 ${len} / 160 字符`;
+    count.classList.toggle("ok", len === 160);
+    count.classList.toggle("bad", len > 0 && len !== 160);
+  }
+
+  function showLicMsg(kind, title, text) {
+    const box = $("licActivationMsg");
+    if (!box) return;
+    box.className = "lic-msg " + (kind || "error");
+    box.innerHTML = `<span class="lic-msg-title">${escMore(title || "")}</span>${escMore(text || "")}`;
+  }
+
+  function hideLicMsg() {
+    const box = $("licActivationMsg");
+    if (!box) return;
+    box.className = "lic-msg hidden";
+    box.innerHTML = "";
+  }
+
+  function setLicActivating(value) {
+    state.licActivating = !!value;
+    const btn = $("btnLicActivate");
+    const input = $("licenseCodeInput");
+    if (btn) {
+      btn.disabled = !!value;
+      btn.textContent = value ? "校验中…" : "激活授权";
+    }
+    if (input) input.disabled = !!value;
+  }
+
+  async function loadLicenseStatus(showToast) {
+    if (state.licenseLoading) return;
+    state.licenseLoading = true;
+    try {
+      const resp = await fetch("/api/license/status", { cache: "no-store" });
+      let data = null;
+      try { data = await resp.json(); } catch (e) { data = null; }
+      if (!resp.ok || !data) throw new Error((data && (data.error || data.message)) || `HTTP ${resp.status}`);
+      state.license = data;
+      renderLicenseUI();
+      if (showToast) toast("授权状态已刷新", "ok");
+    } catch (e) {
+      if (showToast) toast("刷新授权状态失败：" + e.message, "error", 4500);
+      if (!state.license) {
+        state.license = {
+          ok: false, status: "error", status_label: "授权状态读取失败",
+          message: "无法读取授权状态：" + e.message, detail: "", machine_code: "",
+          license: null, warnings: [],
+        };
+        renderLicenseUI();
+      }
+    } finally {
+      state.licenseLoading = false;
+    }
+  }
+
+  async function handleLicenseActivate() {
+    if (state.licActivating) return false;
+    const input = $("licenseCodeInput");
+    const raw = input ? input.value : "";
+    if (!licenseCleanCode(raw)) {
+      showLicMsg("error", "激活失败", "请先粘贴授权码后再点击激活。");
+      if (input) input.focus();
+      return false;
+    }
+    setLicActivating(true);
+    hideLicMsg();
+    try {
+      const resp = await fetch("/api/license/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: raw }),
+      });
+      let data = null;
+      try { data = await resp.json(); } catch (e) { data = null; }
+      if (!resp.ok || !data) {
+        const msg = (data && (data.error || data.detail)) || `服务器返回 ${resp.status}`;
+        throw new Error(msg);
+      }
+      if (data.status) {
+        state.license = data.status;
+        renderLicenseUI();
+      }
+      const act = data.activation || {};
+      if (act.ok) {
+        const lic = data.status && data.status.license;
+        const summary = lic ? `${lic.edition_name} · 到期 ${lic.expiry_date}（${licenseRemainingText(lic)}）` : "";
+        showLicMsg("success", "激活成功", summary);
+        if (input) input.value = "";
+        updateLicCodeCount();
+        toast("授权激活成功", "ok");
+        return true;
+      }
+      const parts = [act.message || "授权码无效，请检查后重试。"];
+      if (act.detail) parts.push("详情：" + act.detail);
+      showLicMsg("error", "激活失败", parts.join("\n"));
+      return false;
+    } catch (e) {
+      showLicMsg("error", "激活失败", "请求失败：" + (e && e.message ? e.message : String(e)));
+      return false;
+    } finally {
+      setLicActivating(false);
+    }
+  }
+
   // ────────────────────────── 精简主界面（slim shell）：2×3 窗口区 + 紧凑日志 + 抽屉/设置弹窗/拍卖小窗 ──────────────────────────
   const SHELL_MORE_TABS = ["daily", "farm", "backpack", "transfer", "honor", "hub", "switch", "gift", "draw"];
   const SHELL_SP_LABELS = {
     daily: "日常设置", farm: "刷怪设置", backpack: "背包清理", transfer: "物品整理", honor: "荣誉兑换",
     hub: "中枢设置", switch: "自动换区", gift: "物品赠送", draw: "自动抽奖", window: "窗口与画面",
-    auction: "拍卖许可", diamond: "钻石许可",
+    auction: "拍卖许可", diamond: "钻石许可", license: "授权",
   };
   const SHELL_DRAWER_TABS = ["accounts", "tasks", "history", "mapping", "parallel", "safety"];
 
@@ -3618,6 +3926,7 @@
   function setSpTab(tab) {
     if (!SHELL_SP_LABELS[tab]) tab = "daily";
     state.spActiveTab = tab;
+    if ($("spFooterHint")) $("spFooterHint").textContent = tab === "license" ? "激活后立即生效，无需刷新" : "保存后下次运行生效";
     document.querySelectorAll("#settingsTabs .sp-tab").forEach((b) => {
       const on = b.dataset.spTab === tab;
       b.classList.toggle("active", on);
@@ -3653,6 +3962,10 @@
     } else if (tab === "diamond") {
       renderSpendingCard();
       setSpStatus("钻石消费许可（默认关闭；开启需风险确认与逐项上限）");
+    } else if (tab === "license") {
+      renderLicenseDetails();
+      loadLicenseStatus(false);
+      setSpStatus("在本页粘贴授权码后点击「激活授权」立即生效；无需保存或刷新页面");
     }
   }
 
@@ -3701,6 +4014,9 @@
       renderGameViewCard();
       renderAuctionPermitCard();
       renderSpendingCard();
+      if ($("licenseCodeInput")) $("licenseCodeInput").value = "";
+      updateLicCodeCount();
+      hideLicMsg();
       refreshMoreSettings();
     }
   }
@@ -3722,6 +4038,9 @@
     } else if (tab === "diamond") {
       if ($("btnSaveSpending")) $("btnSaveSpending").click();
       setSpStatus("保存钻石许可…（首次开启会弹出风险提示，请先确认）", "sp-ok");
+    } else if (tab === "license") {
+      const ok = await handleLicenseActivate();
+      setSpStatus(ok ? "授权已激活并立即生效" : "授权码校验未通过，请查看中文提示", ok ? "sp-ok" : "sp-err");
     }
   }
 
@@ -3772,6 +4091,11 @@
         renderSpendingCard();
         setSpStatus("已恢复默认（钻石许可全关，保留今日账本）", "sp-ok");
       } catch (e) { setSpStatus("恢复默认失败: " + e.message, "sp-err"); toast("恢复默认失败: " + e.message, "error", 5000); }
+    } else if (tab === "license") {
+      if ($("licenseCodeInput")) $("licenseCodeInput").value = "";
+      updateLicCodeCount();
+      hideLicMsg();
+      setSpStatus("已清空授权码输入（不会清除本机已有授权）", "sp-ok");
     }
   }
 
@@ -4525,6 +4849,38 @@
     if ($("settingsModal")) $("settingsModal").addEventListener("click", (e) => {
       if (e.target === $("settingsModal")) closeSettingsModal(true);
     });
+    // 授权：顶部徽标/横幅入口 + 「授权」标签页操作
+    if ($("licenseBadge")) $("licenseBadge").addEventListener("click", () => openSettingsModal("license"));
+    if ($("btnLicRefresh")) $("btnLicRefresh").addEventListener("click", () => loadLicenseStatus(true));
+    if ($("btnLicCopy")) $("btnLicCopy").addEventListener("click", () => {
+      const mc = (state.license && state.license.machine_code) || "";
+      licenseCopyText(mc, "机器码已复制");
+    });
+    if ($("btnLicClear")) $("btnLicClear").addEventListener("click", () => {
+      if ($("licenseCodeInput")) $("licenseCodeInput").value = "";
+      updateLicCodeCount();
+      hideLicMsg();
+    });
+    if ($("btnLicActivate")) $("btnLicActivate").addEventListener("click", handleLicenseActivate);
+    if ($("licenseCodeInput")) {
+      const input = $("licenseCodeInput");
+      input.addEventListener("input", () => { updateLicCodeCount(); });
+      input.addEventListener("blur", () => {
+        const formatted = licenseFormatCode(input.value);
+        if (formatted && formatted !== input.value) input.value = formatted;
+        updateLicCodeCount();
+      });
+      input.addEventListener("paste", (e) => {
+        const cd = e.clipboardData || window.clipboardData;
+        if (!cd) return;
+        const text = cd.getData("text/plain") || cd.getData("text");
+        if (!text || !text.trim()) return;
+        e.preventDefault();
+        input.value = licenseFormatCode(text);
+        updateLicCodeCount();
+        hideLicMsg();
+      });
+    }
     // 拍卖控制台小窗
     if ($("btnCloseAuctionModal")) $("btnCloseAuctionModal").addEventListener("click", closeAuctionModal);
     if ($("auctionConsoleModal")) $("auctionConsoleModal").addEventListener("click", (e) => {
@@ -4910,6 +5266,9 @@
       state.auctionPlan = boot.auction_permit_plan || null;
       state.auctionConsole = boot.auction_console || null;
       state.gameView = boot.game_view_config || { pure_mode: true };
+      state.license = boot.license || null;
+      renderLicenseUI();
+      updateLicCodeCount();
       renderWindowLayoutCard();
       renderAuctionPermitCard();
       renderAuctionConsole(state.auctionConsole);
@@ -4960,16 +5319,19 @@
         else if (v === "settings") openSettingsModal(state.spActiveTab || "daily");
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小瑞日常 v" + (boot.version || "1.15");
+      document.title = "小瑞日常 v" + (boot.version || "1.16");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();
       };
       const hash = String(window.__slimHash || location.hash || "");
       if (hash === "#settings") openSettingsModal("daily");
+      else if (hash === "#license") openSettingsModal("license");
       else if (hash === "#auction") openAuctionModal();
       else if (hash === "#accounts") openDrawer("accounts");
       else if (hash === "#history") openDrawer("history");
+
+      if (!state.license) loadLicenseStatus(false);
 
       if (boot.latest_job_id) {
         await attachJob(boot.latest_job_id, true);

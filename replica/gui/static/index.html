@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小瑞日常 v1.15</title>
+  <title>小瑞日常 v1.16</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-view="overview" class="slim-ui ref-ui">
@@ -12,6 +12,8 @@
     <div class="ref-title-row">
       <div class="ref-brand">小瑞日常 <span id="versionTag" class="ref-ver">v-</span></div>
       <div class="ref-sub"><span class="ref-sub-mark">●</span> 本地运行 · 仅限本人有权控制的账号 <span id="connBadge" class="tb-conn">连接中</span></div>
+      <span class="tb-spacer"></span>
+      <button type="button" id="licenseBadge" class="ref-license-badge neutral" title="点击打开 设置 → 授权">授权检查中</button>
     </div>
     <div class="ref-kernel-row">
       <span class="ref-kernel-label">运行内核：</span>
@@ -28,6 +30,8 @@
       <span id="jobOutDir" class="d-none">-</span>
     </div>
   </header>
+
+  <div id="licenseBanner" class="license-banner hidden" role="alert"></div>
 
   <div class="slim-workspace ref-workspace" id="slimWorkspace">
     <aside id="accSidebar" class="ref-col ref-left">
@@ -495,6 +499,7 @@
         <button type="button" class="sp-tab" data-sp-tab="window">窗口与画面</button>
         <button type="button" class="sp-tab" data-sp-tab="auction">拍卖许可</button>
         <button type="button" class="sp-tab" data-sp-tab="diamond">钻石许可</button>
+        <button type="button" class="sp-tab" data-sp-tab="license">授权</button>
       </div>
       <div class="settings-body">
         <div class="sp-panel" data-sp-panel="more">
@@ -712,6 +717,39 @@
         </div>
         <div id="spendingLedger" class="spend-ledger meta"></div>
       </section>
+        </div>
+        <div class="sp-panel hidden" data-sp-panel="license">
+          <section class="card license-card" id="licenseCard">
+            <div class="lic-head">
+              <span id="licStatusBadge" class="lic-badge neutral" data-status="loading">读取中</span>
+              <div class="lic-head-text">
+                <div id="licStatusTitle" class="lic-title">授权状态</div>
+                <div id="licStatusDesc" class="lic-desc">正在读取授权状态…</div>
+              </div>
+              <button type="button" id="btnLicRefresh" class="ref-btn ref-btn-sm">刷新</button>
+            </div>
+            <div class="lic-machine-row">
+              <div class="lic-machine-label">本机机器码 <span class="lic-hint">把机器码发给签发方获取与本机绑定的授权码</span></div>
+              <div class="lic-machine-box">
+                <code id="licMachineCode" class="lic-machine-code">—</code>
+                <button type="button" id="btnLicCopy" class="ref-btn ref-btn-sm">复制机器码</button>
+              </div>
+            </div>
+            <div id="licDetails" class="lic-detail-grid"></div>
+            <div id="licWarnings" class="lic-warnings"></div>
+            <div class="lic-activate-box">
+              <div class="lic-machine-label">激活 / 续期授权码 <span class="lic-hint">支持多行整段粘贴，自动去空格与连字符；激活成功后立即生效，无需刷新页面</span></div>
+              <textarea id="licenseCodeInput" class="lic-code-input" rows="4" spellcheck="false" autocomplete="off" placeholder="粘贴授权码（RDLC1-…），可整段粘贴多行内容"></textarea>
+              <div class="lic-input-meta">
+                <span id="licCodeCount" data-testid="code-count">已识别 0 / 160 字符</span>
+                <button type="button" id="btnLicClear" class="link-btn">清空</button>
+              </div>
+              <div id="licActivationMsg" class="lic-msg hidden" role="alert"></div>
+              <div class="lic-actions">
+                <button type="button" id="btnLicActivate" class="ref-btn ref-btn-green">激活授权</button>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
       <div class="settings-foot">

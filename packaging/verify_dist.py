@@ -29,10 +29,13 @@ import tempfile
 from pathlib import Path
 
 REQUIRED_STATIC = ("index.html", "app.js", "style.css")
+REQUIRED_LICENSE = ("replica/licensing/verify.py", "replica/licensing/license_store.py",
+                    "replica/data/revocation.bin")
 REQUIRED_TEMPLATES = ("活动福利.bmp", "每日必做.bmp", "签到.bmp")
 FORBIDDEN_NAMES = ("链接.txt", "accounts.json", "accounts.key")
-FORBIDDEN_DIRS = ("open_verify", ".venv", "venv")
-FORBIDDEN_GLOBS = ("*token*.txt", "*.log", "accounts*.json", "accounts*.key")
+FORBIDDEN_DIRS = ("open_verify", ".venv", "venv", "tools", "tests")
+FORBIDDEN_GLOBS = ("*token*.txt", "*.log", "accounts*.json", "accounts*.key",
+                   "*.pem", "*.pem.enc", "license_ledger*.json", "licensegen*.py")
 
 
 def _sha256(path):
@@ -81,6 +84,15 @@ def verify_dist(dist_dir, exe_name="ReaDouLuo.exe"):
     for f in REQUIRED_STATIC:
         if not (p["static"] / f).is_file():
             errors.append(f"缺少前端静态文件: {p['static'] / f}")
+    for rel in REQUIRED_LICENSE:
+        if not (p["internal"] / rel).is_file():
+            errors.append(f"缺少授权验签文件: {rel}")
+    has_crypto = (p["internal"] / "cryptography").is_dir() or any(
+        fp.is_dir() for fp in p["internal"].rglob("cryptography"))
+    if not has_crypto:
+        errors.append("缺少内置 cryptography 依赖（授权 Ed25519 验签）")
+    else:
+        info.append("内置授权验签与 cryptography: OK")
     drv = p["playwright_driver"]
     if not drv.is_dir():
         errors.append(f"缺少 Playwright driver: {drv}")
@@ -113,7 +125,7 @@ def verify_dist(dist_dir, exe_name="ReaDouLuo.exe"):
         if (p["dist"] / name).exists():
             errors.append(f"分发包禁止携带凭据文件: {name}（请删除后再打包）")
     for d in FORBIDDEN_DIRS:
-        if (p["dist"] / d).exists():
+        if (p["dist"] / d).exists() or (p["internal"] / d).exists():
             errors.append(f"分发包不应包含目录: {d}")
     for pat in FORBIDDEN_GLOBS:
         for fp in p["dist"].rglob(pat):
@@ -208,6 +220,11 @@ def self_test():
         root = Path(td)
         dist = root / "ReaDouLuo"
         (dist / "_internal" / "replica" / "gui" / "static").mkdir(parents=True)
+        (dist / "_internal" / "replica" / "licensing").mkdir(parents=True)
+        (dist / "_internal" / "replica" / "data").mkdir(parents=True)
+        (dist / "_internal" / "cryptography").mkdir(parents=True)
+        for rel in REQUIRED_LICENSE:
+            (dist / "_internal" / rel).write_bytes(b"x")
         (dist / "_internal" / "playwright" / "driver").mkdir(parents=True)
         int_pic = dist / "_internal" / "客户端" / "pic"
         int_pic.mkdir(parents=True)
@@ -235,6 +252,23 @@ def self_test():
         r3 = verify_dist(dist)
         check((not r3["ok"]) and any("链接.txt" in e for e in r3["errors"]), "检出分发包携带 链接.txt 并拒绝")
         (dist / "链接.txt").unlink()
+        # 发行包排除签发端（tools/、私钥、台账），否则拒绝
+        (dist / "tools").mkdir()
+        (dist / "tools" / "licensegen.py").write_text("# dev tool", encoding="utf-8")
+        r_tools = verify_dist(dist)
+        check((not r_tools["ok"]) and any("tools" in e for e in r_tools["errors"]),
+              "检出分发包携带 tools/ 签发端并拒绝")
+        shutil.rmtree(dist / "tools")
+        (dist / "_internal" / "licensegen_priv.pem").write_text("PRIVATE KEY", encoding="utf-8")
+        r_pem = verify_dist(dist)
+        check((not r_pem["ok"]) and any("licensegen_priv.pem" in e for e in r_pem["errors"]),
+              "检出分发包携带私钥 .pem 并拒绝")
+        (dist / "_internal" / "licensegen_priv.pem").unlink()
+        (dist / "_internal" / "license_ledger.json").write_text("{}", encoding="utf-8")
+        r_ledger = verify_dist(dist)
+        check((not r_ledger["ok"]) and any("license_ledger.json" in e for e in r_ledger["errors"]),
+              "检出分发包携带领用台账并拒绝")
+        (dist / "_internal" / "license_ledger.json").unlink()
         # 清单生成与校验
         mf, n = write_manifest(dist)
         cm = check_manifest(dist)

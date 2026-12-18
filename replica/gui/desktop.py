@@ -40,7 +40,7 @@ def _default_version():
         from .server import VERSION
         return str(VERSION)
     except Exception:
-        return "1.15"
+        return "1.16"
 
 
 def console_title(version=None):
@@ -379,6 +379,9 @@ def verify_packaging_files(root=None):
     check("pywebview" in stext and "collect_all" in stext and '"webview"' in stext
           and "WebView2Loader.dll" in stext and "客户端" in stext and '"playwright"' in stext,
           "spec 收集 pywebview/WebView2 loader、客户端模板与 playwright")
+    check('"cryptography"' in stext and 'root / "replica" / "data"' in stext
+          and '"tools"' in stext and ".pem" in stext,
+          "spec 收集 cryptography 与授权吊销列表，并排除 tools/私钥/台账")
     check(entry.is_file() and "replica.gui.server" in entry.read_text(encoding="utf-8")
           and "freeze_support" in entry.read_text(encoding="utf-8"),
           "desktop_entry.py 为 windowed 入口并调用 server.main + freeze_support")
@@ -387,6 +390,7 @@ def verify_packaging_files(root=None):
           "build_desktop.py 脚本存在并包含构建与校验")
     rtext = req.read_text(encoding="utf-8") if req.is_file() else ""
     check("pywebview" in rtext, "requirements.txt 包含 pywebview")
+    check("cryptography>=41.0" in rtext, "requirements.txt 包含 cryptography>=41.0（授权验签）")
     for name, markers in (
         ("启动控制台.bat", ("小瑞日常.exe", "--desktop", "--app-shell")),
         ("packaging/绿色启动.bat", ("小瑞日常.exe", "--desktop", "--app-shell")),
@@ -406,6 +410,8 @@ def verify_packaging_files(root=None):
             pa = txt.find("--app-shell")
             order_ok = 0 <= pe < pd < pa if name == "启动控制台.bat" else 0 <= pe < pd and pa >= 0
         check(p.is_file() and order_ok, f"{name} 启动优先级：桌面版 exe → Python 桌面壳 → app 窗口")
+        if name == "packaging/绿色启动.bat":
+            check("cryptography" in txt, "绿色启动.bat 依赖导入校验包含 cryptography")
     return ok, details
 
 

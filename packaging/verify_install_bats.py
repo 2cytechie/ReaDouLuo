@@ -203,6 +203,7 @@ def verify_green(text, builder_text):
         ("系统 Chrome 默认通道", "REPLICA_DEFAULT_CHANNEL=chrome"),
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
+        ("授权验签依赖", "playwright, cryptography"),
         ("日志", "绿色启动.log"), ("英文路径建议", "英文"),
     ]:
         if s not in text:
@@ -238,6 +239,11 @@ def verify_green(text, builder_text):
         ("pip wheel 下载", "pip download"), ("wheels 目录", "wheels"), ("bootstrap_pip.py", "bootstrap_pip.py"),
         ("_pth 修正", "python312._pth"), ("根目录 .. 路径", "Where-Object { $_ -eq '..' }"),
         ("压缩输出", "Compress-Archive"),
+        ("授权验证端", "replica\\licensing\\verify.py"),
+        ("内置吊销列表", "replica\\data\\revocation.bin"),
+        ("排除签发工具目录", "\"%STAGE%\\tools\""),
+        ("清理私钥", "*.pem"),
+        ("清理台账", "license_ledger"),
     ]:
         if s not in builder_text:
             errs.append(f"build_green_portable.bat 缺少 {label}: {s}")
@@ -306,6 +312,8 @@ def verify_green_package(zip_path: Path):
             "python/Lib/site-packages/pip/__init__.py",
             "python/Lib/site-packages/pip/_internal/cli/cmdoptions.py",
             "replica/gui/server.py", "客户端/config.json", "客户端/pic/签到.bmp",
+            "replica/licensing/verify.py", "replica/licensing/license_store.py",
+            "replica/data/revocation.bin",
         ]
         checks = res["checks"]
         checks["required_files"] = all(n in nameset for n in req)
@@ -332,6 +340,10 @@ def verify_green_package(zip_path: Path):
             if base in ("accounts.json", "accounts.key") or (base.startswith("accounts") and base.endswith((".json", ".key", ".tmp"))):
                 bad.append(n)
             if low.endswith(".log") or ".venv/" in low or low.startswith("open_verify/") or ".attachments/" in low or "/__pycache__/" in low:
+                bad.append(n)
+            if low.startswith("tools/") or "/tools/" in low or low.startswith("tests/") or "/tests/" in low:
+                bad.append(n)
+            if base.endswith(".pem") or base.endswith(".pem.enc") or base.startswith("license_ledger") or "licensegen" in base:
                 bad.append(n)
         checks["no_forbidden"] = not bad
         if bad:

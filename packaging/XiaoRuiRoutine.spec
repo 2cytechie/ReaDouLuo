@@ -23,12 +23,14 @@ root = _spec_dir.parent if (_spec_dir.parent / "replica").is_dir() else _spec_di
 
 datas = [
     (str(root / "replica" / "gui" / "static"), "replica/gui/static"),
+    # 授权校验内置吊销列表（只随发行包携带验证端与吊销列表，不含签发工具/私钥/台账）
+    (str(root / "replica" / "data"), "replica/data"),
 ]
 binaries = []
 hiddenimports = collect_submodules("replica")
 
-# pywebview（原生窗口）及其 Windows WebView2/WinForms 依赖；未安装时由 build_desktop.py 提示
-for _pkg in ("webview", "clr_loader", "pythonnet", "playwright"):
+# pywebview（原生窗口）/ playwright / cryptography（授权 Ed25519 验签）；未安装时由 build_desktop.py 提示
+for _pkg in ("webview", "clr_loader", "pythonnet", "playwright", "cryptography"):
     try:
         _d, _b, _h = collect_all(_pkg)
         datas += _d
@@ -69,6 +71,18 @@ _offline_readme = root / "packaging" / "离线使用说明.txt"
 if _offline_readme.is_file():
     datas.append((str(_offline_readme), "."))
 
+# 发行包排除签发端（tools/、licensegen、私钥/台账等）；仅保留授权验证端
+_FORBIDDEN_HINTS = (".pem", ".pem.enc", "license_ledger", "licensegen")
+
+
+def _is_forbidden_data(src, dest):
+    s = str(src).replace("\\", "/").lower() + "|" + str(dest).replace("\\", "/").lower()
+    return any(h in s for h in _FORBIDDEN_HINTS) or "/tools/" in s or s.startswith("tools/")
+
+
+datas = [x for x in datas if not _is_forbidden_data(*x)]
+binaries = [x for x in binaries if not _is_forbidden_data(*x)]
+
 a = Analysis(
     [str(root / "packaging" / "desktop_entry.py")],
     pathex=[str(root)],
@@ -78,7 +92,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib", "IPython"],
+    excludes=["tkinter", "matplotlib", "IPython", "tools", "licensegen", "tests"],
     noarchive=False,
 )
 

@@ -1580,3 +1580,90 @@ body.ref-ui .app.slim-app { height: 100vh; display: flex; flex-direction: column
 .settings-modal .hub-ref-card { padding: 8px 12px 9px; }
 .settings-modal .hub-item { height: 21px; }
 .settings-modal .hub-ref-status { margin-top: 6px; line-height: 16px; }
+
+/* ══════════════════════════════════════════════════════════════════
+   v1.16 授权体系并入主界面（顶部横幅/徽标 + 设置「授权」标签页）
+   ══════════════════════════════════════════════════════════════════ */
+.ref-license-badge {
+  flex: none; height: 22px; padding: 0 9px; border-radius: 11px;
+  border: 1px solid #dfe2eb; background: #fff; color: #555c70;
+  font-size: 11px; line-height: 20px; cursor: pointer; white-space: nowrap;
+  font-weight: 500; box-shadow: none;
+}
+.ref-license-badge:hover { border-color: #c6cadb; background: #f7f7fc; }
+.ref-license-badge.ok { color: #2f8e60; border-color: #a9dcc0; background: #f1fbf5; }
+.ref-license-badge.warn { color: #9b6a1d; border-color: #ecd6a8; background: #fdf8ee; }
+.ref-license-badge.danger { color: #c05055; border-color: #efc1c5; background: #fdf2f3; }
+.ref-license-badge.neutral { color: #5f6678; border-color: #dfe2eb; background: #f7f8fc; }
+
+.license-banner {
+  flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+  margin: 6px 12px 0 12px; padding: 6px 10px; border-radius: 5px;
+  border: 1px solid #ecd6a8; background: #fdf8ee; color: #7a5214;
+  font-size: 11.5px; line-height: 18px; min-width: 0;
+}
+.license-banner.danger { border-color: #efc1c5; background: #fdf2f3; color: #8f3439; }
+.license-banner.warn { border-color: #ecd6a8; background: #fdf8ee; color: #7a5214; }
+.license-banner.neutral { border-color: #dfe2eb; background: #f7f8fc; color: #3b4254; }
+.license-banner .lb-icon { flex: none; font-size: 12px; }
+.license-banner .lb-text { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
+.license-banner .lb-text strong { margin-right: 6px; font-weight: 700; }
+.license-banner .lb-detail { display: block; font-size: 10.5px; opacity: .82; }
+.license-banner .lb-machine { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; background: #fff; border: 1px solid #e0e3ee; border-radius: 3px; padding: 1px 6px; color: #2b3040; white-space: nowrap; }
+.license-banner .lb-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+.settings-modal .license-card { padding: 10px 13px 12px !important; }
+.lic-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #eef0f5; min-width: 0; }
+.lic-badge { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 11px; border-radius: 12px; font-size: 12px; font-weight: 600; border: 1px solid #dfe2eb; background: #f7f8fc; color: #555c70; }
+.lic-badge.ok { color: #2f8e60; border-color: #a9dcc0; background: #f1fbf5; }
+.lic-badge.warn { color: #9b6a1d; border-color: #ecd6a8; background: #fdf8ee; }
+.lic-badge.danger { color: #c05055; border-color: #efc1c5; background: #fdf2f3; }
+.lic-badge.neutral { color: #5f6678; border-color: #dfe2eb; background: #f7f8fc; }
+.lic-head-text { flex: 1; min-width: 0; }
+.lic-title { font-size: 13px; font-weight: 700; color: #1f2330; line-height: 19px; }
+.lic-desc { font-size: 11.5px; color: #6f7688; line-height: 17px; overflow-wrap: anywhere; }
+.lic-machine-row { margin-top: 8px; }
+.lic-machine-label { font-size: 12px; font-weight: 600; color: #2a2f3d; margin-bottom: 4px; }
+.lic-hint { font-size: 11px; font-weight: 400; color: #8b90a0; margin-left: 6px; }
+.lic-machine-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lic-machine-code {
+  flex: 1 1 260px; min-width: 0; display: inline-block; padding: 5px 9px;
+  border: 1px solid #dfe2eb; border-radius: 4px; background: #f7f8fc;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 12.5px; letter-spacing: .4px; color: #1f2330; overflow-wrap: anywhere; user-select: all;
+}
+.lic-detail-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px;
+  margin-top: 9px; padding: 8px 10px; background: #f8f9fc; border: 1px solid #eceef4; border-radius: 5px;
+}
+.lic-detail-cell { min-width: 0; }
+.lic-detail-cell.wide { grid-column: span 2; }
+.lic-detail-label { font-size: 10.5px; color: #8b90a0; line-height: 15px; }
+.lic-detail-value { font-size: 12px; color: #242938; line-height: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.lic-flag-chip { display: inline-block; margin: 1px 4px 1px 0; padding: 0 6px; line-height: 18px; font-size: 11px; color: #5b55d6; background: #ecebfe; border-radius: 3px; }
+.lic-warnings { margin-top: 6px; font-size: 11.5px; color: #8a5a12; line-height: 18px; }
+.lic-warnings .lic-warn-item { padding: 3px 7px; margin-top: 3px; background: #fdf8ee; border: 1px solid #ecd6a8; border-radius: 4px; }
+.lic-activate-box { margin-top: 10px; padding-top: 9px; border-top: 1px solid #eef0f5; }
+.lic-code-input {
+  width: 100% !important; min-height: 84px; resize: vertical; padding: 6px 8px !important;
+  border: 1px solid #cfd4e2 !important; border-radius: 4px !important; background: #fff !important;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace !important;
+  font-size: 12px !important; line-height: 18px !important; color: #1f2330 !important;
+  letter-spacing: .2px; white-space: pre-wrap; outline: none;
+}
+.lic-code-input:focus { border-color: var(--ref-purple) !important; box-shadow: 0 0 0 2px rgba(123, 123, 240, .16) !important; }
+.lic-code-input::placeholder { color: #a2a8b8; }
+.lic-input-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; color: #7b8294; }
+.lic-input-meta .ok { color: #2f8e60; font-weight: 600; }
+.lic-input-meta .bad { color: #c05055; }
+.lic-input-meta .link-btn { margin-left: auto; font-size: 11px; color: #655fe0; background: none; border: none; cursor: pointer; padding: 0; }
+.lic-msg { margin-top: 6px; padding: 6px 9px; border-radius: 4px; font-size: 11.5px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid transparent; }
+.lic-msg.success { color: #1f7a4f; background: #f1fbf5; border-color: #a9dcc0; }
+.lic-msg.error { color: #a53a40; background: #fdf2f3; border-color: #efc1c5; }
+.lic-msg .lic-msg-title { font-weight: 700; margin-right: 6px; }
+.lic-actions { display: flex; justify-content: flex-end; align-items: center; gap: 7px; margin-top: 8px; }
+.lic-actions .ref-btn-green { height: 27px; line-height: 25px; padding: 0 14px; font-size: 12px; }
+.settings-modal .license-card .ref-btn { height: 26px; line-height: 24px; padding: 0 11px; font-size: 11.5px; }
+@media (max-width: 1180px) {
+  .lic-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

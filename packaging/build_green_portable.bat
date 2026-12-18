@@ -38,6 +38,18 @@ copy /y "packaging\bootstrap_pip.py" "%STAGE%\bootstrap_pip.py" >nul
 if errorlevel 1 goto :fail
 echo [4/5] 复制源码/模板/脚本 ...
 xcopy /e /i /y "replica" "%STAGE%\replica" >nul
+if not exist "%STAGE%\replica\licensing\verify.py" goto :fail
+if not exist "%STAGE%\replica\data\revocation.bin" goto :fail
+rem 发行包排除签发端与私钥/台账（授权模块仅随发行包携带验证端与吊销列表）
+if exist "%STAGE%\tools" rmdir /s /q "%STAGE%\tools"
+if exist "%STAGE%\tests" rmdir /s /q "%STAGE%\tests"
+for /r "%STAGE%" %%F in (*.pem *.pem.enc license_ledger*.json licensegen*.py) do @del /f /q "%%F" >nul 2>&1
+dir /s /b "%STAGE%\*.pem" >nul 2>nul
+if not errorlevel 1 goto :fail
+dir /s /b "%STAGE%\*.pem.enc" >nul 2>nul
+if not errorlevel 1 goto :fail
+dir /s /b "%STAGE%\license_ledger*.json" >nul 2>nul
+if not errorlevel 1 goto :fail
 xcopy /e /i /y "packaging" "%STAGE%\packaging" >nul
 xcopy /e /i /y "docs" "%STAGE%\docs" >nul
 xcopy /e /i /y "客户端" "%STAGE%\客户端" >nul

@@ -20,7 +20,7 @@ if not exist "%PY%" goto :fail_nopy
 if exist "%CHROME_MARK%" set "REPLICA_DEFAULT_CHANNEL=chrome"
 
 if not exist "%MARK%" goto :first_run
-"%PY%" -c "import cv2, numpy, playwright" >nul 2>>"%LOG%"
+"%PY%" -c "import cv2, numpy, playwright, cryptography" >nul 2>>"%LOG%"
 if errorlevel 1 goto :reinit
 goto :launch
 
@@ -62,7 +62,7 @@ call :say "  pip 就绪：%PIP_VER%"
 call :say "[3/5] 安装 Python 依赖（优先离线 wheel，其次清华源→阿里云→官方源）..."
 call :pip_install_deps
 if errorlevel 1 goto :fail_pip
-"%PY%" -c "import cv2, numpy, playwright" >>"%LOG%" 2>&1
+"%PY%" -c "import cv2, numpy, playwright, cryptography" >>"%LOG%" 2>&1
 if errorlevel 1 goto :fail_deps_import
 call :say "  依赖安装完成"
 

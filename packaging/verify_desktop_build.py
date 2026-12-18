@@ -40,12 +40,21 @@ def verify_packaging(root=None):
             details.append(f"PASS 语法可解析: {rel}")
         except Exception as e:
             errors.append(f"{rel} 语法错误: {e}")
-    spec = root / "packaging" / "XiaoRuiRoutine.spec"
-    try:
-        ast.parse(spec.read_text(encoding="utf-8"), filename=str(spec))
-        details.append("PASS 语法可解析: packaging/XiaoRuiRoutine.spec")
-    except Exception as e:
-        errors.append(f"spec 语法错误: {e}")
+    for spec_rel, require_license in (("packaging/XiaoRuiRoutine.spec", True),
+                                      ("packaging/ReaDouLuoGUI.spec", True)):
+        spec = root / spec_rel
+        try:
+            stext = spec.read_text(encoding="utf-8")
+            ast.parse(stext, filename=str(spec))
+            details.append(f"PASS 语法可解析: {spec_rel}")
+            if require_license:
+                ok_lic = ('"cryptography"' in stext and 'root / "replica" / "data"' in stext
+                          and '"tools"' in stext and ".pem" in stext)
+                details.append(("PASS " if ok_lic else "FAIL ") + f"{spec_rel} 收集 cryptography/吊销列表并排除签发端")
+                if not ok_lic:
+                    errors.append(f"{spec_rel} 未正确收集 cryptography/吊销列表或未排除 tools/私钥/台账")
+        except Exception as e:
+            errors.append(f"spec 语法错误 {spec_rel}: {e}")
     return {"ok": not errors, "errors": errors, "details": details}
 
 
@@ -81,13 +90,28 @@ def verify_dist(dist_dir, exe_name=None):
         info.append("内置 pywebview 包: OK")
     has_webview2_hint = any(internal.rglob("*WebView2*")) or any(internal.rglob("*webview2*"))
     info.append("WebView2 绑定/loader: " + ("已收集" if has_webview2_hint else "未收集（运行时依赖系统 WebView2 Runtime，可接受）"))
+    has_crypto = (internal / "cryptography").is_dir() or any(fp.is_dir() for fp in internal.rglob("cryptography"))
+    if not has_crypto:
+        errors.append("未发现内置 cryptography 包（_internal/cryptography，授权验签必需）")
+    else:
+        info.append("内置 cryptography（授权验签）: OK")
+    if not (internal / "replica" / "data" / "revocation.bin").is_file():
+        errors.append("缺少内置吊销列表: _internal/replica/data/revocation.bin")
+    else:
+        info.append("内置吊销列表: _internal/replica/data/revocation.bin")
+    if not (internal / "replica" / "licensing" / "verify.py").is_file():
+        errors.append("缺少授权验证端: _internal/replica/licensing/verify.py")
     if not (internal / "playwright" / "driver").is_dir():
         errors.append("缺少 Playwright driver: _internal/playwright/driver")
     for bad in ("链接.txt", "accounts.json", "accounts.key"):
         if (dist / bad).exists() or (internal / bad).exists():
             errors.append(f"禁止携带凭据文件: {bad}")
-    if (dist / "open_verify").exists():
-        errors.append("禁止携带 open_verify 目录")
+    for bad_dir in ("open_verify", "tools", "tests"):
+        if (dist / bad_dir).exists() or (internal / bad_dir).exists():
+            errors.append(f"禁止携带目录: {bad_dir}")
+    for pat in ("*.pem", "*.pem.enc", "license_ledger*.json", "licensegen*.py"):
+        for fp in dist.rglob(pat):
+            errors.append(f"禁止携带签发端/私钥/台账文件: {fp.relative_to(dist)}")
     return {"ok": not errors, "errors": errors, "info": info}
 
 
