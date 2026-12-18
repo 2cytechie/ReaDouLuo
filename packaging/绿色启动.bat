@@ -30,7 +30,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " ReaDouLuo 绿色便携版 v1.8 - 首次初始化（需联网）"
+call :say " ReaDouLuo 绿色便携版 v1.9 - 首次初始化（需联网）"
 call :say " 将安装 Python 依赖与浏览器，仅首次需要联网"
 call :say " 目录：%ROOT%"
 call :say " 若路径含中文/空格或启动异常，建议解压到 D:\ReaDouLuo 后重试"
@@ -72,7 +72,7 @@ if errorlevel 1 goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v1.8 %DATE% %TIME%
+> "%MARK%" echo green ready v1.9 %DATE% %TIME%
 call :say "初始化完成，启动控制台 ..."
 goto :launch
 
