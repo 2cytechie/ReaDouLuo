@@ -30,7 +30,7 @@ DEFAULT_CONFIG = {
     "times": list(DEFAULT_TIMES),
     "mode": "real",
     "order": None,
-    "headless": True,
+    "headless": False,
     "channel": "",
     "account_switch": True,
     "step_interval_s": 0.0,

@@ -25,6 +25,7 @@
   const STATUS_TEXT = {
     queued: "排队中",
     running: "运行中",
+    paused: "已暂停（接管中）",
     done: "已完成",
     failed: "运行异常",
     stopped: "已停止",
@@ -56,6 +57,45 @@
     const s = String(label || "");
     const m = s.match(/^account_(\d+)$/);
     return m ? ("账号 " + m[1]) : (s || "-");
+  }
+
+  // 控制台窗口心跳 + 重复标签页聚焦/复用（同一浏览器内已有窗口时不再重复开）
+  function setupPresence() {
+    const TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const ping = () => {
+      try {
+        fetch("/api/presence", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+          keepalive: true,
+        }).catch(() => {});
+      } catch (e) { /* ignore */ }
+    };
+    ping();
+    setInterval(ping, 2500);
+    if (!("BroadcastChannel" in window)) return;
+    try {
+      const ch = new BroadcastChannel("readouluo_gui_tabs");
+      let dup = false;
+      ch.onmessage = (ev) => {
+        const d = ev.data || {};
+        if (d.type === "ping" && d.id !== TAB_ID) {
+          try { window.focus(); } catch (e) { /* ignore */ }
+          ch.postMessage({ type: "pong", id: TAB_ID, to: d.id });
+        } else if (d.type === "pong" && d.to === TAB_ID && d.id !== TAB_ID && !dup) {
+          dup = true;
+          toast("控制台已在另一个窗口打开，已切换到已有窗口", "ok", 4500);
+          setTimeout(() => { try { window.close(); } catch (e) { /* ignore */ } }, 350);
+        }
+      };
+      ch.postMessage({ type: "ping", id: TAB_ID });
+    } catch (e) { /* ignore */ }
+  }
+
+  function showWindowChecked() {
+    const el = $("optShowWindow");
+    return el ? !!el.checked : true;
   }
 
   function toast(msg, kind = "", ms = 3400) {
@@ -148,7 +188,7 @@
   function saveOpts() {
     try {
       localStorage.setItem(OPTS_KEY, JSON.stringify({
-        headless: $("optHeadless").checked,
+        show_window: showWindowChecked(),
         channel: $("optChannel").value || "",
         account_switch: $("optSwitch").checked,
         step_interval_s: numVal("optStepInterval", 0),
@@ -425,11 +465,18 @@
       if (st.status && st.status !== "pending") done++;
       if (st.ok === false) failed++;
     }
-    $("statusSummaryMeta").textContent = `${job.status_text || jobStatusLabel(job.status)} · 已处理 ${done}/${steps.length} · 失败 ${failed}`;
+    $("statusSummaryMeta").textContent = `${job.status_text || jobStatusLabel(job.status)} · 已处理 ${done}/${steps.length} · 失败 ${failed}` +
+      (job.browser_open ? " · 游戏窗口保持打开" : "");
     let activeAssigned = false;
     steps.forEach((st, i) => {
       let view = st;
-      if (job.running && st.status === "pending" && !activeAssigned) {
+      if (st.status === "running") {
+        activeAssigned = true;
+        view = Object.assign({}, st, {
+          status: "running",
+          reason: job.paused ? "已暂停（接管中），等待继续..." : (st.reason || "正在执行..."),
+        });
+      } else if (job.running && !job.paused && st.status === "pending" && !activeAssigned) {
         view = Object.assign({}, st, { status: "running", reason: st.reason || "等待执行..." });
         activeAssigned = true;
       }
@@ -603,7 +650,7 @@
       times: $("schedTimes").value.trim(),
       mode: $("schedMode").value,
       order,
-      headless: $("optHeadless").checked,
+      headless: !showWindowChecked(),
       channel: $("optChannel").value || "",
       account_switch: $("optSwitch").checked,
       step_interval_s: numVal("optStepInterval", 0),
@@ -895,11 +942,13 @@
   function renderJob(job) {
     if (!job) return;
     const running = !!job.running;
+    const paused = job.status === "paused" || !!job.paused;
     const modeBadge = $("jobModeBadge");
     modeBadge.textContent = (job.mode_text || modeLabel(job.mode)) + " · " + (job.status_text || jobStatusLabel(job.status));
     modeBadge.className = "badge " + (
       job.status === "failed" ? "badge-bad" :
       job.status === "stopped" ? "badge-warn" :
+      paused ? "badge-paused" :
       running ? "badge-run" :
       job.status === "done" ? "badge-ok" : "badge-muted"
     );
@@ -909,8 +958,13 @@
     $("jobOutDir").textContent = job.out_dir_rel || job.out_dir || "-";
     $("btnDryRun").disabled = running;
     $("btnRealRun").disabled = running;
+    $("btnPause").disabled = !running || paused || !!job.stop_requested;
+    $("btnResume").disabled = !paused;
     $("btnStop").disabled = !running;
     $("btnStop").textContent = job.stop_requested ? "停止中..." : "停止";
+    $("btnCloseBrowser").disabled = !job.browser_open;
+    $("btnPause").textContent = job.pause_requested && !paused ? "暂停中..." : "暂停";
+    renderLive(job);
 
     const jidEnc = job.id ? encodeURIComponent(job.id) : "";
     const setDl = (el, href, enabled) => {
@@ -941,6 +995,53 @@
     renderShots(job);
   }
 
+  function renderLive(job) {
+    const stepKey = job.current_step || "";
+    $("liveStep").textContent = stepKey
+      ? `${stepLabel(stepKey)}${job.current_step_label && job.current_step_label !== stepLabel(stepKey) ? "（" + job.current_step_label + "）" : ""}`
+      : "-";
+    const stateBits = [];
+    stateBits.push(job.status_text || jobStatusLabel(job.status));
+    if (job.paused) stateBits.push("已暂停·接管中（可在游戏窗口手动操作）");
+    if (job.browser_open) stateBits.push("游戏窗口：已打开（跑完不自动关闭）");
+    else if (job.show_window && job.mode === "real" && job.status === "done") stateBits.push("游戏窗口：已关闭");
+    if (job.show_window && job.mode === "dry_run") stateBits.push("试运行预览不打开窗口");
+    $("liveState").textContent = stateBits.join(" · ");
+    const shots = job.screenshots || [];
+    const latest = job.latest_shot || (shots.length ? shots[shots.length - 1] : null);
+    const img = $("liveShot");
+    const empty = $("liveShotEmpty");
+    const cap = $("liveShotCap");
+    if (!latest) {
+      img.classList.add("hidden");
+      img.removeAttribute("src");
+      empty.classList.remove("hidden");
+      cap.textContent = job.running ? "等待第一张步骤截图..." : "";
+      return;
+    }
+    empty.classList.add("hidden");
+    img.classList.remove("hidden");
+    const key = `${latest.url}|${latest.mtime}`;
+    if (img.dataset.key !== key) {
+      img.dataset.key = key;
+      img.src = latest.url;
+    }
+    const where = latest.account ? `${accountLabel(latest.account)} / ` : "";
+    cap.textContent = `最近截图：${where}${latest.step ? stepLabel(latest.step) : "根目录"} / ${latest.name}`;
+  }
+
+  async function jobAction(kind, okMsg) {
+    if (!state.jobId) return;
+    try {
+      await api(`/api/job/${encodeURIComponent(state.jobId)}/${kind}`, { method: "POST", body: "{}" });
+      if (okMsg) toast(okMsg, "ok");
+      if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+      state.pollTimer = setTimeout(pollJob, 250);
+    } catch (e) {
+      toast("操作失败: " + e.message, "error", 4500);
+    }
+  }
+
   async function pollJob() {
     if (!state.jobId) return;
     try {
@@ -954,7 +1055,9 @@
       state.lastJobStatus = job.status;
       renderJob(job);
       if (job.running) {
-        state.pollTimer = setTimeout(pollJob, 700);
+        state.pollTimer = setTimeout(pollJob, job.paused ? 500 : 700);
+      } else if (job.browser_open) {
+        state.pollTimer = setTimeout(pollJob, 1200);
       } else {
         state.pollTimer = null;
         if (prevStatus !== job.status) {
@@ -1000,7 +1103,7 @@
     const body = {
       mode,
       order,
-      headless: $("optHeadless").checked,
+      headless: !showWindowChecked(),
       channel: $("optChannel").value || "",
       account_switch: $("optSwitch").checked,
       step_interval_s: numVal("optStepInterval", 0),
@@ -1052,6 +1155,9 @@
       startRun("real");
     });
     $("btnStop").addEventListener("click", stopRun);
+    $("btnPause").addEventListener("click", () => jobAction("pause", "已请求暂停：当前步骤结束后进入接管等待"));
+    $("btnResume").addEventListener("click", () => jobAction("resume", "已请求继续：从下一步重新读取界面状态"));
+    $("btnCloseBrowser").addEventListener("click", () => jobAction("close_browser", "已请求关闭游戏窗口"));
     $("btnSelectAll").addEventListener("click", () => {
       state.steps.forEach((s) => { s.checked = true; });
       saveLayout();
@@ -1082,7 +1188,7 @@
       toast("已恢复默认顺序（勾选状态保留）", "ok");
     });
     $("btnClearLogView").addEventListener("click", () => { $("logView").textContent = ""; });
-    $("optHeadless").addEventListener("change", saveOpts);
+    $("optShowWindow").addEventListener("change", saveOpts);
     $("optSwitch").addEventListener("change", saveOpts);
     $("optChannel").addEventListener("change", saveOpts);
     $("optStepInterval").addEventListener("change", saveOpts);
@@ -1108,6 +1214,7 @@
 
   async function init() {
     wireEvents();
+    setupPresence();
     try {
       const boot = await api("/api/bootstrap");
       state.boot = boot;
@@ -1144,7 +1251,9 @@
         savedOpts = JSON.parse(localStorage.getItem(OPTS_KEY) || "null");
         const o = savedOpts;
         if (o) {
-          $("optHeadless").checked = o.headless !== false;
+          $("optShowWindow").checked = o.show_window !== undefined
+            ? !!o.show_window
+            : (o.headless !== undefined ? !o.headless : true);
           $("optSwitch").checked = o.account_switch !== false;
           if (o.channel !== undefined) sel.value = o.channel || "";
           if (sel.value !== (o.channel || "")) sel.value = "";

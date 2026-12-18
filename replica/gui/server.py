@@ -18,6 +18,7 @@ import re
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,7 +30,7 @@ from ..links_io import parse_links, read_links
 from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
                            mode_label, status_counts_text, status_from_label, status_label)
 
-VERSION = "1.1"
+VERSION = "1.6"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -61,6 +62,38 @@ def mask_secrets(text):
     s = re.sub(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+",
                r"\1<redacted>", s, flags=re.I)
     return s
+
+
+def probe_existing_console(host, port, timeout=1.0):
+    """探测 host:port 是否已有 ReaDouLuo 控制台在运行（用于复用已有窗口）。"""
+    if not port:
+        return False
+    h = "127.0.0.1" if host in ("0.0.0.0", "::", "") else host
+    url = f"http://{h}:{int(port)}/api/bootstrap"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", errors="ignore"))
+        return bool(isinstance(data, dict) and data.get("ok")
+                    and "steps" in data and "safety" in data)
+    except Exception:
+        return False
+
+
+def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None, max_age=10.0):
+    """按需自动打开系统默认浏览器：禁用/已有活跃窗口则不重复开。
+
+    返回：disabled（--no-browser / 环境变量）、existing_window（已有窗口心跳）、opened、failed。
+    """
+    if no_browser or os.environ.get("REPLICA_GUI_NO_BROWSER"):
+        return "disabled"
+    if manager is not None and manager.has_recent_client(max_age=max_age):
+        return "existing_window"
+    fn = opener or webbrowser.open
+    try:
+        ok = fn(url, new=0, autoraise=True)
+    except Exception:
+        return "failed"
+    return "opened" if ok else "failed"
 
 
 class _RunStopped(BaseException):
@@ -118,7 +151,8 @@ def links_info(links_path):
 class Job:
     def __init__(self, jid, mode, order, meta_by_id, out_dir, headless, channel, links_path,
                  account_switch=True, step_interval_s=0.0, entry_retries=2,
-                 entry_retry_delay_s=5.0, source="manual", on_finish=None):
+                 entry_retry_delay_s=5.0, source="manual", on_finish=None,
+                 keep_browser_open=None):
         self.id = jid
         self.mode = mode
         self.order = list(order)
@@ -147,7 +181,15 @@ class Job:
         self.summary = None
         self.error = ""
         self.stop_requested = False
+        self.pause_requested = threading.Event()
+        self._browser_close_event = threading.Event()
+        self.browser_handle = None
+        self.browser_open = False
+        self.keep_browser_open = (bool(mode == "real" and not self.headless)
+                                  if keep_browser_open is None else bool(keep_browser_open))
         self.current_account = ""
+        self.current_step = ""
+        self.current_step_label = ""
         self._loop = None
         self._task = None
         self._thread = None
@@ -178,15 +220,36 @@ class Job:
                 return st
         return None
 
+    def _set_current(self, sid, label=""):
+        sid = str(sid or "").strip()
+        if not sid:
+            return None
+        st = self._step(sid)
+        self.current_step = sid
+        self.current_step_label = label or (st.get("label") if st else "") or sid
+        return st
+
     def _parse_line(self, ln):
         m = re.match(r"^\[account (\d+)/(\d+)\] (.*)$", ln)
         rest = ln
         if m:
             self.current_account = f"account_{int(m.group(1)):02d}"
             rest = m.group(3)
+        m = re.match(r"^\[run\] 步骤 ([^:]+):\s*(.*?)\s*开始(?:（[^）]*）)?\s*$", rest)
+        if m:
+            sid = m.group(1).strip()
+            st = self._set_current(sid, m.group(2).strip())
+            if st and st.get("status") in ("pending", None, "running"):
+                st["status"] = "running"
+                st["status_text"] = status_label("running")
+                if not st.get("reason"):
+                    st["reason"] = "正在执行..."
+                st["account"] = self.current_account
+            return
         m = re.match(r"^\[dry-run\] 步骤 ([^:]+): .* -> ([A-Za-z0-9_]+)(?:（.*）)?\s*$", rest)
         if m:
-            st = self._step(m.group(1).strip())
+            sid = m.group(1).strip()
+            st = self._set_current(sid)
             if st:
                 st["status"] = m.group(2)
                 st["status_text"] = status_label(st["status"])
@@ -198,7 +261,7 @@ class Job:
             return
         m = re.match(r"^\[gated\] 步骤 (\S+) 跳过[:：]?\s*(.*)$", rest)
         if m:
-            st = self._step(m.group(1).strip())
+            st = self._set_current(m.group(1).strip())
             if st:
                 st["status"] = "gated"
                 st["status_text"] = status_label("gated")
@@ -208,7 +271,7 @@ class Job:
             return
         m = re.match(r"^\[fail\] 步骤 ([^:]+):\s*(.*)$", rest)
         if m:
-            st = self._step(m.group(1).strip())
+            st = self._set_current(m.group(1).strip())
             if st:
                 st["status"] = "failed"
                 st["status_text"] = status_label("failed")
@@ -218,7 +281,7 @@ class Job:
             return
         m = re.match(r"^\[step\] ([^:]+): ok=(True|False)\s*(.*?)\s*状态=([^\(]+?)\s*\((\d+(?:\.\d+)?)s\)\s*$", rest)
         if m:
-            st = self._step(m.group(1).strip())
+            st = self._set_current(m.group(1).strip())
             if st:
                 st["ok"] = (m.group(2) == "True")
                 label = m.group(4).strip()
@@ -235,9 +298,10 @@ class Job:
 
     def stop(self):
         with self.lock:
-            if self.status not in ("queued", "running"):
+            if self.status not in ("queued", "running", "paused"):
                 return False
             self.stop_requested = True
+            self.pause_requested.clear()
             self.log_line("[gui] 收到停止请求，正在取消任务并关闭浏览器上下文...")
             loop, task = self._loop, self._task
         if loop is not None and task is not None:
@@ -247,17 +311,126 @@ class Job:
                 pass
         return True
 
+    def pause(self):
+        with self.lock:
+            if self.status not in ("queued", "running", "paused") or self.stop_requested:
+                return False
+            if self.pause_requested.is_set():
+                return True
+            self.pause_requested.set()
+            self.log_line("[gui] 收到暂停请求：当前步骤完成后在步骤边界进入接管等待（可直接操作游戏窗口）")
+        return True
+
+    def resume(self):
+        with self.lock:
+            if not self.pause_requested.is_set() and self.status != "paused":
+                return False
+            self.pause_requested.clear()
+            self.log_line("[gui] 收到继续请求：从下一步重新读取界面状态后继续")
+        return True
+
+    def close_browser(self):
+        with self.lock:
+            if not self.browser_open:
+                return False
+            self._browser_close_event.set()
+            self.log_line("[gui] 收到关闭游戏窗口请求")
+        return True
+
+    async def _pause_gate(self):
+        """步骤边界暂停闸门：等待人工接管，继续后由下一步重新读取界面状态。"""
+        if not self.pause_requested.is_set():
+            return
+        with self.lock:
+            if self.stop_requested:
+                return
+            self.status = "paused"
+        self.log_line("[pause] 已暂停（接管中）：自动化在步骤边界等待，可直接在游戏窗口手动操作；点「继续」后从下一步重读状态继续")
+        while self.pause_requested.is_set() and not self.stop_requested:
+            await asyncio.sleep(0.15)
+        if self.stop_requested:
+            raise _RunStopped()
+        with self.lock:
+            if self.status == "paused":
+                self.status = "running"
+        self.log_line("[pause] 已继续：重新读取界面状态后执行下一步")
+        await asyncio.sleep(0.35)
+
+    def _on_browser_handle(self, handle):
+        with self.lock:
+            self.browser_handle = handle
+            self.browser_open = True
+        self.log_line(f"[gui] 游戏窗口保持打开（headless={self.headless}）：可点「暂停/继续/关闭游戏窗口」，也可直接在游戏窗口手动操作")
+
+    async def _close_browser_handle(self):
+        h = self.browser_handle
+        with self.lock:
+            self.browser_open = False
+        if h:
+            for key in ("context", "browser", "pw"):
+                obj = h.get(key)
+                if obj is None:
+                    continue
+                try:
+                    if key == "pw":
+                        await obj.stop()
+                    else:
+                        await obj.close()
+                except Exception:
+                    pass
+        with self.lock:
+            self.browser_handle = None
+
+    async def _wait_browser_close(self):
+        while self.browser_open and not self._browser_close_event.is_set():
+            h = self.browser_handle
+            b = (h or {}).get("browser")
+            if b is not None:
+                try:
+                    if hasattr(b, "is_connected") and not b.is_connected():
+                        break
+                except Exception:
+                    break
+            await asyncio.sleep(0.2)
+
     def _run(self):
         from ..daily.daily_run import run_daily_multi
         from ..daily.framework import SafetyPolicy
 
         stopped = False
+        loop = None
+        finalized = False
+
+        def _finalize():
+            nonlocal finalized
+            if finalized:
+                return
+            finalized = True
+            if self.finished_ts is None:
+                self.finished_ts = time.time()
+            if self.summary is None:
+                self._load_summary()
+            if self.summary is None:
+                self.summary = self._summary_from_steps()
+            try:
+                if self.out_dir.is_dir() and (self.out_dir / "summary.json").is_file():
+                    report_mod.write_reports(self.out_dir)
+            except Exception:
+                pass
+            if self.on_finish is not None:
+                try:
+                    self.on_finish(self)
+                except Exception:
+                    pass
+
         try:
             self.out_dir.mkdir(parents=True, exist_ok=True)
             (self.out_dir / "request.json").write_text(json.dumps({
                 "mode": self.mode,
                 "order": self.order,
                 "headless": self.headless,
+                "show_window": not self.headless,
+                "keep_browser_open": self.keep_browser_open,
                 "channel": self.channel,
                 "account_switch": self.account_switch,
                 "step_interval_s": self.step_interval_s,
@@ -282,7 +455,8 @@ class Job:
             self.status = "running"
             self.log_line(
                 f"[gui] 任务启动 mode={self.mode} steps={len(self.order)} "
-                f"accounts={len(links)} headless={self.headless} "
+                f"accounts={len(links)} headless={self.headless} show_window={not self.headless} "
+                f"keep_browser_open={self.keep_browser_open} "
                 f"channel={self.channel or 'chromium'} account_switch={self.account_switch} "
                 f"step_interval_s={self.step_interval_s:g} entry_retries={self.entry_retries} "
                 f"entry_retry_delay_s={self.entry_retry_delay_s:g} source={self.source}"
@@ -307,6 +481,9 @@ class Job:
                     step_interval_s=self.step_interval_s,
                     entry_retries=self.entry_retries,
                     entry_retry_delay_s=self.entry_retry_delay_s,
+                    keep_browser_open=self.keep_browser_open,
+                    on_browser=self._on_browser_handle if self.keep_browser_open else None,
+                    pause_gate=self._pause_gate,
                 )
 
             try:
@@ -316,11 +493,6 @@ class Job:
                 result = None
             finally:
                 self._task = None
-                self._loop = None
-                try:
-                    loop.close()
-                except Exception:
-                    pass
             if stopped:
                 self.status = "stopped"
                 self.log_line("[gui] 任务已停止（CancelledError；上下文/浏览器已在 finally 关闭）")
@@ -328,6 +500,21 @@ class Job:
             elif result is not None:
                 self._apply_result(result)
                 self.status = "done"
+            _finalize()
+            # 有头模式跑完不自动关闭：保持事件循环等待用户点「关闭游戏窗口」或手动关窗
+            if self.browser_open and not self.stop_requested:
+                self.log_line("[gui] 任务结束但游戏窗口保持打开：可点「关闭游戏窗口」或直接关闭浏览器窗口")
+                try:
+                    loop.run_until_complete(self._wait_browser_close())
+                except Exception:
+                    pass
+            if self.browser_handle is not None:
+                try:
+                    loop.run_until_complete(self._close_browser_handle())
+                except Exception:
+                    pass
+                self.browser_open = False
+                self.log_line("[gui] 游戏窗口已关闭")
         except _RunStopped:
             self.status = "stopped"
             self.log_line("[gui] 任务已停止")
@@ -337,21 +524,19 @@ class Job:
             self.status = "failed"
             self.log_line("[gui] 任务异常: " + self.error)
         finally:
-            self.finished_ts = time.time()
-            if self.summary is None:
-                self._load_summary()
-            if self.summary is None:
-                self.summary = self._summary_from_steps()
-            try:
-                if self.out_dir.is_dir() and (self.out_dir / "summary.json").is_file():
-                    report_mod.write_reports(self.out_dir)
-            except Exception:
-                pass
-            if self.on_finish is not None:
+            _finalize()
+            if loop is not None:
+                if self.browser_handle is not None:
+                    try:
+                        loop.run_until_complete(self._close_browser_handle())
+                    except Exception:
+                        pass
                 try:
-                    self.on_finish(self)
+                    loop.close()
                 except Exception:
                     pass
+            self._loop = None
+            self._task = None
 
     def _apply_result(self, result):
         if not isinstance(result, dict):
@@ -493,20 +678,30 @@ class Job:
             status = self.status
             error = self.error
             stop_requested = self.stop_requested
+            pause_requested = self.pause_requested.is_set()
+            browser_open = self.browser_open
             current_account = self.current_account
+            current_step = self.current_step
+            current_step_label = self.current_step_label
         for st in steps:
             if isinstance(st, dict):
                 st["status_text"] = status_label(st.get("status"))
+        shots = self.list_screenshots()
         return {
             "id": self.id,
             "mode": self.mode,
             "mode_text": mode_label(self.mode),
             "status": status,
             "status_text": job_status_label(status),
-            "running": status in ("queued", "running"),
+            "running": status in ("queued", "running", "paused"),
+            "paused": status == "paused",
+            "pause_requested": pause_requested,
+            "browser_open": browser_open,
+            "keep_browser_open": self.keep_browser_open,
             "stop_requested": stop_requested,
             "order": self.order,
             "headless": self.headless,
+            "show_window": not self.headless,
             "channel": self.channel or "",
             "account_switch": self.account_switch,
             "step_interval_s": self.step_interval_s,
@@ -516,6 +711,8 @@ class Job:
             "started_at": self.created_at,
             "elapsed_s": round((self.finished_ts or time.time()) - self.started_ts, 2),
             "current_account": current_account,
+            "current_step": current_step,
+            "current_step_label": current_step_label,
             "out_dir": str(self.out_dir),
             "out_dir_rel": self._rel_out(),
             "logs": logs,
@@ -523,7 +720,9 @@ class Job:
             "steps": steps,
             "summary": summary,
             "error": error,
-            "screenshots": self.list_screenshots(),
+            "screenshots": shots,
+            "latest_shot": shots[-1] if shots else None,
+            "shot_count": len(shots),
         }
 
     def _rel_out(self):
@@ -541,6 +740,8 @@ class JobManager:
         self.order = []
         self.lock = threading.Lock()
         self.counter = 0
+        self.last_client_ts = 0.0
+        self.alive_marker = self.root / "open_verify" / ".gui_client_alive"
         self.scheduler = sched_mod.SchedulerService(
             self.root / "schedule.json",
             self._scheduler_trigger,
@@ -553,6 +754,26 @@ class JobManager:
 
     def stop_scheduler(self):
         self.scheduler.stop()
+
+    def touch_client(self):
+        """浏览器控制台页面心跳：更新内存时间戳与标记文件（用于已有窗口时不重复开浏览器）。"""
+        now = time.time()
+        self.last_client_ts = now
+        try:
+            self.alive_marker.parent.mkdir(parents=True, exist_ok=True)
+            self.alive_marker.write_text(f"{now:.3f}\n", encoding="utf-8")
+        except OSError:
+            pass
+
+    def has_recent_client(self, max_age=10.0):
+        now = time.time()
+        if now - float(self.last_client_ts or 0.0) <= max_age:
+            return True
+        try:
+            st = self.alive_marker.stat()
+            return (now - st.st_mtime) <= max_age
+        except OSError:
+            return False
 
     def _scheduler_trigger(self, cfg, slot):
         """定时到达：校验无运行中任务与链接后，复用 create() 启动同一条日常流程。"""
@@ -567,12 +788,13 @@ class JobManager:
         order = cfg.get("order") or list(DEFAULT_SEQUENCE)
         try:
             job = self.create(
-                cfg.get("mode") or "real", order, bool(cfg.get("headless", True)),
+                cfg.get("mode") or "real", order, bool(cfg.get("headless", False)),
                 cfg.get("channel") or None, account_switch=bool(cfg.get("account_switch", True)),
                 step_interval_s=float(cfg.get("step_interval_s") or 0.0),
                 entry_retries=int(cfg.get("entry_retries", 2)),
                 entry_retry_delay_s=float(cfg.get("entry_retry_delay_s", 5.0)),
                 source="scheduled", on_finish=self._on_scheduled_finish,
+                keep_browser_open=False,
             )
         except Exception as e:
             return {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
@@ -611,7 +833,7 @@ class JobManager:
     def active_job(self):
         with self.lock:
             for jid in reversed(self.order):
-                if self.jobs[jid].status in ("queued", "running"):
+                if self.jobs[jid].status in ("queued", "running", "paused"):
                     return self.jobs[jid]
         return None
 
@@ -627,7 +849,7 @@ class JobManager:
 
     def create(self, mode, order, headless, channel, account_switch=True,
                step_interval_s=0.0, entry_retries=2, entry_retry_delay_s=5.0,
-               source="manual", on_finish=None):
+               source="manual", on_finish=None, keep_browser_open=None):
         from ..daily.daily_run import select_steps
 
         selected = select_steps(order=order)
@@ -636,11 +858,20 @@ class JobManager:
         with self.lock:
             active = None
             for jid in reversed(self.order):
-                if self.jobs[jid].status in ("queued", "running"):
+                if self.jobs[jid].status in ("queued", "running", "paused"):
                     active = self.jobs[jid]
                     break
             if active is not None:
                 raise RuntimeError(f"已有运行中的任务：{active.id}")
+            # 新任务开始前关闭上一次保持打开的游戏窗口，避免多个窗口残留
+            prev_open = None
+            for jid in reversed(self.order):
+                pj = self.jobs[jid]
+                if pj.browser_open:
+                    prev_open = pj
+                    break
+            if prev_open is not None:
+                prev_open.close_browser()
             self.counter += 1
             ts = time.strftime("%Y%m%d_%H%M%S")
             prefix = "gui_dry" if mode == "dry_run" else "gui_run"
@@ -654,7 +885,7 @@ class JobManager:
             job = Job(jid, mode, selected, meta, out_dir, headless, channel, self.links_path,
                       account_switch=account_switch, step_interval_s=step_interval_s,
                       entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
-                      source=source, on_finish=on_finish)
+                      source=source, on_finish=on_finish, keep_browser_open=keep_browser_open)
             self.jobs[jid] = job
             self.order.append(jid)
             if len(self.order) > 30:
@@ -886,6 +1117,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                     {"value": "chrome", "label": "系统 Chrome（channel=chrome）"},
                 ],
                 "default_channel": "chrome" if os.environ.get("REPLICA_DEFAULT_CHANNEL", "").strip().lower() == "chrome" else "",
+                "default_show_window": True,
                 "latest_job_id": latest.id if latest else None,
                 "root": str(self.manager.root),
                 "frozen": bool(getattr(sys, "frozen", False)),
@@ -929,6 +1161,10 @@ class GuiHandler(BaseHTTPRequestHandler):
                 return
         if path == "/api/links":
             self._json(200, {"ok": True, "links": links_info(self.manager.links_path)})
+            return
+        if path == "/api/presence":
+            self.manager.touch_client()
+            self._json(200, {"ok": True, "recent_clients": self.manager.has_recent_client(10.0)})
             return
         if path == "/api/jobs":
             items = []
@@ -1110,7 +1346,7 @@ class GuiHandler(BaseHTTPRequestHandler):
             if channel not in (None, "chrome"):
                 self._json(400, {"ok": False, "error": "浏览器仅支持内置浏览器（留空）或系统 Chrome（chrome）"})
                 return
-            headless = bool(body.get("headless", True))
+            headless = bool(body.get("headless", False))
             account_switch = bool(body.get("account_switch", True))
             try:
                 step_interval = float(body.get("step_interval_s", 0.0) or 0.0)
@@ -1177,15 +1413,35 @@ class GuiHandler(BaseHTTPRequestHandler):
             st["ok"] = True
             self._json(200, st)
             return
-        if path.startswith("/api/job/") and path.endswith("/stop"):
-            jid = path[len("/api/job/"):-len("/stop")].strip("/")
-            job = self.manager.get(jid)
-            if job is None:
-                self._json(404, {"ok": False, "error": "任务不存在"})
-                return
-            stopped = job.stop()
-            self._json(200, {"ok": True, "stop_requested": stopped, "status": job.status})
+        if path == "/api/presence":
+            self.manager.touch_client()
+            self._json(200, {"ok": True, "recent_clients": True})
             return
+        if path.startswith("/api/job/"):
+            tail = path[len("/api/job/"):].strip("/")
+            parts = [p for p in tail.split("/") if p]
+            if len(parts) == 2 and parts[1] in ("stop", "pause", "resume", "close_browser"):
+                jid, action = parts
+                job = self.manager.get(jid)
+                if job is None:
+                    self._json(404, {"ok": False, "error": "任务不存在"})
+                    return
+                if action == "stop":
+                    ok = job.stop()
+                    self._json(200, {"ok": True, "stop_requested": ok, "status": job.status})
+                elif action == "pause":
+                    ok = job.pause()
+                    self._json(200, {"ok": True, "pause_requested": ok, "status": job.status,
+                                     "paused": job.status == "paused"})
+                elif action == "resume":
+                    ok = job.resume()
+                    self._json(200, {"ok": True, "resume_requested": ok, "status": job.status,
+                                     "paused": job.status == "paused"})
+                else:
+                    ok = job.close_browser()
+                    self._json(200, {"ok": True, "close_requested": ok,
+                                     "browser_open": job.browser_open, "status": job.status})
+                return
         self._json(404, {"ok": False, "error": "not found"})
 
 
@@ -1205,13 +1461,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m replica.gui", description="ReaDouLuo 本地 Web 控制台")
     ap.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1，仅本机）")
     ap.add_argument("--port", type=int, default=8760, help="监听端口（默认 8760）")
-    ap.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器")
+    ap.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器（调试用）")
     ap.add_argument("--links", default=None, help="链接文件路径（默认 应用根目录/链接.txt）")
     ap.add_argument("--root", default=None, help="工作目录（默认应用根目录）")
     args = ap.parse_args(argv)
-    srv = create_server(args.host, args.port, args.root, args.links)
-    host, port = srv.server_address[0], srv.server_address[1]
-    url = f"http://{host if host not in ('0.0.0.0', '::') else '127.0.0.1'}:{port}/"
 
     def _say(msg):
         try:
@@ -1220,10 +1473,33 @@ def main(argv=None):
         except Exception:
             pass
 
+    connect_host = "127.0.0.1" if args.host in ("0.0.0.0", "::", "") else args.host
+    if args.port and probe_existing_console(connect_host, args.port):
+        url = f"http://{connect_host}:{args.port}/"
+        _say(f"[replica.gui] 检测到本地控制台已在运行，复用已有窗口: {url}")
+        res = maybe_open_console_browser(url, None, no_browser=args.no_browser)
+        if res == "opened":
+            _say("[replica.gui] 已尝试用系统默认浏览器打开已有控制台（新开标签会自动聚焦/复用原窗口）")
+        elif res == "failed":
+            _say("[replica.gui] 自动打开浏览器失败，请手动访问上面的地址")
+        return 0
+
+    srv = create_server(args.host, args.port, args.root, args.links)
+    host, port = srv.server_address[0], srv.server_address[1]
+    url = f"http://{host if host not in ('0.0.0.0', '::') else '127.0.0.1'}:{port}/"
     _say(f"[replica.gui] 本地控制台已启动: {url}")
     _say(f"[replica.gui] 链接文件: {srv.manager.links_path}")
-    if not args.no_browser and not os.environ.get("REPLICA_GUI_NO_BROWSER"):
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+
+    def _auto_open():
+        res = maybe_open_console_browser(url, srv.manager, no_browser=args.no_browser)
+        if res == "opened":
+            _say("[replica.gui] 已尝试用系统默认浏览器打开控制台（--no-browser 可关闭自动打开）")
+        elif res == "existing_window":
+            _say("[replica.gui] 检测到已有控制台窗口，跳过重复打开浏览器")
+        elif res == "failed":
+            _say("[replica.gui] 自动打开浏览器失败，请手动访问上面的地址")
+
+    threading.Timer(1.0, _auto_open).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

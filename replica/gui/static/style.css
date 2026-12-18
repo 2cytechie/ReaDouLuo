@@ -209,6 +209,31 @@ textarea#linksInput:focus { border-color: #9aa8f2; box-shadow: 0 0 0 3px rgba(63
 .badge-bad { background: var(--bad-soft); color: var(--bad); border-color: #f2c1bc; }
 .badge-info { background: var(--accent-soft); color: #2e44bd; border-color: #c8d1fb; }
 .badge-run { background: #e6f1ff; color: #165dbe; border-color: #bcd8ff; }
+.badge-paused { background: #fff4d6; color: #8a5a00; border-color: #efd28a; }
+
+.live-run {
+  margin-top: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fbfcfe;
+}
+.live-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  font-size: 13px; margin-bottom: 8px;
+}
+.live-head .k { color: var(--ink-3); font-size: 12px; }
+.live-shot-wrap {
+  min-height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--console);
+  border-radius: 8px;
+  padding: 6px;
+  overflow: hidden;
+}
+.live-shot { max-width: 100%; max-height: 420px; display: block; }
+.live-run .hidden { display: none !important; }
+.live-shot-wrap .hint { color: #b9c6dd; margin: 8px; }
 
 .steps-list {
   list-style: none; margin: 0; padding: 0;

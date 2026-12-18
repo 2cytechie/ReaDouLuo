@@ -60,7 +60,7 @@
         <span id="jobModeBadge" class="badge badge-muted">空闲</span>
       </div>
       <div class="opts">
-        <label class="opt"><input type="checkbox" id="optHeadless" checked> 无头模式（不显示浏览器窗口）</label>
+        <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式，内容区域 273×519；默认开启，可手动操作）</label>
         <label class="opt"><input type="checkbox" id="optSwitch" checked> 多账号切号循环（按 链接.txt 逐行顺序切号；关闭仅跑第 1 条）</label>
         <label class="opt">浏览器
           <select id="optChannel"></select>
@@ -80,7 +80,10 @@
       <div class="btn-row run-buttons">
         <button id="btnDryRun" class="btn btn-secondary">试运行预览</button>
         <button id="btnRealRun" class="btn btn-danger">开始真实运行</button>
+        <button id="btnPause" class="btn" disabled>暂停</button>
+        <button id="btnResume" class="btn" disabled>继续</button>
         <button id="btnStop" class="btn btn-stop" disabled>停止</button>
+        <button id="btnCloseBrowser" class="btn" disabled>关闭游戏窗口</button>
       </div>
       <div class="job-meta">
         <div><span class="k">任务</span><span id="jobId">-</span></div>
@@ -89,7 +92,18 @@
         <div><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
       </div>
       <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
-      <p class="hint">试运行预览只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。停止为协作式取消并关闭当前上下文。入口失败会按设定次数延时重试；步骤之间按设定间隔等待。</p>
+      <div class="live-run" id="liveRun">
+        <div class="live-head">
+          <span class="k">当前步骤</span><span id="liveStep">-</span>
+          <span class="k">实时状态</span><span id="liveState">-</span>
+        </div>
+        <div class="live-shot-wrap">
+          <img id="liveShot" class="live-shot hidden" alt="最近一张运行截图">
+          <p id="liveShotEmpty" class="hint">运行中生成的步骤截图会实时显示在这里（有头模式同样生效）。</p>
+        </div>
+        <div id="liveShotCap" class="meta"></div>
+      </div>
+      <p class="hint">试运行预览只生成计划、不打开浏览器；真实运行读取已保存的 链接.txt。默认显示游戏窗口（有头模式，内容区域 273×519），跑完不自动关闭窗口，可点「关闭游戏窗口」。点「暂停」后自动化在当前步骤结束后的步骤边界进入「已暂停（接管中）」，此时可直接在游戏窗口手动操作；点「继续」后从下一步重新读取界面状态继续，避免与人工操作冲突。停止为协作式取消并关闭当前上下文。</p>
     </section>
   </main>
 

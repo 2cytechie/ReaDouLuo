@@ -632,10 +632,12 @@ def select_steps(only=None, skip=None, order=None):
 
 
 async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=False,
-                            step_defs=None, log=print, step_interval_s=0.0, sleep_fn=None):
+                            step_defs=None, log=print, step_interval_s=0.0, sleep_fn=None,
+                            pause_gate=None):
     """顺序执行步骤并做失败隔离/门禁判断（纯编排，可离线用假 executors 测试）。
 
     step_interval_s>0 时在真实运行相邻步骤间等待指定秒数（dry-run 不等待；sleep_fn 可注入）。
+    pause_gate 非空时在每个步骤边界 await 它（用于 GUI 暂停/人工接管等待）。
     """
     step_defs = step_defs or STEP_DEFS
     step_interval_s = max(0.0, float(step_interval_s or 0.0))
@@ -646,6 +648,10 @@ async def orchestrate_steps(selected, executors, *, dry_run=False, unlock_gated=
         d = step_defs.get(sid, {})
         label = d.get("label", sid)
         t0 = time.time()
+        if not dry_run and log:
+            log(f"[run] 步骤 {sid}: {label} 开始（{idx + 1}/{total}）")
+        if not dry_run and pause_gate is not None:
+            await pause_gate()
         if dry_run:
             gated = bool(d.get("gated"))
             status = "gated" if gated else "planned"
@@ -1482,7 +1488,9 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                              maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
                              unlock_gated=False, log=print, browser=None, account_label=None,
                              channel=None, step_interval_s=STEP_INTERVAL_DEFAULT_S,
-                             entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S):
+                             entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
+                             keep_browser_open=False, on_browser=None, pause_gate=None,
+                             pw_instance=None):
     """单账号会话：dry_run 只出计划；非 dry_run 在独立 Playwright context 中执行并关闭该 context。"""
     selected = select_steps(only=only, skip=skip, order=order)
     if out_dir is None:
@@ -1538,9 +1546,15 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
         if channel:
             launch_kw["channel"] = channel
         browser = await pw.chromium.launch(**launch_kw)
+    else:
+        pw = pw_instance
     ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+    aborted = False
+    page = None
     try:
         page = await ctx.new_page()
+        if pause_gate is not None:
+            await pause_gate()
 
         async def enter_once():
             await page.goto(link, wait_until="domcontentloaded", timeout=40000)
@@ -1581,30 +1595,48 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                                         entry_state=entry_state, entry_url=link)
             results = await orchestrate_steps(selected, executors, dry_run=False,
                                               unlock_gated=unlock_gated, log=_log,
-                                              step_interval_s=step_interval_s)
+                                              step_interval_s=step_interval_s,
+                                              pause_gate=pause_gate)
             summary["steps"] = results
             base = summarize(results, dry_run=False, maintenance=False)
             summary.update({k: base[k] for k in ("ok", "steps_total", "steps_ok", "steps_failed",
                                                  "failed_ids", "steps_already_done", "already_done_ids",
                                                  "status_counts")})
+    except asyncio.CancelledError:
+        aborted = True
+        raise
+    except BaseException:
+        aborted = True
+        raise
     finally:
-        try:
-            await ctx.close()
-        except Exception:
-            pass
         summary["elapsed_s"] = round(time.time() - t_start, 2)
-        if owned:
+        keep = bool(keep_browser_open and not aborted and ctx is not None)
+        if keep:
+            handle = {"browser": browser, "context": ctx, "page": page,
+                      "pw": pw, "owned": owned}
+            _log("[keep] 游戏窗口保持打开（不自动关闭）；可手动操作或点「关闭游戏窗口」")
+            if on_browser is not None:
+                try:
+                    on_browser(handle)
+                except Exception as e:
+                    _log(f"[keep] 注册窗口句柄失败: {e}")
+        else:
             try:
-                await browser.close()
+                await ctx.close()
             except Exception:
                 pass
-            if pw is not None:
+            if owned:
                 try:
-                    await pw.stop()
+                    await browser.close()
                 except Exception:
                     pass
-        if account_label:
-            _log(f"context closed (window closed)")
+                if pw is not None:
+                    try:
+                        await pw.stop()
+                    except Exception:
+                        pass
+            if account_label:
+                _log("context closed (window closed)")
 
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "daily_run.log").write_text("\n".join(logsf), encoding="utf-8")
@@ -1617,14 +1649,18 @@ async def run_daily(link, out_dir=None, *, headless=True, dry_run=False, only=No
                     maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
                     unlock_gated=False, log=print, channel=None,
                     step_interval_s=STEP_INTERVAL_DEFAULT_S, entry_retries=ENTRY_MAX_RETRIES,
-                    entry_retry_delay_s=ENTRY_RETRY_DELAY_S):
+                    entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
+                    keep_browser_open=False, on_browser=None, pause_gate=None,
+                    pw_instance=None):
     """运行 daily_run 编排。dry_run=True 时不启动浏览器，只输出/保存计划。"""
     return await _run_daily_session(
         link, out_dir=out_dir, headless=headless, dry_run=dry_run, only=only, skip=skip,
         order=order, max_popup_rounds=max_popup_rounds, maintenance_retries=maintenance_retries,
         maintenance_interval_s=maintenance_interval_s, policy=policy,
         unlock_gated=unlock_gated, log=log, channel=channel, step_interval_s=step_interval_s,
-        entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s)
+        entry_retries=entry_retries, entry_retry_delay_s=entry_retry_delay_s,
+        keep_browser_open=keep_browser_open, on_browser=on_browser, pause_gate=pause_gate,
+        pw_instance=pw_instance)
 
 
 def _normalize_links(links):
@@ -1688,7 +1724,8 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                           maintenance_interval_s=MAINTENANCE_INTERVAL_S, policy=None,
                           unlock_gated=False, log=print, account_delay_s=1.0, channel=None,
                           account_switch=True, step_interval_s=STEP_INTERVAL_DEFAULT_S,
-                          entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S):
+                          entry_retries=ENTRY_MAX_RETRIES, entry_retry_delay_s=ENTRY_RETRY_DELAY_S,
+                          keep_browser_open=False, on_browser=None, pause_gate=None):
     """多账号编排：按行顺序切号；每账号独立 Playwright context，跑完立即关闭该窗口。
 
     - 单账号：直接委托 run_daily（普通流程，无 account_NN 子目录，summary 结构不变）；
@@ -1714,7 +1751,9 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                                only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
                                maintenance_retries=maintenance_retries,
                                maintenance_interval_s=maintenance_interval_s, policy=policy,
-                               unlock_gated=unlock_gated, log=log, channel=channel, **stability_kw)
+                               unlock_gated=unlock_gated, log=log, channel=channel,
+                               keep_browser_open=keep_browser_open, on_browser=on_browser,
+                               pause_gate=pause_gate, **stability_kw)
     root = Path(out_dir) if out_dir else (Path("open_verify") / "daily_run" / time.strftime("%Y%m%d_%H%M%S"))
     root.mkdir(parents=True, exist_ok=True)
     plan = plan_accounts(norm)
@@ -1746,52 +1785,78 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
                             "elapsed_s": res.get("elapsed_s", 0)})
     else:
         from playwright.async_api import async_playwright
-        async with async_playwright() as pw:
-            launch_kw = {"headless": headless}
-            if channel:
-                launch_kw["channel"] = channel
-            browser = await pw.chromium.launch(**launch_kw)
-            try:
-                for i, link in enumerate(norm):
-                    label = f"account_{i + 1:02d}"
-                    adir = root / label
-                    adir.mkdir(parents=True, exist_ok=True)
+        pw = await async_playwright().start()
+        launch_kw = {"headless": headless}
+        if channel:
+            launch_kw["channel"] = channel
+        browser = await pw.chromium.launch(**launch_kw)
+        keep_any = False
+        aborted = False
+        try:
+            for i, link in enumerate(norm):
+                label = f"account_{i + 1:02d}"
+                adir = root / label
+                adir.mkdir(parents=True, exist_ok=True)
 
-                    def acct_log(*a, _label=label, _i=i + 1):
-                        log(f"[account {_i}/{len(norm)}] " + " ".join(str(x) for x in a))
+                def acct_log(*a, _label=label, _i=i + 1):
+                    log(f"[account {_i}/{len(norm)}] " + " ".join(str(x) for x in a))
 
-                    acct_log("context opened (isolated Playwright context)")
-                    t0 = time.time()
-                    try:
-                        res = await _run_daily_session(
-                            link, out_dir=str(adir), headless=headless, dry_run=False,
-                            only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
-                            maintenance_retries=maintenance_retries,
-                            maintenance_interval_s=maintenance_interval_s, policy=policy,
-                            unlock_gated=unlock_gated, log=acct_log, browser=browser,
-                            account_label=label, channel=channel, **stability_kw)
-                    except Exception as e:
-                        res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
-                               "failed_ids": ["exception"], "steps_already_done": 0,
-                               "reason": f"{type(e).__name__}: {e}"}
-                        acct_log(f"context error: {res['reason']}")
-                    elapsed = round(time.time() - t0, 2)
-                    acct_log(f"done ok={bool(res.get('ok'))} elapsed={elapsed}s failed={res.get('failed_ids')}")
-                    results.append({
-                        "label": label, "index": i + 1, "ok": bool(res.get("ok")),
-                        "steps_total": int(res.get("steps_total") or 0),
-                        "steps_ok": int(res.get("steps_ok") or 0),
-                        "steps_failed": int(res.get("steps_failed") or 0),
-                        "steps_already_done": int(res.get("steps_already_done") or 0),
-                        "failed_ids": res.get("failed_ids") or [],
-                        "status_counts": res.get("status_counts") or {},
-                        "elapsed_s": res.get("elapsed_s") or elapsed,
-                    })
-                    if i + 1 < len(norm):
-                        await asyncio.sleep(max(0.0, float(account_delay_s)))
-            finally:
+                acct_log("context opened (isolated Playwright context)")
+                t0 = time.time()
+                last = (i == len(norm) - 1)
+                keep_i = bool(keep_browser_open and last)
+                kept_flag = {"v": False}
+
+                def _keep_cb(handle, _flag=kept_flag):
+                    _flag["v"] = True
+                    if on_browser is not None:
+                        on_browser(handle)
+
+                try:
+                    res = await _run_daily_session(
+                        link, out_dir=str(adir), headless=headless, dry_run=False,
+                        only=only, skip=skip, order=order, max_popup_rounds=max_popup_rounds,
+                        maintenance_retries=maintenance_retries,
+                        maintenance_interval_s=maintenance_interval_s, policy=policy,
+                        unlock_gated=unlock_gated, log=acct_log, browser=browser,
+                        account_label=label, channel=channel, **stability_kw,
+                        keep_browser_open=keep_i, on_browser=_keep_cb if keep_i else None,
+                        pause_gate=pause_gate, pw_instance=pw)
+                except Exception as e:
+                    res = {"ok": False, "steps_total": 0, "steps_ok": 0, "steps_failed": 1,
+                           "failed_ids": ["exception"], "steps_already_done": 0,
+                           "reason": f"{type(e).__name__}: {e}"}
+                    acct_log(f"context error: {res['reason']}")
+                if keep_i and kept_flag["v"]:
+                    keep_any = True
+                elapsed = round(time.time() - t0, 2)
+                acct_log(f"done ok={bool(res.get('ok'))} elapsed={elapsed}s failed={res.get('failed_ids')}")
+                results.append({
+                    "label": label, "index": i + 1, "ok": bool(res.get("ok")),
+                    "steps_total": int(res.get("steps_total") or 0),
+                    "steps_ok": int(res.get("steps_ok") or 0),
+                    "steps_failed": int(res.get("steps_failed") or 0),
+                    "steps_already_done": int(res.get("steps_already_done") or 0),
+                    "failed_ids": res.get("failed_ids") or [],
+                    "status_counts": res.get("status_counts") or {},
+                    "elapsed_s": res.get("elapsed_s") or elapsed,
+                })
+                if i + 1 < len(norm):
+                    await asyncio.sleep(max(0.0, float(account_delay_s)))
+        except asyncio.CancelledError:
+            aborted = True
+            raise
+        except BaseException:
+            aborted = True
+            raise
+        finally:
+            if not (keep_any and not aborted):
                 try:
                     await browser.close()
+                except Exception:
+                    pass
+                try:
+                    await pw.stop()
                 except Exception:
                     pass
     agg = summarize_accounts(results)
@@ -2034,4 +2099,36 @@ def self_test():
     check(plan_st.get("step_interval_s") == 1.5 and plan_st.get("entry_retries") == 4
           and plan_st.get("entry_retry_delay_s") == 3.0,
           "plan.json 记录步骤间隔/入口失败重试配置")
+
+    # 9) 可见运行/人工接管：步骤边界 [run] 日志 + pause_gate 等待后再执行
+    async def _pause_gate_check():
+        order = []
+        logs = []
+        gate_state = {"pause": False}
+
+        async def pause_gate():
+            if gate_state["pause"]:
+                order.append("gate_wait")
+                await asyncio.sleep(0.02)
+                gate_state["pause"] = False
+                order.append("gate_resume")
+
+        async def fn_sign(sid):
+            order.append("run:" + sid)
+            gate_state["pause"] = True
+            return {"ok": True, "status": "success"}
+
+        async def fn_mail(sid):
+            order.append("run:" + sid)
+            return {"ok": True, "status": "success"}
+
+        res = await orchestrate_steps(["sign", "mail"], {"sign": fn_sign, "mail": fn_mail},
+                                      dry_run=False, log=logs.append, pause_gate=pause_gate)
+        return res, order, logs
+
+    r_pg, ord_pg, log_pg = asyncio.run(_pause_gate_check())
+    check(all(x["ok"] for x in r_pg) and ord_pg == ["run:sign", "gate_wait", "gate_resume", "run:mail"]
+          and any(x.startswith("[run] 步骤 sign:") for x in log_pg)
+          and any(x.startswith("[run] 步骤 mail:") for x in log_pg),
+          "接管边界：每步开始记录 [run] 日志，pause_gate 在步骤边界等待后继续执行下一步")
     return ok, details

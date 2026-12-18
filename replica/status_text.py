@@ -160,6 +160,7 @@ MODE_TEXT = {"dry_run": "试运行预览", "real": "真实运行"}
 JOB_STATUS_TEXT = {
     "queued": "排队中",
     "running": "运行中",
+    "paused": "已暂停（接管中）",
     "done": "已完成",
     "stopped": "已停止",
     "failed": "运行异常",
@@ -263,7 +264,8 @@ def self_test():
           "未知状态保留内部 id 并给出中文兜底")
     check(mode_label("dry_run") == "试运行预览" and mode_label("real") == "真实运行"
           and job_status_label("done") == "已完成"
+          and "暂停" in job_status_label("paused") and "接管" in job_status_label("paused")
           and status_counts_text({"success": 2, "failed": 1})
           == {"成功": 2, "失败": 1},
-          "模式/任务状态/状态计数展示映射一致")
+          "模式/任务状态（含已暂停/接管中）/状态计数展示映射一致")
     return ok, details
