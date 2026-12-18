@@ -52,6 +52,8 @@
     parDetailAccountId: "",
     parDetailNextSeq: 0,
     parDetailLoading: false,
+    spActiveTab: "daily",
+    drawerTab: "accounts",
   };
 
   const STATUS_TEXT = {
@@ -433,6 +435,7 @@
       const b = $(id);
       if (b) b.disabled = !ids.length;
     }
+    renderTopAccountPicker();
   }
 
   function lastRunText(a) {
@@ -1612,24 +1615,56 @@
   }
 
   // ── 任务渲染与轮询 ──
+  function logLevelOf(line) {
+    const s = String(line || "");
+    if (/\[fail\]|\[error\]|Traceback|Error:|失败|异常|超时|安全违规/.test(s)) return ["错误", "lv-err"];
+    if (/\[warn\]|注意|警告|提醒|已跳过|维护|停止|未校准|预算超限|上限/.test(s)) return ["警告", "lv-warn"];
+    if (/成功|完成|通过|已启动|已保存|\[click\]|\[ready\]|执行成功/.test(s)) return ["成功", "lv-ok"];
+    return ["信息", "lv-info"];
+  }
+
+  function nowHms() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  function updateLogDockMeta() {
+    const view = $("logView");
+    const n = view ? view.children.length : 0;
+    const el = $("logDockMeta");
+    if (el) el.textContent = `${n} 行`;
+  }
+
   function appendLogs(logs) {
     if (!logs || !logs.length) return;
     const view = $("logView");
+    if (!view) return;
     const frag = document.createDocumentFragment();
+    const tsText = nowHms();
     for (const item of logs) {
+      const line = item.line || "";
+      const [lvText, lvCls] = logLevelOf(line);
       const row = document.createElement("div");
-      row.className = "log-line";
+      row.className = "log-line " + lvCls;
       const ts = document.createElement("span");
       ts.className = "log-t";
-      ts.textContent = typeof item.t === "number" ? `${item.t.toFixed(1)}s` : "-";
+      ts.textContent = tsText;
+      const lv = document.createElement("span");
+      lv.className = "log-lv " + lvCls;
+      lv.textContent = lvText;
       const msg = document.createElement("span");
       msg.className = "log-msg";
-      msg.textContent = item.line || "";
-      row.append(ts, msg);
+      msg.textContent = line;
+      row.title = `${tsText} [${lvText}] ${line}`;
+      row.append(ts, lv, msg);
       frag.appendChild(row);
     }
     view.appendChild(frag);
-    if ($("autoScroll").checked) view.scrollTop = view.scrollHeight;
+    // 控制内存：只保留最近 1200 行
+    while (view.children.length > 1200) view.removeChild(view.firstChild);
+    if ($("autoScroll") && $("autoScroll").checked) view.scrollTop = view.scrollHeight;
+    updateLogDockMeta();
   }
 
   function renderJob(job) {
@@ -1663,6 +1698,7 @@
     $("btnCloseBrowser").disabled = !job.browser_open;
     $("btnPause").textContent = job.pause_requested && !paused ? "暂停中..." : "暂停";
     renderLive(job);
+    updateWindowGrid(job);
 
     const jidEnc = job.id ? encodeURIComponent(job.id) : "";
     const setDl = (el, href, enabled) => {
@@ -1792,6 +1828,7 @@
     }
     if (resetView) {
       $("logView").textContent = "";
+      updateLogDockMeta();
     }
     if (preJob) {
       if (preJob.parallel && preJob.concurrency) {
@@ -2768,7 +2805,8 @@
   function ensureAucConsolePolling() {
     if (state.auctionConsoleTimer) return;
     state.auctionConsoleTimer = setInterval(async () => {
-      if (document.body.dataset.view !== "auction") return;
+      const am = document.getElementById("auctionConsoleModal");
+      if (!am || am.classList.contains("hidden")) return;
       try {
         const data = await api("/api/auction-console");
         state.auctionConsole = data;
@@ -3460,6 +3498,7 @@
       }
       const data = await api("/api/run", { method: "POST", body: JSON.stringify(body) });
       $("logView").textContent = "";
+      updateLogDockMeta();
       $("summaryBody").textContent = "";
       $("summaryBody").className = "summary-body empty";
       $("shotsGrid").textContent = "";
@@ -3503,7 +3542,462 @@
     }
   }
 
+  // ────────────────────────── 精简主界面（slim shell）：2×3 窗口区 + 紧凑日志 + 抽屉/设置弹窗/拍卖小窗 ──────────────────────────
+  const SHELL_MORE_TABS = ["daily", "farm", "backpack", "transfer", "honor", "hub", "switch", "gift", "draw"];
+  const SHELL_SP_LABELS = {
+    daily: "日常设置", farm: "刷怪设置", backpack: "背包清理", transfer: "物品整理", honor: "荣誉兑换",
+    hub: "中枢设置", switch: "自动换区", gift: "物品赠送", draw: "自动抽奖", window: "窗口与画面",
+    auction: "拍卖许可", diamond: "钻石许可",
+  };
+  const SHELL_DRAWER_TABS = ["accounts", "tasks", "history", "mapping", "parallel", "safety"];
+
+  function setSpStatus(text, cls) {
+    const el = $("spFooterStatus");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "sp-status " + (cls || "meta");
+  }
+
+  function setSpTab(tab) {
+    if (!SHELL_SP_LABELS[tab]) tab = "daily";
+    state.spActiveTab = tab;
+    document.querySelectorAll("#settingsTabs .sp-tab").forEach((b) => {
+      const on = b.dataset.spTab === tab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const isMore = SHELL_MORE_TABS.includes(tab);
+    document.querySelectorAll(".settings-body .sp-panel").forEach((p) => {
+      const key = p.dataset.spPanel;
+      const show = isMore ? key === "more" : key === tab;
+      p.classList.toggle("hidden", !show);
+    });
+    if (isMore) {
+      const applyMoreTab = () => {
+        const btn = document.querySelector(`#moreTabs [data-more-tab="${tab}"]`);
+        if (btn) {
+          if (!btn.classList.contains("active")) btn.click();
+          else renderMoreSettingsCard();
+        } else {
+          renderMoreSettingsCard();
+        }
+      };
+      if (!(state.moreSchema || []).length) refreshMoreSettings().then(applyMoreTab);
+      else applyMoreTab();
+      setSpStatus("配置写入 config.json，下次运行生效（未校准项仅保存配置/计划，不执行）");
+    } else if (tab === "window") {
+      renderWindowLayoutCard();
+      renderGameViewCard();
+      refreshWindowLayoutPreview();
+      setSpStatus("运行参数 / 窗口 2×3 默认平铺 / 纯净模式");
+    } else if (tab === "auction") {
+      renderAuctionPermitCard();
+      setSpStatus("拍卖许可（威望）：默认提前 1000ms → 计划发送 20:30:59；调用 4~16ms 每轮随机；单件上限 0=不限；保留日预算闸");
+    } else if (tab === "diamond") {
+      renderSpendingCard();
+      setSpStatus("钻石消费许可（默认关闭；开启需风险确认与逐项上限）");
+    }
+  }
+
+  async function reloadSettingsFromServer() {
+    try { await refreshMoreSettings(); } catch (e) {}
+    try {
+      const d = await api("/api/auction-permit");
+      if (d && d.config) {
+        state.auctionPermit = d.config;
+        state.auctionPlan = d.plan || state.auctionPlan;
+        state.auctionCalibration = d.calibration || state.auctionCalibration;
+        state.auctionCatalog = d.catalog || state.auctionCatalog;
+        state.auctionItemsDraft = normalizeDraftItems(d.config);
+      }
+    } catch (e) {}
+    renderAuctionPermitCard();
+    renderWindowLayoutCard();
+    renderGameViewCard();
+    renderSpendingCard();
+    renderSteps();
+  }
+
+  function openSettingsModal(tab) {
+    const modal = $("settingsModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    closeDrawer();
+    setSpTab(tab || state.spActiveTab || "daily");
+    // 打开时后台刷新配置/拍卖/窗口预览，保持与服务器一致
+    reloadSettingsFromServer().then(() => {
+      if (modal.classList.contains("hidden")) return;
+      setSpTab(state.spActiveTab || tab || "daily");
+    });
+  }
+
+  function closeSettingsModal(revert = true) {
+    const modal = $("settingsModal");
+    if (modal) modal.classList.add("hidden");
+    if (revert) {
+      // 取消/关闭：丢弃未保存输入，按已保存状态重绘
+      renderWindowLayoutCard();
+      renderGameViewCard();
+      renderAuctionPermitCard();
+      renderSpendingCard();
+      refreshMoreSettings();
+    }
+  }
+
+  async function saveSpTab() {
+    const tab = state.spActiveTab || "daily";
+    if (SHELL_MORE_TABS.includes(tab)) {
+      await saveMoreSettings();
+      setSpStatus(`已保存「${SHELL_SP_LABELS[tab]}」；下次运行生效`, "sp-ok");
+    } else if (tab === "window") {
+      await saveWindowLayout();
+      await saveGameView();
+      saveOpts();
+      setSpStatus("已保存窗口布局 / 纯净模式 / 运行参数（下次运行生效）", "sp-ok");
+    } else if (tab === "auction") {
+      if ($("btnSaveAuctionPermit")) $("btnSaveAuctionPermit").click();
+      setSpStatus("保存拍卖许可…（首次开启会弹出风险提示，请先确认）", "sp-ok");
+    } else if (tab === "diamond") {
+      if ($("btnSaveSpending")) $("btnSaveSpending").click();
+      setSpStatus("保存钻石许可…（首次开启会弹出风险提示，请先确认）", "sp-ok");
+    }
+  }
+
+  async function resetSpTab() {
+    const tab = state.spActiveTab || "daily";
+    if (SHELL_MORE_TABS.includes(tab)) {
+      await resetMoreTab();
+      setSpStatus(`已恢复「${SHELL_SP_LABELS[tab]}」默认`, "sp-ok");
+    } else if (tab === "window") {
+      if ($("wlWidth")) $("wlWidth").value = 273;
+      if ($("wlHeight")) $("wlHeight").value = 519;
+      if ($("wlScale")) $("wlScale").value = "1";
+      if ($("wlGap")) $("wlGap").value = 12;
+      if ($("wlMargin")) $("wlMargin").value = 16;
+      if ($("wlColumns")) $("wlColumns").value = 3;
+      if ($("wlDirection")) $("wlDirection").value = "grid";
+      if ($("wlRemember")) $("wlRemember").checked = true;
+      if ($("optShowWindow")) $("optShowWindow").checked = true;
+      if ($("optConcurrencyOv")) $("optConcurrencyOv").value = 2;
+      if ($("optConcurrency")) $("optConcurrency").value = 2;
+      if ($("optStepInterval")) $("optStepInterval").value = 0;
+      if ($("optEntryRetries")) $("optEntryRetries").value = 2;
+      if ($("optEntryDelay")) $("optEntryDelay").value = 5;
+      state.concurrency = 2;
+      syncConcurrencyUI();
+      if ($("gvPureMode")) $("gvPureMode").checked = true;
+      updateWlEffective();
+      await saveWindowLayout();
+      await saveGameView();
+      saveOpts();
+      setSpStatus("已恢复窗口布局 / 纯净模式 / 运行参数默认", "sp-ok");
+    } else if (tab === "auction") {
+      try {
+        const data = await api("/api/auction-permit/reset", { method: "POST", body: "{}" });
+        state.auctionPermit = data.config;
+        state.auctionPlan = data.plan;
+        state.auctionCalibration = data.calibration || state.auctionCalibration;
+        state.auctionCatalog = data.catalog || state.auctionCatalog;
+        state.auctionItemsDraft = [];
+        renderAuctionPermitCard();
+        renderSteps();
+        setSpStatus("已恢复默认（拍卖许可全关，保留今日账本）", "sp-ok");
+      } catch (e) { setSpStatus("恢复默认失败: " + e.message, "sp-err"); toast("恢复默认失败: " + e.message, "error", 5000); }
+    } else if (tab === "diamond") {
+      try {
+        const data = await api("/api/spending-reset", { method: "POST", body: "{}" });
+        applySpending(data);
+        renderSpendingCard();
+        setSpStatus("已恢复默认（钻石许可全关，保留今日账本）", "sp-ok");
+      } catch (e) { setSpStatus("恢复默认失败: " + e.message, "sp-err"); toast("恢复默认失败: " + e.message, "error", 5000); }
+    }
+  }
+
+  function setDrawerTab(tab) {
+    if (!SHELL_DRAWER_TABS.includes(tab)) tab = "accounts";
+    state.drawerTab = tab;
+    document.querySelectorAll("#drawerTabs .drawer-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.drawerTab === tab);
+    });
+    document.querySelectorAll("#sideDrawer .drawer-panel").forEach((p) => {
+      p.classList.toggle("hidden", p.dataset.drawerPanel !== tab);
+    });
+    if (tab === "accounts") loadAccounts().then(() => { if ($("accGroupModal") && !$("accGroupModal").classList.contains("hidden")) renderGroupModal(); });
+    else if (tab === "history") { if (state.job) renderJob(state.job); loadHistory(); }
+    else if (tab === "mapping") { if (typeof loadTaskConfig === "function") loadTaskConfig(false); loadSchedule(); }
+    else if (tab === "parallel") { if (state.job && state.job.parallel) renderParallel(state.job); updateAccSelectionMeta(); }
+    else if (tab === "tasks") { renderSteps(); renderStepsCount(); renderStatusPreview(); }
+  }
+
+  function openDrawer(tab) {
+    const overlay = $("drawerOverlay");
+    if (!overlay) return;
+    closeSettingsModal(false);
+    closeAuctionModal();
+    overlay.classList.remove("hidden");
+    setDrawerTab(tab || "accounts");
+  }
+
+  function closeDrawer() {
+    const overlay = $("drawerOverlay");
+    if (overlay) overlay.classList.add("hidden");
+  }
+
+  function openAuctionModal() {
+    const modal = $("auctionConsoleModal");
+    if (!modal) return;
+    closeDrawer();
+    closeSettingsModal(false);
+    modal.classList.remove("hidden");
+    loadAuctionConsole();
+  }
+
+  function closeAuctionModal() {
+    const modal = $("auctionConsoleModal");
+    if (modal) modal.classList.add("hidden");
+    stopAucConsolePolling();
+  }
+
+  // ── 顶部账号选择器 ──
+  function renderTopAccountPicker() {
+    const label = $("accPickLabel");
+    if (!label) return;
+    const sel = selectedAccounts();
+    const enabledAll = state.accounts.filter((a) => a.enabled);
+    label.textContent = state.accounts.length ? `${sel.length} / ${state.accounts.length}` : "0 个";
+    const list = $("accPickList");
+    if (!list) return;
+    list.textContent = "";
+    if (!state.accounts.length) {
+      const empty = document.createElement("div");
+      empty.className = "acc-pick-empty";
+      empty.textContent = "账号库为空：点下方「管理账号」新增 / 批量粘贴 / 导入 链接.txt";
+      list.appendChild(empty);
+      return;
+    }
+    for (const a of state.accounts) {
+      const row = document.createElement("label");
+      row.className = "acc-pick-row" + (a.enabled ? "" : " is-disabled");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = state.selectedAccountIds.has(a.id) && !!a.enabled;
+      cb.disabled = !a.enabled;
+      cb.addEventListener("change", () => {
+        if (cb.checked) state.selectedAccountIds.add(a.id);
+        else state.selectedAccountIds.delete(a.id);
+        saveAccountSelection();
+        renderAccountsTable();
+        renderOverviewAccounts();
+        updateAccSelectionMeta();
+      });
+      const alias = document.createElement("span");
+      alias.className = "acc-pick-alias";
+      alias.textContent = a.alias + (a.enabled ? "" : "（停用）");
+      alias.title = `${a.alias} · ${a.group || "默认分组"} · ${a.link_masked || ""}`;
+      const group = document.createElement("span");
+      group.className = "acc-pick-group";
+      group.textContent = a.group || "默认分组";
+      row.append(cb, alias, group);
+      list.appendChild(row);
+    }
+    if (sel.length > 6) {
+      const more = document.createElement("div");
+      more.className = "acc-pick-empty";
+      more.textContent = `已选 ${sel.length} 个账号（并发运行时按并发数排队/窗口区显示前 6 个）`;
+      list.appendChild(more);
+    }
+  }
+
+  // ── 主界面 2×3 窗口区（占位 / 实时缩略图） ──
+  const WIN_GRID_COLS = 3;
+  function initWindowGrid() {
+    const grid = $("winGrid");
+    if (!grid) return;
+    grid.textContent = "";
+    for (let i = 0; i < 6; i++) {
+      const tile = document.createElement("div");
+      tile.className = "win-tile";
+      tile.dataset.idx = String(i);
+      const thumb = document.createElement("div");
+      thumb.className = "win-thumb";
+      const ph = document.createElement("div");
+      ph.className = "win-placeholder";
+      const phTitle = document.createElement("div");
+      phTitle.className = "win-ph-title";
+      phTitle.textContent = `窗口 ${i + 1}`;
+      const phSub = document.createElement("div");
+      phSub.className = "win-ph-sub";
+      const row = Math.floor(i / WIN_GRID_COLS) + 1;
+      const col = (i % WIN_GRID_COLS) + 1;
+      phSub.textContent = `第 ${row} 行 · 第 ${col} 列 · 273×519 占位`;
+      ph.append(phTitle, phSub);
+      const img = document.createElement("img");
+      img.className = "win-shot hidden";
+      img.alt = `窗口 ${i + 1} 实时缩略图`;
+      thumb.append(ph, img);
+      const meta = document.createElement("div");
+      meta.className = "win-tile-meta";
+      const alias = document.createElement("span");
+      alias.className = "win-alias";
+      alias.textContent = `窗口 ${i + 1}`;
+      const step = document.createElement("span");
+      step.className = "win-step";
+      step.textContent = "空闲";
+      const badge = document.createElement("span");
+      badge.className = "win-badge";
+      badge.textContent = "占位";
+      meta.append(alias, step, badge);
+      tile.append(thumb, meta);
+      grid.appendChild(tile);
+    }
+  }
+
+  function updateWindowGrid(job) {
+    const grid = $("winGrid");
+    if (!grid) return;
+    if (!grid.children.length) initWindowGrid();
+    const tiles = Array.from(grid.querySelectorAll(".win-tile"));
+    const accounts = (job && job.parallel && Array.isArray(job.accounts)) ? job.accounts : [];
+    const single = job ? [job] : [];
+    const list = accounts.length ? accounts : single;
+    tiles.forEach((tile, i) => {
+      const a = list[i];
+      const img = tile.querySelector(".win-shot");
+      const ph = tile.querySelector(".win-placeholder");
+      const phTitle = tile.querySelector(".win-ph-title");
+      const phSub = tile.querySelector(".win-ph-sub");
+      const aliasEl = tile.querySelector(".win-alias");
+      const stepEl = tile.querySelector(".win-step");
+      const badge = tile.querySelector(".win-badge");
+      const row = Math.floor(i / WIN_GRID_COLS) + 1;
+      const col = (i % WIN_GRID_COLS) + 1;
+      tile.classList.remove("is-running", "is-paused", "is-done", "is-failed", "is-idle", "is-stopped");
+      if (!a) {
+        aliasEl.textContent = `窗口 ${i + 1}`;
+        stepEl.textContent = "空闲";
+        badge.textContent = "占位";
+        badge.className = "win-badge";
+        ph.classList.remove("hidden");
+        phTitle.textContent = `窗口 ${i + 1}`;
+        phSub.textContent = `第 ${row} 行 · 第 ${col} 列 · 273×519 占位`;
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+        img.dataset.src = "";
+        tile.classList.add("is-idle");
+        tile.title = `窗口 ${i + 1}（第 ${row} 行第 ${col} 列，2×3 平铺占位）`;
+        return;
+      }
+      const isSingle = !accounts.length;
+      const alias = isSingle ? "当前任务" : (a.alias || a.label || `窗口 ${i + 1}`);
+      aliasEl.textContent = alias;
+      aliasEl.title = `${alias}${a.group ? " · " + a.group : ""}${a.label ? " · " + a.label : ""}`;
+      const st = a.status || "queued";
+      let stText = a.status_text || statusLabel(st);
+      if (a.paused || st === "paused") stText = "已暂停";
+      badge.textContent = stText;
+      badge.className = "win-badge st-" + st;
+      const cs = a.current_step ? stepLabel(a.current_step) : (st === "queued" ? "排队" : (st === "done" ? "完成" : "—"));
+      const prog = a.progress ? ` ${a.progress.done || 0}/${a.progress.total || 0}` : "";
+      stepEl.textContent = `${cs}${prog}`;
+      stepEl.title = a.current_step || "";
+      tile.classList.add(st === "running" ? "is-running" : st === "paused" ? "is-paused" :
+        st === "done" ? "is-done" : st === "failed" ? "is-failed" : st === "stopped" ? "is-stopped" : "is-idle");
+      const shot = a.latest_shot || (isSingle ? job.latest_shot : null);
+      const url = shot && shot.url ? shot.url : "";
+      if (url) {
+        ph.classList.add("hidden");
+        img.classList.remove("hidden");
+        if (img.dataset.src !== url) { img.dataset.src = url; img.src = url; }
+        img.title = `${alias} · ${shot.name || "最近截图"}`;
+      } else {
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+        img.dataset.src = "";
+        ph.classList.remove("hidden");
+        phTitle.textContent = alias;
+        phSub.textContent = `${stText}${a.current_step ? " · " + stepLabel(a.current_step) : ""}（无截图）`;
+      }
+      tile.title = `${alias} · ${stText} · ${stepEl.textContent}`;
+    });
+  }
+
+  function wireShellEvents() {
+    initWindowGrid();
+    // 顶部账号选择下拉
+    const pickBtn = $("btnAccPicker");
+    const pickMenu = $("accPickerMenu");
+    if (pickBtn && pickMenu) {
+      pickBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        pickMenu.classList.toggle("hidden");
+        if (!pickMenu.classList.contains("hidden")) renderTopAccountPicker();
+      });
+      pickMenu.addEventListener("click", (e) => {
+        const link = e.target.closest ? e.target.closest("[data-open-drawer]") : null;
+        if (link) {
+          pickMenu.classList.add("hidden");
+          openDrawer(link.dataset.openDrawer);
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!pickMenu.classList.contains("hidden") && !e.target.closest("#accPicker")) pickMenu.classList.add("hidden");
+      });
+    }
+    if ($("btnAccPickAll")) $("btnAccPickAll").addEventListener("click", () => {
+      state.selectedAccountIds = new Set(state.accounts.filter((a) => a.enabled).map((a) => a.id));
+      saveAccountSelection(); renderAccountsTable(); renderOverviewAccounts(); updateAccSelectionMeta();
+    });
+    if ($("btnAccPickNone")) $("btnAccPickNone").addEventListener("click", () => {
+      state.selectedAccountIds.clear();
+      saveAccountSelection(); renderAccountsTable(); renderOverviewAccounts(); updateAccSelectionMeta();
+    });
+    if ($("btnMoreSettings")) $("btnMoreSettings").addEventListener("click", () => openSettingsModal(state.spActiveTab || "daily"));
+    if ($("btnOpenAuction")) $("btnOpenAuction").addEventListener("click", openAuctionModal);
+    if ($("btnLogDockHistory")) $("btnLogDockHistory").addEventListener("click", () => openDrawer("history"));
+    if ($("btnLogDir")) $("btnLogDir").addEventListener("click", async () => {
+      const dir = ($("jobOutDir") && $("jobOutDir").textContent || "").trim();
+      if (!dir || dir === "-") { toast("尚无运行日志目录（开始运行后生成输出目录）", "error", 3500); return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(dir);
+        toast(`日志目录：${dir}（已尝试复制）`, "ok", 4500);
+      } catch (e) { toast(`日志目录：${dir}`, "ok", 4500); }
+    });
+    // 抽屉
+    if ($("btnCloseDrawer")) $("btnCloseDrawer").addEventListener("click", closeDrawer);
+    if ($("drawerTabs")) $("drawerTabs").addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-drawer-tab]") : null;
+      if (b) setDrawerTab(b.dataset.drawerTab);
+    });
+    if ($("drawerOverlay")) $("drawerOverlay").addEventListener("click", (e) => {
+      if (e.target === $("drawerOverlay")) closeDrawer();
+    });
+    // 设置弹窗
+    if ($("settingsTabs")) $("settingsTabs").addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-sp-tab]") : null;
+      if (b) setSpTab(b.dataset.spTab);
+    });
+    if ($("btnCloseSettings")) $("btnCloseSettings").addEventListener("click", () => closeSettingsModal(true));
+    if ($("btnSpCancel")) $("btnSpCancel").addEventListener("click", () => closeSettingsModal(true));
+    if ($("btnSpSave")) $("btnSpSave").addEventListener("click", saveSpTab);
+    if ($("btnSpReset")) $("btnSpReset").addEventListener("click", resetSpTab);
+    if ($("settingsModal")) $("settingsModal").addEventListener("click", (e) => {
+      if (e.target === $("settingsModal")) closeSettingsModal(true);
+    });
+    // 拍卖控制台小窗
+    if ($("btnCloseAuctionModal")) $("btnCloseAuctionModal").addEventListener("click", closeAuctionModal);
+    if ($("auctionConsoleModal")) $("auctionConsoleModal").addEventListener("click", (e) => {
+      if (e.target === $("auctionConsoleModal")) closeAuctionModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if ($("settingsModal") && !$("settingsModal").classList.contains("hidden")) closeSettingsModal(true);
+      else if ($("auctionConsoleModal") && !$("auctionConsoleModal").classList.contains("hidden")) closeAuctionModal();
+      else if ($("drawerOverlay") && !$("drawerOverlay").classList.contains("hidden")) closeDrawer();
+    });
+  }
+
   function wireEvents() {
+    wireShellEvents();
     $("btnDryRun").addEventListener("click", () => runAccounts("dry_run", { switchToParallel: false }));
     $("btnRealRun").addEventListener("click", () => runAccounts("real", { switchToParallel: false }));
     $("btnGoAccounts").addEventListener("click", () => { if (window.setGuiView) window.setGuiView("accounts"); });
@@ -3781,7 +4275,7 @@
       if (!state.job || !state.job.running) renderStatusPreview();
       toast("已恢复默认顺序（勾选状态保留）", "ok");
     });
-    $("btnClearLogView").addEventListener("click", () => { $("logView").textContent = ""; });
+    $("btnClearLogView").addEventListener("click", () => { $("logView").textContent = ""; updateLogDockMeta(); });
     $("optShowWindow").addEventListener("change", () => syncShowWindow(false));
     $("parShowWindow").addEventListener("change", () => syncShowWindow(true));
     for (const id of ["optConcurrencyOv", "optConcurrency", "parConcurrency"]) {
@@ -3910,36 +4404,25 @@
       renderTaskConfig(boot.task_config);
       renderSchedule(boot.schedule);
       await loadHistory();
-      window.onGuiViewChange = (v) => {
-        if (!state.boot) return;
-        if (v === "accounts") {
-          loadAccounts().then(() => { if (!$("accGroupModal").classList.contains("hidden")) renderGroupModal(); });
-        } else if (v === "parallel") {
-          if (state.job) {
-            if (state.job.parallel) renderParallel(state.job);
-            if (state.parDetailAccountId) pollParallelDetail();
-          }
-          updateAccSelectionMeta();
-        } else if (v === "auction") {
-          loadAuctionConsole();
-        } else if (v === "settings") {
-          renderWindowLayoutCard();
-          renderAuctionPermitCard();
-          renderGameViewCard();
-          refreshMoreSettings();
-          refreshWindowLayoutPreview();
-          api("/api/auction-permit").then((d) => {
-            if (d && d.config) {
-              state.auctionPermit = d.config;
-              state.auctionPlan = d.plan || state.auctionPlan;
-              state.auctionCalibration = d.calibration || state.auctionCalibration;
-              state.auctionCatalog = d.catalog || state.auctionCatalog;
-              renderAuctionPermitCard();
-              renderSteps();
-            }
-          }).catch(() => {});
-        }
+      renderTopAccountPicker();
+      initWindowGrid();
+      window.setGuiView = (v) => {
+        if (v === "accounts") openDrawer("accounts");
+        else if (v === "parallel") openDrawer("parallel");
+        else if (v === "history") openDrawer("history");
+        else if (v === "auction") openAuctionModal();
+        else if (v === "settings") openSettingsModal(state.spActiveTab || "daily");
+        else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
+      window.onGuiViewChange = (v) => {
+        if (v === "accounts") loadAccounts();
+        else if (v === "auction") loadAuctionConsole();
+      };
+      const hash = String(window.__slimHash || location.hash || "");
+      if (hash === "#settings") openSettingsModal("daily");
+      else if (hash === "#auction") openAuctionModal();
+      else if (hash === "#accounts") openDrawer("accounts");
+      else if (hash === "#history") openDrawer("history");
 
       if (boot.latest_job_id) {
         await attachJob(boot.latest_job_id, true);

@@ -6,172 +6,100 @@
   <title>斗罗大陆日常控制台（ReaDouLuo）</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body data-view="overview">
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.8 3.4 5 6.3 5 9.5A5 5 0 0 1 7 12.5C7 9.3 9.2 6.4 12 3z"/><path d="M12 21v-6"/></svg>
-      </div>
-      <div>
-        <h1>斗罗大陆日常控制台</h1>
-        <p class="sub">ReaDouLuo · 本地网页控制台 · 仅限本人有权控制的账号</p>
-      </div>
+<body data-view="overview" class="slim-ui">
+<div class="app slim-app">
+  <header class="slim-topbar">
+    <div class="tb-brand">
+      <span class="tb-logo" aria-hidden="true">◆</span>
+      <span class="tb-title">斗罗大陆日常控制台</span>
+      <span id="versionTag" class="tb-ver">v-</span>
+      <span id="connBadge" class="tb-conn">连接中</span>
     </div>
-    <nav class="viewnav" aria-label="视图切换">
-      <button type="button" class="nav-pill active" data-nav="overview">概览</button>
-      <button type="button" class="nav-pill" data-nav="accounts">账号管理</button>
-      <button type="button" class="nav-pill" data-nav="parallel">并行运行</button>
-      <button type="button" class="nav-pill" data-nav="auction">拍卖控制台</button>
-      <button type="button" class="nav-pill" data-nav="settings">更多设置</button>
-      <button type="button" class="nav-pill" data-nav="history">历史</button>
-    </nav>
-    <div class="top-status">
-      <span id="jobModeBadge" class="badge badge-muted">空闲</span>
-      <span id="connBadge" class="badge badge-muted">连接中</span>
-      <span id="versionTag" class="badge badge-muted">v-</span>
+    <div class="tb-bar">
+      <div class="acc-picker" id="accPicker">
+        <button type="button" id="btnAccPicker" class="tb-btn acc-pick-btn" title="选择本次要运行的账号">账号：<span id="accPickLabel">0 个</span><span class="caret">▾</span></button>
+        <div id="accPickerMenu" class="acc-picker-menu hidden">
+          <div class="acc-menu-head">
+            <span>选择账号</span>
+            <span class="tb-spacer"></span>
+            <button type="button" class="link-btn" id="btnAccPickAll">全选启用</button>
+            <button type="button" class="link-btn" id="btnAccPickNone">清空</button>
+          </div>
+          <div id="accPickList" class="acc-pick-list"><div class="acc-pick-empty">账号库加载中...</div></div>
+          <div class="acc-menu-foot">
+            <button type="button" class="link-btn" data-open-drawer="accounts">管理账号</button>
+            <button type="button" class="link-btn" data-open-drawer="tasks">步骤与运行</button>
+            <button type="button" class="link-btn" data-open-drawer="history">历史与截图</button>
+            <button type="button" class="link-btn" data-open-drawer="mapping">任务映射/定时</button>
+            <button type="button" class="link-btn" data-open-drawer="parallel">并行详情</button>
+          </div>
+        </div>
+      </div>
+      <span class="tb-sep"></span>
+      <button id="btnRealRun" class="tb-btn primary" type="button">开始运行</button>
+      <button id="btnDryRun" class="tb-btn" type="button">试运行</button>
+      <button id="btnStop" class="tb-btn danger" type="button" disabled>停止</button>
+      <span class="tb-sep"></span>
+      <span id="jobPill" class="tb-pill">空闲</span>
+      <span id="jobStatus" class="tb-meta">-</span>
+      <span class="tb-spacer"></span>
+      <button id="btnOpenAuction" class="tb-btn" type="button">拍卖控制台</button>
+      <button id="btnMoreSettings" class="tb-btn" type="button">更多设置</button>
+      <button id="btnLogDir" class="tb-btn" type="button">日志目录</button>
     </div>
   </header>
 
-  <div class="layout">
-    <!-- 左栏：步骤列表（分组 + 进度） -->
-    <aside class="col-left">
-      <section class="card steps-card">
-        <div class="card-head">
-          <div>
-            <h2>步骤清单</h2>
-            <span id="stepsCount" class="meta">已勾选 0 / 0 步</span>
-          </div>
-        </div>
-        <div class="steps-toolbar">
-          <button id="btnSelectAll" class="btn btn-sm">全选</button>
-          <button id="btnSelectNone" class="btn btn-sm">全不选</button>
-          <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
-        </div>
-        <div class="steps-progress"><div id="stepsProgressBar" class="steps-progress-bar"></div></div>
-        <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧箭头调整顺序。「进入游戏」为前置步骤。</p>
-        <ol id="stepsList" class="steps-list"></ol>
-      </section>
-    </aside>
-
-    <!-- 主区：运行控制 / 实时截图 / 日志 / 汇总 / 历史 -->
-    <main class="col-main">
-      <section class="card control-card">
-        <div class="card-head">
-          <h2>运行控制</h2>
-          <span id="jobPill" class="badge badge-muted">空闲</span>
-        </div>
-        <div class="run-buttons">
-          <button id="btnRealRun" class="btn btn-primary">开始运行</button>
-          <button id="btnDryRun" class="btn btn-secondary">试运行预览</button>
-          <button id="btnPause" class="btn" disabled>暂停</button>
-          <button id="btnResume" class="btn" disabled>继续</button>
-          <button id="btnStop" class="btn btn-stop" disabled>停止</button>
-          <button id="btnCloseBrowser" class="btn" disabled>关闭游戏窗口</button>
-        </div>
-        <div class="job-meta">
-          <div><span class="k">任务</span><span id="jobId">-</span></div>
-          <div><span class="k">状态</span><span id="jobStatus">-</span></div>
-          <div><span class="k">耗时</span><span id="jobElapsed">0.0s</span></div>
-          <div class="wide"><span class="k">输出目录</span><span id="jobOutDir">-</span></div>
-        </div>
-        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
-        <div class="opts">
-          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式：独立 app 窗口，无地址栏/标签栏；尺寸与平铺见「更多设置 → 窗口布局」，默认 273×519）</label>
-          <label class="opt">并发账号数
-            <input type="number" id="optConcurrencyOv" min="1" max="6" step="1" value="2">
-            <span class="meta">（默认 2，上限 6；&gt;4 会提醒内存/CPU）</span>
-          </label>
-          <label class="opt">浏览器
-            <select id="optChannel"></select>
-          </label>
-          <div class="opts-inline">
-            <label class="opt">步骤间隔(秒)
-              <input type="number" id="optStepInterval" min="0" max="3600" step="0.5" value="0">
-            </label>
-            <label class="opt">入口失败重试次数
-              <input type="number" id="optEntryRetries" min="0" max="10" step="1" value="2">
-            </label>
-            <label class="opt">重试间隔(秒)
-              <input type="number" id="optEntryDelay" min="0" max="600" step="0.5" value="5">
-            </label>
-          </div>
-        </div>
-        <p class="hint">按「账号管理」中选中/启用的账号并发运行（并发数默认 2，上限 6）；每个账号独立浏览器窗口/日志/截图/报告。暂停/继续/停止作用于当前任务全部账号，单账号控制见「并行运行」页。真实运行默认显示游戏窗口且跑完不自动关窗。</p>
-      </section>
-
-      <div class="live-grid">
-        <section class="card live-card" id="liveRun">
-          <div class="card-head">
-            <h2>实时画面</h2>
-            <span id="liveState" class="meta">等待运行</span>
-          </div>
-          <div class="live-step-line"><span class="k">当前步骤</span><span id="liveStep">-</span></div>
-          <div class="live-shot-wrap">
-            <img id="liveShot" class="live-shot hidden" alt="最近一张运行截图">
-            <p id="liveShotEmpty" class="hint">运行中生成的步骤截图会实时显示在这里（有头模式同样生效）。</p>
-          </div>
-          <div id="liveShotCap" class="meta"></div>
-        </section>
-
-        <section class="card logs-card">
-          <div class="card-head">
-            <h2>运行日志</h2>
-            <div class="card-tools">
-              <label class="opt small"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
-              <a id="btnDownloadLog" class="btn btn-sm disabled-link" aria-disabled="true">下载日志</a>
-              <button id="btnClearLogView" class="btn btn-sm">清屏</button>
-            </div>
-          </div>
-          <pre id="logView" class="log-view" aria-live="polite"></pre>
-        </section>
+  <main class="slim-main">
+    <section class="win-board">
+      <div class="win-board-head">
+        <span class="wb-title">游戏窗口</span>
+        <span class="wb-sub">2×3 平铺 · 实时缩略图</span>
+        <span class="tb-spacer"></span>
+        <span id="liveState" class="wb-meta">等待运行</span>
+        <span id="liveStep" class="wb-meta"></span>
+        <span id="jobElapsed" class="wb-meta">0.0s</span>
+        <span class="wb-progress-wrap"><span id="progressBar" class="wb-progress"></span></span>
       </div>
+      <div id="winGrid" class="win-grid"></div>
+    </section>
 
-      <section class="card status-card">
-        <div class="card-head">
-          <h2>逐步状态</h2>
-          <span id="statusSummaryMeta" class="meta"></span>
-        </div>
-        <div id="stepsStatus" class="steps-status"></div>
-      </section>
+    <section class="log-dock" id="logDock">
+      <div class="log-dock-head">
+        <span class="ld-title">日志</span>
+        <span id="logDockMeta" class="ld-meta">0 行</span>
+        <span id="jobOutDir" class="ld-meta ld-out" title="日志输出目录">-</span>
+        <span class="tb-spacer"></span>
+        <label class="ld-opt"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+        <a id="btnDownloadLog" class="ld-link disabled-link" aria-disabled="true">下载</a>
+        <button id="btnClearLogView" class="ld-link" type="button">清屏</button>
+        <button id="btnLogDockHistory" class="ld-link" type="button">历史/截图</button>
+      </div>
+      <div id="logView" class="log-view compact-log" aria-live="polite"></div>
+    </section>
+  </main>
 
-      <section class="card summary-card">
-        <div class="card-head">
-          <h2>本次运行汇总</h2>
-          <div class="card-tools">
-            <span id="summaryMode" class="meta"></span>
-            <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON 报告</a>
-            <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV 表格</a>
-          </div>
-        </div>
-        <div id="summaryBody" class="summary-body empty">尚未运行</div>
-      </section>
+  <span id="jobId" class="d-none">-</span>
+  <span id="jobModeBadge" class="d-none">空闲</span>
 
-      <section class="card shots-card">
-        <div class="card-head">
-          <h2>步骤截图</h2>
-          <span id="shotsMeta" class="meta">0 张</span>
+  <!-- 折叠抽屉：账号 / 任务步骤 / 历史与截图 / 任务映射 / 并行详情 / 安全 -->
+  <div id="drawerOverlay" class="drawer-overlay hidden">
+    <aside id="sideDrawer" class="side-drawer" role="dialog" aria-modal="true" aria-label="账号与运行抽屉">
+      <div class="drawer-head">
+        <span class="sd-title">账号与运行</span>
+        <div class="drawer-tabs" id="drawerTabs">
+          <button type="button" class="drawer-tab" data-drawer-tab="accounts">账号管理</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="tasks">步骤与运行</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="history">历史/截图</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="mapping">任务映射/定时</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="parallel">并行详情</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="safety">安全边界</button>
         </div>
-        <div id="shotsGrid" class="shots-grid">
-          <p class="hint">运行过程中生成的步骤截图会自动出现在这里。</p>
-        </div>
-      </section>
-
-      <section class="card history-card" id="historySection">
-        <div class="card-head">
-          <h2>运行历史</h2>
-          <div class="card-tools">
-            <span id="historyMeta" class="meta">加载中...</span>
-            <button id="btnRefreshHistory" class="btn btn-sm">刷新历史</button>
-          </div>
-        </div>
-        <div id="historyList" class="history-list"></div>
-      </section>
-    </main>
-
-    <!-- 右栏：当前账号 / 定时 / 安全边界 / 任务映射 -->
-    <aside class="col-right">
-      <section class="card links-card">
+        <span class="tb-spacer"></span>
+        <button type="button" class="icon-btn" id="btnCloseDrawer" title="关闭">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-panel" data-drawer-panel="accounts">
+          <section class="card links-card">
         <div class="card-head">
           <div>
             <h2>账号库</h2>
@@ -189,259 +117,7 @@
         </div>
         <p class="hint">链接以本地密钥加密保存在 accounts.json（不进 git/发布包），仅脱敏显示；导出默认不含链接明文。</p>
       </section>
-
-      <section class="card safety-card" id="safetyBanner">
-        <div class="card-head">
-          <h2>安全边界</h2>
-          <span class="meta">默认关闭 · 受控开启</span>
-        </div>
-        <div class="locks" id="safetyLocks">
-          <span class="lock-chip">钻石</span>
-          <span class="lock-chip">付费</span>
-          <span class="lock-chip">购买</span>
-          <span class="lock-chip">复活</span>
-        </div>
-        <p id="safetyNote" class="hint">钻石/付费操作改由下方「钻石消费许可」独立总闸控制（默认关闭、开启需风险确认与逐项上限）；其余固定禁用，日志令牌脱敏，服务仅监听本机。</p>
-      </section>
-
-      <section class="card spending-card" id="spendingCard">
-        <div class="card-head">
-          <div>
-            <h2>钻石消费许可</h2>
-            <span id="spendingMeta" class="meta">总开关默认关闭 · 不消费钻石</span>
-          </div>
-          <span id="spendingPill" class="badge badge-muted">未开启</span>
-        </div>
-        <label class="opt spend-master">
-          <input type="checkbox" id="spendEnabled">
-          <span>允许在配置上限内消费钻石（总开关）</span>
-        </label>
-        <p class="hint">仅包含真正消耗钻石的项目（购买挑战次数/付费复活/购买疲劳/付费祈愿）。关闭时只读/跳过；开启后按项目上限执行，超限立即停止并写「预算超限」。<strong>中枢拍卖消耗游戏内「威望」而非钻石，已移至「更多设置 → 拍卖许可（威望）」。</strong></p>
-        <div class="spend-grid">
-          <div class="spend-block">
-            <div class="subhead">购买挑战次数</div>
-            <div class="spend-row">
-              <label class="opt">每日最多次数<input type="number" id="spChallengeTimes" min="0" step="1" value="0"></label>
-              <label class="opt">每日最多钻石<input type="number" id="spChallengeDiamonds" min="0" step="1" value="0"></label>
-            </div>
-          </div>
-          <div class="spend-block">
-            <div class="subhead">付费复活</div>
-            <div class="spend-row">
-              <label class="opt">每日最多次数<input type="number" id="spReviveTimes" min="0" step="1" value="0"></label>
-              <label class="opt">单次上限(钻)<input type="number" id="spReviveOnce" min="0" step="1" value="0"></label>
-            </div>
-          </div>
-          <div class="spend-block">
-            <div class="subhead">购买疲劳</div>
-            <div class="spend-row">
-              <label class="opt">每日最多点数<input type="number" id="spFatiguePoints" min="0" step="1" value="0"></label>
-              <label class="opt">预计单价(钻/点，可空)<input type="number" id="spFatiguePrice" min="0" step="1" value="0"></label>
-            </div>
-          </div>
-          <div class="spend-block">
-            <div class="subhead">付费祈愿</div>
-            <div class="spend-row">
-              <label class="opt">每日最多次数<input type="number" id="spPrayTimes" min="0" step="1" value="0"></label>
-              <label class="opt">预计单价(钻/次，可空)<input type="number" id="spPrayPrice" min="0" step="1" value="0"></label>
-            </div>
-          </div>
-        </div>
-        <div class="btn-row spend-actions">
-          <button id="btnSaveSpending" class="btn btn-primary btn-sm">保存许可设置</button>
-          <button id="btnResetSpending" class="btn btn-sm">恢复默认（全关）</button>
-          <span id="spendingSaved" class="save-state"></span>
-        </div>
-        <div id="spendingLedger" class="spend-ledger meta"></div>
-      </section>
-
-      <section class="card schedule-card">
-        <div class="card-head">
-          <div>
-            <h2>定时运行</h2>
-            <span id="schedMeta" class="meta">加载中...</span>
-          </div>
-        </div>
-        <div class="sched-grid">
-          <label class="opt"><input type="checkbox" id="optSchedEnabled"> 开启内置定时调度（控制台运行期间生效）</label>
-          <label class="opt">每日时间（逗号分隔 HH:MM）
-            <input type="text" id="schedTimes" placeholder="08:00,20:30" value="08:00">
-          </label>
-          <label class="opt">定时运行模式
-            <select id="schedMode">
-              <option value="real">真实运行</option>
-              <option value="dry_run">试运行预览</option>
-            </select>
-          </label>
-          <button id="btnSaveSchedule" class="btn btn-primary btn-sm">保存定时设置</button>
-        </div>
-        <div id="schedStatus" class="sched-status meta"></div>
-        <pre id="schedLog" class="sched-log"></pre>
-        <p class="hint">Windows 离线无人值守可运行 <code>packaging\create_scheduled_task.bat</code>（schtasks）。</p>
-      </section>
-
-      <section class="card taskcfg-card">
-        <div class="card-head">
-          <div>
-            <h2>任务勾选映射</h2>
-            <span id="taskConfigMeta" class="meta"></span>
-          </div>
-        </div>
-        <div class="card-tools wrap">
-          <button id="btnRefreshTaskCfg" class="btn btn-sm">刷新映射</button>
-          <button id="btnApplyTaskCfg" class="btn btn-sm btn-primary">按映射/覆盖应用</button>
-        </div>
-        <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖顺序（可选）：entry,sign,mail">
-        <div id="taskCfgSummary" class="taskcfg-summary meta"></div>
-        <div id="taskCfgMapped" class="taskcfg-list"></div>
-        <div id="taskCfgUnmapped" class="taskcfg-unmapped"></div>
-      </section>
-    </aside>
-  </div>
-
-  <section id="settingsView" class="view settings-view">
-    <div class="settings-grid">
-      <section class="card more-settings-card" id="moreSettingsCard">
-        <div class="card-head">
-          <div>
-            <h2>更多设置（原版 9 品类）</h2>
-            <span id="moreMeta" class="meta">日常设置 / 刷怪设置 / 背包清理 / 物品整理 / 荣誉兑换 / 中枢设置 / 自动换区 / 物品赠送 / 自动抽奖</span>
-          </div>
-          <span id="morePill" class="badge badge-ok">9 品类</span>
-        </div>
-        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存写入 config.json，下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
-        <div id="moreTabs" class="more-tabs" role="tablist"></div>
-        <div id="morePanel" class="more-panel"></div>
-        <div class="btn-row more-actions">
-          <button id="btnSaveMore" class="btn btn-primary btn-sm">保存当前页</button>
-          <button id="btnResetMore" class="btn btn-sm">恢复本页默认</button>
-          <span id="moreSaved" class="save-state"></span>
-        </div>
-        <div id="moreActionStatus" class="more-action-status meta"></div>
-        <p id="moreSource" class="meta more-source"></p>
-      </section>
-
-      <section class="card window-layout-card" id="windowLayoutCard">
-        <div class="card-head">
-          <div>
-            <h2>窗口布局</h2>
-            <span id="wlMeta" class="meta">独立 app 窗口（Chromium --app，无地址栏/标签栏/工具栏）· 自动平铺</span>
-          </div>
-          <span id="wlPill" class="badge badge-ok">app 模式</span>
-        </div>
-        <p class="hint">有头真实运行时每个账号打开独立 app 窗口，按屏幕可用区域自动平铺；无头模式不涉及布局。保存后下次运行生效，也可应用到当前已打开窗口或重新平铺。Windows 125%/150% 缩放时按 devicePixelRatio 与实测窗口外框校正，保证内容区接近设定尺寸。</p>
-        <div class="wl-grid">
-          <label class="opt">窗口宽（默认 273）<input type="number" id="wlWidth" min="120" max="1600" step="1" value="273"></label>
-          <label class="opt">窗口高（默认 519）<input type="number" id="wlHeight" min="160" max="3000" step="1" value="519"></label>
-          <label class="opt">缩放倍率
-            <select id="wlScale">
-              <option value="1">1.0x（273×519）</option>
-              <option value="1.5">1.5x（410×779）</option>
-              <option value="2">2.0x（546×1038）</option>
-              <option value="0.75">0.75x</option>
-              <option value="1.25">1.25x</option>
-            </select>
-          </label>
-          <label class="opt">排列方向
-            <select id="wlDirection">
-              <option value="grid">网格（行满换行）</option>
-              <option value="vertical">竖排（列优先）</option>
-              <option value="horizontal">横排（行优先）</option>
-            </select>
-          </label>
-          <label class="opt">窗口间距(px)<input type="number" id="wlGap" min="0" max="200" step="1" value="12"></label>
-          <label class="opt">屏幕边距(px)<input type="number" id="wlMargin" min="0" max="400" step="1" value="16"></label>
-          <label class="opt">每行列数（0=自动）<input type="number" id="wlColumns" min="0" max="12" step="1" value="0"></label>
-          <label class="opt wl-check"><input type="checkbox" id="wlRemember" checked> 记住上次位置（下次运行复用）</label>
-        </div>
-        <div id="wlEffective" class="wl-effective meta">实际内容尺寸：273×519</div>
-        <div id="wlScreenInfo" class="meta"></div>
-        <div id="wlPlanInfo" class="wl-plan meta"></div>
-        <div class="btn-row wl-actions">
-          <button id="btnSaveWindowLayout" class="btn btn-primary btn-sm">保存布局设置</button>
-          <button id="btnApplyWindowLayout" class="btn btn-sm">应用到当前已打开窗口</button>
-          <button id="btnRetileWindows" class="btn btn-sm">重新平铺</button>
-          <span id="wlSaved" class="save-state"></span>
-        </div>
-        <p class="hint">位置按屏幕可用区域计算；多账号并发时按并发顺序分配位置。会记住上次位置时，下次运行优先复用有效位置；「重新平铺」忽略记住位置重新计算网格。</p>
-      </section>
-
-      <section class="card auction-permit-card" id="auctionPermitCard">
-        <div class="card-head">
-          <div>
-            <h2>拍卖许可（威望）</h2>
-            <span id="aucMeta" class="meta">独立许可 · 消耗游戏内「威望」，不动钻石 · 总开关默认关闭</span>
-          </div>
-          <span id="aucPermitPill" class="badge badge-muted">未开启</span>
-        </div>
-        <label class="opt spend-master">
-          <input type="checkbox" id="aucEnabled">
-          <span>允许在威望上限内竞拍（拍卖许可总开关）</span>
-        </label>
-        <div id="aucPhase" class="auc-phase meta"></div>
-        <p class="hint">原版 v2.7.0 规格默认：提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms，提前量可调）、调用频率 <strong>4~16ms 每轮随机</strong>、单件上限默认<strong>不限</strong>（0=不限）；保留单日最大威望（日预算闸，开启需 &gt;0）。每周二、四、六 20:31 开拍，20:30:30 预热；支持同名不同价多档（如 神龙鳞片 5000 / 15000、山龙王头骨残骸 90000），每档独立勾选与上限。未校准按钮/确认框前只读探测，不盲点购买。</p>
-        <div class="auc-grid">
-          <label class="opt">单件最高威望（0=不限）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
-          <label class="opt">单日最大威望（日预算闸，开启需&gt;0）<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
-          <label class="opt">最多件数（0=不限）<input type="number" id="aucMaxItems" min="0" step="1" value="0"></label>
-          <label class="opt">单场最大出价次数（0=不限）<input type="number" id="aucMaxBids" min="0" max="500" step="1" value="0"></label>
-          <label class="opt">提前量(ms，默认 1000)<input type="number" id="aucStartEarly" min="0" max="10000" step="100" value="1000"></label>
-          <label class="opt">计划发送时刻（自动=正式-提前）<input type="text" id="aucPlanSend" value="20:30:59" readonly></label>
-          <label class="opt">正式开拍时刻<input type="text" id="aucAuctionTime" value="20:31:00" placeholder="20:31:00"></label>
-          <label class="opt">调用间隔最小(ms)<input type="number" id="aucIntervalMin" min="4" max="16" step="1" value="4"></label>
-          <label class="opt">调用间隔最大(ms)<input type="number" id="aucIntervalMax" min="4" max="16" step="1" value="16"></label>
-          <label class="opt auc-check"><input type="checkbox" id="aucIntervalRandom" checked> 每轮在 4~16ms 随机</label>
-          <label class="opt auc-check"><input type="checkbox" id="aucRepeat"> 允许重复抢同一档</label>
-        </div>
-        <div class="auc-items-head">
-          <div class="subhead">道具档位（支持同名不同价多次添加；每档独立勾选/上限/优先级；上限 0=不限/继承全局）</div>
-          <div class="card-tools wrap">
-            <button id="btnAucAddItem" class="btn btn-sm">添加道具档位</button>
-            <button id="btnAucAddDemoTiers" class="btn btn-sm">添加示例三档</button>
-            <button id="btnAucRefreshCatalog" class="btn btn-sm">刷新运行时清单</button>
-          </div>
-        </div>
-        <div class="auc-items-wrap">
-          <table class="auc-items-table">
-            <thead><tr><th>勾选</th><th>道具名称</th><th>类别</th><th>档位上限(威望, 0=不限)</th><th>优先级</th><th></th></tr></thead>
-            <tbody id="aucItemsBody"></tbody>
-          </table>
-        </div>
-        <div id="aucCatalogInfo" class="meta"></div>
-        <div id="auctionLedger" class="auc-ledger meta"></div>
-        <div class="btn-row spend-actions">
-          <button id="btnSaveAuctionPermit" class="btn btn-primary btn-sm">保存拍卖许可</button>
-          <button id="btnResetAuctionPermit" class="btn btn-sm">恢复默认（全关）</button>
-          <span id="aucSaved" class="save-state"></span>
-        </div>
-        <p class="hint">安全边界：未开启拍卖许可不执行；威望不足即停；不超过单价/单日最大威望/最多件数/单场出价次数；不竞拍未勾选道具；每次出价记录时间、道具、价格、威望余额。</p>
-      </section>
-
-      <section class="card game-view-card" id="gameViewCard">
-        <div class="card-head">
-          <div>
-            <h2>游戏画面 · 纯净模式</h2>
-            <span id="gvMeta" class="meta">只显示游戏画面（Laya canvas）· 不移动 canvas/保留父容器 · 黑屏自愈 · 默认开启</span>
-          </div>
-          <span id="gvPill" class="badge badge-ok">纯净模式开启</span>
-        </div>
-        <label class="opt spend-master">
-          <input type="checkbox" id="gvPureMode" checked>
-          <span>纯净模式（只显示游戏画面；关闭用于排查网页外壳/悬浮条）</span>
-        </label>
-        <p class="hint">开启后仅对顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等外壳/兄弟/浮层做 <code>visibility:hidden + pointer-events:none</code>；<strong>不移动 canvas、不改动 Laya 的 DOM 层级</strong>，保留 canvas 及其直系父容器并铺满视口，canvas 仍按游戏原始比例 273:519 显示（不拉伸，必要时居中留黑边）并触发 Laya 的 window resize；所有点击/模板匹配按 273×519 逻辑坐标 ↔ 窗口屏幕坐标换算。加载后 3~5 秒采样画布像素，若接近全黑会<strong>自动退出纯净模式并重新加载一次</strong>（日志写中文原因，本次运行保留网页外壳）；也可手动关闭下方开关排查。保存后下次运行生效。</p>
-        <div id="gvState" class="wl-effective meta">纯净模式：开启（默认）；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标</div>
-        <div class="btn-row wl-actions">
-          <button id="btnSaveGameView" class="btn btn-primary btn-sm">保存画面设置</button>
-          <button id="btnQuickHideFloating" class="btn btn-sm">快捷隐藏悬浮条（即时生效）</button>
-          <span id="gvSaved" class="save-state"></span>
-        </div>
-        <p class="hint">「快捷隐藏悬浮条」对当前已打开的游戏窗口立即生效（即使纯净模式关闭也可用）；其余网页外壳的完整隐藏由纯净模式控制。</p>
-      </section>
-    </div>
-  </section>
-
-  <section id="accountsView" class="view accounts-view">
+          <section id="accountsView" class="accounts-view legacy-panel">
     <div class="card view-head-card">
       <div class="card-head">
         <div>
@@ -494,8 +170,126 @@
       <div id="accTableWrap" class="acc-table-wrap"></div>
     </div>
   </section>
-
-  <section id="parallelView" class="view parallel-view">
+        </div>
+        <div class="drawer-panel hidden" data-drawer-panel="tasks">
+          <div class="drawer-runbar">
+            <button id="btnPause" class="btn btn-sm" type="button" disabled>暂停</button>
+            <button id="btnResume" class="btn btn-sm" type="button" disabled>继续</button>
+            <button id="btnCloseBrowser" class="btn btn-sm" type="button" disabled>关闭游戏窗口</button>
+            <span class="meta">暂停/继续/关闭窗口作用于当前任务全部账号</span>
+          </div>
+          <section class="card steps-card">
+        <div class="card-head">
+          <div>
+            <h2>步骤清单</h2>
+            <span id="stepsCount" class="meta">已勾选 0 / 0 步</span>
+          </div>
+        </div>
+        <div class="steps-toolbar">
+          <button id="btnSelectAll" class="btn btn-sm">全选</button>
+          <button id="btnSelectNone" class="btn btn-sm">全不选</button>
+          <button id="btnResetOrder" class="btn btn-sm">恢复默认顺序</button>
+        </div>
+        <div class="steps-progress"><div id="stepsProgressBar" class="steps-progress-bar"></div></div>
+        <p class="hint">取消勾选=本次不执行；拖拽整行或点右侧箭头调整顺序。「进入游戏」为前置步骤。</p>
+        <ol id="stepsList" class="steps-list"></ol>
+      </section>
+        </div>
+        <div class="drawer-panel hidden" data-drawer-panel="history">
+          <section class="card live-card" id="liveRun">
+          <div class="card-head">
+            <h2>实时画面</h2>
+            <span class="meta">实时画面</span>
+          </div>
+          <div class="live-step-line"><span class="k">当前步骤</span><span class="meta">-</span></div>
+          <div class="live-shot-wrap">
+            <img id="liveShot" class="live-shot hidden" alt="最近一张运行截图">
+            <p id="liveShotEmpty" class="hint">运行中生成的步骤截图会实时显示在这里（有头模式同样生效）。</p>
+          </div>
+          <div id="liveShotCap" class="meta"></div>
+        </section>
+          <section class="card status-card">
+        <div class="card-head">
+          <h2>逐步状态</h2>
+          <span id="statusSummaryMeta" class="meta"></span>
+        </div>
+        <div id="stepsStatus" class="steps-status"></div>
+      </section>
+          <section class="card summary-card">
+        <div class="card-head">
+          <h2>本次运行汇总</h2>
+          <div class="card-tools">
+            <span id="summaryMode" class="meta"></span>
+            <a id="btnExportJson" class="btn btn-sm disabled-link" aria-disabled="true">导出 JSON 报告</a>
+            <a id="btnExportCsv" class="btn btn-sm disabled-link" aria-disabled="true">导出 CSV 表格</a>
+          </div>
+        </div>
+        <div id="summaryBody" class="summary-body empty">尚未运行</div>
+      </section>
+          <section class="card shots-card">
+        <div class="card-head">
+          <h2>步骤截图</h2>
+          <span id="shotsMeta" class="meta">0 张</span>
+        </div>
+        <div id="shotsGrid" class="shots-grid">
+          <p class="hint">运行过程中生成的步骤截图会自动出现在这里。</p>
+        </div>
+      </section>
+          <section class="card history-card" id="historySection">
+        <div class="card-head">
+          <h2>运行历史</h2>
+          <div class="card-tools">
+            <span id="historyMeta" class="meta">加载中...</span>
+            <button id="btnRefreshHistory" class="btn btn-sm">刷新历史</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+        </div>
+        <div class="drawer-panel hidden" data-drawer-panel="mapping">
+          <section class="card taskcfg-card">
+        <div class="card-head">
+          <div>
+            <h2>任务勾选映射</h2>
+            <span id="taskConfigMeta" class="meta"></span>
+          </div>
+        </div>
+        <div class="card-tools wrap">
+          <button id="btnRefreshTaskCfg" class="btn btn-sm">刷新映射</button>
+          <button id="btnApplyTaskCfg" class="btn btn-sm btn-primary">按映射/覆盖应用</button>
+        </div>
+        <input type="text" id="taskOverrideInput" class="text-input" placeholder="手动覆盖顺序（可选）：entry,sign,mail">
+        <div id="taskCfgSummary" class="taskcfg-summary meta"></div>
+        <div id="taskCfgMapped" class="taskcfg-list"></div>
+        <div id="taskCfgUnmapped" class="taskcfg-unmapped"></div>
+      </section>
+          <section class="card schedule-card">
+        <div class="card-head">
+          <div>
+            <h2>定时运行</h2>
+            <span id="schedMeta" class="meta">加载中...</span>
+          </div>
+        </div>
+        <div class="sched-grid">
+          <label class="opt"><input type="checkbox" id="optSchedEnabled"> 开启内置定时调度（控制台运行期间生效）</label>
+          <label class="opt">每日时间（逗号分隔 HH:MM）
+            <input type="text" id="schedTimes" placeholder="08:00,20:30" value="08:00">
+          </label>
+          <label class="opt">定时运行模式
+            <select id="schedMode">
+              <option value="real">真实运行</option>
+              <option value="dry_run">试运行预览</option>
+            </select>
+          </label>
+          <button id="btnSaveSchedule" class="btn btn-primary btn-sm">保存定时设置</button>
+        </div>
+        <div id="schedStatus" class="sched-status meta"></div>
+        <pre id="schedLog" class="sched-log"></pre>
+        <p class="hint">Windows 离线无人值守可运行 <code>packaging\create_scheduled_task.bat</code>（schtasks）。</p>
+      </section>
+        </div>
+        <div class="drawer-panel hidden" data-drawer-panel="parallel">
+          <section id="parallelView" class="parallel-view legacy-panel">
     <div class="card view-head-card">
       <div class="card-head">
         <div>
@@ -569,8 +363,289 @@
       </aside>
     </div>
   </section>
+        </div>
+        <div class="drawer-panel hidden" data-drawer-panel="safety">
+          <section class="card safety-card" id="safetyBanner">
+        <div class="card-head">
+          <h2>安全边界</h2>
+          <span class="meta">默认关闭 · 受控开启</span>
+        </div>
+        <div class="locks" id="safetyLocks">
+          <span class="lock-chip">钻石</span>
+          <span class="lock-chip">付费</span>
+          <span class="lock-chip">购买</span>
+          <span class="lock-chip">复活</span>
+        </div>
+        <p id="safetyNote" class="hint">钻石/付费操作改由下方「钻石消费许可」独立总闸控制（默认关闭、开启需风险确认与逐项上限）；其余固定禁用，日志令牌脱敏，服务仅监听本机。</p>
+      </section>
+          <p class="hint">钻石消费许可与拍卖许可已收进「更多设置」弹窗底部标签。</p>
+        </div>
+      </div>
+    </aside>
+  </div>
 
-  <section id="auctionConsoleView" class="view auction-console-view">
+  <!-- 更多设置弹窗：12 个标签 -->
+  <div id="settingsModal" class="modal settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-dialog">
+      <div class="settings-head">
+        <span class="sd-title" id="settingsModalTitle">更多设置</span>
+        <span id="spFooterHint" class="ld-meta">保存写入 config.json，下次运行生效</span>
+        <span class="tb-spacer"></span>
+        <button type="button" class="icon-btn" id="btnCloseSettings" title="关闭">×</button>
+      </div>
+      <div id="settingsTabs" class="settings-tabs" role="tablist">
+        <button type="button" class="sp-tab active" data-sp-tab="daily">日常设置</button>
+        <button type="button" class="sp-tab" data-sp-tab="farm">刷怪设置</button>
+        <button type="button" class="sp-tab" data-sp-tab="backpack">背包清理</button>
+        <button type="button" class="sp-tab" data-sp-tab="transfer">物品整理</button>
+        <button type="button" class="sp-tab" data-sp-tab="honor">荣誉兑换</button>
+        <button type="button" class="sp-tab" data-sp-tab="hub">中枢设置</button>
+        <button type="button" class="sp-tab" data-sp-tab="switch">自动换区</button>
+        <button type="button" class="sp-tab" data-sp-tab="gift">物品赠送</button>
+        <button type="button" class="sp-tab" data-sp-tab="draw">自动抽奖</button>
+        <button type="button" class="sp-tab" data-sp-tab="window">窗口与画面</button>
+        <button type="button" class="sp-tab" data-sp-tab="auction">拍卖许可</button>
+        <button type="button" class="sp-tab" data-sp-tab="diamond">钻石许可</button>
+      </div>
+      <div class="settings-body">
+        <div class="sp-panel" data-sp-panel="more">
+          <section class="card more-settings-card" id="moreSettingsCard">
+        <div class="card-head">
+          <div>
+            <h2>更多设置（原版 9 品类）</h2>
+            <span id="moreMeta" class="meta">日常设置 / 刷怪设置 / 背包清理 / 物品整理 / 荣誉兑换 / 中枢设置 / 自动换区 / 物品赠送 / 自动抽奖</span>
+          </div>
+          <span id="morePill" class="badge badge-ok">9 品类</span>
+        </div>
+        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存写入 config.json，下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
+        <div id="moreTabs" class="more-tabs" role="tablist"></div>
+        <div id="morePanel" class="more-panel"></div>
+        <div class="btn-row more-actions">
+          <button id="btnSaveMore" class="btn btn-primary btn-sm">保存当前页</button>
+          <button id="btnResetMore" class="btn btn-sm">恢复本页默认</button>
+          <span id="moreSaved" class="save-state"></span>
+        </div>
+        <div id="moreActionStatus" class="more-action-status meta"></div>
+        <p id="moreSource" class="meta more-source"></p>
+      </section>
+        </div>
+        <div class="sp-panel hidden" data-sp-panel="window">
+          <div class="sp-section sp-run-opts">
+            <div class="sp-sec-title">运行参数</div>
+            <div class="opts">
+          <label class="opt"><input type="checkbox" id="optShowWindow" checked> 显示游戏窗口（有头模式：独立 app 窗口，无地址栏/标签栏；尺寸与平铺见「更多设置 → 窗口布局」，默认 273×519）</label>
+          <label class="opt">并发账号数
+            <input type="number" id="optConcurrencyOv" min="1" max="6" step="1" value="2">
+            <span class="meta">（默认 2，上限 6；&gt;4 会提醒内存/CPU）</span>
+          </label>
+          <label class="opt">浏览器
+            <select id="optChannel"></select>
+          </label>
+          <div class="opts-inline">
+            <label class="opt">步骤间隔(秒)
+              <input type="number" id="optStepInterval" min="0" max="3600" step="0.5" value="0">
+            </label>
+            <label class="opt">入口失败重试次数
+              <input type="number" id="optEntryRetries" min="0" max="10" step="1" value="2">
+            </label>
+            <label class="opt">重试间隔(秒)
+              <input type="number" id="optEntryDelay" min="0" max="600" step="0.5" value="5">
+            </label>
+          </div>
+        </div>
+          </div>
+          <section class="card window-layout-card" id="windowLayoutCard">
+        <div class="card-head">
+          <div>
+            <h2>窗口布局</h2>
+            <span id="wlMeta" class="meta">独立 app 窗口（Chromium --app，无地址栏/标签栏/工具栏）· 自动平铺</span>
+          </div>
+          <span id="wlPill" class="badge badge-ok">app 模式</span>
+        </div>
+        <p class="hint">有头真实运行时每个账号打开独立 app 窗口，按屏幕可用区域自动平铺；无头模式不涉及布局。保存后下次运行生效，也可应用到当前已打开窗口或重新平铺。Windows 125%/150% 缩放时按 devicePixelRatio 与实测窗口外框校正，保证内容区接近设定尺寸。</p>
+        <div class="wl-grid">
+          <label class="opt">窗口宽（默认 273）<input type="number" id="wlWidth" min="120" max="1600" step="1" value="273"></label>
+          <label class="opt">窗口高（默认 519）<input type="number" id="wlHeight" min="160" max="3000" step="1" value="519"></label>
+          <label class="opt">缩放倍率
+            <select id="wlScale">
+              <option value="1">1.0x（273×519）</option>
+              <option value="1.5">1.5x（410×779）</option>
+              <option value="2">2.0x（546×1038）</option>
+              <option value="0.75">0.75x</option>
+              <option value="1.25">1.25x</option>
+            </select>
+          </label>
+          <label class="opt">排列方向
+            <select id="wlDirection">
+              <option value="grid">网格（行满换行）</option>
+              <option value="vertical">竖排（列优先）</option>
+              <option value="horizontal">横排（行优先）</option>
+            </select>
+          </label>
+          <label class="opt">窗口间距(px)<input type="number" id="wlGap" min="0" max="200" step="1" value="12"></label>
+          <label class="opt">屏幕边距(px)<input type="number" id="wlMargin" min="0" max="400" step="1" value="16"></label>
+          <label class="opt">每行列数（0=自动）<input type="number" id="wlColumns" min="0" max="12" step="1" value="0"></label>
+          <label class="opt wl-check"><input type="checkbox" id="wlRemember" checked> 记住上次位置（下次运行复用）</label>
+        </div>
+        <div id="wlEffective" class="wl-effective meta">实际内容尺寸：273×519</div>
+        <div id="wlScreenInfo" class="meta"></div>
+        <div id="wlPlanInfo" class="wl-plan meta"></div>
+        <div class="btn-row wl-actions">
+          <button id="btnSaveWindowLayout" class="btn btn-primary btn-sm">保存布局设置</button>
+          <button id="btnApplyWindowLayout" class="btn btn-sm">应用到当前已打开窗口</button>
+          <button id="btnRetileWindows" class="btn btn-sm">重新平铺</button>
+          <span id="wlSaved" class="save-state"></span>
+        </div>
+        <p class="hint">位置按屏幕可用区域计算；多账号并发时按并发顺序分配位置。会记住上次位置时，下次运行优先复用有效位置；「重新平铺」忽略记住位置重新计算网格。</p>
+      </section>
+          <section class="card game-view-card" id="gameViewCard">
+        <div class="card-head">
+          <div>
+            <h2>游戏画面 · 纯净模式</h2>
+            <span id="gvMeta" class="meta">只显示游戏画面（Laya canvas）· 不移动 canvas/保留父容器 · 黑屏自愈 · 默认开启</span>
+          </div>
+          <span id="gvPill" class="badge badge-ok">纯净模式开启</span>
+        </div>
+        <label class="opt spend-master">
+          <input type="checkbox" id="gvPureMode" checked>
+          <span>纯净模式（只显示游戏画面；关闭用于排查网页外壳/悬浮条）</span>
+        </label>
+        <p class="hint">开启后仅对顶部导航、7tu7tu 工具栏、悬浮 smart-button/vsp 条、广告条、底部说明、客服/二维码、公告外框等外壳/兄弟/浮层做 <code>visibility:hidden + pointer-events:none</code>；<strong>不移动 canvas、不改动 Laya 的 DOM 层级</strong>，保留 canvas 及其直系父容器并铺满视口，canvas 仍按游戏原始比例 273:519 显示（不拉伸，必要时居中留黑边）并触发 Laya 的 window resize；所有点击/模板匹配按 273×519 逻辑坐标 ↔ 窗口屏幕坐标换算。加载后 3~5 秒采样画布像素，若接近全黑会<strong>自动退出纯净模式并重新加载一次</strong>（日志写中文原因，本次运行保留网页外壳）；也可手动关闭下方开关排查。保存后下次运行生效。</p>
+        <div id="gvState" class="wl-effective meta">纯净模式：开启（默认）；坐标映射：273×519 逻辑坐标 → 窗口屏幕坐标</div>
+        <div class="btn-row wl-actions">
+          <button id="btnSaveGameView" class="btn btn-primary btn-sm">保存画面设置</button>
+          <button id="btnQuickHideFloating" class="btn btn-sm">快捷隐藏悬浮条（即时生效）</button>
+          <span id="gvSaved" class="save-state"></span>
+        </div>
+        <p class="hint">「快捷隐藏悬浮条」对当前已打开的游戏窗口立即生效（即使纯净模式关闭也可用）；其余网页外壳的完整隐藏由纯净模式控制。</p>
+      </section>
+        </div>
+        <div class="sp-panel hidden" data-sp-panel="auction">
+          <section class="card auction-permit-card" id="auctionPermitCard">
+        <div class="card-head">
+          <div>
+            <h2>拍卖许可（威望）</h2>
+            <span id="aucMeta" class="meta">独立许可 · 消耗游戏内「威望」，不动钻石 · 总开关默认关闭</span>
+          </div>
+          <span id="aucPermitPill" class="badge badge-muted">未开启</span>
+        </div>
+        <label class="opt spend-master">
+          <input type="checkbox" id="aucEnabled">
+          <span>允许在威望上限内竞拍（拍卖许可总开关）</span>
+        </label>
+        <div id="aucPhase" class="auc-phase meta"></div>
+        <p class="hint">原版 v2.7.0 规格默认：提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms，提前量可调）、调用频率 <strong>4~16ms 每轮随机</strong>、单件上限默认<strong>不限</strong>（0=不限）；保留单日最大威望（日预算闸，开启需 &gt;0）。每周二、四、六 20:31 开拍，20:30:30 预热；支持同名不同价多档（如 神龙鳞片 5000 / 15000、山龙王头骨残骸 90000），每档独立勾选与上限。未校准按钮/确认框前只读探测，不盲点购买。</p>
+        <div class="auc-grid">
+          <label class="opt">单件最高威望（0=不限）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
+          <label class="opt">单日最大威望（日预算闸，开启需&gt;0）<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
+          <label class="opt">最多件数（0=不限）<input type="number" id="aucMaxItems" min="0" step="1" value="0"></label>
+          <label class="opt">单场最大出价次数（0=不限）<input type="number" id="aucMaxBids" min="0" max="500" step="1" value="0"></label>
+          <label class="opt">提前量(ms，默认 1000)<input type="number" id="aucStartEarly" min="0" max="10000" step="100" value="1000"></label>
+          <label class="opt">计划发送时刻（自动=正式-提前）<input type="text" id="aucPlanSend" value="20:30:59" readonly></label>
+          <label class="opt">正式开拍时刻<input type="text" id="aucAuctionTime" value="20:31:00" placeholder="20:31:00"></label>
+          <label class="opt">调用间隔最小(ms)<input type="number" id="aucIntervalMin" min="4" max="16" step="1" value="4"></label>
+          <label class="opt">调用间隔最大(ms)<input type="number" id="aucIntervalMax" min="4" max="16" step="1" value="16"></label>
+          <label class="opt auc-check"><input type="checkbox" id="aucIntervalRandom" checked> 每轮在 4~16ms 随机</label>
+          <label class="opt auc-check"><input type="checkbox" id="aucRepeat"> 允许重复抢同一档</label>
+        </div>
+        <div class="auc-items-head">
+          <div class="subhead">道具档位（支持同名不同价多次添加；每档独立勾选/上限/优先级；上限 0=不限/继承全局）</div>
+          <div class="card-tools wrap">
+            <button id="btnAucAddItem" class="btn btn-sm">添加道具档位</button>
+            <button id="btnAucAddDemoTiers" class="btn btn-sm">添加示例三档</button>
+            <button id="btnAucRefreshCatalog" class="btn btn-sm">刷新运行时清单</button>
+          </div>
+        </div>
+        <div class="auc-items-wrap">
+          <table class="auc-items-table">
+            <thead><tr><th>勾选</th><th>道具名称</th><th>类别</th><th>档位上限(威望, 0=不限)</th><th>优先级</th><th></th></tr></thead>
+            <tbody id="aucItemsBody"></tbody>
+          </table>
+        </div>
+        <div id="aucCatalogInfo" class="meta"></div>
+        <div id="auctionLedger" class="auc-ledger meta"></div>
+        <div class="btn-row spend-actions">
+          <button id="btnSaveAuctionPermit" class="btn btn-primary btn-sm">保存拍卖许可</button>
+          <button id="btnResetAuctionPermit" class="btn btn-sm">恢复默认（全关）</button>
+          <span id="aucSaved" class="save-state"></span>
+        </div>
+        <p class="hint">安全边界：未开启拍卖许可不执行；威望不足即停；不超过单价/单日最大威望/最多件数/单场出价次数；不竞拍未勾选道具；每次出价记录时间、道具、价格、威望余额。</p>
+      </section>
+        </div>
+        <div class="sp-panel hidden" data-sp-panel="diamond">
+          <section class="card spending-card" id="spendingCard">
+        <div class="card-head">
+          <div>
+            <h2>钻石消费许可</h2>
+            <span id="spendingMeta" class="meta">总开关默认关闭 · 不消费钻石</span>
+          </div>
+          <span id="spendingPill" class="badge badge-muted">未开启</span>
+        </div>
+        <label class="opt spend-master">
+          <input type="checkbox" id="spendEnabled">
+          <span>允许在配置上限内消费钻石（总开关）</span>
+        </label>
+        <p class="hint">仅包含真正消耗钻石的项目（购买挑战次数/付费复活/购买疲劳/付费祈愿）。关闭时只读/跳过；开启后按项目上限执行，超限立即停止并写「预算超限」。<strong>中枢拍卖消耗游戏内「威望」而非钻石，已移至「更多设置 → 拍卖许可（威望）」。</strong></p>
+        <div class="spend-grid">
+          <div class="spend-block">
+            <div class="subhead">购买挑战次数</div>
+            <div class="spend-row">
+              <label class="opt">每日最多次数<input type="number" id="spChallengeTimes" min="0" step="1" value="0"></label>
+              <label class="opt">每日最多钻石<input type="number" id="spChallengeDiamonds" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">付费复活</div>
+            <div class="spend-row">
+              <label class="opt">每日最多次数<input type="number" id="spReviveTimes" min="0" step="1" value="0"></label>
+              <label class="opt">单次上限(钻)<input type="number" id="spReviveOnce" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">购买疲劳</div>
+            <div class="spend-row">
+              <label class="opt">每日最多点数<input type="number" id="spFatiguePoints" min="0" step="1" value="0"></label>
+              <label class="opt">预计单价(钻/点，可空)<input type="number" id="spFatiguePrice" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+          <div class="spend-block">
+            <div class="subhead">付费祈愿</div>
+            <div class="spend-row">
+              <label class="opt">每日最多次数<input type="number" id="spPrayTimes" min="0" step="1" value="0"></label>
+              <label class="opt">预计单价(钻/次，可空)<input type="number" id="spPrayPrice" min="0" step="1" value="0"></label>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row spend-actions">
+          <button id="btnSaveSpending" class="btn btn-primary btn-sm">保存许可设置</button>
+          <button id="btnResetSpending" class="btn btn-sm">恢复默认（全关）</button>
+          <span id="spendingSaved" class="save-state"></span>
+        </div>
+        <div id="spendingLedger" class="spend-ledger meta"></div>
+      </section>
+        </div>
+      </div>
+      <div class="settings-foot">
+        <span id="spFooterStatus" class="sp-status"></span>
+        <span class="tb-spacer"></span>
+        <button type="button" id="btnSpReset" class="btn btn-sm">恢复默认</button>
+        <button type="button" id="btnSpCancel" class="btn btn-sm">取消</button>
+        <button type="button" id="btnSpSave" class="btn btn-sm btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拍卖控制台独立小窗 -->
+  <div id="auctionConsoleModal" class="modal auc-console-modal hidden" role="dialog" aria-modal="true" aria-labelledby="aucConsoleModalTitle">
+    <div class="auc-console-dialog">
+      <div class="settings-head">
+        <span class="sd-title" id="aucConsoleModalTitle">拍卖控制台</span>
+        <span class="ld-meta">6 窗口 2×3 · 倒计时 · 高频发送 · 单窗口停止</span>
+        <span class="tb-spacer"></span>
+        <button type="button" class="icon-btn" id="btnCloseAuctionModal" title="关闭">×</button>
+      </div>
+      <div class="auc-console-modal-body">
+        <section id="auctionConsoleView" class="auction-console-view legacy-panel">
     <div class="card view-head-card">
       <div class="card-head">
         <div>
@@ -633,8 +708,11 @@
       </aside>
     </div>
   </section>
+      </div>
+    </div>
+  </div>
 
-  <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 钻石消费默认关闭，仅在「钻石消费许可」开启并受逐项上限约束时执行</footer>
+  <footer class="footer slim-footer">本地服务仅监听 127.0.0.1 · 日志令牌/签名已脱敏 · 钻石/付费默认关闭受许可约束</footer>
 </div>
 <div id="lightbox" class="lightbox hidden">
   <div class="lightbox-inner">
@@ -795,33 +873,11 @@
     </div>
   </div>
 </div>
-
 <script src="/static/app.js"></script>
 <script>
 (function () {
-  var pills = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
-  function setView(v) {
-    if (["overview", "accounts", "parallel", "auction", "settings", "history"].indexOf(v) < 0) v = "overview";
-    document.body.dataset.view = v;
-    pills.forEach(function (b) { b.classList.toggle("active", b.dataset.nav === v); });
-    if (v === "history") {
-      var h = document.getElementById("historySection");
-      if (h && h.scrollIntoView) h.scrollIntoView({ block: "start" });
-    } else if (v === "accounts" || v === "parallel" || v === "auction" || v === "settings") {
-      try { history.replaceState(null, "", "#" + v); } catch (e) {}
-      window.scrollTo(0, 0);
-    } else {
-      window.scrollTo(0, 0);
-    }
-    if (window.onGuiViewChange) { try { window.onGuiViewChange(v); } catch (e) {} }
-  }
-  window.setGuiView = setView;
-  pills.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.nav); }); });
-  if (location.hash === "#history") setView("history");
-  else if (location.hash === "#accounts") setView("accounts");
-  else if (location.hash === "#parallel") setView("parallel");
-  else if (location.hash === "#auction") setView("auction");
-  else if (location.hash === "#settings") setView("settings");
+  // 页面入口由 app.js 的 slim shell 接管；仅保留 hash 提示（初始化完成后处理）。
+  window.__slimHash = location.hash || "";
 })();
 </script>
 </body>
