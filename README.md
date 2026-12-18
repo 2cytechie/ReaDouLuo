@@ -8,11 +8,20 @@
 > 仅用于**本人有权控制**的账号；游戏自动化通常违反用户协议，风险自担。
 > 不内嵌厂商密钥、不绕过授权、不做反检测规避。
 
+## 三步直接使用（源码便携包）
+
+1. **解压**：把源码便携包 zip 解压到任意目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
+2. **安装**：双击 `install.bat`（创建 `.venv`、安装 `requirements.txt`、下载 Playwright Chromium）。
+3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先 Dry-run 预览或开始真实运行。
+
+> Linux/命令行等价：`pip install -r requirements.txt && python -m playwright install chromium && python -m replica.gui`。
+> 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（源码便携包）」与 §1.2。
+
 ## 快速开始
 
 Windows：双击 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
 在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35+5=40 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）；
-或运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §1.2 / §1.3）。
+或双击 `启动控制台.bat` / 运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §0 / §1.2 / §1.3）。
 无人值守定时可运行 `packaging\create_scheduled_task.bat`（schtasks 注册每日任务，调用 `run_scheduled.bat`，跑完写日志与汇总）。
 
 Linux：
