@@ -489,6 +489,14 @@
   }
 
   // ── 逐步状态 ──
+  function splitStatusText(full) {
+    const s = String(full || "").trim();
+    const m = s.match(/^([^（(]*)(.*)$/);
+    const main = (m && m[1] ? m[1] : s).trim();
+    const sub = (m && m[2] ? m[2] : "").trim();
+    return { main: main || s, sub };
+  }
+
   function makeStatusRow(index, st) {
     const row = document.createElement("div");
     row.className = "st-row" + (st.status === "running" ? " running" : "");
@@ -502,9 +510,23 @@
     const acc = document.createElement("span");
     acc.className = "st-acc";
     acc.textContent = st.account ? accountLabel(st.account) : "-";
+    const fullText = st.status_text || (st.status === "running" ? "执行中" : statusLabel(st.status || "pending"));
+    const parts = splitStatusText(fullText);
+    const statusCell = document.createElement("div");
+    statusCell.className = "st-status";
+    statusCell.title = fullText;
     const badge = document.createElement("span");
     badge.className = "badge badge-" + statusKind(st.status);
-    badge.textContent = st.status_text || (st.status === "running" ? "执行中" : statusLabel(st.status || "pending"));
+    badge.textContent = parts.main;
+    badge.title = fullText;
+    statusCell.appendChild(badge);
+    if (parts.sub) {
+      const sub = document.createElement("span");
+      sub.className = "st-sub";
+      sub.textContent = parts.sub;
+      sub.title = fullText;
+      statusCell.appendChild(sub);
+    }
     const elapsed = document.createElement("span");
     elapsed.className = "st-elapsed";
     elapsed.textContent = (st.elapsed_s === null || st.elapsed_s === undefined) ? "-" : `${st.elapsed_s}s`;
@@ -512,7 +534,7 @@
     reason.className = "st-reason";
     reason.textContent = st.reason || "";
     reason.title = st.reason || "";
-    row.append(idx, id, acc, badge, elapsed, reason);
+    row.append(idx, id, acc, statusCell, elapsed, reason);
     return row;
   }
 

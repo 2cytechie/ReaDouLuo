@@ -102,7 +102,7 @@ button, input, select, textarea { font-family: inherit; }
 /* ── 三栏布局（1366 / 1440 / 1920 均不重叠） ─── */
 .layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 304px;
+  grid-template-columns: 304px minmax(0, 1fr) 304px;
   gap: var(--gap);
   align-items: start;
 }
@@ -215,8 +215,7 @@ textarea { width: 100%; min-height: 96px; resize: vertical; font-family: var(--m
 .step-group:first-child { margin-top: 0; }
 .step-group .g-progress { color: var(--accent); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 .step-item {
-  position: relative;
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 4px;
   padding: 4px 8px; border-radius: 8px; min-height: 32px;
   background: transparent; border: 1px solid transparent;
   transition: background .14s ease, border-color .14s ease;
@@ -233,14 +232,12 @@ textarea { width: 100%; min-height: 96px; resize: vertical; font-family: var(--m
 .step-title { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; }
 .step-id { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .step-move {
-  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  display: flex; gap: 2px; padding-left: 4px; border-radius: 4px;
-  background: var(--panel-2); opacity: 0; pointer-events: none; transition: opacity .14s ease;
+  display: flex; gap: 2px; flex: none; opacity: 0; pointer-events: none; transition: opacity .14s ease;
 }
 .step-item:hover .step-move, .step-item:focus-within .step-move { opacity: 1; pointer-events: auto; }
 .step-move button {
   border: 0; background: var(--panel-2); color: var(--muted);
-  width: 20px; height: 20px; padding: 0; border-radius: 4px; cursor: pointer; font-size: 10px; line-height: 1;
+  width: 16px; height: 20px; padding: 0; border-radius: 4px; cursor: pointer; font-size: 10px; line-height: 1;
 }
 .step-move button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
 .step-move button:disabled { opacity: .3; cursor: default; }
@@ -305,28 +302,43 @@ textarea { width: 100%; min-height: 96px; resize: vertical; font-family: var(--m
 .log-msg { white-space: pre-wrap; word-break: normal; overflow-wrap: break-word; min-width: 0; }
 
 /* ── 逐步状态 ───────────────────────────────── */
-.steps-status { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow: auto; }
+.steps-status { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow: auto; min-width: 0; }
 .st-row {
-  display: grid; grid-template-columns: 24px minmax(112px, 1.3fr) 88px 72px 56px minmax(0, 2fr);
-  gap: 8px; align-items: center; padding: 4px 8px; border-radius: 8px;
-  font-size: 12.3px; color: var(--ink-2); min-height: 32px;
+  display: grid; grid-template-columns: 24px minmax(0, 1.2fr) 72px minmax(112px, 1.15fr) 48px minmax(0, 1.8fr);
+  gap: 8px; align-items: start; padding: 8px; border-radius: 8px;
+  font-size: 12.3px; color: var(--ink-2); height: auto; min-width: 0;
 }
 .st-row:nth-child(odd) { background: var(--panel-2); }
 .st-row.running { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 .st-row.running .st-id { color: var(--accent); font-weight: 650; }
-.st-idx { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
-.st-id { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.st-acc { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.st-elapsed { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.st-reason { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.st-idx { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.st-id { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-top: 2px; }
+.st-acc { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-top: 2px; }
+.st-status {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-width: 0; max-width: min(100%, 280px); overflow-wrap: anywhere;
+}
+.st-status .badge {
+  white-space: normal; max-width: 100%; height: auto; text-align: left;
+  overflow-wrap: anywhere; line-height: 16px; padding: 2px 8px;
+}
+.st-sub {
+  font-size: 10.5px; color: var(--muted); line-height: 14px;
+  max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left;
+}
+.st-elapsed { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 2px; }
+.st-reason {
+  color: var(--muted); min-width: 0; padding-top: 2px; white-space: normal; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .empty-state, .hint.empty-line { color: var(--muted); padding: 8px; text-align: center; margin: 0; }
 
 /* ── 汇总 ───────────────────────────────────── */
 .summary-body.empty { color: var(--muted); padding: 8px 0; }
 .sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 8px; }
-.sum-card { background: var(--panel-2); border-radius: 8px; padding: 8px 16px; min-width: 0; }
+.sum-card { background: var(--panel-2); border-radius: 8px; padding: 8px; min-width: 0; }
 .sum-card .k { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sum-card .v { font-size: 18px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 24px; }
+.sum-card .v { font-size: 16px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sum-card .v.ok { color: var(--accent); }
 .sum-card .v.bad { color: var(--bad); }
 .sum-card .v.warn { color: var(--warn); }
@@ -440,7 +452,7 @@ body[data-view="history"] #historySection .history-table td { white-space: norma
 
 /* ── 响应式：1366 仍三栏；≤1280 右栏下移；≤900 单栏 ── */
 @media (max-width: 1280px) {
-  .layout { grid-template-columns: 280px minmax(0, 1fr); }
+  .layout { grid-template-columns: 304px minmax(0, 1fr); }
   .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .col-left { position: static; }
   .col-left .steps-card { max-height: 640px; }
@@ -458,8 +470,9 @@ body[data-view="history"] #historySection .history-table td { white-space: norma
   .live-shot-wrap { min-height: 240px; }
   .live-shot { max-height: 360px; }
   .job-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .st-row { grid-template-columns: 24px minmax(96px, 1.2fr) 72px 72px 48px; }
-  .st-reason { grid-column: 1 / -1; padding-left: 24px; white-space: normal; }
+  .st-row { grid-template-columns: 20px minmax(0, 1.2fr) minmax(100px, 1.15fr) 44px minmax(0, 1.5fr); }
+  .st-acc { display: none; }
+  .st-reason { grid-column: auto; padding-left: 0; }
   .history-table th, .history-table td { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
