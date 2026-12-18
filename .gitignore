@@ -16,6 +16,34 @@ env/
 secrets.json
 _probe_*.json
 
+# ── 授权体系签发端（**绝不进发行包或仓库追踪**）──
+# tools/ 已全局忽略；以下规则显式声明签发产物不可追踪
+**/licensegen_priv.pem
+**/licensegen_pub.pem
+**/licensegen_priv.pem.enc
+**/licensegen_pub.pem.enc
+**/licensegen_*.pem
+**/licensegen_*.pem.enc
+**/license_ledger.json
+**/license_ledger*.json
+**/revocation.bin
+**/revocation.txt
+**/revocation_*.bin
+*.pem.enc
+
+# ── 运行时本地授权状态（用户目录，不在仓库中）──
+# ~/.rea_douluo/ 不在仓库，此处仅兜底：仓库内不应有这些
+**/license.key
+**/license.state
+
+# ── 本地测试 / 开发密钥目录（仓库外；若有人误放入则忽略）──
+licdev/
+license_keys/
+license_key/
+/dev/keys/
+keys/priv/
+keys/dev/
+
 # ── 厂商客户端 / 逆向工具 / 素材（体积大 + 版权 + 二进制）──
 客户端/
 tools/
