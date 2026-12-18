@@ -22,6 +22,7 @@
       <button type="button" class="nav-pill active" data-nav="overview">概览</button>
       <button type="button" class="nav-pill" data-nav="accounts">账号管理</button>
       <button type="button" class="nav-pill" data-nav="parallel">并行运行</button>
+      <button type="button" class="nav-pill" data-nav="auction">拍卖控制台</button>
       <button type="button" class="nav-pill" data-nav="settings">更多设置</button>
       <button type="button" class="nav-pill" data-nav="history">历史</button>
     </nav>
@@ -378,25 +379,31 @@
           <span>允许在威望上限内竞拍（拍卖许可总开关）</span>
         </label>
         <div id="aucPhase" class="auc-phase meta"></div>
-        <p class="hint">规则：每周二、四、六 20:31 开拍（20:30:30 预热：提前打开面板/刷新商品表/读威望余额；支持提前 1 秒与保护期结束前 1 秒节奏）；同一件最多 5 人抢，一口价后约 5 秒随机选一人发放；出价后跟踪抢到/未中。未校准按钮/确认框前只读探测，不盲点购买。</p>
+        <p class="hint">原版 v2.7.0 规格默认：提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms，提前量可调）、调用频率 <strong>4~16ms 每轮随机</strong>、单件上限默认<strong>不限</strong>（0=不限）；保留单日最大威望（日预算闸，开启需 &gt;0）。每周二、四、六 20:31 开拍，20:30:30 预热；支持同名不同价多档（如 神龙鳞片 5000 / 15000、山龙王头骨残骸 90000），每档独立勾选与上限。未校准按钮/确认框前只读探测，不盲点购买。</p>
         <div class="auc-grid">
-          <label class="opt">单件最高威望（全局默认）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
-          <label class="opt">单日最大威望<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
-          <label class="opt">最多件数<input type="number" id="aucMaxItems" min="0" step="1" value="0"></label>
-          <label class="opt">单场最大出价次数<input type="number" id="aucMaxBids" min="0" max="500" step="1" value="0"></label>
-          <label class="opt">出价间隔(ms，4~16)<input type="number" id="aucInterval" min="4" max="16" step="1" value="8"></label>
-          <label class="opt auc-check"><input type="checkbox" id="aucRepeat"> 允许重复抢同一件</label>
+          <label class="opt">单件最高威望（0=不限）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
+          <label class="opt">单日最大威望（日预算闸，开启需&gt;0）<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
+          <label class="opt">最多件数（0=不限）<input type="number" id="aucMaxItems" min="0" step="1" value="0"></label>
+          <label class="opt">单场最大出价次数（0=不限）<input type="number" id="aucMaxBids" min="0" max="500" step="1" value="0"></label>
+          <label class="opt">提前量(ms，默认 1000)<input type="number" id="aucStartEarly" min="0" max="10000" step="100" value="1000"></label>
+          <label class="opt">计划发送时刻（自动=正式-提前）<input type="text" id="aucPlanSend" value="20:30:59" readonly></label>
+          <label class="opt">正式开拍时刻<input type="text" id="aucAuctionTime" value="20:31:00" placeholder="20:31:00"></label>
+          <label class="opt">调用间隔最小(ms)<input type="number" id="aucIntervalMin" min="4" max="16" step="1" value="4"></label>
+          <label class="opt">调用间隔最大(ms)<input type="number" id="aucIntervalMax" min="4" max="16" step="1" value="16"></label>
+          <label class="opt auc-check"><input type="checkbox" id="aucIntervalRandom" checked> 每轮在 4~16ms 随机</label>
+          <label class="opt auc-check"><input type="checkbox" id="aucRepeat"> 允许重复抢同一档</label>
         </div>
         <div class="auc-items-head">
-          <div class="subhead">道具清单（按名称/类别勾选、每件最高威望、优先级排序）</div>
+          <div class="subhead">道具档位（支持同名不同价多次添加；每档独立勾选/上限/优先级；上限 0=不限/继承全局）</div>
           <div class="card-tools wrap">
-            <button id="btnAucAddItem" class="btn btn-sm">添加道具规则</button>
+            <button id="btnAucAddItem" class="btn btn-sm">添加道具档位</button>
+            <button id="btnAucAddDemoTiers" class="btn btn-sm">添加示例三档</button>
             <button id="btnAucRefreshCatalog" class="btn btn-sm">刷新运行时清单</button>
           </div>
         </div>
         <div class="auc-items-wrap">
           <table class="auc-items-table">
-            <thead><tr><th>勾选</th><th>道具名称</th><th>类别</th><th>每件最高威望</th><th>优先级</th><th></th></tr></thead>
+            <thead><tr><th>勾选</th><th>道具名称</th><th>类别</th><th>档位上限(威望, 0=不限)</th><th>优先级</th><th></th></tr></thead>
             <tbody id="aucItemsBody"></tbody>
           </table>
         </div>
@@ -563,6 +570,70 @@
     </div>
   </section>
 
+  <section id="auctionConsoleView" class="view auction-console-view">
+    <div class="card view-head-card">
+      <div class="card-head">
+        <div>
+          <h2>拍卖控制台</h2>
+          <span id="aucConsoleMeta" class="meta">6 个窗口 × 1 个任务 · 2×3 默认平铺 · 提前挂机待命到点发送</span>
+        </div>
+        <div class="card-tools wrap">
+          <span id="aucConsolePill" class="badge badge-muted">空闲</span>
+          <span id="aucConsoleModeBadge" class="badge badge-muted">演示模式</span>
+          <span id="aucConsoleCores" class="badge badge-muted">物理核 -</span>
+        </div>
+      </div>
+      <div id="aucConsoleHeader" class="auc-console-header">6 个窗口 × 1 个任务，并发数 0（物理核 -）</div>
+      <div class="par-controls auc-console-controls">
+        <div class="par-selection">
+          <label class="opt">运行模式
+            <select id="aucConsoleMode">
+              <option value="demo">演示模式（6 窗口模拟，不连接游戏、不扣威望）</option>
+              <option value="real">真实模式（使用启用账号；未校准不盲点）</option>
+            </select>
+          </label>
+          <label class="opt">演示倒计时(秒)
+            <input type="number" id="aucDemoDelay" min="0" max="120" step="1" value="5">
+          </label>
+          <span id="aucConsoleRec" class="meta">推荐并发：-</span>
+        </div>
+        <div class="par-job-controls">
+          <button id="btnAucConsolePreheat" class="btn btn-primary btn-sm">一键预热全部</button>
+          <button id="btnAucConsoleStart" class="btn btn-secondary btn-sm">一键开始</button>
+          <button id="btnAucConsoleStopAll" class="btn btn-sm btn-stop">全部停止</button>
+          <button id="btnAucConsoleReset" class="btn btn-sm">重置</button>
+        </div>
+      </div>
+      <div id="aucConsoleWarn" class="warn-banner hidden"></div>
+      <div class="auc-console-meta-grid">
+        <div><span class="k">计划发送</span><span id="aucConsolePlanSend">-</span></div>
+        <div><span class="k">正式开拍</span><span id="aucConsoleFormal">-</span></div>
+        <div><span class="k">默认布局</span><span id="aucConsoleLayout">-</span></div>
+        <div><span class="k">真实界面校准</span><span id="aucConsoleCal">-</span></div>
+        <div class="wide"><span class="k">道具档位</span><span id="aucConsoleTiers">-</span></div>
+      </div>
+      <p class="hint">每窗口独立状态：等待中 / 预热中 / 倒计时 / 发送中 / 已停止 / 未校准只读 / 已完成；逐窗记录发送次数、成交件数、轮次、最近结果与每档位统计，日志输出「发送 N 次、成交 N 件、共 N 轮」。真实界面（商品行、保护期倒计时、一口价、确认弹窗坐标）尚未实机校准前保持只读待命、不盲点购买；演示模式不连接游戏、不扣威望，仅用于界面演示与自检。</p>
+    </div>
+    <div class="auc-console-grid">
+      <div class="card auc-console-windows-panel">
+        <div class="card-head">
+          <h2>窗口 / 账号状态</h2>
+          <span id="aucConsoleWindowsMeta" class="meta">—</span>
+        </div>
+        <div id="aucConsoleWindows" class="auc-console-windows">
+          <p class="hint">点击「一键预热全部」后，6 个窗口按 2×3 平铺预热并显示倒计时；到计划发送时刻自动高频发送，也可点「一键开始」立即进入发送；每个窗口可单独停止。</p>
+        </div>
+      </div>
+      <aside class="card auc-console-log-card">
+        <div class="card-head">
+          <h2>控制台日志</h2>
+          <span id="aucConsoleLogMeta" class="meta">0 行</span>
+        </div>
+        <pre id="aucConsoleLog" class="auc-console-log"></pre>
+      </aside>
+    </div>
+  </section>
+
   <footer class="footer">本地服务仅监听 127.0.0.1 · 不内嵌密钥 / 不绕过授权 · 日志中的令牌/签名已脱敏 · 钻石消费默认关闭，仅在「钻石消费许可」开启并受逐项上限约束时执行</footer>
 </div>
 <div id="lightbox" class="lightbox hidden">
@@ -623,10 +694,10 @@
     <div class="modal-body">
       <p>开启后，脚本将在你设置的<strong>威望上限</strong>内，对勾选道具执行「一口价」竞拍（消耗游戏内<strong>威望</strong>，<strong>不消耗钻石</strong>）：</p>
       <ul class="risk-list">
-        <li>单件最高威望、单日最大威望、最多件数、单场最大出价次数均按配置强制校验，超限/威望不足立即停止；</li>
-        <li>同一件最多 5 人抢，一口价后约 5 秒随机选一人发放，未中签仍会记录出价；</li>
-        <li>未勾选道具绝不竞拍；拍卖按钮/确认弹窗尚未实机校准前只读探测，不盲点购买；</li>
-        <li>开放时间：每周二、四、六 20:31（20:30:30 预热），请确认当前账号与区服可参与。</li>
+        <li>单日最大威望（日预算闸）强制校验；单件上限默认不限（0=不限，每档可单独设置上限）；最多件数/单场最大出价次数 0=不限；超限/威望不足立即停止；</li>
+        <li>同一件最多 5 人抢，一口价后约 5 秒随机选一人发放，未中签仍会记录出价；支持同名不同价多档（每档独立勾选/上限）；</li>
+        <li>未勾选档位绝不竞拍；商品行/保护期倒计时/一口价/确认弹窗坐标尚未实机校准前只读探测，不盲点购买；</li>
+        <li>开放时间：每周二、四、六 20:31（20:30:30 预热；默认计划发送 20:30:59，提前 1000ms 可调），请确认当前账号与区服可参与。</li>
       </ul>
       <p>可随时点击「恢复默认（全关）」关闭拍卖许可。</p>
     </div>
@@ -730,13 +801,13 @@
 (function () {
   var pills = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
   function setView(v) {
-    if (["overview", "accounts", "parallel", "settings", "history"].indexOf(v) < 0) v = "overview";
+    if (["overview", "accounts", "parallel", "auction", "settings", "history"].indexOf(v) < 0) v = "overview";
     document.body.dataset.view = v;
     pills.forEach(function (b) { b.classList.toggle("active", b.dataset.nav === v); });
     if (v === "history") {
       var h = document.getElementById("historySection");
       if (h && h.scrollIntoView) h.scrollIntoView({ block: "start" });
-    } else if (v === "accounts" || v === "parallel" || v === "settings") {
+    } else if (v === "accounts" || v === "parallel" || v === "auction" || v === "settings") {
       try { history.replaceState(null, "", "#" + v); } catch (e) {}
       window.scrollTo(0, 0);
     } else {
@@ -749,6 +820,7 @@
   if (location.hash === "#history") setView("history");
   else if (location.hash === "#accounts") setView("accounts");
   else if (location.hash === "#parallel") setView("parallel");
+  else if (location.hash === "#auction") setView("auction");
   else if (location.hash === "#settings") setView("settings");
 })();
 </script>

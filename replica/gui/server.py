@@ -942,6 +942,12 @@ class JobManager:
             log_dir=self.root,
             poll_interval=5.0,
         )
+        try:
+            from ..daily import auction_console as _auc_console
+            self.auction_console = _auc_console.AuctionConsoleManager(self.root, self.account_store)
+        except Exception as e:
+            self.auction_console = None
+            self.auction_console_error = f"{type(e).__name__}: {e}"
 
     def start_scheduler(self):
         self.scheduler.start()
@@ -1606,6 +1612,17 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/auction-permit":
             self._json(200, _auction_permit_response())
             return
+        if path == "/api/auction-console":
+            mgr = getattr(self.manager, "auction_console", None)
+            if mgr is None:
+                self._json(500, {"ok": False, "error": "拍卖控制台初始化失败: " +
+                                 str(getattr(self.manager, "auction_console_error", "未知错误"))})
+                return
+            try:
+                self._json(200, mgr.info(layout_cfg=window_layout.load_layout()))
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+            return
         if path == "/api/game-view":
             self._json(200, _game_view_response())
             return
@@ -1666,6 +1683,8 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "spending_plan": _spending_response()["plan"],
                 "auction_permit_config": _auction_permit_response()["config"],
                 "auction_permit_plan": _auction_permit_response()["plan"],
+                "auction_console": (self.manager.auction_console.info(layout_cfg=window_layout.load_layout())
+                                    if getattr(self.manager, "auction_console", None) is not None else None),
                 "game_view_config": pure_view.load_config(),
                 "window_layout_config": window_layout.load_layout(),
                 "window_layout_preview": _window_layout_response(1)["preview"],
@@ -2000,12 +2019,17 @@ class GuiHandler(BaseHTTPRequestHandler):
             if isinstance(incoming.get("items"), list):
                 merged["items"] = incoming.get("items")
             for k in ("max_unit_price", "daily_budget", "max_items", "max_bids_per_session",
-                      "bid_interval_ms"):
+                      "bid_interval_ms", "bid_interval_min_ms", "bid_interval_max_ms",
+                      "start_early_ms", "preheat_lead_s", "protect_lead_ms",
+                      "max_preheat_wait_s"):
                 if k in incoming:
                     merged[k] = auction_permit._as_int(incoming.get(k))
-            for k in ("allow_repeat_item",):
+            for k in ("allow_repeat_item", "bid_interval_random"):
                 if k in incoming:
                     merged[k] = bool(incoming.get(k))
+            for k in ("auction_time", "preheat_time"):
+                if isinstance(incoming.get(k), str) and incoming.get(k).strip():
+                    merged[k] = incoming.get(k).strip()
             if not merged.get("enabled"):
                 merged["risk_ack"] = False
             norm = auction_permit.normalize_config(merged)
@@ -2024,6 +2048,56 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
                 return
             self._json(200, _auction_permit_response())
+            return
+        if path in ("/api/auction-console/preheat", "/api/auction-console/start",
+                    "/api/auction-console/stop", "/api/auction-console/stop-all",
+                    "/api/auction-console/reset"):
+            mgr = getattr(self.manager, "auction_console", None)
+            if mgr is None:
+                self._json(500, {"ok": False, "error": "拍卖控制台初始化失败: " +
+                                 str(getattr(self.manager, "auction_console_error", "未知错误"))})
+                return
+            try:
+                if path.endswith("/preheat"):
+                    lay = body.get("layout_cfg") if isinstance(body.get("layout_cfg"), dict) else None
+                    if lay is None:
+                        try:
+                            lay = window_layout.load_layout()
+                        except Exception:
+                            lay = None
+                    res = mgr.preheat_all(
+                        mode=body.get("mode") or "demo",
+                        account_ids=body.get("account_ids") or None,
+                        demo_send_in_s=body.get("demo_send_in_s"),
+                        layout_cfg=lay, channel=body.get("channel") or None,
+                        demo_rounds=body.get("demo_rounds"),
+                        demo_round_interval_s=body.get("demo_round_interval_s"))
+                elif path.endswith("/start"):
+                    lay = body.get("layout_cfg") if isinstance(body.get("layout_cfg"), dict) else None
+                    if lay is None:
+                        try:
+                            lay = window_layout.load_layout()
+                        except Exception:
+                            lay = None
+                    res = mgr.start_all(
+                        mode=body.get("mode") or "demo",
+                        account_ids=body.get("account_ids") or None,
+                        demo_send_in_s=body.get("demo_send_in_s"),
+                        layout_cfg=lay, channel=body.get("channel") or None,
+                        demo_rounds=body.get("demo_rounds"),
+                        demo_round_interval_s=body.get("demo_round_interval_s"))
+                elif path.endswith("/stop"):
+                    res = mgr.stop_window(window_id=body.get("window_id") or None,
+                                          account_id=body.get("account_id") or None)
+                elif path.endswith("/stop-all"):
+                    res = mgr.stop_all()
+                else:
+                    res = mgr.reset()
+                out = dict(res)
+                out.setdefault("snapshot", mgr.snapshot())
+                self._json(200, out)
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
             return
         if path == "/api/more-settings":
             from ..daily import more_settings

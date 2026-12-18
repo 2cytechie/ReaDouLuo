@@ -376,6 +376,20 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"auction_permit.self_test 异常: {e}")
     try:
+        from . import auction_console
+        ac_ok, ac_details = auction_console.self_test()
+        if not ac_ok:
+            for d in ac_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"auction_console.self_test 失败: {d}")
+        else:
+            summary.append(f"拍卖控制台（6 窗口 2×3/物理核推荐并发/预热倒计时/高频发送/单窗停止）离线自检通过（{len(ac_details)} 项）")
+            if verbose:
+                for d in ac_details:
+                    summary.append("  auction_console: " + d)
+    except Exception as e:
+        errors.append(f"auction_console.self_test 异常: {e}")
+    try:
         from .. import window_layout
         wl_ok, wl_details = window_layout.self_test()
         if not wl_ok:

@@ -730,3 +730,63 @@ body[data-view="settings"] #settingsView { display: block; }
 @media (max-width: 760px) {
   .more-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── 拍卖控制台（6 窗口 2×3 / 倒计时 / 高频发送） ── */
+body[data-view="auction"] .layout { display: none; }
+body[data-view="auction"] #auctionConsoleView { display: block; }
+.auc-console-header {
+  margin: 8px 0 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--accent-softer); border: 1px solid var(--accent-line);
+  color: var(--ink); font-weight: 700; font-size: 14px; letter-spacing: .2px;
+  overflow-wrap: anywhere;
+}
+.auc-console-controls { align-items: flex-end; }
+.auc-console-controls .par-selection { flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.auc-console-controls .par-job-controls { flex-wrap: wrap; gap: 6px; }
+.auc-console-meta-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px;
+  margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.auc-console-meta-grid > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; }
+.auc-console-meta-grid > div.wide { grid-column: 1 / -1; }
+.auc-console-meta-grid .k { color: var(--muted); font-size: 11px; }
+.auc-console-meta-grid span:not(.k) { color: var(--ink-2); overflow-wrap: anywhere; line-height: 1.45; }
+.auc-console-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.auc-console-windows-panel, .auc-console-log-card { min-width: 0; }
+.auc-console-windows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.auc-window-card {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2);
+  padding: 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0;
+}
+.auc-window-card.status-sending { border-color: var(--accent-line); background: var(--accent-softer); }
+.auc-window-card.status-done { border-color: var(--accent-line); }
+.auc-window-card.status-stopped { opacity: .82; }
+.auc-window-card.status-error { border-color: #e3b8af; background: var(--bad-soft); }
+.auc-window-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.auc-window-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.auc-window-title strong { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-window-title .meta { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-window-countdown {
+  font-size: 13px; font-weight: 600; color: var(--accent); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; overflow-wrap: anywhere;
+}
+.auc-window-card.status-stopped .auc-window-countdown,
+.auc-window-card.status-uncalibrated .auc-window-countdown { color: var(--warn); }
+.auc-window-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.auc-window-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; display: flex; flex-direction: column; min-width: 0; }
+.auc-window-stats .k { font-size: 10.5px; color: var(--muted); }
+.auc-window-stats strong { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.auc-window-last { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-window-tiers { display: flex; flex-direction: column; gap: 2px; }
+.auc-tier-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; padding: 2px 6px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.auc-tier-row span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-tier-row .meta { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-window-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.auc-window-log { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.auc-console-log { margin: 0; height: 560px; overflow: auto; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  .auc-console-grid { grid-template-columns: minmax(0, 1fr); }
+  .auc-console-log { height: 300px; }
+  .auc-console-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -362,10 +362,16 @@ def _auction_plan(goods, cfg, balance=None, now=None, session_bids=0, session_it
         "currency": auction_permit.CURRENCY, "currency_label": auction_permit.CURRENCY_LABEL,
         "estimated_total_diamonds": 0,
         "rules": {
-            "schedule": "每周二、四、六 20:31:00（20:30:30 预热、20:30:59 提前 1 秒开抢）",
+            "schedule": (f"每周二、四、六 {c['auction_time']}（{c['preheat_time']} 预热、"
+                         f"{c['plan_send_time']} 计划发送，提前 {c['start_early_ms']}ms）"),
             "protection": "商品上架 60 秒保护期，保护期结束前 1 秒开始尝试；可买判据 bindEndType==0",
             "concurrency": "同一件最多 5 人抢，一口价后约 5 秒随机选一人发放",
             "interval_ms": c["bid_interval_ms"],
+            "interval_min_ms": c["bid_interval_min_ms"],
+            "interval_max_ms": c["bid_interval_max_ms"],
+            "interval_random": c["bid_interval_random"],
+            "plan_send_time": c["plan_send_time"],
+            "start_early_ms": c["start_early_ms"],
             "allow_repeat_item": c["allow_repeat_item"],
             "max_bids_per_session": c["max_bids_per_session"],
             "protect_lead_ms": c["protect_lead_ms"],
@@ -389,7 +395,11 @@ def _auction_result_init(cfg, dry_run=False):
                        "max_items": cfg.get("max_items", 0),
                        "max_bids_per_session": cfg.get("max_bids_per_session", 0),
                        "allow_repeat_item": bool(cfg.get("allow_repeat_item")),
-                       "bid_interval_ms": cfg.get("bid_interval_ms", 8)},
+                       "bid_interval_ms": cfg.get("bid_interval_ms", 8),
+                       "bid_interval_min_ms": cfg.get("bid_interval_min_ms", 4),
+                       "bid_interval_max_ms": cfg.get("bid_interval_max_ms", 16),
+                       "plan_send_time": cfg.get("plan_send_time", auction_permit.PLAN_SEND_TIME),
+                       "start_early_ms": cfg.get("start_early_ms", 1000)},
         },
         "prestige_entries": [], "spend_total_prestige": 0, "spend_total_diamonds": 0,
         "balance_before": None, "balance_after": None,
@@ -478,7 +488,9 @@ async def _wait_auction_window(page, ts, cfg, out_dir, log=print, now_fn=None, s
     now = now_fn or time.time
     max_wait = auction_permit._as_int((cfg or {}).get("max_preheat_wait_s", 7200), 0, 86400) if isinstance(cfg, dict) else 7200
     plan = auction_permit.plan_timer(_dt.datetime.fromtimestamp(now()), cfg, max_preheat_wait_s=max_wait)
-    log(f"[auction] 定时检查：phase={plan.get('phase')} action={plan.get('action')} {plan.get('reason')}")
+    plan_send_txt = plan.get("plan_send_time") or (cfg or {}).get("plan_send_time") or "20:30:59"
+    log(f"[auction] 定时检查：phase={plan.get('phase')} action={plan.get('action')} "
+        f"计划发送={plan_send_txt} {plan.get('reason')}")
     if plan["action"] in ("skip_out_of_window", "missed"):
         return {"ok": False, "status": "skipped_out_of_window", "reason": plan["reason"], "timer": plan}
     if plan["action"] == "bid":
@@ -505,13 +517,15 @@ async def _wait_auction_window(page, ts, cfg, out_dir, log=print, now_fn=None, s
     preheat = await _auction_preheat_readonly(page, ts, out_dir, log=log)
     wait_s = float(plan.get("wait_s") or 0)
     if wait_s > 0:
-        log(f"[auction] 预热完成，等待 {wait_s:.1f} 秒到 20:30:59（提前 1 秒）开始抢购")
+        log(f"[auction] 预热完成，等待 {wait_s:.1f} 秒到 {plan_send_txt}（提前量 "
+            f"{(cfg or {}).get('start_early_ms', 1000)}ms）开始抢购")
         remaining = wait_s
         while remaining > 0:
             step = min(1.0, remaining)
             await sleep(step)
             remaining -= step
-    log("[auction] 20:30:59 提前 1 秒进入抢购（正式 20:31:00 开拍；保护期结束前 1 秒尝试）")
+    log(f"[auction] {plan_send_txt} 进入抢购（正式 {(cfg or {}).get('auction_time', '20:31:00')} 开拍；"
+        f"保护期结束前 {(cfg or {}).get('protect_lead_ms', 1000)}ms 尝试）")
     return {"ok": True, "status": "open", "preheat": preheat, "timer": plan}
 
 
@@ -536,22 +550,22 @@ async def _execute_auction_calibrated(page, ts, queue, cfg, out_dir, log=print, 
     cf_bt = cal.get("confirm_button") or {}
     row_h = int((cal.get("goods_list") or {}).get("row_height") or 0)
     for idx, cand in enumerate(queue):
-        if idx >= max_bids:
+        if max_bids > 0 and idx >= max_bids:
             break
         balance, probe = await get_prestige(page)
         gate = auction_permit.evaluate_spend(
             cfg, unit_price=cand.get("unit_price"), qty=1, balance=balance,
             item_name=cand.get("name"), item_id=cand.get("itemId"), session_bids=idx,
-            session_item_bids=0, now=now)
+            session_item_bids=0, now=now, rule_key=cand.get("rule_key"))
         if not gate.get("ok"):
             if log:
                 log(f"[auction] 出价前门禁停止: {gate.get('reason')}")
             break
-        # 已校准路径（未来实机校准后启用）：点击一口价 → 确认
+        # 已校准路径（未来实机校准后启用）：点击一口价 → 确认（每轮 4~16ms 随机间隔）
         try:
             await page.mouse.click(int(bid_bt.get("x") or 0),
                                    int(bid_bt.get("y") or 0) + (idx * row_h))
-            await page.wait_for_timeout(max(4, interval_ms))
+            await page.wait_for_timeout(auction_permit.next_bid_interval_ms(cfg))
             await page.mouse.click(int(cf_bt.get("x") or 0), int(cf_bt.get("y") or 0))
             await page.wait_for_timeout(120)
         except Exception as e:
@@ -706,7 +720,9 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
                       reason=(f"dry-run 计划（威望）：候选 {len(plan['candidates'])} 件，"
                               f"预计总价 {plan['estimated_total_prestige']} 威望"
                               f"（未点击购买；实时商品 {len(cat.get('goods') or [])} 件；"
-                              f"单场最多 {cfg.get('max_bids_per_session')} 次，间隔 {cfg.get('bid_interval_ms')}ms）"))
+                              f"单场最多 {cfg.get('max_bids_per_session') or '不限'} 次，"
+                              f"间隔 {cfg.get('bid_interval_min_ms', 4)}~{cfg.get('bid_interval_max_ms', 16)}ms 每轮随机，"
+                              f"计划发送 {cfg.get('plan_send_time', '20:30:59')}）"))
         _write_json(out_dir, "result.json", result)
         return result
     if not confirmed:

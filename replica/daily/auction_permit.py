@@ -5,9 +5,11 @@
   支持提前 1 秒开抢（20:30:59）与保护期结束前 1 秒（lead_ms=1000）节奏；错过时间给出中文提示；
 - 拍卖消耗「威望」，不是钻石；策略为「威望允许的情况下，尽量多拍用户在设置里勾选的道具」；
 - 同一件最多 5 人抢，一口价后约 5 秒随机选一人发放；出价后跟踪是否抢到/未中；
-- 设置：总开关（默认关闭）、道具清单（名称/类别勾选、每件最高威望单价、优先级排序）、
-  单件最高威望、单日最大威望、最多件数、是否允许重复抢同一件、单场最大出价次数、
-  出价间隔（4~16ms，默认 8ms）；
+- 设置：总开关（默认关闭）、道具档位（支持同名不同价多档，每档独立勾选/上限/优先级）、
+  单件最高威望（0=不限）、单日最大威望（日预算闸，默认必填）、最多件数（0=不限）、
+  是否允许重复抢同一件、单场最大出价次数（0=不限）、
+  提前量 start_early_ms 默认 1000ms（计划发送时刻 20:30:59 = 正式 20:31:00 - 提前 1000ms）、
+  调用频率 4~16ms 每轮随机；
 - 安全：未开启拍卖许可不执行；威望不足即停；不超过单价/单日/单场上限；不竞拍未勾选道具；
   真实购买按钮/协议坐标未校准前只读探测并标记 `skipped_ui_uncalibrated`，不盲点。
 """
@@ -17,6 +19,7 @@ import copy
 import datetime as _dt
 import json
 import os
+import random
 import tempfile
 from pathlib import Path
 
@@ -29,6 +32,8 @@ CURRENCY_LABEL = "威望"
 AUCTION_WEEKDAYS = (1, 3, 5)  # 周二、周四、周六（Monday=0）
 AUCTION_TIME = "20:31:00"
 PREHEAT_TIME = "20:30:30"
+PLAN_SEND_TIME = "20:30:59"    # 默认计划发送时刻 = 20:31:00 - 提前 1000ms
+DEFAULT_START_EARLY_MS = 1000
 AUCTION_GRACE_S = 600          # 开抢后 10 分钟内仍视为可参与；超过则提示已错过
 MAX_BID_INTERVAL_MS = 16
 MIN_BID_INTERVAL_MS = 4
@@ -47,19 +52,23 @@ DEFAULT_PERMIT = {
     "enabled": False,
     "risk_ack": False,
     "whitelist": [],          # 兼容字段：勾选道具名称/ID；新配置优先使用 items
-    "items": [],              # [{item_id,name,category,enabled,max_unit_price,priority}]
-    "max_unit_price": 0,      # 单件最高威望（全局默认上限）
-    "daily_budget": 0,        # 单日最大威望
-    "max_items": 0,           # 最多件数（单日累计）
-    "allow_repeat_item": False,   # 是否允许重复抢同一件
-    "max_bids_per_session": 0,    # 单场最大出价次数
-    "bid_interval_ms": DEFAULT_BID_INTERVAL_MS,  # 4~16ms
+    "items": [],              # [{tier_id,item_id,name,category,enabled,max_unit_price,priority}]
+    "max_unit_price": 0,      # 单件最高威望（0=不限；每档可单独设置，0 表示继承全局/不限）
+    "daily_budget": 0,        # 单日最大威望（日预算闸；开启需 >0）
+    "max_items": 0,           # 最多件数（0=不限）
+    "allow_repeat_item": False,   # 是否允许重复抢同一件/同一档
+    "max_bids_per_session": 0,    # 单场最大出价次数（0=不限）
+    "bid_interval_ms": DEFAULT_BID_INTERVAL_MS,  # 兼容字段（4~16ms）
+    "bid_interval_min_ms": MIN_BID_INTERVAL_MS,  # 每轮随机下限 4ms
+    "bid_interval_max_ms": MAX_BID_INTERVAL_MS,  # 每轮随机上限 16ms
+    "bid_interval_random": True,                  # 每轮在 min~max 随机
     "preheat_lead_s": 30,     # 20:30:30 预热（相对 20:31:00 提前 30s）
     "max_preheat_wait_s": 7200,  # 拍卖日提前多少秒内可自动等待到预热（默认 2 小时）
-    "start_early_ms": 1000,   # 20:30:59 提前 1 秒开抢
+    "start_early_ms": DEFAULT_START_EARLY_MS,  # 提前 1000ms（计划发送 20:30:59）
     "protect_lead_ms": 1000,  # 保护期结束前 1 秒开始尝试
     "auction_time": AUCTION_TIME,
     "preheat_time": PREHEAT_TIME,
+    "plan_send_time": PLAN_SEND_TIME,
     "ledger": {
         "date": "",
         "total_prestige": 0,
@@ -104,10 +113,19 @@ def _norm_whitelist(v):
     return out[:MAX_ITEM_RULES]
 
 
+def plan_send_time_for(auction_time=AUCTION_TIME, start_early_ms=DEFAULT_START_EARLY_MS):
+    """由正式开拍时刻与提前量(ms)计算计划发送时刻 HH:MM:SS（默认 20:31:00 - 1000ms = 20:30:59）。"""
+    h, m, s = _parse_hms(auction_time, (20, 31, 0))
+    total = (h * 3600 + m * 60 + s - int(round(_as_num(start_early_ms, 0) / 1000.0))) % 86400
+    return f"{total // 3600:02d}:{(total % 3600) // 60:02d}:{total % 60:02d}"
+
+
 def _norm_items(raw_items, default_unit=0):
+    """规范化道具档位：允许同名不同价多档，每档生成唯一 tier_id 并独立勾选/上限/优先级。"""
     out = []
     if not isinstance(raw_items, (list, tuple)):
         return out
+    seen_tids = set()
     for idx, it in enumerate(raw_items[:MAX_ITEM_RULES]):
         if isinstance(it, str):
             it = {"name": it}
@@ -123,7 +141,16 @@ def _norm_items(raw_items, default_unit=0):
         enabled = it.get("enabled", True)
         if isinstance(enabled, str):
             enabled = enabled.strip().lower() not in ("0", "false", "no", "off", "")
+        tid = str(it.get("tier_id") or it.get("tier") or "").strip()
+        if not tid:
+            tid = f"t{idx + 1}"
+        base_tid, n = tid, 2
+        while tid in seen_tids:
+            tid = f"{base_tid}_{n}"
+            n += 1
+        seen_tids.add(tid)
         out.append({
+            "tier_id": tid,
             "item_id": item_id,
             "name": name or item_id,
             "category": category,
@@ -140,6 +167,7 @@ def normalize_config(raw):
     d["currency"] = CURRENCY
     d["currency_label"] = CURRENCY_LABEL
     if not isinstance(raw, dict):
+        d["plan_send_time"] = plan_send_time_for(d["auction_time"], d["start_early_ms"])
         return d
     d["enabled"] = bool(raw.get("enabled"))
     d["risk_ack"] = bool(raw.get("risk_ack"))
@@ -150,12 +178,22 @@ def normalize_config(raw):
     d["max_bids_per_session"] = _as_int(raw.get("max_bids_per_session", 0), 0, MAX_SESSION_BIDS)
     d["bid_interval_ms"] = _as_int(raw.get("bid_interval_ms", DEFAULT_BID_INTERVAL_MS),
                                    MIN_BID_INTERVAL_MS, MAX_BID_INTERVAL_MS)
+    bmin = _as_int(raw.get("bid_interval_min_ms", MIN_BID_INTERVAL_MS),
+                   MIN_BID_INTERVAL_MS, MAX_BID_INTERVAL_MS)
+    bmax = _as_int(raw.get("bid_interval_max_ms", MAX_BID_INTERVAL_MS),
+                   MIN_BID_INTERVAL_MS, MAX_BID_INTERVAL_MS)
+    if bmin > bmax:
+        bmin, bmax = bmax, bmin
+    d["bid_interval_min_ms"] = bmin
+    d["bid_interval_max_ms"] = bmax
+    d["bid_interval_random"] = bool(raw.get("bid_interval_random", True))
     d["preheat_lead_s"] = _as_int(raw.get("preheat_lead_s", 30), 0, 600)
     d["max_preheat_wait_s"] = _as_int(raw.get("max_preheat_wait_s", 7200), 0, 86400)
-    d["start_early_ms"] = _as_int(raw.get("start_early_ms", 1000), 0, 10000)
+    d["start_early_ms"] = _as_int(raw.get("start_early_ms", DEFAULT_START_EARLY_MS), 0, 10000)
     d["protect_lead_ms"] = _as_int(raw.get("protect_lead_ms", 1000), 0, 60000)
     d["auction_time"] = str(raw.get("auction_time") or AUCTION_TIME)
     d["preheat_time"] = str(raw.get("preheat_time") or PREHEAT_TIME)
+    d["plan_send_time"] = plan_send_time_for(d["auction_time"], d["start_early_ms"])
     d["items"] = _norm_items(raw.get("items"), default_unit=d["max_unit_price"])
     d["whitelist"] = _norm_whitelist(raw.get("whitelist"))
     if d["items"] and not d["whitelist"]:
@@ -320,14 +358,15 @@ DEFAULT_CALIBRATION = {
     "goods_sample": [],           # 真实商品样例（只读探测）
     "auction_panel_open": {"x": 0, "y": 0, "note": "更多设置 → 中枢拍卖 面板入口"},
     "goods_list": {"x": 0, "y": 0, "row_height": 0, "columns": 1,
-                   "note": "商品列表区域/行高（用于定位逐个道具）"},
+                   "note": "商品行区域/行高（商品行坐标用于定位逐个道具）"},
+    "protect_countdown": {"x": 0, "y": 0, "note": "保护期倒计时坐标（保护期结束前 1 秒尝试）"},
     "buyout_button": {"x": 0, "y": 0, "note": "一口价按钮坐标"},
     "confirm_button": {"x": 0, "y": 0, "note": "确认弹窗按钮坐标"},
     "refresh_button": {"x": 0, "y": 0, "note": "刷新商品表按钮坐标"},
     "calibrated_fields": [],
-    "uncalibrated_fields": ["items_catalog", "auction_panel_open", "goods_list",
+    "uncalibrated_fields": ["items_catalog", "auction_panel_open", "goods_list", "protect_countdown",
                             "buyout_button", "confirm_button", "refresh_button"],
-    "note": "道具清单/列表位置/一口价按钮/确认弹窗坐标需在拍卖活动开启后实机只读探测并校准；未校准前不盲点购买",
+    "note": "商品行/保护期倒计时/一口价/确认弹窗坐标与道具清单需在拍卖活动开启后实机只读探测并校准；未校准前不盲点购买",
 }
 
 
@@ -343,8 +382,8 @@ def load_calibration(path=None):
                       "uncalibrated_fields", "note"):
                 if k in raw:
                     d[k] = raw[k]
-            for k in ("auction_panel_open", "goods_list", "buyout_button", "confirm_button",
-                      "refresh_button"):
+            for k in ("auction_panel_open", "goods_list", "protect_countdown", "buyout_button",
+                      "confirm_button", "refresh_button"):
                 if isinstance(raw.get(k), dict):
                     d[k] = {**d[k], **raw[k]}
     except (OSError, ValueError):
@@ -390,7 +429,7 @@ def calibration_status(cal=None):
     if not c.get("prestige_field"):
         missing.append("威望字段 prestige_field")
     for key, label in (("buyout_button", "一口价按钮坐标"), ("confirm_button", "确认弹窗按钮坐标"),
-                       ("goods_list", "商品列表位置")):
+                       ("goods_list", "商品行位置"), ("protect_countdown", "保护期倒计时坐标")):
         v = c.get(key) or {}
         if not (isinstance(v, dict) and (int(v.get("x") or 0) > 0 or int(v.get("width") or 0) > 0)):
             missing.append(label)
@@ -398,57 +437,109 @@ def calibration_status(cal=None):
 
 
 def limits_status(cfg):
-    """返回 (configured_ok, missing_fields)。"""
+    """返回 (configured_ok, missing_fields)。
+
+    - 至少勾选一个道具档位；
+    - 单日最大威望（日预算闸）必须 >0；
+    - 单件最高威望默认 0=不限（每档可单独设置，0 表示继承全局；全局 0 则不限）；
+    - 最多件数/单场最大出价次数 0=不限（>0 时强制校验）。
+    """
     c = normalize_config(cfg)
     missing = []
     has_items = bool(c["whitelist"]) or any(it["enabled"] for it in c["items"])
     if not has_items:
-        missing.append("勾选道具（道具清单/白名单）")
-    for key, label in (("max_unit_price", "单件最高威望"),
-                       ("daily_budget", "单日最大威望"),
-                       ("max_items", "最多件数"),
-                       ("max_bids_per_session", "单场最大出价次数")):
-        if (c.get(key) or 0) <= 0:
-            missing.append(label)
+        missing.append("勾选道具档位（道具清单/白名单）")
+    if (c.get("daily_budget") or 0) <= 0:
+        missing.append("单日最大威望（日预算闸）")
     return (len(missing) == 0), missing
 
 
 def effective_item_rules(cfg):
-    """按优先级排序并合并每件最高威望：返回 [{key,name,item_id,category,enabled,priority,max_unit_price}]。"""
+    """按优先级排序展开道具档位（支持同名不同价多档）：返回每档含唯一 key/tier_id 的规则。"""
     c = normalize_config(cfg)
     rules = []
+    global_unit = c["max_unit_price"]
     if c["items"]:
         for idx, it in enumerate(sorted(c["items"], key=lambda x: (x.get("priority") or 999, x["name"]))):
-            unit = it.get("max_unit_price") or c["max_unit_price"]
-            rules.append({"key": it["item_id"] or it["name"], "name": it["name"],
+            tier_id = it.get("tier_id") or f"t{idx + 1}"
+            unit = it.get("max_unit_price") or global_unit
+            rules.append({"key": tier_id, "tier_id": tier_id, "name": it["name"],
                           "item_id": it["item_id"], "category": it["category"],
                           "enabled": bool(it["enabled"]), "priority": it["priority"] or idx + 1,
-                          "max_unit_price": unit})
+                          "max_unit_price": unit, "unlimited": unit <= 0})
     else:
         for idx, w in enumerate(c["whitelist"]):
-            rules.append({"key": w, "name": w, "item_id": "", "category": "未分类",
-                          "enabled": True, "priority": idx + 1,
-                          "max_unit_price": c["max_unit_price"]})
+            key = f"wl{idx + 1}"
+            rules.append({"key": key, "tier_id": key, "name": w, "item_id": "",
+                          "category": "未分类", "enabled": True, "priority": idx + 1,
+                          "max_unit_price": global_unit, "unlimited": global_unit <= 0})
     return rules
 
 
-def find_item_rule(cfg, item_name=None, item_id=None):
+def _rule_matches(rule, item_name=None, item_id=None):
     nm = str(item_name or "").strip()
     iid = str(item_id if item_id is not None else "").strip()
-    for r in effective_item_rules(cfg):
-        if iid and r["item_id"] and (r["item_id"] == iid):
-            return r
-        if nm and r["name"] and (r["name"] == nm or (len(r["name"]) >= 2 and r["name"] in nm)
-                                 or (len(nm) >= 2 and nm in r["name"])):
-            return r
-        if iid and r["name"] == iid:
-            return r
-    return None
+    if iid and rule.get("item_id") and rule["item_id"] == iid:
+        return True
+    rn = str(rule.get("name") or "")
+    if nm and rn and (rn == nm or (len(rn) >= 2 and rn in nm) or (len(nm) >= 2 and nm in rn)):
+        return True
+    if iid and rn == iid:
+        return True
+    return False
 
 
-def is_item_selected(cfg, item_name=None, item_id=None):
-    r = find_item_rule(cfg, item_name, item_id)
-    return bool(r and r.get("enabled"))
+def matching_item_rules(cfg, item_name=None, item_id=None, price=None, enabled_only=True):
+    """返回匹配该道具的规则列表；同名多档时按优先级排序。可选按价格挑选最紧的可覆盖档位。"""
+    rules = [r for r in effective_item_rules(cfg)
+             if _rule_matches(r, item_name, item_id) and (not enabled_only or r.get("enabled"))]
+    if price is None:
+        return rules
+    try:
+        p = float(price)
+    except (TypeError, ValueError):
+        return rules
+    ok = [r for r in rules if r.get("max_unit_price", 0) <= 0 or p <= r["max_unit_price"]]
+    if ok:
+        # 优先最紧的上限（>= 价格的最小正上限），无上限档位排后面；同价同档再按优先级
+        ok.sort(key=lambda r: (0 if r.get("max_unit_price", 0) > 0 else 1,
+                               r.get("max_unit_price") or 1e18, r.get("priority") or 999))
+        return ok[:1]
+    # 全部档位都低于价格：取上限最高的档位用于报告超限原因
+    return sorted(rules, key=lambda r: (r.get("max_unit_price") or 0), reverse=True)[:1]
+
+
+def find_item_rule(cfg, item_name=None, item_id=None, price=None, rule_key=None):
+    if rule_key:
+        for r in effective_item_rules(cfg):
+            if r["key"] == rule_key or r["tier_id"] == rule_key:
+                return r
+    ms = matching_item_rules(cfg, item_name, item_id, price=price, enabled_only=True)
+    if ms:
+        return ms[0]
+    any_ms = matching_item_rules(cfg, item_name, item_id, price=price, enabled_only=False)
+    return any_ms[0] if any_ms else None
+
+
+def is_item_selected(cfg, item_name=None, item_id=None, price=None):
+    ms = matching_item_rules(cfg, item_name, item_id, price=price, enabled_only=True)
+    return bool(ms)
+
+
+def next_bid_interval_ms(cfg, rng=None):
+    """每轮随机调用间隔：4~16ms（默认每轮随机；可关闭随机用 bid_interval_ms）。"""
+    c = normalize_config(cfg)
+    if not c.get("bid_interval_random", True):
+        return c["bid_interval_ms"]
+    lo = int(c.get("bid_interval_min_ms") or MIN_BID_INTERVAL_MS)
+    hi = int(c.get("bid_interval_max_ms") or MAX_BID_INTERVAL_MS)
+    if hi < lo:
+        lo, hi = hi, lo
+    r = rng or random
+    try:
+        return int(r.randint(lo, hi))
+    except Exception:
+        return max(lo, min(hi, c["bid_interval_ms"]))
 
 
 def _counts(cfg):
@@ -464,19 +555,19 @@ def spent_today(cfg, now=None):
 
 
 def evaluate_spend(cfg, *, unit_price=None, qty=1, balance=None, item_name=None, item_id=None,
-                   now=None, for_dry_run=False, session_bids=0, session_item_bids=0):
+                   now=None, for_dry_run=False, session_bids=0, session_item_bids=0, rule_key=None):
     """拍卖出价前门禁（币种：威望）。
 
+    单件最高威望 0=不限（每档可单独设上限，0 表示继承全局/不限）；
+    最多件数/单场最大出价次数 0=不限；单日最大威望（日预算闸）始终强制校验。
     返回 {ok, status, reason, currency, currency_label, unit_price, qty, total, balance, ...}
-    status: ok / skipped_permit_off / blocked_limits_unset / blocked_not_selected /
-            blocked_repeat_item / blocked_price_unknown / blocked_budget_exceeded /
-            blocked_insufficient_balance / blocked_session_limit
     """
     c = reset_ledger_if_new_day(cfg, now=now)
     res = {"ok": False, "status": "", "reason": "", "key": "auction",
            "label": "中枢拍卖", "currency": CURRENCY, "currency_label": CURRENCY_LABEL,
            "unit_price": None, "qty": _as_int(qty, 0), "total": 0, "balance": balance,
-           "over_budget": False, "item_name": item_name or "", "item_id": item_id or ""}
+           "over_budget": False, "item_name": item_name or "", "item_id": item_id or "",
+           "rule_key": rule_key or "", "tier_id": rule_key or ""}
     if not c.get("enabled"):
         res.update(status="skipped_permit_off",
                    reason=f"{PERMIT_OFF_TEXT}：总开关关闭，拍卖保持只读/跳过（未点击任何竞拍/一口价按钮）")
@@ -486,42 +577,47 @@ def evaluate_spend(cfg, *, unit_price=None, qty=1, balance=None, item_name=None,
         res.update(status="blocked_limits_unset",
                    reason=f"拍卖许可未配置完整（缺少：{'、'.join(missing)}），按安全边界不竞拍")
         return res
-    rule = find_item_rule(c, item_name=item_name, item_id=item_id)
+    q = _as_int(qty, 0)
+    price = None if unit_price is None else _as_num(unit_price, 0)
+    res["unit_price"] = price
+    rule = find_item_rule(c, item_name=item_name, item_id=item_id, price=price, rule_key=rule_key)
     if not rule or not rule.get("enabled"):
         res.update(status="blocked_not_selected",
-                   reason=f"道具「{item_name or item_id}」未在拍卖设置中勾选，不竞拍")
+                   reason=f"道具「{item_name or item_id}」未在拍卖设置中勾选（无匹配已勾选档位），不竞拍")
         return res
+    res["rule_key"] = rule.get("key") or rule_key or ""
+    res["tier_id"] = rule.get("tier_id") or res["rule_key"]
+    res["item_name"] = item_name or rule.get("name") or ""
     if not c.get("allow_repeat_item") and _as_int(session_item_bids, 0) > 0:
         res.update(status="blocked_repeat_item",
-                   reason=f"未允许重复抢同一件：本场已对「{item_name or item_id}」出价过 {session_item_bids} 次，不重复出价")
+                   reason=f"未允许重复抢同一档：本场已对该档「{rule.get('name') or item_name or item_id}」出价过 {session_item_bids} 次，不重复出价")
         return res
-    q = _as_int(qty, 0)
     if q <= 0:
         res.update(status="blocked_budget_exceeded", over_budget=True,
                    reason=f"{OVER_BUDGET_TEXT}：出价数量必须 > 0")
         return res
-    price = None if unit_price is None else _as_num(unit_price, 0)
-    res["unit_price"] = price
     if price is None or price <= 0:
         res.update(status="blocked_price_unknown",
                    reason=f"道具「{item_name or item_id}」威望价格不可读（<=0），按安全边界不竞拍")
         return res
-    item_cap = rule.get("max_unit_price") or c["max_unit_price"]
-    if price > item_cap:
-        res.update(status="blocked_budget_exceeded", over_budget=True,
-                   reason=f"{OVER_BUDGET_TEXT}：单价 {price:.0f} 威望 > 该道具最高威望单价 {item_cap}")
+    item_cap = int(rule.get("max_unit_price") or 0)
+    if item_cap > 0 and price > item_cap + 1e-9:
+        res.update(status="blocked_budget_exceeded", over_budget=True, cap_failed=True,
+                   reason=f"{OVER_BUDGET_TEXT}：单价 {price:.0f} 威望 > 该档位最高威望上限 {item_cap}")
         return res
     used = spent_today(c, now=now)
-    remain_items = c["max_items"] - used["items"]
+    max_items = int(c.get("max_items") or 0)
+    max_bids = int(c.get("max_bids_per_session") or 0)
+    remain_items = (max_items - used["items"]) if max_items > 0 else None
     remain_budget = c["daily_budget"] - used["prestige"]
-    remain_session_bids = c["max_bids_per_session"] - _as_int(session_bids, 0)
-    if remain_session_bids <= 0:
+    remain_session_bids = (max_bids - _as_int(session_bids, 0)) if max_bids > 0 else None
+    if remain_session_bids is not None and remain_session_bids <= 0:
         res.update(status="blocked_session_limit", over_budget=True,
-                   reason=f"{OVER_BUDGET_TEXT}：本场出价次数已达上限 {c['max_bids_per_session']}")
+                   reason=f"{OVER_BUDGET_TEXT}：本场出价次数已达上限 {max_bids}")
         return res
-    if remain_items <= 0:
+    if remain_items is not None and remain_items <= 0:
         res.update(status="blocked_budget_exceeded", over_budget=True,
-                   reason=f"{OVER_BUDGET_TEXT}：今日已成功拍得/出价件数 {used['items']} 达到最多件数 {c['max_items']}")
+                   reason=f"{OVER_BUDGET_TEXT}：今日已成功拍得/出价件数 {used['items']} 达到最多件数 {max_items}")
         return res
     total = price * q
     if remain_budget < total:
@@ -534,12 +630,17 @@ def evaluate_spend(cfg, *, unit_price=None, qty=1, balance=None, item_name=None,
                    reason=f"威望余额不足：余额 {balance} < 需要 {total:.0f} 威望（停止竞拍）")
         return res
     res.update(ok=True, status="ok", qty=q, total=total,
-               remaining={"items": remain_items - q, "budget": remain_budget - total,
-                          "session_bids": remain_session_bids - q},
+               remaining={"items": (remain_items - q) if remain_items is not None else None,
+                          "budget": remain_budget - total,
+                          "session_bids": (remain_session_bids - q)
+                          if remain_session_bids is not None else None},
                limits={"max_unit_price": c["max_unit_price"], "daily_budget": c["daily_budget"],
                        "max_items": c["max_items"], "max_bids_per_session": c["max_bids_per_session"],
-                       "item_max_unit_price": item_cap, "allow_repeat_item": c["allow_repeat_item"]})
-    res["reason"] = f"校验通过：{item_name or item_id} 单价 {price:.0f} 威望 x{q} 共 {total:.0f} 威望"
+                       "item_max_unit_price": item_cap, "allow_repeat_item": c["allow_repeat_item"],
+                       "tier_id": rule.get("tier_id") or rule.get("key")})
+    cap_txt = f"上限 {item_cap}" if item_cap > 0 else "单件上限不限"
+    res["reason"] = (f"校验通过：{item_name or rule.get('name') or item_id} 单价 {price:.0f} 威望 x{q} "
+                     f"共 {total:.0f} 威望（{cap_txt}，日预算剩余 {max(0, remain_budget - total)}）")
     return res
 
 
@@ -645,35 +746,47 @@ def plan_summary(cfg, now=None):
     c = reset_ledger_if_new_day(cfg, now=now)
     ok_cfg, missing = limits_status(c)
     used = spent_today(c, now=now)
-    rem_items = max(0, c["max_items"] - used["items"])
+    rem_items = (c["max_items"] - used["items"]) if c["max_items"] > 0 else None
     rem_budget = max(0, c["daily_budget"] - used["prestige"])
-    cap_by_price = c["max_unit_price"] * rem_items
-    max_spend = min(rem_budget, cap_by_price) if ok_cfg else 0
+    max_spend = 0
+    if ok_cfg:
+        max_spend = rem_budget
+        if rem_items is not None and c["max_unit_price"] > 0:
+            max_spend = min(max_spend, c["max_unit_price"] * rem_items)
     rules = effective_item_rules(c)
+    lim_txt = lambda v, unit="": ("不限" if not v else f"{v}{unit}")
+    interval_txt = (f"{c['bid_interval_min_ms']}~{c['bid_interval_max_ms']}ms 每轮随机"
+                    if c.get("bid_interval_random", True) else f"固定 {c['bid_interval_ms']}ms")
     return {
         "key": "auction", "label": "中枢拍卖", "currency": CURRENCY,
         "currency_label": CURRENCY_LABEL, "enabled": bool(c.get("enabled")) and ok_cfg,
         "configured": ok_cfg, "missing": missing,
         "permit_text": "已开启（受威望上限约束）" if c.get("enabled") else PERMIT_OFF_TEXT,
         "gate_text": (PERMIT_OFF_TEXT if not c.get("enabled") else
-                      (f"需配置：{'、'.join(missing)}" if not ok_cfg else "可启用（受威望上限约束）")),
+                      (f"需配置：{'、'.join(missing)}" if not ok_cfg else "可启用（受威望/日预算约束）")),
         "limits": {"max_unit_price": c["max_unit_price"], "daily_budget": c["daily_budget"],
                    "max_items": c["max_items"], "max_bids_per_session": c["max_bids_per_session"],
-                   "allow_repeat_item": c["allow_repeat_item"], "bid_interval_ms": c["bid_interval_ms"]},
+                   "allow_repeat_item": c["allow_repeat_item"], "bid_interval_ms": c["bid_interval_ms"],
+                   "bid_interval_min_ms": c["bid_interval_min_ms"],
+                   "bid_interval_max_ms": c["bid_interval_max_ms"],
+                   "bid_interval_random": c["bid_interval_random"],
+                   "start_early_ms": c["start_early_ms"], "plan_send_time": c["plan_send_time"]},
         "used": used,
         "items": rules,
         "selected_items": [r for r in rules if r["enabled"]],
         "max_spend_prestige": int(max_spend),
-        "max_spend_text": f"{int(max_spend)} 威望" if ok_cfg else "需先配置上限",
-        "detail": [f"已勾选道具 {sum(1 for r in rules if r['enabled'])} 件",
-                   f"单件最高威望 ≤ {c['max_unit_price']}",
-                   f"单日最大威望 ≤ {c['daily_budget']}（今日已出价 {used['prestige']} 威望）",
-                   f"最多件数 ≤ {c['max_items']}（今日已得 {used['items']} 件）",
-                   f"单场最大出价次数 ≤ {c['max_bids_per_session']}",
-                   f"是否允许重复抢同一件：{'是' if c['allow_repeat_item'] else '否'}",
-                   f"出价间隔 {c['bid_interval_ms']}ms（4~16ms）"],
+        "max_spend_text": f"{int(max_spend)} 威望" if ok_cfg else "需先配置单日最大威望（日预算闸）",
+        "detail": [f"已勾选道具档位 {sum(1 for r in rules if r['enabled'])} 档（共 {len(rules)} 档，支持同名不同价）",
+                   f"单件最高威望上限：{lim_txt(c['max_unit_price'])}（每档可单独设置，0=继承全局/不限）",
+                   f"单日最大威望（日预算闸）≤ {c['daily_budget']}（今日已出价 {used['prestige']} 威望）",
+                   f"最多件数：{lim_txt(c['max_items'])}（今日已得 {used['items']} 件）",
+                   f"单场最大出价次数：{lim_txt(c['max_bids_per_session'])}",
+                   f"是否允许重复抢同一档：{'是' if c['allow_repeat_item'] else '否'}",
+                   f"计划发送时刻 {c['plan_send_time']}（正式开拍 {c['auction_time']}，提前 {c['start_early_ms']}ms）",
+                   f"调用频率 {interval_txt}"],
         "session": {"weekdays": list(AUCTION_WEEKDAYS),
                     "auction_time": c["auction_time"], "preheat_time": c["preheat_time"],
+                    "plan_send_time": c["plan_send_time"],
                     "start_early_ms": c["start_early_ms"], "protect_lead_ms": c["protect_lead_ms"],
                     "phase": auction_phase(now, c)["phase"],
                     "phase_text": auction_phase(now, c)["phase_text"],
@@ -710,13 +823,14 @@ def auction_session_times(day, cfg=None):
     early = start - _dt.timedelta(milliseconds=_as_int(c.get("start_early_ms", 1000), 0))
     preheat = start - _dt.timedelta(seconds=_as_int(c.get("preheat_lead_s", 30), 0))
     return {"date": d.isoformat(), "preheat_at": preheat, "start_at": start,
-            "early_start_at": early, "grace_until": start + _dt.timedelta(seconds=AUCTION_GRACE_S)}
+            "early_start_at": early, "plan_send_at": early,
+            "grace_until": start + _dt.timedelta(seconds=AUCTION_GRACE_S)}
 
 
 def normalize_layout_like(cfg):
     if cfg is None:
         return normalize_config({})
-    return normalize_config(cfg) if not isinstance(cfg, dict) or "auction_time" not in cfg else cfg
+    return normalize_config(cfg) if isinstance(cfg, dict) else normalize_config({})
 
 
 def auction_phase(now=None, cfg=None):
@@ -769,14 +883,18 @@ def auction_phase(now=None, cfg=None):
     return {
         "phase": phase, "phase_text": AUCTION_PHASES.get(phase, phase), "message": message,
         "now": now.strftime("%Y-%m-%d %H:%M:%S %A"),
+        "plan_send_time": c.get("plan_send_time") or plan_send_time_for(c["auction_time"], c["start_early_ms"]),
+        "start_early_ms": c["start_early_ms"],
         "current_session": {k: v.strftime("%Y-%m-%d %H:%M:%S") if isinstance(v, _dt.datetime) else v
                             for k, v in (today or {}).items()} if today else None,
         "next": {k: v.strftime("%Y-%m-%d %H:%M:%S") if isinstance(v, _dt.datetime) else v
                  for k, v in nxt.items()},
         "next_start_ts": nxt["start_at"].timestamp(),
         "next_preheat_ts": nxt["preheat_at"].timestamp(),
+        "next_plan_send_ts": nxt["early_start_at"].timestamp(),
         "seconds_to_preheat": max(0.0, (nxt["preheat_at"] - now).total_seconds()),
         "seconds_to_start": max(0.0, (nxt["early_start_at"] - now).total_seconds()),
+        "seconds_to_plan_send": max(0.0, (nxt["early_start_at"] - now).total_seconds()),
         "missed": phase == "missed",
         "weekdays": list(AUCTION_WEEKDAYS), "weekday_text": "每周二、四、六 20:31:00",
     }
@@ -805,8 +923,10 @@ def plan_timer(now=None, cfg=None, max_preheat_wait_s=7200):
     today = auction_session_times(now.date(), c)
     nxt = today or _next_session(now, c)
     base = {"phase": "", "action": "", "wait_s": 0.0, "reason": "",
+            "plan_send_time": c.get("plan_send_time") or plan_send_time_for(c["auction_time"], c["start_early_ms"]),
             "next_preheat_ts": nxt["preheat_at"].timestamp(),
             "next_early_start_ts": nxt["early_start_at"].timestamp(),
+            "next_plan_send_ts": nxt["early_start_at"].timestamp(),
             "next_start_ts": nxt["start_at"].timestamp(),
             "next": {k: v.strftime("%Y-%m-%d %H:%M:%S") if isinstance(v, _dt.datetime) else v
                      for k, v in nxt.items()}}
@@ -861,79 +981,96 @@ def _next_session(now, cfg=None):
 # ────────────────────────── 抢购选择/出价计划（纯逻辑，供执行与自检） ──────────────────────────
 
 def select_bid_candidates(goods, cfg, balance, now=None, session_bids=0, session_item_counts=None):
-    """从实时商品列表中按优先级/勾选/价格/威望余额筛选可出价候选（只读计算）。"""
+    """从实时商品列表中按优先级/档位/价格/威望余额筛选可出价候选（只读计算）。
+
+    支持同名多档：每个档位独立匹配与上限（0=不限）；同一商品不会被两个档位重复选中。
+    """
     c = normalize_config(cfg)
     rules = [r for r in effective_item_rules(c) if r["enabled"]]
     rules.sort(key=lambda r: (r.get("priority") or 999, r["name"]))
     session_item_counts = session_item_counts or {}
     approved, rejected = [], []
     work = c
-    bids_left = max(0, c["max_bids_per_session"] - _as_int(session_bids, 0))
-    if bids_left <= 0:
+    max_bids = int(c.get("max_bids_per_session") or 0)
+    bids_left = (max_bids - _as_int(session_bids, 0)) if max_bids > 0 else None
+    if bids_left is not None and bids_left <= 0:
         return {"candidates": [], "rejected": [], "planned_items": 0,
                 "estimated_total_prestige": 0, "session_bids": session_bids,
-                "stop_reason": f"{OVER_BUDGET_TEXT}：本场出价次数已达上限 {c['max_bids_per_session']}"}
+                "stop_reason": f"{OVER_BUDGET_TEXT}：本场出价次数已达上限 {max_bids}"}
     stop_reason = ""
+    used_goods = set()
+    goods_list = list(goods or [])
     for rule in rules:
-        if bids_left <= 0:
+        if bids_left is not None and bids_left <= 0:
             break
-        # 找该规则对应的实时商品（可能同件多个，按价格升序）
         matches = []
-        for g in goods or []:
-            if not is_item_selected({"items": c["items"], "whitelist": c["whitelist"],
-                                     "max_unit_price": c["max_unit_price"]}, g.get("name"), g.get("itemId")):
+        for gi, g in enumerate(goods_list):
+            if gi in used_goods:
                 continue
             if not _good_matches_rule(rule, g):
                 continue
-            matches.append(g)
+            matches.append((gi, g))
         if not matches:
-            rejected.append({"item": rule["name"], "reason": "实时列表中未找到该道具"})
+            rejected.append({"item": rule["name"], "tier_id": rule.get("tier_id"),
+                             "max_unit_price": rule.get("max_unit_price"),
+                             "reason": "实时列表中未找到该道具"})
             continue
         key = rule["key"]
-        for g in sorted(matches, key=lambda x: float(x.get("unit_price") or 0)):
-            if bids_left <= 0:
+        chosen = False
+        for gi, g in sorted(matches, key=lambda x: float(x[1].get("unit_price") or 0)):
+            if bids_left is not None and bids_left <= 0:
                 break
             name = g.get("name") or rule["name"]
             iid = str(g.get("itemId") or g.get("goodsId") or "")
             price = float(g.get("unit_price") or 0)
             bind_end = g.get("bindEndType")
             if bind_end is not None and int(bind_end) != 0:
-                rejected.append({"item": name, "unit_price": price, "reason": "保护期/不可一口价 (bindEndType!=0)"})
+                rejected.append({"item": name, "unit_price": price, "tier_id": rule.get("tier_id"),
+                                 "reason": "保护期/不可一口价 (bindEndType!=0)"})
                 continue
             gate = evaluate_spend(work, unit_price=price, qty=1, balance=balance,
                                   item_name=name, item_id=iid or rule.get("item_id") or rule["name"],
                                   now=now, session_bids=session_bids + len(approved),
                                   session_item_bids=session_item_counts.get(key, 0)
-                                  + sum(1 for x in approved if x.get("rule_key") == key))
+                                  + sum(1 for x in approved if x.get("rule_key") == key),
+                                  rule_key=key)
             if not gate.get("ok"):
-                rejected.append({"item": name, "unit_price": price, "reason": gate.get("reason"),
-                                 "status": gate.get("status")})
+                rejected.append({"item": name, "unit_price": price, "tier_id": rule.get("tier_id"),
+                                 "reason": gate.get("reason"), "status": gate.get("status")})
                 if gate.get("status") == "blocked_insufficient_balance":
                     stop_reason = gate.get("reason")
                     break
+                if gate.get("cap_failed"):
+                    continue  # 该档位上限不够：继续看其它价格/其它档位
                 if gate.get("status") in ("blocked_session_limit", "blocked_budget_exceeded"):
-                    stop_reason = gate.get("reason")
-                    if not c.get("allow_repeat_item") or len(approved) >= 1:
-                        # 预算/单场上限：全局停止；重复拦截只跳过该道具继续其它道具
-                        if gate.get("status") == "blocked_session_limit":
-                            break
-                        if "今日已出价" in str(gate.get("reason")) or "今日已成功" in str(gate.get("reason")):
-                            break
+                    if gate.get("status") == "blocked_session_limit":
+                        stop_reason = gate.get("reason")
+                        break
+                    if "今日已出价" in str(gate.get("reason")) or "今日已成功" in str(gate.get("reason")):
+                        stop_reason = gate.get("reason")
+                        break
+                if gate.get("status") == "blocked_repeat_item":
+                    continue
                 continue
-            item = {"rule_key": key, "goodsId": g.get("goodsId"), "itemId": iid or rule.get("item_id", ""),
+            item = {"rule_key": key, "tier_id": rule.get("tier_id") or key,
+                    "tier_max_unit_price": rule.get("max_unit_price", 0),
+                    "goodsId": g.get("goodsId"), "itemId": iid or rule.get("item_id", ""),
                     "name": name, "category": rule.get("category", "未分类"),
                     "unit_price": price, "qty": 1, "total": gate.get("total", price),
                     "bindEndType": bind_end, "endTime": g.get("endTime"),
                     "leftMs": g.get("leftMs"), "priority": rule.get("priority")}
             approved.append(item)
+            used_goods.add(gi)
+            chosen = True
             work = record_bid(work, item=name, item_id=iid or rule.get("item_id", ""),
                               unit_price=price, qty=1, total=gate.get("total", price),
                               balance_before=balance, balance_after=None, source="plan",
                               now=now, session_id="plan")
-            if not c.get("allow_repeat_item"):
-                break
-            if not c.get("allow_repeat_item") or sum(1 for x in approved if x.get("rule_key") == key) >= 1:
-                break
+            if bids_left is not None:
+                bids_left -= 1
+            break  # 每档每轮至多发送 1 次（是否重复由上层高频循环与 allow_repeat_item 控制）
+        if chosen and not c.get("allow_repeat_item"):
+            continue
         if stop_reason:
             break
     total = sum(float(x["total"]) for x in approved)
@@ -960,9 +1097,10 @@ def build_bid_schedule(candidates, cfg, balance):
     c = normalize_config(cfg)
     queue = []
     running_balance = float(balance) if balance is not None else None
+    max_bids = int(c.get("max_bids_per_session") or 0)
     for cand in sorted(candidates or [], key=lambda x: (x.get("priority") or 999,
                                                         float(x.get("unit_price") or 0))):
-        if len(queue) >= max(0, c["max_bids_per_session"]):
+        if max_bids > 0 and len(queue) >= max_bids:
             break
         price = float(cand.get("unit_price") or 0)
         if price <= 0:
@@ -973,9 +1111,11 @@ def build_bid_schedule(candidates, cfg, balance):
         if running_balance is not None:
             running_balance -= price
         if not c.get("allow_repeat_item"):
-            # 每个规则只出价一次；同规则其他候选忽略
             continue
     return {"queue": queue, "bid_interval_ms": c["bid_interval_ms"],
+            "bid_interval_min_ms": c["bid_interval_min_ms"],
+            "bid_interval_max_ms": c["bid_interval_max_ms"],
+            "bid_interval_random": c["bid_interval_random"],
             "max_bids_per_session": c["max_bids_per_session"],
             "allow_repeat_item": c["allow_repeat_item"],
             "estimated_total_prestige": int(round(sum(float(x.get("total") or x.get("unit_price") or 0)
@@ -1000,11 +1140,26 @@ def self_test():
     check(d["enabled"] is False and d["risk_ack"] is False and d["max_unit_price"] == 0
           and d["daily_budget"] == 0 and d["max_items"] == 0 and d["max_bids_per_session"] == 0
           and d["allow_repeat_item"] is False and d["bid_interval_ms"] == 8
+          and d["bid_interval_min_ms"] == 4 and d["bid_interval_max_ms"] == 16
+          and d["bid_interval_random"] is True and d["start_early_ms"] == 1000
+          and d["plan_send_time"] == "20:30:59" and d["auction_time"] == "20:31:00"
           and d["currency_label"] == "威望",
-          "拍卖许可默认：全关、威望币种、单价/日预算/件数/单场次数为 0、不允许重复、出价间隔 8ms")
+          "拍卖许可默认：全关、威望币种、单件上限不限(0=0)、提前1000ms、计划发送20:30:59、频率4~16ms每轮随机")
     check(normalize_config({"bid_interval_ms": 1})["bid_interval_ms"] == 4
-          and normalize_config({"bid_interval_ms": 99})["bid_interval_ms"] == 16,
+          and normalize_config({"bid_interval_ms": 99})["bid_interval_ms"] == 16
+          and normalize_config({"bid_interval_min_ms": 1, "bid_interval_max_ms": 99})["bid_interval_min_ms"] == 4
+          and normalize_config({"bid_interval_min_ms": 1, "bid_interval_max_ms": 99})["bid_interval_max_ms"] == 16,
           "出价间隔限制在 4~16ms")
+    check(plan_send_time_for("20:31:00", 1000) == "20:30:59"
+          and plan_send_time_for("20:31:00", 2000) == "20:30:58"
+          and plan_send_time_for("20:31:00", 0) == "20:31:00"
+          and normalize_config({"start_early_ms": 2000})["plan_send_time"] == "20:30:58",
+          "计划发送时刻由正式开拍时刻-提前量计算（默认 20:30:59，提前量可调）")
+    iv = [next_bid_interval_ms({"bid_interval_min_ms": 4, "bid_interval_max_ms": 16,
+                                "bid_interval_random": True}) for _ in range(200)]
+    check(all(4 <= x <= 16 for x in iv) and len(set(iv)) >= 6
+          and next_bid_interval_ms({"bid_interval_ms": 8, "bid_interval_random": False}) == 8,
+          "调用频率每轮在 4~16ms 随机（可关闭随机固定值）")
     g0 = evaluate_spend(d, unit_price=100, balance=1000, item_name="金龙百锻礼包")
     check((not g0["ok"]) and g0["status"] == "skipped_permit_off" and PERMIT_OFF_TEXT in g0["reason"],
           "未开启拍卖许可 → 不执行并提示「需开启拍卖许可」")
@@ -1167,10 +1322,58 @@ def self_test():
         cal2 = save_calibration({"calibrated": True, "items_catalog": [{"name": "x"}],
                                  "prestige_field": "UserObj.ins._playerInfo._weiwang",
                                  "goods_list": {"x": 10, "y": 20, "row_height": 30},
+                                 "protect_countdown": {"x": 40, "y": 60},
                                  "buyout_button": {"x": 100, "y": 200},
                                  "confirm_button": {"x": 120, "y": 300}}, path=fp)
         okc2, missc2 = calibration_status(cal2)
         check(okc2 and not missc2, "校准字段齐全后 calibration_status 通过（可进入真实点按路径）")
+    # 同名不同价多档 + 单件上限不限 + 日预算闸
+    tiers_cfg = normalize_config({
+        "enabled": True, "risk_ack": True, "max_unit_price": 0,
+        "daily_budget": 200000, "max_items": 0, "max_bids_per_session": 0,
+        "allow_repeat_item": False,
+        "items": [
+            {"name": "神龙鳞片", "max_unit_price": 5000, "enabled": True, "priority": 1},
+            {"name": "山龙王头骨残骸", "max_unit_price": 90000, "enabled": True, "priority": 2},
+            {"name": "神龙鳞片", "max_unit_price": 15000, "enabled": True, "priority": 3},
+        ],
+    })
+    trules = effective_item_rules(tiers_cfg)
+    tkeys = [r["key"] for r in trules]
+    check(len(trules) == 3 and len(set(tkeys)) == 3
+          and sorted(r["max_unit_price"] for r in trules if r["name"] == "神龙鳞片") == [5000, 15000],
+          "多档道具：同名不同价（神龙鳞片 5000/15000）保留为独立档位（唯一 key）")
+    ok_t, miss_t = limits_status(tiers_cfg)
+    check(ok_t and not miss_t, "单件上限不限(0)+日预算闸>0+档位>0 → 配置视为完整（件数/单场上限 0=不限）")
+    t1 = evaluate_spend(tiers_cfg, unit_price=4000, balance=10 ** 7, item_name="神龙鳞片")
+    t2 = evaluate_spend(tiers_cfg, unit_price=12000, balance=10 ** 7, item_name="神龙鳞片")
+    t3 = evaluate_spend(tiers_cfg, unit_price=16000, balance=10 ** 7, item_name="神龙鳞片")
+    check(t1["ok"] and t1["limits"]["item_max_unit_price"] == 5000
+          and t2["ok"] and t2["limits"]["item_max_unit_price"] == 15000
+          and (not t3["ok"]) and t3.get("cap_failed") is True and "15000" in t3["reason"],
+          "同名多档独立上限：4000 命中 5000 档、12000 命中 15000 档、16000 超上限拒绝")
+    unlim = normalize_config({"enabled": True, "risk_ack": True, "daily_budget": 10 ** 7,
+                              "max_unit_price": 0,
+                              "items": [{"name": "山龙王头骨残骸", "max_unit_price": 0, "enabled": True}]})
+    tu = evaluate_spend(unlim, unit_price=999999, balance=10 ** 7, item_name="山龙王头骨残骸")
+    check(tu["ok"] and tu["limits"]["item_max_unit_price"] == 0,
+          "单件上限不限：档位上限与全局上限均为 0 时不限制单价（仍受日预算/余额约束）")
+    tgoods = [
+        {"goodsId": "ga", "name": "神龙鳞片", "unit_price": 4000, "bindEndType": 0},
+        {"goodsId": "gb", "name": "山龙王头骨残骸", "unit_price": 80000, "bindEndType": 0},
+        {"goodsId": "gc", "name": "神龙鳞片", "unit_price": 12000, "bindEndType": 0},
+    ]
+    tsel = select_bid_candidates(tgoods, tiers_cfg, balance=10 ** 7)
+    check(tsel["planned_items"] == 3
+          and sorted((x["name"], x["unit_price"], x["tier_max_unit_price"]) for x in tsel["candidates"])
+          == [("山龙王头骨残骸", 80000, 90000), ("神龙鳞片", 4000, 5000), ("神龙鳞片", 12000, 15000)]
+          and len({x["goodsId"] for x in tsel["candidates"]}) == 3,
+          "多档候选筛选：三个同/异名档位各选 1 件且不重复选同一商品")
+    tsel_budget = select_bid_candidates(tgoods, tiers_cfg, balance=10 ** 7)
+    budget_cfg = normalize_config(dict(tiers_cfg, daily_budget=5000))
+    tb = select_bid_candidates(tgoods, budget_cfg, balance=10 ** 7)
+    check(tb["planned_items"] == 1 and tb["candidates"][0]["unit_price"] == 4000,
+          "日预算闸：预算 5000 时只允许 4000 档，后续因预算不足停止（不触碰 12000/80000）")
     return (not any(str(x).startswith("FAIL") for x in details)), details
 
 

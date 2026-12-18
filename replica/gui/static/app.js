@@ -30,6 +30,9 @@
     auctionCatalog: null,
     auctionCalibration: null,
     auctionItemsDraft: [],
+    auctionConsole: null,
+    auctionConsoleTimer: null,
+    auctionConsoleLoading: false,
     gameView: null,
     moreData: null,
     moreSchema: [],
@@ -2474,6 +2477,7 @@
     if (cfg && Array.isArray(cfg.items) && cfg.items.length) {
       for (const it of cfg.items) {
         items.push({
+          tier_id: String(it.tier_id || it.tier || ""),
           item_id: String(it.item_id || it.itemId || ""),
           name: String(it.name || it.item_name || ""),
           category: String(it.category || "未分类"),
@@ -2484,11 +2488,28 @@
       }
     } else if (cfg && Array.isArray(cfg.whitelist) && cfg.whitelist.length) {
       cfg.whitelist.forEach((w, i) => {
-        items.push({ item_id: "", name: String(w), category: "未分类", enabled: true,
+        items.push({ tier_id: "t" + (i + 1), item_id: "", name: String(w), category: "未分类", enabled: true,
           max_unit_price: Number(cfg.max_unit_price || 0) || 0, priority: i + 1 });
       });
     }
     return items;
+  }
+
+  function computePlanSendPreview(auctionTime, earlyMs) {
+    let h = 20, m = 31, s = 0;
+    const mtx = String(auctionTime || "20:31:00").trim().match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (mtx) { h = parseInt(mtx[1], 10) || 0; m = parseInt(mtx[2], 10) || 0; s = parseInt(mtx[3] || "0", 10) || 0; }
+    let total = (h * 3600 + m * 60 + s - Math.round((Number(earlyMs) || 0) / 1000)) % 86400;
+    if (total < 0) total += 86400;
+    const pad = (v) => String(v).padStart(2, "0");
+    return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+  }
+
+  function updateAuctionPlanPreview() {
+    const pv = $("aucPlanSend");
+    if (!pv) return;
+    pv.value = computePlanSendPreview(($("aucAuctionTime") && $("aucAuctionTime").value) || "20:31:00",
+      ($("aucStartEarly") && $("aucStartEarly").value) || 1000);
   }
 
   function fillAuctionForm(cfg) {
@@ -2498,8 +2519,14 @@
     $("aucDailyBudget").value = cfg.daily_budget || 0;
     $("aucMaxItems").value = cfg.max_items || 0;
     $("aucMaxBids").value = cfg.max_bids_per_session || 0;
-    $("aucInterval").value = cfg.bid_interval_ms || 8;
-    $("aucRepeat").checked = !!cfg.allow_repeat_item;
+    if ($("aucInterval")) $("aucInterval").value = cfg.bid_interval_ms || 8;
+    if ($("aucStartEarly")) $("aucStartEarly").value = cfg.start_early_ms !== undefined ? cfg.start_early_ms : 1000;
+    if ($("aucAuctionTime")) $("aucAuctionTime").value = cfg.auction_time || "20:31:00";
+    if ($("aucIntervalMin")) $("aucIntervalMin").value = cfg.bid_interval_min_ms !== undefined ? cfg.bid_interval_min_ms : 4;
+    if ($("aucIntervalMax")) $("aucIntervalMax").value = cfg.bid_interval_max_ms !== undefined ? cfg.bid_interval_max_ms : 16;
+    if ($("aucIntervalRandom")) $("aucIntervalRandom").checked = cfg.bid_interval_random !== false;
+    if ($("aucRepeat")) $("aucRepeat").checked = !!cfg.allow_repeat_item;
+    updateAuctionPlanPreview();
     state.auctionItemsDraft = normalizeDraftItems(cfg);
     renderAuctionItemsTable();
   }
@@ -2537,9 +2564,9 @@
         });
         td.appendChild(inp); tr.appendChild(td);
       };
-      mkInput("name", "text", "道具名称");
+      mkInput("name", "text", "道具名称（可同名多档）");
       mkInput("category", "text", "类别");
-      mkInput("max_unit_price", "number");
+      mkInput("max_unit_price", "number", "0=不限");
       mkInput("priority", "number");
       const tdDel = document.createElement("td");
       const del = document.createElement("button");
@@ -2554,6 +2581,7 @@
   function collectAuctionPermitConfig() {
     const cur = state.auctionPermit || {};
     const items = (state.auctionItemsDraft || []).map((it, idx) => ({
+      tier_id: String(it.tier_id || ""),
       item_id: String(it.item_id || ""),
       name: String(it.name || "").trim(),
       category: String(it.category || "未分类").trim() || "未分类",
@@ -2561,6 +2589,14 @@
       max_unit_price: Math.max(0, parseInt(it.max_unit_price || 0, 10) || 0),
       priority: Math.max(0, parseInt(it.priority || 0, 10) || (idx + 1)),
     })).filter((it) => it.name || it.item_id);
+    const bminRaw = Math.round(numVal("aucIntervalMin", 4));
+    const bmaxRaw = Math.round(numVal("aucIntervalMax", 16));
+    let bmin = Math.max(4, Math.min(16, bminRaw || 4));
+    let bmax = Math.max(4, Math.min(16, bmaxRaw || 16));
+    if (bmin > bmax) { const tmp = bmin; bmin = bmax; bmax = tmp; }
+    const legacyInterval = $("aucInterval") ? Math.max(4, Math.min(16, Math.round(numVal("aucInterval", 8)))) : 8;
+    const aucTimeRaw = (($("aucAuctionTime") && $("aucAuctionTime").value) || "20:31:00").trim();
+    const aucTime = /^\d{1,2}:\d{1,2}(:\d{1,2})?$/.test(aucTimeRaw) ? aucTimeRaw : "20:31:00";
     return {
       enabled: !!$("aucEnabled").checked,
       risk_ack: !!cur.risk_ack,
@@ -2570,10 +2606,15 @@
       daily_budget: aucIntField("aucDailyBudget", 0),
       max_items: aucIntField("aucMaxItems", 0),
       max_bids_per_session: aucIntField("aucMaxBids", 0),
-      bid_interval_ms: Math.max(4, Math.min(16, Math.round(numVal("aucInterval", 8)))) || 8,
+      bid_interval_ms: legacyInterval || 8,
+      bid_interval_min_ms: bmin,
+      bid_interval_max_ms: bmax,
+      bid_interval_random: $("aucIntervalRandom") ? !!$("aucIntervalRandom").checked : true,
       allow_repeat_item: !!$("aucRepeat").checked,
       preheat_lead_s: cur.preheat_lead_s !== undefined ? cur.preheat_lead_s : 30,
-      start_early_ms: cur.start_early_ms !== undefined ? cur.start_early_ms : 1000,
+      start_early_ms: Math.max(0, Math.min(10000, parseInt((($("aucStartEarly") && $("aucStartEarly").value) || "1000"), 10) || 0)),
+      auction_time: aucTime,
+      preheat_time: cur.preheat_time || "20:30:30",
       protect_lead_ms: cur.protect_lead_ms !== undefined ? cur.protect_lead_ms : 1000,
     };
   }
@@ -2629,7 +2670,7 @@
       if (sess.next && sess.next.preheat_at && !String(sess.message || "").includes("下次")) {
         bits.push(`下次预热 ${sess.next.preheat_at} / 开抢 ${sess.next.start_at}`);
       }
-      bits.push(`固定场次：${sess.weekday_text || "每周二、四、六 20:31:00"}（20:30:30 预热 / 20:30:59 提前 1 秒）`);
+      bits.push(`固定场次：${sess.weekday_text || "每周二、四、六 20:31:00"}（${sess.preheat_time || "20:30:30"} 预热 / 计划发送 ${sess.plan_send_time || "20:30:59"}，提前 ${sess.start_early_ms ?? 1000}ms；调用间隔 ${sess.bid_interval_min_ms ?? 4}~${sess.bid_interval_max_ms ?? 16}ms 每轮随机）`);
       phaseEl.textContent = bits.filter(Boolean).join("；");
     }
     renderAuctionCatalogInfo();
@@ -2700,7 +2741,7 @@
         if (!name && !iid) continue;
         const sig = name + "|" + iid;
         if (have.has(sig)) continue;
-        draft.push({ item_id: iid, name: name || iid, category: String(g.category || "未分类"),
+        draft.push({ tier_id: "", item_id: iid, name: name || iid, category: String(g.category || "未分类"),
           enabled: false, max_unit_price: Number((data.config || {}).max_unit_price || 0) || 0,
           priority: draft.length + 1 });
         have.add(sig); added++;
@@ -2713,6 +2754,281 @@
       else toast("暂无运行时道具清单：需在拍卖开放时间运行只读探测（更多设置 → 刷新运行时清单/只读探测）", "error", 5500);
     } catch (e) {
       toast("刷新运行时清单失败: " + e.message, "error", 5000);
+    }
+  }
+
+  // ── 拍卖控制台（6 窗口 2×3 / 倒计时 / 高频发送 / 单窗口停止） ──
+  function stopAucConsolePolling() {
+    if (state.auctionConsoleTimer) {
+      clearInterval(state.auctionConsoleTimer);
+      state.auctionConsoleTimer = null;
+    }
+  }
+
+  function ensureAucConsolePolling() {
+    if (state.auctionConsoleTimer) return;
+    state.auctionConsoleTimer = setInterval(async () => {
+      if (document.body.dataset.view !== "auction") return;
+      try {
+        const data = await api("/api/auction-console");
+        state.auctionConsole = data;
+        renderAuctionConsole(data);
+        if (!data.running) stopAucConsolePolling();
+      } catch (e) { /* 轮询失败时保留上次显示 */ }
+    }, 600);
+  }
+
+  function aucWindowBadgeClass(st) {
+    if (st === "done") return "badge-ok";
+    if (st === "sending") return "badge-run";
+    if (st === "preheating" || st === "countdown") return "badge-warn";
+    if (st === "stopped") return "badge-muted";
+    if (st === "uncalibrated" || st === "blocked") return "badge-warn";
+    if (st === "error") return "badge-bad";
+    return "badge-muted";
+  }
+
+  function renderAuctionConsoleWindows(data) {
+    const box = $("aucConsoleWindows");
+    if (!box) return;
+    const wins = (data && data.windows) || [];
+    const meta = $("aucConsoleWindowsMeta");
+    if (meta) {
+      const sendSum = wins.reduce((a, w) => a + (w.send_count || 0), 0);
+      const dealSum = wins.reduce((a, w) => a + (w.deal_count || 0), 0);
+      meta.textContent = wins.length ? `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · 成交合计 ${dealSum} 件` : "—";
+    }
+    if (!wins.length) {
+      box.textContent = "";
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = "点击「一键预热全部」后，6 个窗口按 2×3 平铺预热并显示倒计时；到计划发送时刻自动高频发送，也可点「一键开始」立即进入发送；每个窗口可单独停止。";
+      box.appendChild(p);
+      return;
+    }
+    box.textContent = "";
+    for (const w of wins) {
+      const card = document.createElement("div");
+      card.className = "auc-window-card status-" + (w.status || "idle");
+      card.dataset.windowId = w.id || "";
+      const head = document.createElement("div");
+      head.className = "auc-window-head";
+      const title = document.createElement("div");
+      title.className = "auc-window-title";
+      const strong = document.createElement("strong");
+      strong.textContent = `窗口 ${String(w.index || 0).padStart(2, "0")} · ${w.alias || ""}`;
+      const sub = document.createElement("span");
+      sub.className = "meta";
+      const ww = w.window || {};
+      sub.textContent = `${w.group || ""} · ${w.label || ""} · (${ww.x ?? 0},${ww.y ?? 0}) ${ww.width ?? 0}×${ww.height ?? 0} · 第${(ww.row ?? 0) + 1}行第${(ww.column ?? 0) + 1}列`;
+      title.append(strong, sub);
+      const badge = document.createElement("span");
+      badge.className = "badge " + aucWindowBadgeClass(w.status);
+      badge.textContent = w.status_text || w.status || "-";
+      head.append(title, badge);
+      card.appendChild(head);
+
+      const cd = document.createElement("div");
+      cd.className = "auc-window-countdown";
+      const remain = (w.seconds_to_send !== undefined && w.seconds_to_send !== null) ? Number(w.seconds_to_send) : null;
+      if (w.status === "sending") cd.textContent = `高频发送中 · 最近间隔 ${w.last_interval_ms ?? "-"}ms`;
+      else if (w.status === "done") cd.textContent = "本轮发送完成";
+      else if (w.status === "stopped") cd.textContent = "已停止（保留统计）";
+      else if (w.status === "uncalibrated") cd.textContent = "未校准 · 只读待命（不盲点）";
+      else if (remain !== null) cd.textContent = `倒计时 ${w.countdown_text || "--:--"}（${remain.toFixed(1)}s）→ 计划发送 ${w.plan_send_at_text || "-"}`;
+      else cd.textContent = `计划发送 ${w.plan_send_at_text || "-"}`;
+      card.appendChild(cd);
+
+      const stats = document.createElement("div");
+      stats.className = "auc-window-stats";
+      const mkStat = (k, v) => {
+        const d = document.createElement("div");
+        const kk = document.createElement("span"); kk.className = "k"; kk.textContent = k;
+        const vv = document.createElement("strong"); vv.textContent = String(v);
+        d.append(kk, vv); return d;
+      };
+      stats.append(mkStat("发送次数", w.send_count ?? 0), mkStat("成交件数", w.deal_count ?? 0),
+                   mkStat("轮次", w.rounds ?? 0), mkStat("商品/余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
+      card.appendChild(stats);
+
+      const last = document.createElement("div");
+      last.className = "auc-window-last";
+      last.textContent = `最近结果：${w.last_result || "待命"}`;
+      last.title = last.textContent;
+      card.appendChild(last);
+
+      const tiers = document.createElement("div");
+      tiers.className = "auc-window-tiers";
+      for (const t of (w.tier_stats || [])) {
+        const row = document.createElement("div");
+        row.className = "auc-tier-row";
+        const nm = document.createElement("span");
+        nm.textContent = `${t.name || ""} @${t.max_unit_price || "不限"}`;
+        const val = document.createElement("span");
+        val.className = "meta";
+        val.textContent = `发送 ${t.send_count || 0} / 成交 ${t.deal_count || 0} · ${t.last_result || ""}`;
+        row.append(nm, val);
+        tiers.appendChild(row);
+      }
+      card.appendChild(tiers);
+
+      const foot = document.createElement("div");
+      foot.className = "auc-window-foot";
+      const tail = (w.log_tail || []).slice(-2).join(" | ");
+      const logEl = document.createElement("span");
+      logEl.className = "meta auc-window-log";
+      logEl.textContent = tail || w.error || "—";
+      logEl.title = (w.log_tail || []).join("\n");
+      const stopBtn = document.createElement("button");
+      stopBtn.type = "button";
+      stopBtn.className = "btn btn-sm btn-stop";
+      stopBtn.textContent = "停止该窗口";
+      stopBtn.disabled = !data.running || ["done", "stopped", "uncalibrated", "error"].includes(w.status);
+      stopBtn.addEventListener("click", () => stopAucConsoleWindow(w.id));
+      foot.append(logEl, stopBtn);
+      card.appendChild(foot);
+      box.appendChild(card);
+    }
+  }
+
+  function renderAuctionConsole(data) {
+    if (!data) return;
+    const fin = data.default_layout || {};
+    const runs = data.windows || [];
+    const curLayout = data.layout || {};
+    const rows = curLayout.rows || fin.rows || 2;
+    const cols = curLayout.cols || fin.cols || 3;
+    if ($("aucConsoleHeader")) {
+      $("aucConsoleHeader").textContent = data.header_text
+        || `${runs.length || 6} 个窗口 × 1 个任务，并发数 ${data.concurrency ?? 0}（物理核 ${data.physical_cores ?? "-"}）`;
+    }
+    const pill = $("aucConsolePill");
+    if (pill) {
+      const ph = data.phase || "idle";
+      pill.textContent = data.phase_text || ph;
+      pill.className = "badge " + (ph === "sending" ? "badge-run" : (ph === "done" ? "badge-ok" :
+        ((ph === "preheating" || ph === "countdown") ? "badge-warn" : (ph === "error" ? "badge-bad" : "badge-muted"))));
+    }
+    const mode = data.mode || ($("aucConsoleMode") && $("aucConsoleMode").value) || "demo";
+    if ($("aucConsoleMode") && data.session_id) $("aucConsoleMode").value = mode;
+    if ($("aucConsoleModeBadge")) {
+      $("aucConsoleModeBadge").textContent = mode === "demo" ? "演示模式（不连接游戏）" : "真实模式（未校准不盲点）";
+      $("aucConsoleModeBadge").className = "badge " + (mode === "demo" ? "badge-muted" : "badge-warn");
+    }
+    if ($("aucConsoleCores")) {
+      $("aucConsoleCores").textContent = `物理核 ${data.physical_cores ?? "-"} · 推荐并发 ${data.recommended_concurrency ?? "-"}`;
+    }
+    if ($("aucConsoleRec")) {
+      $("aucConsoleRec").textContent = `推荐并发：${data.recommended_concurrency ?? "-"}（${data.recommend_text || "按物理核计算"}）`;
+    }
+    if ($("aucConsolePlanSend")) {
+      $("aucConsolePlanSend").textContent = `${data.plan_send_at_text || data.config?.plan_send_time || "20:30:59"}（提前 ${data.start_early_ms ?? data.config?.start_early_ms ?? 1000}ms）`;
+    }
+    if ($("aucConsoleFormal")) {
+      $("aucConsoleFormal").textContent = data.formal_start_at_text || data.config?.auction_time || "20:31:00";
+    }
+    if ($("aucConsoleLayout")) {
+      $("aucConsoleLayout").textContent = `${rows} 行 × ${cols} 列（2×3 六窗口默认平铺；${data.layout_text || (fin.config ? `间距 ${fin.config.gap ?? 12} / 边距 ${fin.config.margin ?? 16}` : "默认")}）`;
+    }
+    const calEl = $("aucConsoleCal");
+    if (calEl) {
+      const cal = data.calibration || {};
+      if (cal.calibrated) calEl.textContent = "已校准（可真实点按）";
+      else calEl.textContent = `未校准（缺少：${(cal.missing || []).join("、") || "商品行/保护期倒计时/一口价/确认弹窗"}）— 只读待命，不盲点`;
+    }
+    const tiersEl = $("aucConsoleTiers");
+    if (tiersEl) {
+      const tiers = (data.config_summary && data.config_summary.tiers) || [];
+      tiersEl.textContent = tiers.length
+        ? tiers.map((t) => `${t.name}@${t.max_unit_price || "不限"}${t.enabled ? "" : "（未勾选）"}`).join("、")
+        : ((data.config && data.config.items || []).map((t) => `${t.name}@${t.max_unit_price || "不限"}`).join("、") || "（尚未配置档位）");
+    }
+    const warn = $("aucConsoleWarn");
+    if (warn) {
+      const msgs = [];
+      if (mode === "real" && data.calibration && !data.calibration.calibrated) {
+        msgs.push("真实模式：真实界面未校准（商品行/保护期倒计时/一口价/确认弹窗坐标待活动开启后实测），到点后保持只读待命、不会盲点购买。");
+      }
+      if (mode === "real" && data.accounts_total === 0) {
+        msgs.push("真实模式：账号库当前没有启用账号，请先到「账号管理」添加并启用。");
+      }
+      if ((data.errors || []).length) msgs.push("异常：" + data.errors.join("；"));
+      warn.textContent = msgs.join(" ");
+      warn.classList.toggle("hidden", !msgs.length);
+    }
+    renderAuctionConsoleWindows(data);
+    const logEl = $("aucConsoleLog");
+    if (logEl) {
+      const logs = data.logs || [];
+      logEl.textContent = logs.map((x) => `${(Number(x.t) || 0).toFixed(1).padStart(6, " ")}s  ${x.line || ""}`).join("\n");
+      logEl.scrollTop = logEl.scrollHeight;
+      if ($("aucConsoleLogMeta")) $("aucConsoleLogMeta").textContent = `${data.log_total ?? logs.length} 行`;
+    }
+    const running = !!data.running;
+    if ($("btnAucConsoleStopAll")) $("btnAucConsoleStopAll").disabled = !running && !(data.windows || []).length;
+    if (running) ensureAucConsolePolling();
+  }
+
+  async function loadAuctionConsole(silent = false) {
+    if (state.auctionConsoleLoading) return;
+    state.auctionConsoleLoading = true;
+    try {
+      const data = await api("/api/auction-console");
+      state.auctionConsole = data;
+      renderAuctionConsole(data);
+      if (data.running) ensureAucConsolePolling();
+    } catch (e) {
+      if (!silent) toast("加载拍卖控制台失败: " + e.message, "error", 5000);
+    } finally {
+      state.auctionConsoleLoading = false;
+    }
+  }
+
+  function aucConsolePayload() {
+    const mode = ($("aucConsoleMode") && $("aucConsoleMode").value) || "demo";
+    const delay = Math.max(0, Math.min(120, numVal("aucDemoDelay", 5)));
+    return { mode: mode, demo_send_in_s: delay, demo_rounds: 4, demo_round_interval_s: 0.15 };
+  }
+
+  async function aucConsoleAction(action) {
+    const payload = aucConsolePayload();
+    try {
+      const res = await api(`/api/auction-console/${action}`, { method: "POST", body: JSON.stringify(payload) });
+      if (res && res.snapshot) {
+        state.auctionConsole = res.snapshot;
+        if (state.auctionConsole && res.snapshot.config === undefined) {
+          // snapshot 不含 extra 信息时保留上次 extra，但同步运行态
+          state.auctionConsole = Object.assign({}, state.auctionConsole || {}, res.snapshot);
+        }
+        renderAuctionConsole(state.auctionConsole);
+      }
+      if (res && res.ok === false) {
+        toast(res.error || "操作失败", "error", 5500);
+        return res;
+      }
+      if (action === "preheat") toast("已开始预热全部窗口；倒计时结束后自动发送（也可点「一键开始」立即发送）", "ok", 4200);
+      else if (action === "start") toast(res && res.already_sending ? "当前已在发送中" : "已开始（一键开始）", "ok", 3500);
+      else if (action === "stop-all") toast("已请求全部停止", "ok", 3000);
+      else if (action === "reset") toast("已重置拍卖控制台", "ok", 3000);
+      if (res && res.ok !== false) ensureAucConsolePolling();
+      else stopAucConsolePolling();
+      // 刷新一次带完整配置/推荐/校准信息的响应
+      if (res && res.ok !== false) setTimeout(() => loadAuctionConsole(true), 140);
+      return res;
+    } catch (e) {
+      toast("拍卖控制台操作失败: " + e.message, "error", 5500);
+      return null;
+    }
+  }
+
+  async function stopAucConsoleWindow(windowId) {
+    try {
+      const res = await api("/api/auction-console/stop", { method: "POST", body: JSON.stringify({ window_id: windowId }) });
+      if (res && res.ok === false) { toast(res.error || "停止失败", "error", 4500); return; }
+      toast("已请求停止该窗口（不影响其它窗口）", "ok", 3000);
+      await loadAuctionConsole(true);
+    } catch (e) {
+      toast("停止窗口失败: " + e.message, "error", 5000);
     }
   }
 
@@ -3369,11 +3685,35 @@
     });
     $("btnAucAddItem").addEventListener("click", () => {
       if (!state.auctionItemsDraft) state.auctionItemsDraft = [];
-      state.auctionItemsDraft.push({ item_id: "", name: "", category: "未分类", enabled: true,
+      state.auctionItemsDraft.push({ tier_id: "", item_id: "", name: "", category: "未分类", enabled: true,
         max_unit_price: aucIntField("aucMaxUnit", 0), priority: state.auctionItemsDraft.length + 1 });
       renderAuctionItemsTable();
     });
+    if ($("btnAucAddDemoTiers")) {
+      $("btnAucAddDemoTiers").addEventListener("click", () => {
+        if (!state.auctionItemsDraft) state.auctionItemsDraft = [];
+        const demos = [
+          { name: "神龙鳞片", category: "中枢", max_unit_price: 5000, priority: 1 },
+          { name: "山龙王头骨残骸", category: "中枢", max_unit_price: 90000, priority: 2 },
+          { name: "神龙鳞片", category: "中枢", max_unit_price: 15000, priority: 3 },
+        ];
+        for (const d of demos) {
+          state.auctionItemsDraft.push({ tier_id: "", item_id: "", name: d.name, category: d.category,
+            enabled: true, max_unit_price: d.max_unit_price,
+            priority: state.auctionItemsDraft.length + 1 });
+        }
+        renderAuctionItemsTable();
+        toast("已添加示例三档（神龙鳞片 5000 / 山龙王头骨残骸 90000 / 神龙鳞片 15000，同名两档独立）", "ok", 4200);
+      });
+    }
+    if ($("aucAuctionTime")) $("aucAuctionTime").addEventListener("input", updateAuctionPlanPreview);
+    if ($("aucStartEarly")) $("aucStartEarly").addEventListener("input", updateAuctionPlanPreview);
     $("btnAucRefreshCatalog").addEventListener("click", refreshAuctionCatalog);
+    // 拍卖控制台
+    if ($("btnAucConsolePreheat")) $("btnAucConsolePreheat").addEventListener("click", () => aucConsoleAction("preheat"));
+    if ($("btnAucConsoleStart")) $("btnAucConsoleStart").addEventListener("click", () => aucConsoleAction("start"));
+    if ($("btnAucConsoleStopAll")) $("btnAucConsoleStopAll").addEventListener("click", () => aucConsoleAction("stop-all"));
+    if ($("btnAucConsoleReset")) $("btnAucConsoleReset").addEventListener("click", () => aucConsoleAction("reset"));
 
     $("spendEnabled").addEventListener("change", async () => {
       const want = $("spendEnabled").checked;
@@ -3531,9 +3871,11 @@
       state.windowLayoutPreview = boot.window_layout_preview || null;
       state.auctionPermit = boot.auction_permit_config || null;
       state.auctionPlan = boot.auction_permit_plan || null;
+      state.auctionConsole = boot.auction_console || null;
       state.gameView = boot.game_view_config || { pure_mode: true };
       renderWindowLayoutCard();
       renderAuctionPermitCard();
+      renderAuctionConsole(state.auctionConsole);
       renderGameViewCard();
       loadMoreSettings(boot.more_settings || null);
       const layout = loadLayout();
@@ -3578,6 +3920,8 @@
             if (state.parDetailAccountId) pollParallelDetail();
           }
           updateAccSelectionMeta();
+        } else if (v === "auction") {
+          loadAuctionConsole();
         } else if (v === "settings") {
           renderWindowLayoutCard();
           renderAuctionPermitCard();

@@ -43,7 +43,7 @@ DEFAULT_WINDOW_LAYOUT = {
     "scale": 1.0,
     "gap": 12,
     "margin": 16,
-    "columns": 0,           # 0 = 自动按屏幕可用宽度计算
+    "columns": 3,           # 默认 3 列 × 2 行 = 2×3（6 号窗口）；0 = 自动按屏幕可用宽度计算
     "direction": "grid",    # grid / vertical / horizontal
     "remember_positions": True,
     "screen_width": 0,      # 0 = 自动检测；>0 手动覆盖（用于特殊显示器/测试）
@@ -862,8 +862,8 @@ def self_test():
 
     d = normalize_layout({})
     check(d["width"] == 273 and d["height"] == 519 and d["scale"] == 1.0 and d["gap"] == 12
-          and d["margin"] == 16 and d["columns"] == 0 and d["direction"] == "grid"
-          and d["remember_positions"] is True, "默认窗口布局：273×519、缩放 1.0、间距 12、边距 16、自动列、网格、记住位置")
+          and d["margin"] == 16 and d["columns"] == 3 and d["direction"] == "grid"
+          and d["remember_positions"] is True, "默认窗口布局：273×519、缩放 1.0、间距 12、边距 16、默认 3 列（2×3 六窗口）、网格、记住位置")
     check(effective_size({"width": 273, "height": 519, "scale": 1.5}) == (410, 779)
           and effective_size({"width": 273, "height": 519, "scale": 2.0}) == (546, 1038),
           "缩放 1.5x/2x 计算内容尺寸 410×779 / 546×1038")
@@ -875,18 +875,22 @@ def self_test():
           and bad["columns"] == MAX_COLUMNS and bad["direction"] == "grid"
           and bad["remember_positions"] is False, "布局配置范围会被规范化（非法值回退/夹紧）")
     scr = {"x": 0, "y": 0, "width": 1920, "height": 1040, "source": "test"}
-    pos4 = compute_layout(4, {"width": 273, "height": 519, "gap": 12, "margin": 16}, scr)
+    pos4 = compute_layout(4, {"width": 273, "height": 519, "gap": 12, "margin": 16, "columns": 0}, scr)
     fw0, fh0 = default_frame_extents()
     check(len(pos4) == 4 and pos4[0]["x"] == 16 and pos4[0]["y"] == 16
           and pos4[1]["x"] == 16 + 273 + fw0 + 12 and pos4[2]["row"] == 0 and pos4[3]["column"] == 3
           and pos4[0]["width"] == 273 and pos4[0]["height"] == 519
           and pos4[0]["outer_width"] == 273 + fw0 and pos4[0]["outer_height"] == 519 + fh0,
-          "网格自动列：1920 宽一行排 4 个 273 宽窗口（步进含外框标题栏/边框避免重叠）")
+          "网格自动列（columns=0）：1920 宽一行排 4 个 273 宽窗口（步进含外框标题栏/边框避免重叠）")
     pos6 = compute_layout(6, {"width": 273, "height": 519, "gap": 12, "margin": 16}, scr)
     pos7 = compute_layout(7, {"width": 273, "height": 519, "gap": 12, "margin": 16}, scr)
-    check(len(pos6) == 6 and all(p["row"] == 0 for p in pos6)
-          and pos7[5]["row"] == 0 and pos7[6]["row"] == 1 and pos7[6]["column"] == 0,
-          "网格自动换行：1920 宽一行 6 个窗口，第 7 个自动到第二行")
+    check(len(pos6) == 6 and pos6[0]["row"] == 0 and pos6[2]["column"] == 2
+          and pos6[3]["row"] == 1 and pos6[3]["column"] == 0 and pos6[5]["row"] == 1
+          and pos7[6]["row"] == 2 and pos7[6]["column"] == 0,
+          "默认 2×3 网格：6 个窗口排成 2 行 × 3 列（第 7 个到第三行）")
+    pos_auto6 = compute_layout(6, {"width": 273, "height": 519, "gap": 12, "margin": 16, "columns": 0}, scr)
+    check(len(pos_auto6) == 6 and all(p["row"] == 0 for p in pos_auto6),
+          "网格自动列（columns=0）：1920 宽一行 6 个窗口")
     pos_narrow = compute_layout(4, {"width": 273, "height": 519, "gap": 10, "margin": 10, "columns": 2},
                                 {"x": 0, "y": 0, "width": 800, "height": 900})
     check(pos_narrow[0]["row"] == 0 and pos_narrow[1]["column"] == 1 and pos_narrow[2]["row"] == 1
