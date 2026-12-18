@@ -271,8 +271,12 @@ textarea { width: 100%; min-height: 96px; resize: vertical; font-family: var(--m
 .progress-bar.done { background: linear-gradient(90deg, #4A9A76, var(--accent)); }
 
 /* ── 实时画面 + 日志 ─────────────────────────── */
-.live-grid { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.live-card { display: flex; flex-direction: column; }
+.live-grid {
+  display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-rows: 480px; gap: var(--gap); align-items: stretch;
+}
+.live-card, .logs-card { height: 100%; min-height: 0; }
+.live-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .live-card .card-head { align-items: flex-start; }
 .live-card .card-head .meta { text-align: right; max-width: 168px; white-space: normal; line-height: 16px; }
 .live-step-line {
@@ -282,13 +286,13 @@ textarea { width: 100%; min-height: 96px; resize: vertical; font-family: var(--m
 .live-step-line .k { color: var(--muted); font-size: 11.5px; flex: none; white-space: nowrap; }
 .live-step-line span:last-child { color: var(--accent); font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .live-shot-wrap {
-  min-height: 240px; display: grid; place-items: center;
+  flex: 1; min-height: 0; display: grid; place-items: center;
   background: var(--bg-2); border-radius: 8px; padding: 8px; overflow: hidden;
 }
-.live-shot { max-width: 100%; max-height: 360px; border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 61, 46, .1); display: block; }
+.live-shot { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 61, 46, .1); display: block; }
 .live-shot-wrap .hint { text-align: center; max-width: 200px; margin: 0; }
 #liveShotCap { margin-top: 8px; min-height: 18px; white-space: normal; overflow-wrap: anywhere; line-height: 16px; }
-.logs-card { display: flex; flex-direction: column; height: 440px; overflow: hidden; }
+.logs-card { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
 .log-view {
   flex: 1; min-height: 0; margin: 0; padding: 12px 16px;
   background: var(--panel-2); color: #23342C;
@@ -448,7 +452,11 @@ body[data-view="history"] #historySection .history-table td { white-space: norma
   .viewnav { margin-left: 0; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .col-right { display: flex; }
-  .live-grid { grid-template-columns: minmax(0, 1fr); }
+  .live-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .live-card, .logs-card { height: auto; }
+  .logs-card { height: 400px; }
+  .live-shot-wrap { min-height: 240px; }
+  .live-shot { max-height: 360px; }
   .job-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .st-row { grid-template-columns: 24px minmax(96px, 1.2fr) 72px 72px 48px; }
   .st-reason { grid-column: 1 / -1; padding-left: 24px; white-space: normal; }
