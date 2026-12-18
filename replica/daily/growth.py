@@ -3914,25 +3914,37 @@ async def soultrial_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s
     fxy = p1.get("fightXY") or [137, 409]
     result["side"]["targetMapId"] = target_map
     result["side"]["consumed_expected"] = gate2.get("enterTime")
-    log(f"[soultrial] 点击挑战 @{fxy}（目标地图 {target_map}，预计消耗免费次数 {gate2.get('enterTime')}）")
+    # 记录点击前地图/回合/面板基线，用于「点击挑战后状态无变化」30 秒快速失败
+    st_pre = await page.evaluate(JS_SOULTRIAL_STATE)
+    base_map = (st_pre.get("map") or {}).get("id")
+    base_state = st_pre.get("state") or {}
+    base_panels = sorted(await _panels(page))
+    fast_fail_s = 30.0
+    result["fast_fail_s"] = fast_fail_s
+    log(f"[soultrial] 点击挑战 @{fxy}（目标地图 {target_map}，预计消耗免费次数 {gate2.get('enterTime')}；"
+        f"若 {int(fast_fail_s)}s 内状态无变化将快速超时）")
     await page.mouse.click(fxy[0], fxy[1])
 
     t0 = time.time()
     last_sig = ""
     end_seen = False
     safety_hit = None
+    fast_fail = False
+    moved = False
     flow = []
     for _ in range(max(30, int(max_wait_s / 2))):
         await page.wait_for_timeout(2000)
         st = await page.evaluate(JS_SOULTRIAL_STATE)
         ps_now = await _panels(page)
         el = round(time.time() - t0, 1)
-        sig = json.dumps({"map": (st.get("map") or {}).get("id"),
-                          "round": (st.get("state") or {}).get("currRound"),
-                          "limit": (st.get("state") or {}).get("limitRound"),
-                          "start": (st.get("state") or {}).get("startFloor"),
-                          "recover": (st.get("state") or {}).get("recover"),
-                          "evilExp": (st.get("state") or {}).get("evilExp"),
+        cur_st = st.get("state") or {}
+        cur_map = (st.get("map") or {}).get("id")
+        sig = json.dumps({"map": cur_map,
+                          "round": cur_st.get("currRound"),
+                          "limit": cur_st.get("limitRound"),
+                          "start": cur_st.get("startFloor"),
+                          "recover": cur_st.get("recover"),
+                          "evilExp": cur_st.get("evilExp"),
                           "end": bool(st.get("endInfo")), "panels": ps_now}, ensure_ascii=False)
         if sig != last_sig:
             log(f"[soultrial:{el}s] {sig[:650]}")
@@ -3940,6 +3952,22 @@ async def soultrial_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s
             flow.append({"t": el, "state": st.get("state"), "vo": st.get("vo"),
                          "map": st.get("map"), "panels": ps_now,
                          "end_floor": (st.get("endInfo") or {}).get("floor")})
+        # 是否发生了真实状态变化（地图切换 / 回合/层数/击杀变化 / 面板变化 / 结算）
+        changed = (
+            cur_map != base_map
+            or bool(st.get("endInfo"))
+            or sorted(ps_now) != base_panels
+            or any(cur_st.get(k) != base_state.get(k) for k in
+                   ("startFloor", "currRound", "limitRound", "recover", "evilExp", "damageCount", "curMonsterNum"))
+        )
+        if changed:
+            moved = True
+        elif (not moved) and el >= fast_fail_s:
+            fast_fail = True
+            log(f"[soultrial] 点击挑战后 {el}s 内地图/回合/面板均无变化（map={cur_map}，panels={ps_now}），"
+                f"判定挑战未生效，快速超时并继续后续步骤")
+            await _shot(page, out_dir, "fast_fail.png")
+            break
         # 安全：出现复活/购买/钻石类弹窗立即中止且不点击
         vis_now = None
         if any(("Relive" in p or "复活" in p or "BuyTime" in p or "ThroneBuy" in p) for p in ps_now):
@@ -4041,7 +4069,13 @@ async def soultrial_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s
             for k in ("diamond", "gold", "coin", "level")}
         result["fightPower_after_exit"] = after2.get("fightPower")
 
-    if sm.get("ok"):
+    result["fast_fail"] = bool(fast_fail)
+    if fast_fail:
+        result.update(ok=False, status="timeout",
+                      reason=(f"点击挑战后 {int(fast_fail_s)}s 内地图/回合/面板均无变化（疑似挑战未生效），"
+                              f"快速超时退出（未等待 {int(max_wait_s)}s），交后续步骤继续"))
+        await _close_all(page, log)
+    elif sm.get("ok"):
         result.update(ok=True, status="executed", reason=sm["reason"])
     elif not end_seen:
         result.update(ok=False, status="timeout", reason=f"战斗 {max_wait_s}s 内未收到副本结算")
