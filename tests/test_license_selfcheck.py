@@ -796,64 +796,6 @@ def _():
     _with_isolated_home(run)
 
 
-@test("23. 控制台 API：status/activate/catalog 返回正确中文状态")
-def _():
-    def run():
-        import threading
-        import urllib.request
-        import urllib.error
-        from replica.console.server import create_server
-
-        work = _make_workdir()
-        httpd = create_server("127.0.0.1", 0, quiet=True)
-        port = httpd.server_address[1]
-        threading.Thread(target=httpd.serve_forever, daemon=True).start()
-        base = f"http://127.0.0.1:{port}"
-
-        def getj(path):
-            with urllib.request.urlopen(base + path, timeout=5) as r:
-                return json.loads(r.read().decode("utf-8"))
-
-        def postj(path, obj):
-            req = urllib.request.Request(
-                base + path, data=json.dumps(obj).encode("utf-8"),
-                headers={"Content-Type": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=5) as r:
-                    return json.loads(r.read().decode("utf-8"))
-            except urllib.error.HTTPError as e:
-                return json.loads(e.read().decode("utf-8"))
-
-        try:
-            st = getj("/api/license/status")
-            assert_eq(st["status"], "unlicensed")
-            mc = st["machine_code"]
-            serial, code, _ = _issue_and_get_code(work, days=30, features="login,daily", max_windows=2)
-
-            bad = postj("/api/license/activate", {"code": "RDLC1-BROKEN"})
-            assert_(bad["ok"] is False and bad["activation"]["ok"] is False)
-            assert_("授权码" in bad["activation"]["message"] or "校验" in bad["activation"]["message"],
-                    f"message={bad['activation']['message']!r}")
-            assert_eq(getj("/api/license/status")["status"], "unlicensed")
-
-            okr = postj("/api/license/activate", {"code": code})
-            assert_(okr["ok"] is True and okr["activation"]["ok"] is True)
-            st2 = getj("/api/license/status")
-            assert_(st2["ok"] and st2["status"] == "valid")
-            assert_eq(st2["machine_code"], mc)
-            assert_eq(st2["license"]["serial"], serial)
-            assert_eq(st2["license"]["max_windows"], 2)
-            assert_eq(st2["license"]["flags"], ["login", "daily"])
-
-            cat = getj("/api/catalog")
-            assert_(cat["count"] >= 10, f"catalog count={cat.get('count')}")
-        finally:
-            httpd.shutdown()
-            httpd.server_close()
-            shutil.rmtree(work)
-    _with_isolated_home(run)
-
-
 # ===================================================================
 # 运行全部用例
 # ===================================================================

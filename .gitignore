@@ -47,7 +47,8 @@ keys/dev/
 
 # ── 厂商客户端 / 逆向工具 / 素材（体积大 + 版权 + 二进制）──
 客户端/
-tools/
+tools/*
+!tools/licensegen.py
 _extracted_manuals.txt
 *.exe
 *.dll
