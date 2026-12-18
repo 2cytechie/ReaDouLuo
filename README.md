@@ -8,28 +8,29 @@
 > 仅用于**本人有权控制**的账号；游戏自动化通常违反用户协议，风险自担。
 > 不内嵌厂商密钥、不绕过授权、不做反检测规避。
 
-## 三步直接使用（普通用户无需预装 Python）
+## 三步直接使用（只下载一个完整绿色包，无需预装 Python）
 
-1. **解压**：把源码便携包 zip（`ReaDouLuo-src-v1.5.zip`）解压到任意英文短路径目录（保持 `客户端/pic` 模板与 `客户端/config.json` 在同级；包不含 `.venv`、`open_verify`、`链接*.txt`、日志、`build/dist`、`.git`）。
-2. **安装**：双击 `install.bat`——全自动完成：检测 `py -3` / `python` / `py`（要求 3.10+）→ 没有则 `winget` 静默安装 Python 3.12，winget 不可用则下载 python.org 官方 3.12 amd64 安装包静默安装并刷新 PATH → 创建 `.venv` → 安装依赖（默认清华源，失败回退阿里云/官方源）→ 下载 Chromium（默认国内镜像，失败回退官方源/改用系统 Chrome）；全程中文分步提示，失败写 `install.log` 并给出原因与手动方案。
-3. **启动**：双击 `启动控制台.bat`（等同 `python -m replica.gui`），浏览器打开 `http://127.0.0.1:8760/`；在界面顶部粘贴本人有权控制的账号直连链接并保存，勾选步骤后先试运行预览或开始真实运行。
+1. **解压**：把 `ReaDouLuo-green-v1.6.zip` 解压到任意英文短路径目录（如 `D:\ReaDouLuo`；保持 `客户端/pic` 模板与 `客户端/config.json` 在同级）。包内已内置 Windows 嵌入式 Python 3.12.10 + 预装 pip 26.3.1（附 `wheels\pip-*.whl` + `bootstrap_pip.py` 离线兜底）+ 源码/文档/93 模板/config + `绿色启动.bat` + `诊断.bat`；**不含任何账号链接/`链接.txt`/`links.example.txt`**、日志、`.venv`、`open_verify`、`.git`（打包校验含链接/令牌扫描）。
+2. **启动**：双击 `绿色启动.bat`（首次需联网安装 Python 依赖约 100MB 与 Chromium 约 150MB；Chromium 下载/校验失败且本机有系统 Chrome 时自动改用并默认选中 `channel=chrome`；首次完成后写 `python\.green_ready`，之后可离线启动；完整说明见 docs/14 §1.5）。
+3. **使用**：控制台启动后会自动用系统默认浏览器打开 `http://127.0.0.1:8760/`（已有控制台窗口/服务在运行时复用，不重复开；`--no-browser` 供调试）；在界面顶部粘贴本人有权控制的账号直连链接并保存为 `链接.txt`，勾选步骤后先试运行预览或开始真实运行。
 
-- 安装失败：双击 `诊断.bat` 生成 `诊断.txt`（系统/Python/venv/依赖/Chromium或Chrome/端口占用，已修复 v1.4 中途退出导致内容截断的问题），连同 `install.log` / `绿色启动.log` 一起排查；绿色版故障见 docs/14 §7.5。
-- 绿色便携版（`ReaDouLuo-green-v1.5.zip`，约 15.7MB，sha256 见下方“交付校验”）：内置 Windows 嵌入式 Python 3.12.10 + **现代 pip 26.3.1（已预装到 `python\Lib\site-packages`，并附 `wheels\pip-*.whl` + `bootstrap_pip.py` 离线兜底）** + 源码/93 模板，**不再使用旧版 get-pip.py**（v1.4 启动失败根因：旧 get-pip 内嵌 pip 20.3.4 在 Python 3.12 上因缺 `distutils` 报 `ModuleNotFoundError`）；解压到英文短路径后双击 `绿色启动.bat`；首次启动需联网安装 Python 依赖（约 100MB）与 Chromium（约 150MB；若已有系统 Chrome 会校验失败后自动改用并默认选中 `channel=chrome`），首次完成后写 `python\.green_ready`，之后可离线启动；详细说明见 docs/14 §1.5 / §7.5。
-- 精简绿色版（`ReaDouLuo-slim-v1.5.zip`，< 1MB；无嵌入式 Python/wheels；备选）：保留源码 + 93 模板/config + `绿色启动.bat`（精简版模板 `packaging/绿色启动_精简版.bat`），首次运行自动检测 `py -3`/`python`/`py`（3.10+），没有则 `winget` 或下载 python.org 3.12.10 amd64 安装包静默安装并刷新 PATH → 创建 `.venv` → 依赖（清华→阿里云→官方源）→ Chromium（国内镜像→官方源→系统 Chrome）→ 启动控制台；适合完整绿色包下载慢/失败时使用（首启需联网下载 Python/依赖/浏览器）。
-- **交付校验**（英文文件名，位于 `/workspace` 根目录，同名 `.sha256` 文件）：
-  - `ReaDouLuo-green-v1.5.zip`（完整绿色包，15,699,391 字节 / 717 文件，约 15.7MB）：`sha256:0070b13331e8d9e30649af70017a5061cc10ad6aef1cf03dcf60f4f39331f48e`；
-  - `ReaDouLuo-slim-v1.5.zip`（精简绿色包，760,766 字节 / 167 文件，约 0.76MB，优先下载）：`sha256:14af5938a798a50050db713098cdca32e97ff3fb392547c100ed6ad07808637a`；
-  - `ReaDouLuo-src-v1.5.zip`（源码便携包，756,906 字节 / 166 文件，约 0.76MB）：`sha256:e271d291f7fd8cfd3757eaf923c10e2ca5f1ffc8cf21a8746150797cd52bb799`。
-- **模板恢复说明**：本轮沙箱重建丢失 gitignored 的 `客户端/` 后，已由附件 `pic.zip` 恢复 90 个真实模板 + `config.json`，补齐 93 个模板（`奖励弹窗X`/`邮件图标`/`资源找回` 为现有真实模板派生的替代图，详见 docs/14 §1.5）；`selfcheck` 192 项通过。
-- **Windows 实机未验证提示**：v1.4 启动失败日志已在 Linux 侧完整复现并定位（解码旧 get-pip 内嵌 pip 20.3.4 → `pip/_internal/cli/cmdoptions.py:18 from distutils.util import strtobool` 在无 distutils 环境报错），v1.5 修复分支已做静态/桩模拟与 `bootstrap_pip.py` 实际解压运行验证（`python packaging/verify_install_bats.py --green-zip ... --slim-zip ...`），但 Windows 上运行 `install.bat`/`绿色启动.bat`/`诊断.bat` 仍待实机首次确认。
+- **看得见的运行 / 手动接管（v1.6）**：
+  - 「显示游戏窗口」默认开启：真实运行以 `headless=False` 启动，内容区域窗口 273×519；跑完不自动关闭，控制台「关闭游戏窗口」按钮可随时关闭（直接关浏览器窗口也会被检测）。
+  - 「暂停/继续」：点暂停后自动化在当前步骤结束后的步骤边界等待并显示「已暂停（接管中）」，此时可直接在游戏窗口手动点击；点继续后从下一步重新读取界面状态继续，避免与人工操作冲突；暂停中也可直接停止（协作式取消并关闭窗口）。
+  - 实时回显：控制台实时显示当前步骤、任务状态、日志与最近一张步骤截图（有头模式同样工作）；详细说明见 docs/14 §1.6。
+- 启动/运行失败：双击 `诊断.bat` 生成 `诊断.txt`（系统/Python/venv/依赖/Chromium或Chrome/端口占用；v1.5 起修复了截断问题），连同 `绿色启动.log` 一起排查；绿色版故障见 docs/14 §7.5。
+- **交付校验**（仅一个包，位于 `/workspace` 根目录，同名 `.sha256` 文件）：
+  - `ReaDouLuo-green-v1.6.zip`：15,703,595 字节 / 715 文件（约 15.7MB）；`sha256:0496c0b1faa963593f6290368486cde0e397371614351026c9449c98dd291216`（同目录 `.sha256` 已生成）。
+- **模板恢复说明**：沙箱重建丢失 gitignored 的 `客户端/` 后，已由附件恢复 90 个真实模板 + `config.json`（sha256 `1c6185f3…bc34`）并补齐 93 个模板（`奖励弹窗X`/`邮件图标`/`资源找回` 为现有真实模板派生的替代图，详见 docs/14 §1.5）；`selfcheck` 全部通过。
+- **Windows 实机未验证提示**：v1.6 新增的有头窗口/暂停接管/自动开浏览器逻辑已通过 Linux 桩验证、前端 DOM 交互测试与 `DISPLAY=:99` 有头 Chromium 实测（273×519 截图/关窗），但 Windows 实机上运行 `绿色启动.bat`、`install.bat`、`诊断.bat` 仍待首次实测确认（详见 docs/14 §1.6 / §1.5）。
 
 > Linux/命令行等价：`pip install -r requirements.txt && python -m playwright install chromium && python -m replica.gui`。
-> 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（源码便携包）」、§1.1 Windows 一键脚本、§1.5 安装链路/诊断/绿色版与 §1.2。
+> 详见 [docs/14](docs/14-最终使用文档.md) §0「直接使用（完整绿色包）」、§1.5 安装链路/诊断/绿色版、§1.6 看得见的运行与手动接管与 §1.2。
 
-## 快速开始
+## 快速开始（仓库源码 / 开发与 Linux 用法）
 
-Windows：双击 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
+普通用户直接按上方三步使用 `ReaDouLuo-green-v1.6.zip` 即可（内置嵌入式 Python，无需预装任何环境）。
+以下是仓库源码/Linux 开发用法：Windows 源码环境可双击包内 `install.bat`（建 `.venv` + 装 `requirements.txt` + 下载 Chromium），
 在 `链接.txt` 填好链接后双击 `run.bat` 跑完整 35+5=40 步日常（详见 [docs/14](docs/14-最终使用文档.md) §1.1）；
 或双击 `启动控制台.bat` / 运行 `.venv\Scripts\python.exe -m replica.gui` 打开本地 Web 控制台（详见 docs/14 §0 / §1.2 / §1.3）。
 无人值守定时可运行 `packaging\create_scheduled_task.bat`（schtasks 注册每日任务，调用 `run_scheduled.bat`，跑完写日志与汇总）。

@@ -7,7 +7,7 @@
 5) 镜像回退顺序、Chromium 国内镜像/官方源/系统 Chrome 回退、诊断/绿色版脚本结构；
 6) v1.5 绿色便携版故障复现与修复验证：
    - 复现旧 get-pip.py（pip 20.3.4）在无 distutils（Python 3.12+）环境下的导入失败；
-   - 校验绿色 zip 内嵌文件（预装现代 pip、_pth、bootstrap_pip.py、pip wheel、无旧 get-pip）；
+   - 校验绿色 zip 内嵌文件（预装现代 pip、_pth、bootstrap_pip.py、pip wheel、无旧 get-pip）与链接/令牌扫描（包内不得含 链接*.txt 或真实 token/sign 链接）；
    - 在临时目录用系统 Python 实际执行 bootstrap_pip.py 解压 pip wheel 并运行 `python -m pip --version`。
 Windows 实机行为仍需在 Windows 上验证。
 """
@@ -20,7 +20,6 @@ BATS = {
     "install.bat": ROOT / "install.bat",
     "诊断.bat": ROOT / "诊断.bat",
     "packaging/绿色启动.bat": ROOT / "packaging" / "绿色启动.bat",
-    "packaging/绿色启动_精简版.bat": ROOT / "packaging" / "绿色启动_精简版.bat",
     "packaging/build_green_portable.bat": ROOT / "packaging" / "build_green_portable.bat",
     "启动控制台.bat": ROOT / "启动控制台.bat",
     "run.bat": ROOT / "run.bat",
@@ -248,60 +247,6 @@ def verify_green(text, builder_text):
     return errs
 
 
-def verify_slim(text):
-    """精简绿色包启动脚本（无嵌入式 Python，首启检测/自动安装 Python 后建 .venv）。"""
-    errs = []
-    for label, s in [
-        ("Python 检测", "call :detect_python"), ("py -3 候选", 'try_py_cmd "py -3"'),
-        ("python 候选", 'try_py_cmd "python"'), ("py 候选", 'try_py_cmd "py"'),
-        ("版本判断 >=3.10", "sys.version_info >= (3,10)"),
-        ("winget 检查", "where winget"),
-        ("winget 静默安装 3.12", "winget install -e --id Python.Python.3.12 --silent"),
-        ("官网安装包 URL", "https://www.python.org/ftp/python/"),
-        ("amd64 安装包", "python-%PY_VER%-amd64.exe"),
-        ("静默安装参数", "/quiet InstallAllUsers=0 PrependPath=1 Include_pip=1 Include_test=0"),
-        ("刷新 PATH", "call :refresh_path"),
-        ("虚拟环境", "%VENV_PY%"), ("ensurepip 兜底", "ensurepip --upgrade"),
-        ("清华镜像", "https://pypi.tuna.tsinghua.edu.cn/simple"),
-        ("阿里云镜像", "https://mirrors.aliyun.com/pypi/simple/"),
-        ("官方源回退", "pip install --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"),
-        ("依赖 import 校验", "import cv2, numpy, playwright"),
-        ("Chromium 国内镜像", "PLAYWRIGHT_DOWNLOAD_HOST=%PW_MIRROR%"),
-        ("npmmirror", "https://npmmirror.com/mirrors/playwright"),
-        ("Chromium 可执行校验", "p.chromium.executable_path"),
-        ("系统 Chrome 回退", "Google\\Chrome\\Application\\chrome.exe"),
-        ("系统 Chrome 默认通道", "REPLICA_DEFAULT_CHANNEL=chrome"),
-        ("GUI 启动", "-m replica.gui"),
-        ("首次联网说明", "首次"), ("日志", "绿色启动.log"), ("pause", "pause"),
-    ]:
-        if s not in text:
-            errs.append(f"精简绿色启动.bat 缺少 {label}: {s}")
-    if "get-pip" in text.lower():
-        errs.append("精简绿色启动.bat 不应引用旧 get-pip")
-    # 主流程顺序：检测 Python → 自动安装 → 建 venv → 装依赖 → Chromium → 启动
-    order = [
-        ("detect", idx(text, "call :detect_python")),
-        ("auto_install", idx(text, "call :auto_install_python")),
-        ("venv", idx(text, ":make_venv")),
-        ("deps", idx(text, "call :pip_install_deps")),
-        ("chromium", idx(text, "call :pw_install")),
-        ("launch", idx(text, '"%VENV_PY%" -m replica.gui')),
-    ]
-    vals = [v for _, v in order]
-    if not all(vals[i] < vals[i + 1] for i in range(len(vals) - 1)):
-        errs.append("精简绿色启动.bat 主流程顺序异常: " + str(order))
-    for lab in ("fail_python", "fail_venv", "fail_pip", "fail_import", "fail_pw"):
-        p0 = label_pos(text, lab)
-        if p0 >= 10**8:
-            errs.append(f"精简绿色启动.bat 缺少失败分支 :{lab}")
-            continue
-        blk = text[p0:p0 + 700]
-        nxt = re.search(r"\n:", blk[1:])
-        blk = blk[:nxt.start() + 1] if nxt else blk
-        if "pause" not in blk or "exit /b 1" not in blk:
-            errs.append(f"精简绿色启动.bat 失败分支 :{lab} 缺少 pause/exit /b 1")
-    return errs
-
 
 def reproduce_old_getpip():
     """在 Linux 上复现 v1.4 失败：解码旧 get-pip.py 内嵌的 pip 20.3.4，导入 cmdoptions 触发缺 distutils。"""
@@ -379,15 +324,41 @@ def verify_green_package(zip_path: Path):
         bad = []
         for n in names:
             low = n.lower()
-            if low == "get-pip.py" or low.endswith("/get-pip.py") or low.endswith("链接.txt") or low.endswith("链接1.txt"):
+            base = low.rsplit("/", 1)[-1]
+            if low == "get-pip.py" or low.endswith("/get-pip.py"):
+                bad.append(n)
+            if base.endswith(".txt") and (base.startswith("链接") or base == "links.example.txt" or "token" in base or base.startswith("links")):
                 bad.append(n)
             if low.endswith(".log") or ".venv/" in low or low.startswith("open_verify/") or ".attachments/" in low or "/__pycache__/" in low:
                 bad.append(n)
-            if re.search(r"(^|/)[^/]*token[^/]*\.txt$", low):
-                bad.append(n)
         checks["no_forbidden"] = not bad
         if bad:
-            errs.append("包内出现禁止文件: " + ", ".join(bad[:10]))
+            errs.append("包内出现禁止文件（含链接/凭据/日志/产物）: " + ", ".join(bad[:10]))
+        # 链接扫描：v1.6 包内不得包含任何账号直连链接（真实 token/sign）或 链接*.txt
+        real_link_re = re.compile(r"https?://[^\s\"'<>]+[?&](?:token|sign)=(?!(?:<|\{|\*|\.\.\.))[A-Za-z0-9+/=%_\-]{16,}")
+        text_exts = (".py", ".md", ".txt", ".bat", ".js", ".html", ".css", ".json", ".spec", ".ini", ".cfg", ".toml", ".yml", ".yaml", ".pth")
+        link_hits = []
+        for n in names:
+            if n.endswith("/"):
+                continue
+            low = n.lower()
+            if low.startswith("python/") or low.startswith("wheels/"):
+                continue
+            if not low.endswith(text_exts):
+                continue
+            try:
+                raw = z.read(n)
+            except Exception:
+                continue
+            if len(raw) > 2_000_000:
+                continue
+            txt = raw.decode("utf-8", "ignore")
+            if real_link_re.search(txt):
+                link_hits.append(n)
+        res["link_scan_hits"] = link_hits
+        checks["no_links_in_package"] = not link_hits
+        if link_hits:
+            errs.append("包内检测到疑似真实账号链接/令牌: " + ", ".join(link_hits[:10]))
         pth = z.read("python/python312._pth").decode("utf-8", "replace")
         pth_lines = [x.strip() for x in pth.splitlines()]
         res["pth"] = pth_lines
@@ -450,72 +421,11 @@ def verify_green_package(zip_path: Path):
     return res
 
 
-def verify_slim_package(zip_path: Path):
-    """校验精简绿色包（不含 python 嵌入目录与 wheels，首启自动检测/安装 Python）。"""
-    res = {"path": str(zip_path), "exists": zip_path.is_file(), "errors": [], "checks": {}}
-    errs = res["errors"]
-    if not zip_path.is_file():
-        errs.append("精简绿色 zip 不存在")
-        return res
-    res["bytes"] = zip_path.stat().st_size
-    checks = res["checks"]
-    checks["size_under_2mb"] = res["bytes"] <= 2_000_000
-    if not checks["size_under_2mb"]:
-        errs.append(f"体积超过 2MB：{res['bytes']}")
-    with zipfile.ZipFile(zip_path) as z:
-        names = z.namelist()
-        nameset = set(names)
-        res["files"] = len([n for n in names if not n.endswith("/")])
-        req = [
-            "绿色启动.bat", "诊断.bat", "install.bat", "启动控制台.bat", "requirements.txt", "links.example.txt",
-            "README.md", "replica/gui/server.py", "packaging/绿色启动_精简版.bat",
-            "客户端/config.json", "客户端/pic/签到.bmp", "docs/14-最终使用文档.md",
-        ]
-        checks["required_files"] = all(n in nameset for n in req)
-        missing = [n for n in req if n not in nameset]
-        if missing:
-            errs.append("缺少关键文件: " + ", ".join(missing))
-        bad = []
-        for n in names:
-            low = n.lower()
-            if low.startswith("python/") or low.startswith("wheels/"):
-                bad.append(n)
-            if low == "get-pip.py" or low.endswith("/get-pip.py") or low.endswith("链接.txt"):
-                bad.append(n)
-            if low.endswith(".log") or ".venv/" in low or low.startswith("open_verify/") or ".attachments/" in low or "/__pycache__/" in low:
-                bad.append(n)
-            if re.search(r"(^|/)[^/]*token[^/]*\.txt$", low):
-                bad.append(n)
-        checks["no_forbidden"] = not bad
-        if bad:
-            errs.append("包内出现禁止文件/目录: " + ", ".join(bad[:10]))
-        pics = [n for n in names if n.startswith("客户端/pic/") and not n.endswith("/")]
-        res["pic_count"] = len(pics)
-        checks["pic_93"] = len(pics) >= 93
-        if len(pics) < 93:
-            errs.append(f"客户端/pic 模板不足：{len(pics)}")
-        root_bat = z.read("绿色启动.bat")
-        t_txt = root_bat.decode("utf-8")
-        checks["root_bat_crlf"] = (not root_bat.startswith(b"\xef\xbb\xbf")) and ("\r\n" in t_txt) and not re.search(r"(?<!\r)\n", t_txt)
-        if not checks["root_bat_crlf"]:
-            errs.append("根目录 绿色启动.bat 编码/换行异常")
-        checks["root_bat_is_slim"] = ("call :auto_install_python" in t_txt
-                                       and "python\\python.exe" not in t_txt
-                                       and "bootstrap_pip.py" not in t_txt)
-        if not checks["root_bat_is_slim"]:
-            errs.append("根目录 绿色启动.bat 不是精简版脚本（应调用 :auto_install_python，且不引用嵌入式 python/bootstrap_pip）")
-        checks["root_bat_matches_template"] = (root_bat == z.read("packaging/绿色启动_精简版.bat"))
-        if not checks["root_bat_matches_template"]:
-            errs.append("根目录 绿色启动.bat 与 packaging/绿色启动_精简版.bat 不一致")
-    res["ok"] = not errs
-    return res
-
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--green-zip", default="", help="可选：校验绿色便携版 zip 内容与 bootstrap 模拟")
-    ap.add_argument("--slim-zip", default="", help="可选：校验精简绿色包 zip 结构/体积/脚本")
     a = ap.parse_args(argv)
     report = {"files": {}, "simulations": [], "ok": True}
     texts = {}
@@ -552,11 +462,6 @@ def main(argv=None):
         report["simulations"] = sims
         if not all(s["ok"] for s in sims):
             report["ok"] = False
-    if "packaging/绿色启动_精简版.bat" in texts:
-        serrs = verify_slim(texts["packaging/绿色启动_精简版.bat"])
-        report["files"]["packaging/绿色启动_精简版.bat"]["errors"] += serrs
-        if serrs:
-            report["ok"] = False
     repro = reproduce_old_getpip()
     report["root_cause_repro"] = repro
     if repro.get("available") and not repro.get("ok"):
@@ -565,11 +470,6 @@ def main(argv=None):
         gr = verify_green_package(Path(a.green_zip))
         report["green_package"] = gr
         if not gr.get("ok"):
-            report["ok"] = False
-    if a.slim_zip:
-        sr = verify_slim_package(Path(a.slim_zip))
-        report["slim_package"] = sr
-        if not sr.get("ok"):
             report["ok"] = False
     report["note"] = "Linux 侧静态/桩分支模拟与旧 get-pip 失败复现，不执行 cmd.exe/Windows python.exe；Windows 实机未验证"
     if a.json:
@@ -593,13 +493,6 @@ def main(argv=None):
             if gr.get("bootstrap_sim"):
                 print("   - bootstrap 模拟:", json.dumps(gr["bootstrap_sim"], ensure_ascii=False))
             for e in gr.get("errors", []):
-                print("   !", e)
-        if "slim_package" in report:
-            sr = report["slim_package"]
-            print(f"[{'OK' if sr.get('ok') else 'FAIL'}] 精简绿色包 zip：{sr['path']} ({sr.get('bytes',0)} 字节, {sr.get('files',0)} 文件)")
-            for k, v in sr.get("checks", {}).items():
-                print(f"   - {k}: {'OK' if v else 'FAIL'}")
-            for e in sr.get("errors", []):
                 print("   !", e)
         print("说明:", report["note"])
         print("VERIFY_INSTALL_BATS_OK" if report["ok"] else "VERIFY_INSTALL_BATS_FAILED")
