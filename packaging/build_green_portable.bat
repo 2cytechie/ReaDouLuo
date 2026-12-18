@@ -8,7 +8,7 @@ set "EMBED_URL_CN=https://npmmirror.com/mirrors/python/%PY_VER%/python-%PY_VER%-
 set "PIP_MIRROR=https://pypi.tuna.tsinghua.edu.cn/simple"
 set "STAGE=%CD%\绿色便携版"
 echo ============================================
-echo  ReaDouLuo 绿色便携版 v1.9 生成脚本（Windows）
+echo  ReaDouLuo 绿色便携版 v1.10 生成脚本（Windows）
 echo ============================================
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
 mkdir "%STAGE%\python" >nul

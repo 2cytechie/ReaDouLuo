@@ -33,7 +33,7 @@ from ..links_io import parse_links, read_links
 from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_label,
                            mode_label, status_counts_text, status_from_label, status_label)
 
-VERSION = "1.9"
+VERSION = "1.10"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
