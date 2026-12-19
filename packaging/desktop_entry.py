@@ -1,6 +1,7 @@
 """PyInstaller 入口：小瑞日常 原生桌面版（windowed，双击直接起服务并开原生窗口）。
 
-- 默认 `main([])`：窗口模式 auto = pywebview 原生窗口 → 不可用回退 Chromium --app → 默认浏览器；
+- 默认 `main([])`：窗口模式 auto = pywebview 原生窗口 → 不可用回退独立 app 窗口（无浏览器界面）；
+  两者都不可用时给出明确中文提示并退出，不回退系统浏览器；
 - windowed 模式无 stdout/stderr，启动日志写入 open_verify/desktop_shell.log（也供问题排查）；
 - 关闭原生窗口后 server.main 停止本地服务并退出。
 """
@@ -73,7 +74,9 @@ if __name__ == "__main__":
         except Exception:
             pass
         _show_error("小瑞日常启动失败：" + str(e) +
-                    "\n\n若提示缺少 WebView2 运行时，请安装 Microsoft Edge WebView2 Runtime 后重试。"
+                    "\n\n若提示缺少 WebView2 运行时，请安装 Microsoft Edge WebView2 Runtime 后重试"
+                    "（https://developer.microsoft.com/microsoft-edge/webview2/）。"
+                    "\n程序不会改用系统浏览器打开。"
                     "\n详细日志见 open_verify\\desktop_shell.log")
         rc = 1
     sys.exit(rc)

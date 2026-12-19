@@ -41,7 +41,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.18 - 首次初始化（全离线 wheel 优先，缺 wheel 才联网）"
+call :say " 小瑞日常 绿色便携版 v1.19 - 首次初始化（全离线 wheel 优先，缺 wheel 才联网）"
 call :say " 全部 Python 依赖优先离线安装；Chromium 仅首次需联网（有系统 Chrome 可跳过）"
 call :say " 目录：%ROOT%"
 call :say " 若路径含中文/空格或启动异常，建议解压到 D:\ReaDouLuo 后重试"
@@ -88,7 +88,7 @@ if errorlevel 1 goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v1.18 %DATE% %TIME%
+> "%MARK%" echo green ready v1.19 %DATE% %TIME%
 call :say "初始化完成，正在打开小瑞日常独立应用窗口 ..."
 goto :launch
 
@@ -96,7 +96,7 @@ goto :launch
 if exist "%CHROME_MARK%" set "REPLICA_DEFAULT_CHANNEL=chrome"
 if exist "小瑞日常.exe" goto :launch_exe
 if not exist "replica\gui\desktop.py" goto :launch_app
-call :say "未找到桌面版 exe，使用 Python 启动桌面壳（原生窗口优先，失败自动回退 app 窗口）..."
+call :say "未找到桌面版 exe，使用 Python 启动桌面壳（原生窗口优先，失败回退无浏览器界面的独立窗口，不打开系统浏览器）..."
 "%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --desktop %*
 set "RC=%ERRORLEVEL%"
 goto :launch_check
@@ -248,7 +248,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"No matching distribution found" /c:"Could not find a version" /c:"not a supported wheel" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
     call :log "[诊断] 命中 wheel 缺失/平台不匹配关键词"
-    call :say "  [诊断] 离线 wheel 缺失或与当前 Python 平台不匹配：请确认使用完整 v1.18 包，并运行 诊断.bat 查看 wheel 清单。"
+    call :say "  [诊断] 离线 wheel 缺失或与当前 Python 平台不匹配：请确认使用完整 v1.19 包，并运行 诊断.bat 查看 wheel 清单。"
   )
   findstr /i /c:"Access is denied" /c:"Permission denied" /c:"WinError 5" /c:"[Errno 13]" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
@@ -258,7 +258,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"FileNotFoundError" /c:"No such file or directory" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
     call :log "[诊断] 命中文件缺失关键词（可能被杀软拦截或包不完整）"
-    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.18 包。"
+    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.19 包。"
   )
 )
 if "%BAD_PATH%"=="1" (

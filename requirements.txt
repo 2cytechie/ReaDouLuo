@@ -6,6 +6,6 @@ opencv-python>=4.8
 numpy>=1.24
 # 离线授权码验签（Ed25519，replica/licensing）
 cryptography>=41.0
-# 原生桌面窗口（Windows 使用 Edge WebView2 / WinForms 后端；缺失时自动回退 Chromium --app / 默认浏览器）
+# 原生桌面窗口（Windows 使用 Edge WebView2 / WinForms 后端；缺失时回退无浏览器界面的独立窗口，不打开系统浏览器）
 # Windows 10/11 通常自带 WebView2 运行时；缺失请安装：https://developer.microsoft.com/microsoft-edge/webview2/
 pywebview>=5.0

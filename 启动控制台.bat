@@ -11,7 +11,8 @@ if not exist "%PY%" goto :no_runtime
 if not exist "replica\gui\desktop.py" goto :launch_app
 echo ============================================
 echo  小瑞日常 桌面控制台（原生桌面窗口优先）
-echo  顺序：原生窗口（pywebview/WebView2）→ 独立 app 窗口 → 系统默认浏览器
+echo  顺序：原生窗口（pywebview/WebView2）→ 独立窗口（Chromium --app，无浏览器界面）
+echo  不可用时给出明确提示，不打开系统浏览器
 echo  停止：关闭窗口即停止本地服务
 echo ============================================
 "%PY%" -m replica.gui --desktop %*

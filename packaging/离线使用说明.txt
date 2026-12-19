@@ -11,16 +11,17 @@ ReaDouLuo 桌面版（离线使用说明）
    若没有，则使用内置的 _internal\客户端。需要更新模板时，把 客户端 文件夹放到 exe 同级即可覆盖。
 4. 启动（原生桌面版 v1.14 起优先）：
    - 原生桌面版：双击同目录的 小瑞日常.exe（无命令行窗口；启动本地服务并打开原生窗口，关闭窗口即停服务）。
-     启动顺序：原生窗口（pywebview + WebView2）→ 独立 app 窗口（Chromium --app）→ 系统默认浏览器，日志会说明当前模式。
+     启动顺序：原生窗口（pywebview + WebView2）→ 独立窗口（Chromium/Chrome/Edge --app，无地址栏/标签栏/浏览器外框）；
+     两者都不可用时给出明确中文提示并退出，不会打开系统浏览器。日志会说明当前模式。
      Windows 10/11 通常自带 Microsoft Edge WebView2 运行时；缺失时按中文提示安装：
-     https://developer.microsoft.com/microsoft-edge/webview2/ （安装后重启；或自动回退 app 窗口）。
-   - 旧版/回退：双击 启动控制台.bat 会按 小瑞日常.exe → Python 桌面壳 → app 窗口 的顺序启动。
+     https://developer.microsoft.com/microsoft-edge/webview2/ （安装后重启；或自动回退独立窗口）。
+   - 旧版/回退：双击 启动控制台.bat 会按 小瑞日常.exe → Python 桌面壳 → 独立窗口 的顺序启动。
    - 方式 A（免安装 zip，无内置浏览器）：双击 ReaDouLuo.exe。
      界面“浏览器”选择“系统 Chrome（channel=chrome）”（需已安装 Google Chrome）；
      或提前执行一次 playwright install chromium 使用 Playwright 缓存。
    - 方式 B（带浏览器便携版）：必须双击 启动控制台.bat（它会设置 PLAYWRIGHT_BROWSERS_PATH=%~dp0ms-playwright）；
      不要直接双击 ReaDouLuo.exe。
-5. 启动后仅监听 127.0.0.1:8760 并自动打开浏览器；被占用时可在 cmd 执行：
+5. 启动后仅监听 127.0.0.1:8760 并打开桌面窗口（不打开系统浏览器）；被占用时可在 cmd 执行：
    ReaDouLuo.exe --port 8761
 6. 首次运行若 Windows SmartScreen 提示“已保护你的电脑”，确认来源后选“更多信息 -> 仍要运行”；
    杀毒软件若拦截，请将程序目录加入信任（未签名自打包 exe 的常见误报）。

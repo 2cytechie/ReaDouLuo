@@ -10,7 +10,8 @@
     前端静态页与 客户端 模板/config（客户端优先读取 exe 同级外置目录）；
   - Windows WebView2 运行时本身由系统提供（Win10/11 通常自带）；spec 会收集
     WebView2Loader.dll / Microsoft.Web.WebView2.*.dll（若随包提供于 packaging/webview2 或 pywebview 包内）；
-  - 缺失 WebView2 时程序不崩溃：中文提示 + 安装指引，并自动回退 Chromium --app / 默认浏览器。
+  - 缺失 WebView2 时程序不崩溃：中文提示 + 安装指引，并回退无浏览器界面的独立 app 窗口；
+    若独立窗口也不可用则明确提示并退出，不回退系统浏览器。
 """
 import os
 import sys

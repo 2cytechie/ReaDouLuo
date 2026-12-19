@@ -219,7 +219,9 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.18", "v1.18"),
+        ("绿色版版本 v1.19", "v1.19"),
+        ("桌面壳启动参数 --desktop", "--desktop"),
+        ("启动不回退系统浏览器", "不打开系统浏览器"),
         ("授权离线 wheel", "wheels\\cryptography-*.whl"),
         ("cryptography 离线安装兜底", 'call :run_pip "仅 cryptography 离线安装"'),
         ("pip 输出写入独立文件", '> "%PIP_LAST%" 2>&1'),
@@ -290,7 +292,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.18", "APP_VER=1.18"),
+        ("版本 1.19", "APP_VER=1.19"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -496,13 +498,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_18"] = (res["version"] == "1.18")
-        if not checks["version_1_18"]:
-            errs.append(f"包内 server.py VERSION 不是 1.18: {res.get('version')}")
+        checks["version_1_19"] = (res["version"] == "1.19")
+        if not checks["version_1_19"]:
+            errs.append(f"包内 server.py VERSION 不是 1.19: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_18"] = ("小瑞日常 v1.18" in idx_html)
-        if not checks["title_1_18"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.18")
+        checks["title_1_19"] = ("小瑞日常 v1.19" in idx_html)
+        if not checks["title_1_19"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.19")
         pics = [n for n in names if n.startswith("客户端/pic/") and not n.endswith("/")]
         res["pic_count"] = len(pics)
         checks["pic_93"] = len(pics) >= 93

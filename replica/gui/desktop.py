@@ -2,8 +2,8 @@
 
 启动优先级（见 launch_console_shell）：
   1. 原生窗口：pywebview（Windows 使用 Edge WebView2 / WinForms 后端，无地址栏/标签栏）；
-  2. 回退：Chromium/系统 Chrome 的 --app 独立窗口（app_shell）；
-  3. 再回退：系统默认浏览器。
+  2. 回退：Chromium/Chrome/Edge 的 --app 独立窗口（app_shell，无地址栏/标签栏/浏览器外框）；
+  3. 两者都不可用：不再打开系统浏览器，记录中文原因并给出明确提示，由调用方停止服务并失败退出。
 
 窗口属性：
   - 标题「小瑞日常 v…」（页面 <title> 同步）；
@@ -11,7 +11,8 @@
     与 app_shell 共用格式）；可最小化/最大化/缩放；
   - 关闭窗口后 webview.start() 返回，由 server.main 停止本地服务。
 
-Windows WebView2：Win10/11 通常自带；缺失时不崩溃，给出中文原因与安装指引并回退 app 窗口。
+Windows WebView2：Win10/11 通常自带；缺失时不崩溃，给出中文原因与安装指引，并回退不显示
+浏览器界面的独立 app 窗口；若独立窗口也不可用则弹窗/输出明确提示，不会静默改用系统浏览器。
 本模块不依赖网络与第三方库导入（pywebview 延迟导入），可在无 GUI 的 Linux 上自检回退逻辑。
 """
 from __future__ import annotations
@@ -19,17 +20,16 @@ from __future__ import annotations
 import json
 import os
 import sys
-import webbrowser
 from pathlib import Path
 
 from . import app_shell
 
 SHELL_ENV = "REPLICA_CONSOLE_SHELL"
-SHELL_MODES = ("auto", "desktop", "app", "browser")
+SHELL_MODES = ("auto", "desktop", "app")
 MODE_TEXT = {
     "desktop": "原生桌面窗口（pywebview）",
-    "app": "独立 app 窗口（Chromium --app）",
-    "browser": "系统默认浏览器（回退）",
+    "app": "独立窗口（Chromium/Edge --app，无浏览器界面）",
+    "failed": "未打开窗口（无可用桌面窗口）",
 }
 WEBVIEW2_GUID = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 WEBVIEW2_URL = "https://developer.microsoft.com/microsoft-edge/webview2/"
@@ -40,7 +40,7 @@ def _default_version():
         from .server import VERSION
         return str(VERSION)
     except Exception:
-        return "1.18"
+        return "1.19"
 
 
 def console_title(version=None):
@@ -62,6 +62,50 @@ def normalize_shell_mode(value=None):
 def webview2_install_guide():
     return ("Windows 10/11 通常已自带 Microsoft Edge WebView2 运行时；若缺失，请下载并安装 "
             f"WebView2 Runtime（Evergreen Bootstrapper）：{WEBVIEW2_URL} ，安装完成后重新启动「小瑞日常」。")
+
+
+def failure_message(reason="", hint="", app_error=""):
+    """构造无可用桌面窗口时的中文明确提示（不会改用系统浏览器打开）。"""
+    lines = ["小瑞日常无法打开桌面窗口（不会改用系统浏览器打开）。"]
+    if reason:
+        lines.append(f"原生桌面窗口不可用：{reason}")
+    if hint:
+        lines.append(f"处理建议：{hint}")
+    if app_error:
+        lines.append(f"独立窗口不可用：{app_error}")
+    lines.append("可安装 Microsoft Edge WebView2 Runtime 或 Google Chrome / Microsoft Edge 后重新启动；"
+                 "若仍失败，请查看 open_verify\\desktop_shell.log 或 绿色启动.log。")
+    return "\n".join(lines)
+
+
+def show_error_dialog(text, title=None, platform=None, message_box=None):
+    """无可用窗口时给出明确提示：Windows 弹 MessageBox，其他平台写 stderr。
+
+    message_box 仅用于离线自检注入；返回是否已输出提示。
+    """
+    title = str(title or app_shell.APP_TITLE_PREFIX)
+    body = str(text or "")
+    if message_box is not None:
+        try:
+            message_box(title, body)
+            return True
+        except Exception:
+            pass
+    plat = platform if platform is not None else sys.platform
+    if str(plat).startswith("win"):
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(0, body, title, 0x10)
+            return True
+        except Exception:
+            pass
+    try:
+        if sys.stderr is not None:
+            print(body, file=sys.stderr, flush=True)
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def webview2_runtime_status(platform=None, env=None):
@@ -287,13 +331,15 @@ def launch_console_shell(url, root, version=None, channel=None, log=None, shell_
                          webview_mod=None, app_launcher=None, browser_launcher=None,
                          platform=None, webview2_installed=None, area=None,
                          app_extra_args=None, on_close=None):
-    """按优先级打开控制台窗口：原生桌面窗口 → Chromium --app → 默认浏览器。
+    """按优先级打开控制台桌面窗口：原生桌面窗口 → 独立 app 窗口 → 明确失败提示。
 
+    默认路径不会打开系统浏览器（browser_launcher 仅为旧调用兼容保留，不再调用）。
     每一步都以中文日志说明当前模式/失败原因。返回 {ok, mode, mode_text, ...}。
     """
     root = Path(root)
     mode = normalize_shell_mode(shell_mode)
     lines = []
+    _ = browser_launcher  # 兼容旧签名；按用户要求不再回退系统浏览器
 
     def emit(msg):
         lines.append(str(msg))
@@ -303,7 +349,8 @@ def launch_console_shell(url, root, version=None, channel=None, log=None, shell_
             except Exception:
                 pass
 
-    emit(f"[desktop] 窗口模式请求={mode}（auto=原生桌面优先，逐级回退）")
+    emit(f"[desktop] 窗口模式请求={mode}（auto=原生桌面优先；不可用时仅回退无浏览器界面的独立窗口，不打开系统浏览器）")
+    native_reason, native_hint = "", ""
     if mode in ("auto", "desktop"):
         res = run_native_window(url, root, version=version, log=emit, webview_mod=webview_mod,
                                 platform=platform, webview2_installed=webview2_installed,
@@ -312,7 +359,11 @@ def launch_console_shell(url, root, version=None, channel=None, log=None, shell_
             emit(f"[desktop] 当前窗口模式：{mode_text('desktop')}")
             res.update({"mode_text": mode_text("desktop"), "logs": lines})
             return res
-        emit(f"[desktop] 回退：原生桌面窗口不可用，尝试独立 app 窗口（Chromium --app）。")
+        native_reason = str(res.get("reason", "") or "")
+        native_hint = str(res.get("hint", "") or "")
+        emit("[desktop] 回退：原生桌面窗口不可用，尝试独立窗口（Chromium/Edge --app，"
+             "无地址栏/标签栏/浏览器外框）；不会改用系统浏览器。")
+    app_error = ""
     if mode in ("auto", "desktop", "app"):
         if app_launcher is not None:
             try:
@@ -335,24 +386,15 @@ def launch_console_shell(url, root, version=None, channel=None, log=None, shell_
             return {"ok": True, "mode": "app", "mode_text": mode_text("app"),
                     "exe": ares.get("exe", ""), "pid": ares.get("pid"),
                     "geometry": ares.get("geometry", {}), "logs": lines}
-        err = (ares or {}).get("error", "") if isinstance(ares, dict) else ""
-        emit(f"[desktop] 回退：独立 app 窗口不可用（{err or '未找到 Chromium/Chrome'}），尝试系统默认浏览器。")
-    # 浏览器回退
-    if browser_launcher is not None:
-        try:
-            bres = browser_launcher(url)
-        except TypeError:
-            bres = browser_launcher(url, root)
-        except Exception as e:
-            bres = {"ok": False, "error": f"{type(e).__name__}: {e}"}
-        ok = bool(bres.get("ok")) if isinstance(bres, dict) else bool(bres)
-    else:
-        try:
-            ok = bool(webbrowser.open(url, new=0, autoraise=True))
-        except Exception:
-            ok = False
-    emit(f"[desktop] 当前窗口模式：{mode_text('browser')}（原生桌面与 app 窗口均不可用，已回退）")
-    return {"ok": ok, "mode": "browser", "mode_text": mode_text("browser"), "logs": lines}
+        app_error = str((ares or {}).get("error", "") if isinstance(ares, dict) else "") \
+            or "未找到 Chromium/Chrome/Edge"
+        emit(f"[desktop] 独立窗口不可用（{app_error}）。")
+    msg = failure_message(reason=native_reason, hint=native_hint, app_error=app_error)
+    emit(f"[desktop] 未打开桌面窗口：{msg}")
+    emit("[desktop] 已取消系统浏览器回退；本地服务将停止并退出。")
+    return {"ok": False, "mode": "failed", "mode_text": mode_text("failed"),
+            "reason": native_reason, "hint": native_hint, "error": app_error,
+            "message": msg, "logs": lines}
 
 
 def verify_packaging_files(root=None):
@@ -523,16 +565,17 @@ def self_test():
                                   app_launcher=app_ok, browser_launcher=br_ok)
         check(r1.get("ok") and r1.get("mode") == "app" and calls["app"] == 1 and calls["browser"] == 0
               and any("回退" in x and "app" in x for x in logs2),
-              "回退 1：原生窗口失败 → 独立 app 窗口（中文日志说明）")
+              "回退 1：原生窗口失败 → 独立 app 窗口（中文日志说明，不打开浏览器）")
         calls = {"app": 0, "browser": 0}
         logs3 = []
         r2 = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
                                   log=logs3.append, webview_mod=None,
                                   app_launcher=app_fail, browser_launcher=br_ok,
                                   platform="linux")
-        check(r2.get("ok") and r2.get("mode") == "browser" and calls["browser"] == 1
-              and any("回退" in x and "浏览器" in x for x in logs3),
-              "回退 2：无 pywebview 且 app 失败 → 系统默认浏览器（中文日志说明）")
+        check(not r2.get("ok") and r2.get("mode") == "failed" and calls["app"] == 1
+              and calls["browser"] == 0 and "不会改用系统浏览器" in r2.get("message", "")
+              and any("取消系统浏览器回退" in x for x in logs3),
+              "回退 2：原生与独立窗口均不可用 → 明确中文提示并失败退出，不打开系统浏览器")
         # 原生成功时不走 app/browser
         calls = {"app": 0, "browser": 0}
         r3 = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
@@ -544,6 +587,25 @@ def self_test():
                                   shell_mode="app", webview_mod=_FakeWebview(),
                                   app_launcher=app_ok, browser_launcher=br_ok)
         check(r4.get("mode") == "app", "shell_mode=app 强制走独立 app 窗口（测试/兼容）")
+        # --desktop（shell_mode=desktop）与 auto/desktop/app 三模式一致：原生→独立窗口→明确失败
+        calls = {"app": 0, "browser": 0}
+        r4d = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
+                                   shell_mode="desktop", webview_mod=_FakeWebview(),
+                                   app_launcher=app_ok, browser_launcher=br_ok)
+        check(r4d.get("ok") and r4d.get("mode") == "desktop" and calls["app"] == 0 and calls["browser"] == 0,
+              "shell_mode=desktop（--desktop）优先原生桌面窗口")
+        calls = {"app": 0, "browser": 0}
+        r4f = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
+                                   shell_mode="desktop", webview_mod=_FakeWebview(fail_start=True),
+                                   app_launcher=app_ok, browser_launcher=br_ok)
+        check(r4f.get("ok") and r4f.get("mode") == "app" and calls["app"] == 1 and calls["browser"] == 0,
+              "shell_mode=desktop（--desktop）原生失败回退独立窗口，不打开系统浏览器")
+        calls = {"app": 0, "browser": 0}
+        r4x = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
+                                   shell_mode="desktop", webview_mod=None,
+                                   app_launcher=app_fail, browser_launcher=br_ok, platform="linux")
+        check(not r4x.get("ok") and r4x.get("mode") == "failed" and calls["browser"] == 0,
+              "shell_mode=desktop（--desktop）两者均不可用时明确失败，不打开系统浏览器")
         # WebView2 缺失中文提示
         ready = check_native_ready(webview_mod=_FakeWebview(), platform="win32",
                                    webview2_installed=False)
@@ -556,10 +618,41 @@ def self_test():
                                platform="win32", webview2_installed=False)
         check(r5.get("ok") is False and any("WebView2" in x for x in logs4),
               "原生窗口缺 WebView2 时记录中文日志并交回退链")
-        # 环境变量/非法模式
+        # WebView2 缺失 → 不露浏览器的独立 app 窗口
+        calls = {"app": 0, "browser": 0}
+        logs_w2 = []
+        rw = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
+                                  log=logs_w2.append, webview_mod=_FakeWebview(),
+                                  platform="win32", webview2_installed=False,
+                                  app_launcher=app_ok, browser_launcher=br_ok)
+        check(rw.get("ok") and rw.get("mode") == "app" and calls["app"] == 1
+              and calls["browser"] == 0 and any("WebView2" in x for x in logs_w2)
+              and any("不会改用系统浏览器" in x for x in logs_w2),
+              "Windows 缺 WebView2：回退不显示浏览器界面的独立 app 窗口，不打开系统浏览器")
+        # WebView2 缺失且独立窗口也失败 → 明确提示含安装指引
+        calls = {"app": 0, "browser": 0}
+        logs_w2f = []
+        rwf = launch_console_shell("http://127.0.0.1:8760/", root, version="9.9",
+                                   log=logs_w2f.append, webview_mod=_FakeWebview(),
+                                   platform="win32", webview2_installed=False,
+                                   app_launcher=app_fail, browser_launcher=br_ok)
+        check(not rwf.get("ok") and rwf.get("mode") == "failed" and calls["browser"] == 0
+              and "WebView2" in rwf.get("message", "") and "https://" in rwf.get("message", ""),
+              "Windows 缺 WebView2 且独立窗口失败：明确提示含 WebView2 安装指引，不静默用浏览器")
+        # 无可用窗口时的弹窗提示入口
+        dialog_seen = {}
+        shown = show_error_dialog("测试提示", title="小瑞日常", platform="linux",
+                                  message_box=lambda t, b: dialog_seen.update(title=t, body=b))
+        check(shown and dialog_seen.get("title") == "小瑞日常"
+              and dialog_seen.get("body") == "测试提示",
+              "无可用窗口时可通过 show_error_dialog 输出明确中文提示")
+        # 环境变量/非法模式（不再包含 browser 模式）
         check(normalize_shell_mode("AUTO") == "auto" and normalize_shell_mode("bogus") == "auto"
-              and normalize_shell_mode("app") == "app" and console_title("1.2") == "小瑞日常 v1.2",
-              "窗口模式规范化与中性标题「小瑞日常 v…」")
+              and normalize_shell_mode("app") == "app"
+              and normalize_shell_mode("browser") == "auto"
+              and "browser" not in SHELL_MODES
+              and console_title("1.2") == "小瑞日常 v1.2",
+              "窗口模式规范化（无浏览器回退模式）与中性标题「小瑞日常 v…」")
     # 打包配置与 server 集成文本检查
     pok, pdet = verify_packaging_files()
     for d in pdet:
@@ -569,8 +662,14 @@ def self_test():
     try:
         srv = (Path(__file__).resolve().parent / "server.py").read_text(encoding="utf-8")
         check("desktop.launch_console_shell" in srv, "server.py 已接入桌面壳回退链")
+        check("desktop.show_error_dialog" in srv,
+              "server.py 在无可用桌面窗口时调用明确提示（show_error_dialog）")
         check("--desktop" in srv and "--app-shell" in srv and "--shell" in srv,
               "server CLI 支持 --desktop / --shell / --app-shell")
+        check("elif args.desktop:" in srv and 'shell_mode = "desktop"' in srv
+              and "elif args.app_shell:" in srv and 'shell_mode = "app"' in srv
+              and "choices=list(desktop.SHELL_MODES)" in srv,
+              "server CLI：--desktop→desktop、--app-shell→app、--shell 仅 auto/desktop/app，与桌面壳模式一致")
     except OSError as e:
         check(False, f"读取 server.py 失败: {e}")
     return ok, details
