@@ -623,7 +623,7 @@ JS_AUCTION_START_AUTO = r"""(arg) => { try {
       st.openAt = openAt2;
       if (openAt2 && nowTs < openAt2) {
         st.waiting = openAt2 - nowTs;
-        schedule(Math.min(20, Math.max(1, openAt2 - nowTs)));
+        schedule(Math.min(500, Math.max(1, openAt2 - nowTs)));
         return;
       }
       st.waiting = 0;

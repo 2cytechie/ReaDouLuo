@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import struct
 import subprocess
 from dataclasses import dataclass
@@ -127,14 +128,19 @@ def _capture_windows_factor_D() -> str:
                 return s
     except Exception:
         pass
-    # 方法 2：PowerShell
+    # 方法 2：PowerShell（仅查询卷序列号，避免注册表标志位被当成序列号）
     ps = _run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
-               "(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem').NtfsDisableLastAccessUpdate; Get-Volume -DriveLetter ($env:SystemDrive -replace ':','') 2>$null | Select -ExpandProperty SerialNumber"])
+               "Get-Volume -DriveLetter ($env:SystemDrive -replace ':','') 2>$null | Select -ExpandProperty SerialNumber"])
     if ps:
-        for line in ps.splitlines():
+        for line in reversed(ps.splitlines()):
             line = line.strip()
-            if line and line.isdigit():
-                return _normalize_serial(format(int(line), "016X")[-8:])
+            if re.fullmatch(r"[0-9A-Fa-f]{1,16}", line):
+                try:
+                    val = _normalize_serial(format(int(line, 16), "016X")[-8:])
+                except ValueError:
+                    continue
+                if val and not _is_placeholder(val):
+                    return val
     return ""
 
 

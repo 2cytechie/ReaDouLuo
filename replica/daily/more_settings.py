@@ -510,6 +510,7 @@ TABS = _build_tabs()
 
 # 未校准原因（真实执行会被跳过并输出中文原因）
 UNCALIBRATED = {
+    "hub_boss_challenge": ["中枢BOSS挑战入口/战斗流程/奖励领取协议"],
     "hub_boss_reward": ["中枢BOSS奖励双倍领取面板/按钮坐标与协议", "各赛季物品列表完整字段"],
     "item_transfer": ["目标账号/物品类别选择 UI 与交易确认弹窗", "VIP6 校验与跨服交易协议"],
     "hub_world_boss": ["神界大陆跨服BOSS入口/归属判断/挑战按钮坐标", "疲劳次数与返回主城流程"],
@@ -808,19 +809,32 @@ def save_settings(payload, path=None):
     """合并保存受管字段到 config.json，保留未受管字段。返回规范化后的受管配置。"""
     incom = payload.get("config") if isinstance(payload, dict) and isinstance(payload.get("config"), dict) else payload
     incom = incom if isinstance(incom, dict) else {}
-    data, p = load_file(path)
-    cur = normalize_config(data)
-    merged = copy.deepcopy(cur)
-    for k in MANAGED_KEYS:
-        if k in incom:
-            merged[k] = incom[k]
-    for dotted, val in incom.items():
-        if isinstance(dotted, str) and "." in dotted and dotted.split(".")[0] in MANAGED_KEYS:
-            _deep_set(merged, dotted, val)
-    norm = normalize_config(merged)
-    for k in MANAGED_KEYS:
-        data[k] = norm[k]
-    _atomic_write(p, data)
+    p = resolve_config_path(path)
+    with daily_config.config_lock(p):
+        data, p = load_file(path)
+        cur = normalize_config(data)
+        merged = copy.deepcopy(cur)
+        for k in MANAGED_KEYS:
+            if k in incom:
+                merged[k] = incom[k]
+        for dotted, val in incom.items():
+            if isinstance(dotted, str) and "." in dotted and dotted.split(".")[0] in MANAGED_KEYS:
+                _deep_set(merged, dotted, val)
+        norm = normalize_config(merged)
+        for k in MANAGED_KEYS:
+            data[k] = norm[k]
+        # 原版「中枢拍卖→调用频率」与拍卖许可中的随机间隔是同一项，双向同步避免改一边无效
+        hub_touched = ("hub_auction_cfg" in incom
+                       or any(isinstance(k, str) and k.startswith("hub_auction_cfg.")
+                              for k in incom))
+        if hub_touched:
+            ha = norm["hub_auction_cfg"]
+            ap_raw = data.get("auction_permit_cfg")
+            ap = copy.deepcopy(ap_raw) if isinstance(ap_raw, dict) else {}
+            ap["bid_interval_min_ms"] = ha["freq_min"]
+            ap["bid_interval_max_ms"] = ha["freq_max"]
+            data["auction_permit_cfg"] = ap
+        _atomic_write(p, data)
     try:
         daily_config._load_config_cached.cache_clear()
     except Exception:
@@ -831,13 +845,15 @@ def save_settings(payload, path=None):
 def reset_tab(tab_id, path=None):
     if tab_id not in TAB_KEYS:
         raise ValueError(f"未知设置标签: {tab_id}")
-    data, p = load_file(path)
-    cur = normalize_config(data)
-    for k in TAB_KEYS[tab_id]:
-        cur[k] = copy.deepcopy(DEFAULTS[k])
-    for k in TAB_KEYS[tab_id]:
-        data[k] = cur[k]
-    _atomic_write(p, data)
+    p = resolve_config_path(path)
+    with daily_config.config_lock(p):
+        data, p = load_file(path)
+        cur = normalize_config(data)
+        for k in TAB_KEYS[tab_id]:
+            cur[k] = copy.deepcopy(DEFAULTS[k])
+        for k in TAB_KEYS[tab_id]:
+            data[k] = cur[k]
+        _atomic_write(p, data)
     try:
         daily_config._load_config_cached.cache_clear()
     except Exception:
@@ -846,7 +862,7 @@ def reset_tab(tab_id, path=None):
 
 
 # 仍无法校准/未实机验证、行内步骤会安全跳过的项目
-BLOCKED_STEPS = {"hub_boss_reward", "item_transfer", "hub_world_boss", "auto_switch_region"}
+BLOCKED_STEPS = {"hub_boss_challenge", "hub_boss_reward", "item_transfer", "hub_world_boss", "auto_switch_region"}
 
 
 def safe_action(tab_id, action, payload=None, windows_open=0):

@@ -69,6 +69,8 @@ def resolve_type(link_type=DEFAULT_TYPE):
 def build_link(link_type=DEFAULT_TYPE, token="", time=None, sign=None, gid="", pid="", imei=None):
     """拼直连链接。空参数会被省略；with_empty_imei 的类型会保留 `imei=`。"""
     key = resolve_type(link_type)
+    if key not in LINK_TYPES:
+        raise ValueError(f"未知链接类型: {link_type}（支持: {', '.join(LINK_TYPES)}）")
     base, order = LINK_TYPES[key]
     values = {"gid": gid, "pid": pid, "token": token, "time": time, "sign": sign}
     params = [(k, values[k]) for k in order if values.get(k) not in (None, "")]

@@ -660,6 +660,21 @@ STEP_DEFS = {
         ],
     },
     # ── 原版「更多设置」补齐的可选步骤（默认不勾选；未校准，gated 不执行） ──
+    "hub_boss_challenge": {
+        "label": "挑战中枢boss",
+        "kind": "more",
+        "gated": True,
+        "verified": False,
+        "optional": True,
+        "uncalibrated": True,
+        "in_default_sequence": False,
+        "gate_reason": "未校准，不执行：中枢BOSS挑战入口/战斗流程/奖励领取协议尚未实机校准",
+        "note": "原版中枢任务 1：挑战中枢boss；未校准默认不执行",
+        "validation_points": [
+            "原版中枢任务清单第 1 项「挑战中枢boss」，默认不勾选",
+            "未校准前真实运行返回 skipped_uncalibrated，不点击挑战、不发送协议",
+        ],
+    },
     "hub_boss_reward": {
         "label": "中枢BOSS奖励",
         "kind": "more",
@@ -1251,7 +1266,9 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             return {"ok": True, "status": "skipped_no_times", "reason": "特训今日免费次数为 0"}
         xy = await cleanup._click_text(page, "免费特训", panel="X5_QuickBattlePanel", log=log)
         if not xy:
-            xy = [137, 408]
+            await cleanup.close_all(page, log=log)
+            return {"ok": True, "status": "skipped_ui_changed",
+                    "reason": "未定位到可点击的「免费特训」按钮（界面已变化），按安全策略不盲点"}
         log(f"[texun] click 免费特训 @{xy} times_before={times_b}")
         await page.mouse.click(xy[0], xy[1])
         await page.wait_for_timeout(2400)
@@ -1272,8 +1289,8 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         if times_b is not None and times_a is not None and times_a == times_b - 1:
             return {"ok": True, "status": "success",
                     "reason": f"免费特训 1 次成功：剩余次数 {times_b}->{times_a}，钻石/金币未减少"}
-        return {"ok": True, "status": "success",
-                "reason": f"已点击免费特训（次数 {times_b}->{times_a}，可能为次数文案未刷新或任务已完成）"}
+        return {"ok": False, "status": "unverified",
+                "reason": f"已点击免费特训但次数未按预期变化（{times_b}->{times_a}），不声称成功"}
 
     executors["texun"] = step_texun
     async def step_worldboss(sid):
@@ -1376,7 +1393,7 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         (d / "mail_before.json").write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
         acts = [a for a in (st.get("actions") or []) if a.get("clickable")]
         prefer = [a for a in acts if a.get("text") in ("全部领取", "一键领取")]
-        cand = prefer[0] if prefer else (acts[0] if len(acts) == 1 else None)
+        cand = prefer[0] if prefer else (acts[0] if acts else None)
         if cand is None:
             return {"ok": True, "status": "already_done", "reason": "未找到可点击的领取按钮（可能已领取）", "state": st}
         if cand.get("disabled"):
@@ -1402,6 +1419,12 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         acts2 = [a for a in (st2.get("actions") or []) if a.get("clickable")]
         if not acts2 or all(a.get("disabled") for a in acts2):
             return {"ok": True, "status": "success", "reason": "领取按钮消失/变灰（完成态）", "before": st, "after": st2}
+        remaining = [a for a in acts2 if not a.get("disabled")]
+        same_still = any(a.get("text") == cand.get("text") and a.get("c") == c for a in remaining)
+        if remaining and not same_still:
+            return {"ok": True, "status": "success",
+                    "reason": f"已领取 1 封邮件（仍剩 {len(remaining)} 个可领取按钮，下次运行继续）",
+                    "before": st, "after": st2}
         return {"ok": False, "status": "failed", "reason": "未观察到奖励提示或按钮状态变化", "before": st, "after": st2}
 
     executors["mail"] = step_mail
@@ -1438,6 +1461,7 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
           walk(panel,0); return out;
         } catch(e){ return []; } }"""
         rows_claimed = []
+        last_row_key, same_row_clicks = None, 0
         for rnd in range(1, 10):
             try:
                 btns = await page.evaluate(js_rows) or []
@@ -1450,6 +1474,14 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
             b0 = next((b for b in btns if "购买" not in str(b.get("title") or "")), None)
             if not b0 or not b0.get("c"):
                 break
+            row_key = (str(b0.get("title") or ""), tuple(b0.get("c") or []))
+            if row_key == last_row_key:
+                same_row_clicks += 1
+                if same_row_clicks >= 2:
+                    log(f"[claim-row] 同一领取行连续点击未消失，停止重复点击：{row_key}")
+                    break
+            else:
+                last_row_key, same_row_clicks = row_key, 0
             await _shot(page, d, f"row_claim_{rnd}_before.png", log)
             log(f"[claim-row] 每日必做 row={b0.get('title')} 领取 @({b0['c'][0]},{b0['c'][1]})")
             await page.mouse.click(int(b0["c"][0]), int(b0["c"][1]))
@@ -1993,7 +2025,7 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         return {"id": sid, "step": sid, "label": STEP_DEFS[sid]["label"], "ok": True,
                 "status": "skipped_uncalibrated", "reason": reason, "elapsed_s": 0.0}
 
-    for _sid in ("hub_boss_reward", "item_transfer", "hub_world_boss",
+    for _sid in ("hub_boss_challenge", "hub_boss_reward", "item_transfer", "hub_world_boss",
                  "auto_switch_region", "item_gift", "auto_draw"):
         executors[_sid] = step_more_uncalibrated
 
@@ -2149,15 +2181,23 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
     else:
         if owned:
             pw = await async_playwright().start()
-            launch_kw = {"headless": headless}
-            if channel:
-                launch_kw["channel"] = channel
-            if browser_args:
-                launch_kw["args"] = [str(x) for x in browser_args if x]
-            browser = await pw.chromium.launch(**launch_kw)
+            try:
+                launch_kw = {"headless": headless}
+                if channel:
+                    launch_kw["channel"] = channel
+                if browser_args:
+                    launch_kw["args"] = [str(x) for x in browser_args if x]
+                browser = await pw.chromium.launch(**launch_kw)
+                ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+            except Exception:
+                try:
+                    await pw.stop()
+                except Exception:
+                    pass
+                raise
         else:
             pw = pw_instance
-        ctx = await browser.new_context(viewport={"width": 273, "height": 519})
+            ctx = await browser.new_context(viewport={"width": 273, "height": 519})
         page = None
         app_first_nav = [False]
     aborted = False
@@ -2486,10 +2526,17 @@ async def run_daily_multi(links, out_dir=None, *, headless=True, dry_run=False, 
         browser = None
         if not use_app_windows:
             pw = await async_playwright().start()
-            launch_kw = {"headless": headless}
-            if channel:
-                launch_kw["channel"] = channel
-            browser = await pw.chromium.launch(**launch_kw)
+            try:
+                launch_kw = {"headless": headless}
+                if channel:
+                    launch_kw["channel"] = channel
+                browser = await pw.chromium.launch(**launch_kw)
+            except Exception:
+                try:
+                    await pw.stop()
+                except Exception:
+                    pass
+                raise
         keep_any = False
         aborted = False
         try:

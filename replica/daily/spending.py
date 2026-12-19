@@ -180,28 +180,34 @@ def load_spending(path=None, now=None):
 
 def save_spending(cfg, path=None, now=None):
     """把规范化后的 diamond_spend_cfg 写回本地 config.json（保留其它配置项）。"""
+    from . import config as daily_config
     p = Path(path) if path else _config_path_write()
     norm = reset_ledger_if_new_day(cfg, now=now)
-    data = {}
-    try:
-        old = json.loads(p.read_text(encoding="utf-8"))
-        if isinstance(old, dict):
-            data = old
-    except (OSError, ValueError):
+    with daily_config.config_lock(p):
         data = {}
-    data[CONFIG_KEY] = norm
-    p.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".cfg_", suffix=".json", dir=str(p.parent))
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        os.replace(tmp, p)
-    finally:
         try:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
-        except OSError:
-            pass
+            old = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(old, dict):
+                data = old
+        except (OSError, ValueError):
+            data = {}
+        data[CONFIG_KEY] = norm
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix=".cfg_", suffix=".json", dir=str(p.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, p)
+        finally:
+            try:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+            except OSError:
+                pass
+    try:
+        daily_config._load_config_cached.cache_clear()
+    except Exception:
+        pass
     return norm
 
 

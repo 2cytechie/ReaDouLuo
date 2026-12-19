@@ -93,7 +93,7 @@ def _rel(path, root):
         return str(path)
 
 
-def run_step(step, link_file=None, out_root=None, now=None, log=print, runner=None):
+def run_step(step, link_file=None, out_root=None, now=None, log=print, runner=None, timeout_s=3600):
     """检查窗口；窗口内执行一次 --only 并写证据，窗口外只写 check 记录不执行。"""
     root = Path(out_root) if out_root else (app_root() / "open_verify" / "window_verify")
     root.mkdir(parents=True, exist_ok=True)
@@ -136,18 +136,27 @@ def run_step(step, link_file=None, out_root=None, now=None, log=print, runner=No
     out_dir.mkdir(parents=True, exist_ok=True)
     args = build_cli_args(step, link, out_dir)
     env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONPATH"] = str(app_root()) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     if log:
         log(f"[window_verify] {step} 在窗口 {win['window']} 内，执行 --only {step} -> {out_dir}")
     t0 = time.time()
+    timed_out = False
     if runner is not None:
         res = runner(args, env)
         rc = int(getattr(res, "returncode", 0))
         stdout = getattr(res, "stdout", "") or ""
         stderr = getattr(res, "stderr", "") or ""
     else:
-        p = subprocess.run(args, cwd=str(app_root()), env=env, capture_output=True, text=True)
-        rc, stdout, stderr = p.returncode, p.stdout or "", p.stderr or ""
+        try:
+            p = subprocess.run(args, cwd=str(app_root()), env=env, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=timeout_s)
+            rc, stdout, stderr = p.returncode, p.stdout or "", p.stderr or ""
+        except subprocess.TimeoutExpired as e:
+            timed_out = True
+            rc = -1
+            stdout = (e.stdout or "") if isinstance(e.stdout, str) else ""
+            stderr = f"子进程超时（{timeout_s}s）已终止"
     elapsed = round(time.time() - t0, 2)
     (out_dir / "cli_stdout.log").write_text(stdout + ("\n--- STDERR ---\n" + stderr if stderr else ""),
                                             encoding="utf-8")
@@ -158,7 +167,8 @@ def run_step(step, link_file=None, out_root=None, now=None, log=print, runner=No
     record.update({
         "ok": ok_all,
         "ran": True,
-        "status": "ran_ok" if ok_all else "ran_failed",
+        "status": "ran_timeout" if timed_out else ("ran_ok" if ok_all else "ran_failed"),
+        "message": (f"子进程超时（{timeout_s}s）已终止" if timed_out else ""),
         "started_at": now.strftime("%Y-%m-%d %H:%M:%S"),
         "elapsed_s": elapsed,
         "exit_code": rc,
@@ -266,7 +276,13 @@ def main(argv=None):
     ap.add_argument("--poll", type=float, default=15.0, help="--wait 轮询秒数（默认 15）")
     ap.add_argument("--json", action="store_true", help="仅输出 JSON")
     a = ap.parse_args(argv)
-    now = datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else datetime.now()
+    if a.now:
+        try:
+            now = datetime.strptime(a.now, "%Y-%m-%d %H:%M")
+        except ValueError:
+            ap.error("--now 格式应为 YYYY-MM-DD HH:MM")
+    else:
+        now = datetime.now()
     log = (lambda *x: None) if a.json else (lambda *x: print(*x, flush=True))
 
     def _emit(rec):

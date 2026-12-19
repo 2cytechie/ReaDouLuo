@@ -327,6 +327,12 @@ async def close_reward_popups(page, ts, max_rounds=REWARD_POPUP_MAX_ROUNDS, log=
             await page.wait_for_timeout(REWARD_POPUP_CLICK_WAIT_MS)
             continue
         # 运行时未发现 CommonHint 弹窗（或 Laya 不可用）：用模板特征确认是否还有其它弹窗/过渡残留
+        if ts is None:
+            if closed:
+                log(f"[popup] 奖励弹窗清空完毕（关闭 {closed} 个；未提供模板集，跳过模板回退）")
+            else:
+                log(f"[popup] 未检测到运行时奖励弹窗（未提供模板集，跳过模板回退；上限 {max_rounds}）")
+            return True
         shot = await screen.capture(page)
         feat = ts.find(shot, REWARD_POPUP_FEATURE, REWARD_POPUP_FEATURE_THRESH)
         if dry_run:

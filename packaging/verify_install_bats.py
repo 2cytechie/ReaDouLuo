@@ -616,7 +616,7 @@ def verify_green_package(zip_path: Path):
         checks["audit_central_task_list"] = (
             "加载任务状态…" in idx_html
             and "renderCentralTaskList" in app_js
-            and 'const CENTRAL_TASK_IDS = ["auction_buy", "item_transfer"]' in app_js
+            and 'const CENTRAL_TASK_IDS = ["hub_boss_challenge", "item_transfer"]' in app_js
             and "renderCentralTaskList();" in app_js
         )
         if not checks["audit_central_task_list"]:

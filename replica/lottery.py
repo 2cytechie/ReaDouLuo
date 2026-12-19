@@ -158,9 +158,18 @@ class LotteryService:
         raw = _load_json(self.cfg_path, {})
         return self.normalize_cfg(raw)
 
+    def _merged_cfg(self, raw):
+        """合并部分配置时保留 tasks/picks/launch 中未提交的子字段，避免缺省值覆盖已保存设置。"""
+        incoming = dict(raw or {})
+        merged = {**self.cfg, **incoming}
+        for k in ("tasks", "picks", "launch"):
+            if isinstance(incoming.get(k), dict) and isinstance(self.cfg.get(k), dict):
+                merged[k] = {**self.cfg[k], **incoming[k]}
+        return merged
+
     def save_cfg(self, raw):
         with self.lock:
-            self.cfg = self.normalize_cfg({**self.cfg, **(raw or {})})
+            self.cfg = self.normalize_cfg(self._merged_cfg(raw))
             self.dir.mkdir(parents=True, exist_ok=True)
             self.cfg_path.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1),
                                      encoding="utf-8")
@@ -242,6 +251,11 @@ class LotteryService:
             auth = _license_status_safe()
         except Exception:
             auth = {"status": "unknown", "label": "授权状态未知", "ok": False}
+        # 端口扫描可能耗时（netstat/子进程），放在锁外避免阻塞 start/stop/日志
+        try:
+            windows_scan = cdp.scan_game_pages()
+        except Exception:
+            windows_scan = []
         with self.lock:
             return {
                 "ok": True,
@@ -254,7 +268,7 @@ class LotteryService:
                 "live_pool": self.live_pool,
                 "accounts": acc_view,
                 "groups": groups,
-                "windows": cdp.scan_game_pages(),
+                "windows": windows_scan,
                 "running": self.running,
                 "progress": dict(self._progress),
                 "logs": list(self.logs[-200:]),
@@ -382,7 +396,7 @@ class LotteryService:
         with self.lock:
             if self.running:
                 raise ValueError("抽奖任务已在运行")
-            cfg = self.normalize_cfg({**self.cfg, **(overrides or {})})
+            cfg = self.normalize_cfg(self._merged_cfg(overrides))
             self._preflight_start(cfg, account_ids, group)
             self.cfg = cfg
             self.save_cfg(cfg)
@@ -861,6 +875,10 @@ class LotteryService:
             merged = {"receiver_nick": target, "gift_item": str(hit.get("key") or want),
                       "gift_num": num, "gift_msg": msg}
             self.gift_stop_event.clear()
+            with self.lock:
+                if not self.running:
+                    # 上次抽奖停止后 stop_event 仍处于置位状态，独立赠送任务需清除它才能执行
+                    self.stop_event.clear()
             self.gift_running = True
             self.gift_result = None
 
@@ -1039,6 +1057,7 @@ class LotteryService:
         except Exception:
             pass
         while not self.stop_event.is_set():
+            progressed = False
             for g in groups:
                 if self.stop_event.is_set():
                     break
@@ -1050,6 +1069,7 @@ class LotteryService:
                 ids = [a.get("id") for a in items if a.get("enabled", True)][:batch]
                 if not ids:
                     continue
+                progressed = True
                 self.log(f"切号循环：分组「{g}」本批 {len(ids)} 个窗口")
                 if self.sync_service is not None:
                     try:
@@ -1069,6 +1089,9 @@ class LotteryService:
                     except Exception:
                         pass
                 time.sleep(2)
+            if not progressed:
+                # 所有分组均无启用账号时避免空转占满 CPU，等待或响应停止
+                self.stop_event.wait(5)
         self.log("切号循环已停止")
 
 

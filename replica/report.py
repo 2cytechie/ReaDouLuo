@@ -16,7 +16,8 @@ from pathlib import Path
 from .status_text import status_counts_text, status_label
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
-SECRET_RE = re.compile(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+", re.I)
+SECRET_RE = re.compile(r'((?:"?(?:token|access_token|refresh_token|sign|auth|password|pwd)"?\s*[:=]\s*"?))'
+                       r'([^&\s"\'<>},]+)', re.I)
 CSV_COLUMNS = ["account", "step", "label", "status", "ok", "elapsed_s", "reason",
                "screenshot_paths", "screenshot_count", "result_path", "status_text",
                "account_alias", "account_group",
@@ -25,6 +26,16 @@ CSV_COLUMNS = ["account", "step", "label", "status", "ok", "elapsed_s", "reason"
 
 def mask_secrets(text):
     return SECRET_RE.sub(r"\1<redacted>", str(text))
+
+
+def _mask_obj(v):
+    if isinstance(v, str):
+        return mask_secrets(v)
+    if isinstance(v, list):
+        return [_mask_obj(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _mask_obj(x) for k, x in v.items()}
+    return v
 
 
 def _load_json(path):
@@ -178,7 +189,7 @@ def build_report(out_dir):
                  "spend_entries", "prestige_entries", "spend_total_prestige",
                  "steps_skipped", "steps_success", "parallel", "concurrency",
                  "concurrency_warning")
-    summary_subset = {k: root_summary[k] for k in keep_keys if k in root_summary}
+    summary_subset = {k: _mask_obj(root_summary[k]) for k in keep_keys if k in root_summary}
     if isinstance(summary_subset.get("status_counts"), dict):
         summary_subset["status_counts_text"] = status_counts_text(summary_subset["status_counts"])
     # 付费/钻石消费明细汇总（来自各步骤/根目录 spend_entries.json）

@@ -21,8 +21,9 @@ async def entry_and_shot(link, out_path, headless=False, log=print):
     """跑入口流程（关公告→勾协议→进入游戏）后截图，用于主界面校准。"""
     ts = TemplateSet()
     pw = await async_playwright().start()
-    browser = await pw.chromium.launch(headless=headless)
+    browser = None
     try:
+        browser = await pw.chromium.launch(headless=headless)
         ctx = await browser.new_context(viewport=_VIEW)
         page = await ctx.new_page()
         log(f"打开: {_safe(link)}")
@@ -47,8 +48,15 @@ async def entry_and_shot(link, out_path, headless=False, log=print):
         log(f"主界面截图已保存: {out_path} size={img.shape}")
         return out_path
     finally:
-        await browser.close()
-        await pw.stop()
+        if browser is not None:
+            try:
+                await browser.close()
+            except Exception:
+                pass
+        try:
+            await pw.stop()
+        except Exception:
+            pass
 
 
 async def run(link, steps, pic_dir=None, headless=False, keep=False,
@@ -58,8 +66,9 @@ async def run(link, steps, pic_dir=None, headless=False, keep=False,
         thresh = sim_threshold()
     ts = TemplateSet(pic_dir)
     pw = await async_playwright().start()
-    browser = await pw.chromium.launch(headless=headless)
+    browser = None
     try:
+        browser = await pw.chromium.launch(headless=headless)
         ctx = await browser.new_context(viewport=_VIEW)
         page = await ctx.new_page()
         log(f"打开: {_safe(link)}")
@@ -82,14 +91,22 @@ async def run(link, steps, pic_dir=None, headless=False, keep=False,
                 await asyncio.sleep(1)
         return ok
     finally:
-        await browser.close()
-        await pw.stop()
+        if browser is not None:
+            try:
+                await browser.close()
+            except Exception:
+                pass
+        try:
+            await pw.stop()
+        except Exception:
+            pass
 
 
 async def screenshot_only(link, out_path, headless=False, wait_ms=8000, log=print):
     pw = await async_playwright().start()
-    browser = await pw.chromium.launch(headless=headless)
+    browser = None
     try:
+        browser = await pw.chromium.launch(headless=headless)
         ctx = await browser.new_context(viewport=_VIEW)
         page = await ctx.new_page()
         log(f"打开: {_safe(link)}")
@@ -100,8 +117,15 @@ async def screenshot_only(link, out_path, headless=False, wait_ms=8000, log=prin
         log(f"截图已保存: {out_path} size={img.shape}")
         return out_path
     finally:
-        await browser.close()
-        await pw.stop()
+        if browser is not None:
+            try:
+                await browser.close()
+            except Exception:
+                pass
+        try:
+            await pw.stop()
+        except Exception:
+            pass
 
 
 async def run_claim_daytask(link, titles, out_dir, headless=True,
@@ -117,8 +141,9 @@ async def run_claim_daytask(link, titles, out_dir, headless=True,
                                     allow_consumable=allow_consumable, allow_paid=allow_paid)
     results = []
     pw = await async_playwright().start()
-    browser = await pw.chromium.launch(headless=headless)
+    browser = None
     try:
+        browser = await pw.chromium.launch(headless=headless)
         ctx = await browser.new_context(viewport=_VIEW)
         page = await ctx.new_page()
         log(f"打开: {_safe(link)}")
@@ -152,8 +177,15 @@ async def run_claim_daytask(link, titles, out_dir, headless=True,
         (out_path / "summary.json").write_text(__import__("json").dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
         return summary
     finally:
-        await browser.close()
-        await pw.stop()
+        if browser is not None:
+            try:
+                await browser.close()
+            except Exception:
+                pass
+        try:
+            await pw.stop()
+        except Exception:
+            pass
 
 
 async def run_claim_sign(link, out_dir, headless=True,
@@ -164,8 +196,9 @@ async def run_claim_sign(link, out_dir, headless=True,
     out_path = __import__("pathlib").Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     pw = await async_playwright().start()
-    browser = await pw.chromium.launch(headless=headless)
+    browser = None
     try:
+        browser = await pw.chromium.launch(headless=headless)
         ctx = await browser.new_context(viewport=_VIEW)
         page = await ctx.new_page()
         log(f"打开: {_safe(link)}")
@@ -185,5 +218,12 @@ async def run_claim_sign(link, out_dir, headless=True,
         (out_path / "summary.json").write_text(__import__("json").dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
         return summary
     finally:
-        await browser.close()
-        await pw.stop()
+        if browser is not None:
+            try:
+                await browser.close()
+            except Exception:
+                pass
+        try:
+            await pw.stop()
+        except Exception:
+            pass

@@ -581,8 +581,8 @@ class AuctionConsoleManager:
         from .matcher import TemplateSet
         ts = TemplateSet()
         from playwright.async_api import async_playwright
-        pw = await async_playwright().start()
         try:
+            pw = await async_playwright().start()
             await self._real_preheat_all(pw, ts, cfg, channel)
             await self._countdown_loop("real")
             if self.stop_all_flag.is_set():
@@ -793,7 +793,15 @@ class AuctionConsoleManager:
             return
         with self.lock:
             self.phase = "sending"
-        await asyncio.gather(*[self._real_window_protocol(w, cfg, gate) for w in ready])
+        gather_res = await asyncio.gather(
+            *[self._real_window_protocol(w, cfg, gate) for w in ready],
+            return_exceptions=True)
+        for w, gr in zip(ready, gather_res):
+            if isinstance(gr, BaseException):
+                msg = f"{type(gr).__name__}: {mask_secrets(gr)}"
+                w["error"] = msg
+                self._set_window_status(w, "error", f"协议发送异常：{msg}")
+                self.log(f"[窗口 {w['index']:02d}] 协议发送异常：{msg}", w)
         # 汇总本场发送次数/估算金额到账本（不声称成交）
         total_sent = sum(int(w.get("send_count") or 0) for w in self.windows)
         total_resp = sum(int(w.get("response_count") or 0) for w in self.windows)

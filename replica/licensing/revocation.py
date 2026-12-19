@@ -68,6 +68,8 @@ def _parse_head(buf: bytes) -> Tuple[int, int, int, int, Tuple[int, ...], int]:
     issuer_kid = buf[13]
     k_count = buf[14]
     p = 15
+    if p + k_count + 4 > len(buf):
+        raise ValueError("吊销列表头部截断")
     revoked_kids = tuple(buf[p:p + k_count])
     p += k_count
     entry_count = struct.unpack(">I", buf[p:p + 4])[0]
@@ -107,7 +109,10 @@ def verify_revocation(buf: bytes) -> RevocationList:
     except ValueError:
         raise
     # 验签
-    pk = load_public_key(rl.issuer_kid)
+    try:
+        pk = load_public_key(rl.issuer_kid)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"吊销列表签发者公钥不可用: kid={rl.issuer_kid}") from e
     sig_data = REVOCATION_SIG_DOMAIN + buf[:-(CRC_LEN + SIG_LEN)]
     try:
         pk.verify(rl.signature, sig_data)

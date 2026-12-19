@@ -1314,7 +1314,7 @@ async def _sell_props(page, out_dir, log=print, dry_run=False):
     return res
 
 
-async def _set_batch_one(page, log=print):
+async def _set_batch_one(page, log=print, out_dir=None):
     """把批量使用数量滑块置为 1 并返回是否成功（读面板 saveNum/batchNum，不读图标堆叠数）。"""
     async def _state():
         st = await page.evaluate(JS_BATCH_STATE)
@@ -1330,7 +1330,8 @@ async def _set_batch_one(page, log=print):
         return st, (int(q) if isinstance(q, (int, float)) else None), g
 
     st, qty, geom = await _state()
-    _write_json("/tmp", "batch_state_debug.json", st)
+    if out_dir is not None:
+        _write_json(out_dir, "batch_state_debug.json", st)
     log(f"[cleanup:use] batch qty before={qty} geom={geom}")
     if qty == 1:
         return True
@@ -1470,7 +1471,7 @@ async def _use_item(page, label, spec, out_dir, log=print, dry_run=False):
         return res
     if "X5_BatchUsePanel" in ps:
         await _shot(page, out_dir, "batch_dialog.png")
-        ok1 = await _set_batch_one(page, log=log)
+        ok1 = await _set_batch_one(page, log=log, out_dir=out_dir)
         if not ok1:
             res.update(status="batch_set_failed", reason="无法把批量使用数量设为 1")
             await close_all(page, log=log)

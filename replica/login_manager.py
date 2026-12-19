@@ -229,11 +229,14 @@ class LoginCaptureJob:
             }
 
     def start(self):
-        if self.running:
-            return False
-        self.thread = threading.Thread(target=self._run, daemon=True)
-        self.thread.start()
-        return True
+        with self.lock:
+            if self.running:
+                return False
+            # 在启动线程前置位，避免快速双击/重复 POST 同时创建两个抓包任务
+            self.running = True
+            self.thread = threading.Thread(target=self._run, daemon=True)
+            self.thread.start()
+            return True
 
     def stop(self):
         self.stop_event.set()
@@ -247,7 +250,10 @@ class LoginCaptureJob:
         link_type = links_mod.resolve_type(p.get("link_type") or links_mod.DEFAULT_TYPE)
         gid = str(p.get("gid") or "").strip()
         pid = str(p.get("pid") or "").strip()
-        concurrency = max(1, min(10, int(p.get("concurrency") or 2)))
+        try:
+            concurrency = max(1, min(10, int(p.get("concurrency") or 2)))
+        except (TypeError, ValueError):
+            concurrency = 2
         use_proxy = bool(p.get("use_proxy", True))
         remove_after = bool(p.get("remove_after_use", True))
         self.started_at = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -782,6 +788,7 @@ class LoginManager:
             if remove_after:
                 arr.pop(0)
                 cfg["proxies"] = arr
+                self.save()
             return proxy
 
     def note_proxy_used(self, proxy):
@@ -793,15 +800,21 @@ class LoginManager:
                 if arr:
                     arr.append(arr.pop(0))
                     cfg["proxies"] = arr
+            self.save()
 
     def extract_proxies(self, api_url=None, timeout=15):
         cfg = self.proxy_cfg()
         url = str(api_url if api_url is not None else cfg.get("api_url") or "").strip()
         if not url:
             raise ValueError("请先填写提取 API 链接（快代理/青果等）")
+        if not url.lower().startswith(("http://", "https://")):
+            raise ValueError("提取 API 链接仅支持 http:// 或 https://")
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ReaDouLuo"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read().decode("utf-8", "ignore")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read().decode("utf-8", "ignore")
+        except Exception as e:
+            raise ValueError(f"提取 API 请求失败：{e}")
         found = parse_extracted_proxies(raw)
         if not found:
             raise ValueError("API 返回中未解析到 IP:port（厂商接口/签名可能需实机校准）")
@@ -889,7 +902,8 @@ class LoginManager:
         return False
 
     def dismiss_notice(self):
-        self.data["notice_dismissed"] = True
+        with self.lock:
+            self.data["notice_dismissed"] = True
         self.save()
 
     # ── state ──

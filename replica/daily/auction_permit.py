@@ -319,31 +319,42 @@ def load_permit(path=None, now=None):
 
 
 def save_permit(cfg, path=None, now=None):
+    from . import config as daily_config
     p = Path(path) if path else _config_path_write()
     norm = reset_ledger_if_new_day(cfg, now=now)
-    data = {}
-    try:
-        old = json.loads(p.read_text(encoding="utf-8"))
-        if isinstance(old, dict):
-            data = old
-    except (OSError, ValueError):
+    with daily_config.config_lock(p):
         data = {}
-    # ledger 里的 item_stats 是派生视图，不必落盘
-    to_save = copy.deepcopy(norm)
-    to_save["ledger"].pop("item_stats", None)
-    data[CONFIG_KEY] = to_save
-    p.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".auc_", suffix=".json", dir=str(p.parent))
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        os.replace(tmp, p)
-    finally:
         try:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
-        except OSError:
-            pass
+            old = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(old, dict):
+                data = old
+        except (OSError, ValueError):
+            data = {}
+        # ledger 里的 item_stats 是派生视图，不必落盘
+        to_save = copy.deepcopy(norm)
+        to_save["ledger"].pop("item_stats", None)
+        data[CONFIG_KEY] = to_save
+        if isinstance(data.get("hub_auction_cfg"), dict):
+            hub = dict(data["hub_auction_cfg"])
+            hub["freq_min"] = norm["bid_interval_min_ms"]
+            hub["freq_max"] = norm["bid_interval_max_ms"]
+            data["hub_auction_cfg"] = hub
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix=".auc_", suffix=".json", dir=str(p.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, p)
+        finally:
+            try:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+            except OSError:
+                pass
+    try:
+        daily_config._load_config_cached.cache_clear()
+    except Exception:
+        pass
     return norm
 
 
@@ -1110,9 +1121,10 @@ def select_bid_candidates(goods, cfg, balance, now=None, session_bids=0, session
                     if gate.get("status") == "blocked_session_limit":
                         stop_reason = gate.get("reason")
                         break
-                    if "今日已出价" in str(gate.get("reason")) or "今日已成功" in str(gate.get("reason")):
+                    if "达到最多件数" in str(gate.get("reason")):
                         stop_reason = gate.get("reason")
                         break
+                    # 单件超预算/剩余预算不足：继续尝试更便宜的商品或其它档位
                 if gate.get("status") == "blocked_repeat_item":
                     continue
                 continue

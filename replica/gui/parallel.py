@@ -357,7 +357,7 @@ class AccountRun:
         await self._close_handle()
 
     async def _pause_gate(self):
-        if self.stop_requested or self.job.stop_requested:
+        if self.stop_requested or self.job.stop_requested or self._browser_close_event.is_set():
             raise asyncio.CancelledError()
         want = self.pause_requested.is_set() or self.job.pause_requested.is_set()
         if not want:
@@ -1179,7 +1179,7 @@ class ParallelJob:
 
     def _finalize(self, stopped=False):
         with self.lock:
-            if self._finalized and not stopped:
+            if self._finalized:
                 return
             self._finalized = True
             if self.finished_ts is None:

@@ -197,8 +197,10 @@ class AccountStore:
                 if len(kb) >= 16:
                     self._key_bytes = kb
                     return kb
-            except Exception:
-                pass
+                raise ValueError("密钥长度无效")
+            except Exception as e:
+                # 密钥文件已存在但损坏时绝不覆盖生成新密钥，否则已有密文账号将永久无法解密
+                raise AccountStoreError(f"账号库密钥文件损坏或无法读取: {self.key_path.name}: {e}")
         kb = secrets.token_bytes(32)
         self.key_path.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -221,15 +223,33 @@ class AccountStore:
                 groups.append(g)
         accounts = []
         seen_fp = set()
+        key = self._key()
         for i, a in enumerate(raw.get("accounts") or []):
             if not isinstance(a, dict):
                 continue
             link = None
             if a.get("link_enc"):
                 try:
-                    link = decrypt_link(a["link_enc"], self._key())
+                    link = decrypt_link(a["link_enc"], key)
                 except AccountStoreError:
-                    link = None
+                    # 保留无法解密的条目，避免一次保存把账号从磁盘上永久删除
+                    group = str(a.get("group") or DEFAULT_GROUP).strip() or DEFAULT_GROUP
+                    if group not in groups:
+                        groups.append(group)
+                    alias = str(a.get("alias") or "").strip() or f"账号 {i + 1:02d}"
+                    accounts.append({
+                        "id": str(a.get("id") or f"acc_{secrets.token_hex(4)}"),
+                        "alias": alias[:60],
+                        "link_enc": a.get("link_enc"),
+                        "link_fp": a.get("link_fp") or "",
+                        "group": group,
+                        "enabled": bool(a.get("enabled", True)),
+                        "note": str(a.get("note") or "")[:200],
+                        "created_at": a.get("created_at") or _now(),
+                        "updated_at": a.get("updated_at") or _now(),
+                        "last_run": a.get("last_run") if isinstance(a.get("last_run"), dict) else None,
+                    })
+                    continue
             elif a.get("link"):
                 link = str(a["link"]).strip()
             if not _valid_link(link):
@@ -245,7 +265,7 @@ class AccountStore:
             accounts.append({
                 "id": str(a.get("id") or f"acc_{secrets.token_hex(4)}"),
                 "alias": alias[:60],
-                "link_enc": a.get("link_enc") or encrypt_link(link, self._key()),
+                "link_enc": a.get("link_enc") or encrypt_link(link, key),
                 "link_fp": fp,
                 "group": group,
                 "enabled": bool(a.get("enabled", True)),

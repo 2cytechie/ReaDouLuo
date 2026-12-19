@@ -21,7 +21,7 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .. import pure_view as pure_view
 from .. import report as report_mod
@@ -62,10 +62,10 @@ def mask_link(url):
 
 
 def mask_secrets(text):
-    """日志/错误脱敏：任何 token/sign 参数值替换为 <redacted>。"""
+    """日志/错误脱敏：query 及 JSON/键值形式的 token/sign 等敏感值替换为 <redacted>。"""
     s = str(text)
-    s = re.sub(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\"'<>]+",
-               r"\1<redacted>", s, flags=re.I)
+    s = re.sub(r'((?:"?(?:token|access_token|refresh_token|sign|auth|password|pwd)"?\s*[:=]\s*"?))'
+               r'([^&\s"\'<>},]+)', r"\1<redacted>", s, flags=re.I)
     return s
 
 
@@ -76,7 +76,9 @@ def probe_existing_console(host, port, timeout=1.0):
     h = "127.0.0.1" if host in ("0.0.0.0", "::", "") else host
     url = f"http://{h}:{int(port)}/api/bootstrap"
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as r:
+        # 本机探测绕过系统 HTTP(S)_PROXY，避免代理配置导致误判已有控制台不存在
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(url, timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8", errors="ignore"))
         return bool(isinstance(data, dict) and data.get("ok")
                     and "steps" in data and "safety" in data)
@@ -368,6 +370,9 @@ class Job:
 
     async def _pause_gate(self):
         """步骤边界暂停闸门：等待人工接管，继续后由下一步重新读取界面状态。"""
+        if self._browser_close_event.is_set():
+            self.log_line("[gui] 步骤边界收到关闭游戏窗口请求：停止后续步骤并关闭窗口")
+            raise _RunStopped()
         if not self.pause_requested.is_set():
             return
         with self.lock:
@@ -653,6 +658,10 @@ class Job:
             elif result is not None:
                 self._apply_result(result)
                 self.status = "done"
+            else:
+                self.status = "failed"
+                self.error = self.error or "运行未返回结果"
+                self.log_line("[gui] 任务异常结束：运行器未返回结果")
             _finalize()
             # 有头模式跑完不自动关闭：保持事件循环等待用户点「关闭游戏窗口」或手动关窗
             if self.browser_open and not self.stop_requested:
@@ -1589,9 +1598,8 @@ def _paid_permit_state(order):
 
 def _window_layout_response(count=0, cfg=None):
     cfg = window_layout.normalize_layout(cfg) if cfg is not None else window_layout.load_layout()
-    n = int(count or 0)
     try:
-        n = max(0, min(64, n))
+        n = max(0, min(64, int(count or 0)))
     except (TypeError, ValueError):
         n = 0
     preview = window_layout.layout_preview(n, cfg)
@@ -1899,13 +1907,7 @@ def _handle_more_settings_action(handler, body):
 
 def _license_status_safe():
     """读取授权状态；缺依赖或异常时返回中文可读的失败状态（不静默）。"""
-    from ..licensing.policy import is_dev_mode, dev_mode_status
-    if is_dev_mode():
-        return dev_mode_status()
-    try:
-        from ..licensing.license_store import build_license_status
-        return build_license_status()
-    except Exception as e:
+    def _err_status(e):
         msg = f"无法读取授权状态：{type(e).__name__}: {mask_secrets(e)}"
         return {
             "ok": False,
@@ -1920,6 +1922,17 @@ def _license_status_safe():
             "revocation": None,
             "paths": {},
         }
+    try:
+        from ..licensing.policy import is_dev_mode, dev_mode_status
+        if is_dev_mode():
+            return dev_mode_status()
+    except Exception as e:
+        return _err_status(e)
+    try:
+        from ..licensing.license_store import build_license_status
+        return build_license_status()
+    except Exception as e:
+        return _err_status(e)
 
 
 def _license_activate(code_text):
@@ -2090,7 +2103,33 @@ class GuiHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 tc = {"found": False, "error": mask_secrets(e), "mapped": [], "unmapped": [],
                       "order": [], "effective_order": []}
-            auc_resp = _auction_permit_response()
+            try:
+                auc_resp = _auction_permit_response()
+            except Exception as e:
+                auc_resp = {
+                    "ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}"),
+                    "config": {}, "plan": {}, "permit_text": "", "protocol_verified": False,
+                    "protocol_note": "", "ledger": [], "real_data": {},
+                    "calibration": {"calibrated": False, "missing": [],
+                                    "protocol_verified": False, "protocol_note": "",
+                                    "prestige_field": "", "items_catalog": [],
+                                    "goods_sample": [], "items_refreshed_at": "", "note": ""},
+                    "catalog": {}}
+            try:
+                spending_resp = _spending_response()
+            except Exception as e:
+                spending_resp = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}"),
+                                 "config": {}, "plan": {}, "permit_text": "", "ledger": []}
+            try:
+                auc_console = (self.manager.auction_console.info(layout_cfg=window_layout.load_layout())
+                               if getattr(self.manager, "auction_console", None) is not None else None)
+            except Exception as e:
+                auc_console = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
+            try:
+                more_resp = _more_settings_response()
+            except Exception as e:
+                more_resp = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}"),
+                             "config": {}, "schema": [], "tested": {}, "actions": {}}
             from .. import game_speed as _gs_boot
             self._json(200, {
                 "ok": True,
@@ -2117,19 +2156,18 @@ class GuiHandler(BaseHTTPRequestHandler):
                     "warn_above": 4,
                     "warning_text": "并发 >4 时每个有头账号为独立 Chromium 进程/窗口，约 350~600MB 内存，可能卡顿或内存不足；建议 ≤4。",
                 },
-                "spending_config": _spending_response()["config"],
-                "spending_plan": _spending_response()["plan"],
+                "spending_config": spending_resp["config"],
+                "spending_plan": spending_resp["plan"],
                 "auction_permit_config": auc_resp["config"],
                 "auction_permit_plan": auc_resp["plan"],
                 "auction_permit_calibration": auc_resp["calibration"],
                 "auction_permit_catalog": auc_resp["catalog"],
                 "auction_real_data": auc_resp["real_data"],
-                "auction_console": (self.manager.auction_console.info(layout_cfg=window_layout.load_layout())
-                                    if getattr(self.manager, "auction_console", None) is not None else None),
+                "auction_console": auc_console,
                 "game_view_config": pure_view.load_config(),
                 "window_layout_config": window_layout.load_layout(),
                 "window_layout_preview": _window_layout_response(1)["preview"],
-                "more_settings": _more_settings_response(),
+                "more_settings": more_resp,
                 "window_layout_options": {
                     "scale_presets": list(window_layout.SCALE_PRESETS),
                     "directions": [{"value": k, "label": v} for k, v in window_layout.DIRECTIONS.items()],
@@ -2181,7 +2219,7 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path.startswith("/api/history/"):
             parts = [p for p in path[len("/api/history/"):].split("/") if p]
             if len(parts) == 2 and parts[1] in ("report", "log"):
-                key = parts[0]
+                key = unquote(parts[0])
                 run_dir = resolve_run_dir(self.manager.root, key)
                 if run_dir is None:
                     self._json(404, {"ok": False, "error": "历史运行不存在"})
@@ -2251,7 +2289,7 @@ class GuiHandler(BaseHTTPRequestHandler):
             self._json(200, {"ok": True, "id": j.id if j else None})
             return
         if path.startswith("/api/job/"):
-            parts = path[len("/api/job/"):].split("/")
+            parts = [unquote(p) for p in path[len("/api/job/"):].split("/")]
             jid = parts[0]
             job = self.manager.get(jid)
             if job is None:
@@ -2302,10 +2340,15 @@ class GuiHandler(BaseHTTPRequestHandler):
         self._json(404, {"ok": False, "error": "not found"})
 
     def _send_download(self, code, data, ctype, filename):
+        fname = str(filename or "download")
+        ascii_name = fname.encode("ascii", "ignore").decode("ascii").strip()
+        ascii_name = re.sub(r'[\\/\r\n"]+', "_", ascii_name) or "download"
+        utf8_name = quote(fname, safe="")
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Content-Disposition",
+                         f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{utf8_name}")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
@@ -2376,14 +2419,57 @@ class GuiHandler(BaseHTTPRequestHandler):
         except OSError:
             self._json(404, {"ok": False, "error": "截图读取失败"})
 
+    def _post_security_error(self):
+        """本机控制台 POST 防护：拒绝跨站 Origin / 非本机 Host / 非 JSON 请求（防本地 CSRF）。"""
+        host = (self.headers.get("Host") or "").strip().lower()
+        if host:
+            hh = host[1:].split("]")[0] if host.startswith("[") else host.split(":")[0]
+            if hh not in ("127.0.0.1", "localhost", "::1"):
+                return (403, "拒绝非本机 Host 的 POST 请求")
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin:
+            try:
+                oh = (urlsplit(origin).hostname or "").lower()
+            except Exception:
+                oh = ""
+            if oh not in ("127.0.0.1", "localhost", "::1"):
+                return (403, "拒绝跨站 Origin 的 POST 请求")
+        try:
+            cl = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            cl = 0
+        if cl > 0:
+            ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if ctype != "application/json" and not ctype.endswith("+json"):
+                return (415, "POST 请求必须使用 application/json")
+        return None
+
     def do_POST(self):
         parsed = urlsplit(self.path)
         path = parsed.path
+        sec = self._post_security_error()
+        if sec:
+            self._json(sec[0], {"ok": False, "error": sec[1]})
+            return
         try:
             body = self._read_json()
         except ValueError as e:
             self._json(400, {"ok": False, "error": str(e)})
             return
+        try:
+            from ..licensing.policy import is_license_enforcement_enabled
+            _enforcing = is_license_enforcement_enabled()
+        except Exception:
+            _enforcing = False
+        if _enforcing and path not in ("/api/license/activate", "/api/license/logout",
+                                       "/api/presence"):
+            _lic = _license_status_safe()
+            if not _lic.get("ok"):
+                self._json(403, {"ok": False,
+                                 "error": "授权校验未通过，请先激活授权："
+                                          + str(_lic.get("message") or _lic.get("status_label") or "未授权"),
+                                 "license": _lic})
+                return
         if path.startswith(("/api/login-manager", "/api/sync/", "/api/item-stats", "/api/lottery")):
             from . import full_windows_api
             if full_windows_api.handle_post(self, path, body):
@@ -2980,7 +3066,7 @@ class GuiHandler(BaseHTTPRequestHandler):
             return
         if path.startswith("/api/job/"):
             tail = path[len("/api/job/"):].strip("/")
-            parts = [p for p in tail.split("/") if p]
+            parts = [unquote(p) for p in tail.split("/") if p]
             if len(parts) == 4 and parts[1] == "accounts" and parts[3] in (
                     "pause", "resume", "stop", "close_browser", "retry"):
                 jid, aid, action = parts[0], parts[2], parts[3]
@@ -3091,10 +3177,11 @@ class GuiHandler(BaseHTTPRequestHandler):
 def create_server(host="127.0.0.1", port=8760, root=None, links_path=None):
     root = Path(root).resolve() if root else app_root()
     links_path = Path(links_path).resolve() if links_path else (root / "链接.txt")
-    manager = JobManager(root, links_path)
-    manager.start_scheduler()
+    # 先绑定端口再启动调度线程，避免端口被占用时遗留后台线程
     srv = ThreadingHTTPServer((host, int(port)), GuiHandler)
     srv.daemon_threads = True
+    manager = JobManager(root, links_path)
+    manager.start_scheduler()
     srv.manager = manager
     srv.root = root
     return srv
@@ -3201,7 +3288,12 @@ def main(argv=None):
             return _show_shell_failure(res)
         return 0
 
-    srv = create_server(args.host, args.port, args.root, args.links)
+    try:
+        srv = create_server(args.host, args.port, args.root, args.links)
+    except OSError as e:
+        _say(f"[replica.gui] 无法绑定 {args.host}:{args.port}：{e}"
+             "（端口可能已被占用；请关闭占用进程或使用 --port 指定其他端口）")
+        return 1
     host, port = srv.server_address[0], srv.server_address[1]
     url = f"http://{host if host not in ('0.0.0.0', '::') else '127.0.0.1'}:{port}/"
     # 后台线程提供本地服务，主线程运行原生窗口（pywebview/WinForms 需要主线程消息循环）
@@ -3257,9 +3349,19 @@ def main(argv=None):
         _say("[desktop] 无可用桌面窗口，正在停止本地服务并退出")
         _shutdown()
         return _show_shell_failure(res)
+    app_launched_at = time.time()
+    seen_client = False
     try:
         while serve_thread.is_alive():
             serve_thread.join(0.5)
+            if srv.manager.has_recent_client(max_age=3.0, use_file=True):
+                seen_client = True
+            if seen_client and not srv.manager.has_recent_client(max_age=15.0, use_file=True):
+                _say("[app] 独立窗口已关闭（心跳超时），正在停止本地服务")
+                break
+            if not seen_client and (time.time() - app_launched_at) > 120.0:
+                _say("[app] 独立窗口未在 120 秒内连接控制台，正在停止本地服务")
+                break
     except KeyboardInterrupt:
         pass
     finally:
