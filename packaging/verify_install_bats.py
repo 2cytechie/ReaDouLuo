@@ -191,7 +191,7 @@ def verify_diag(text):
         ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"), ("空行 echo(", "echo("),
         ("诊断[7] 标记/桌面壳/授权", "[7] 就绪标记 / 桌面壳 / 授权开关 / 启动日志"),
         ("就绪标记检查", r'python\.green_ready'),
-        ("就绪标记版本 v1.27", 'findstr /c:"green ready v1.27"'),
+        ("就绪标记版本 v1.28", 'findstr /c:"green ready v1.28"'),
         ("桌面依赖版本", "-m pip show pywebview pythonnet clr_loader"),
         ("包内版本读取", "包内版本"),
         ("授权开关环境变量", "REA_DOULUO_LICENSE_ENFORCE"),
@@ -243,7 +243,7 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.27", "v1.27"),
+        ("绿色版版本 v1.28", "v1.28"),
         ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
         ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
@@ -276,7 +276,7 @@ def verify_green(text, builder_text):
         ("取消关键词诊断2", "KeyboardInterrupt"),
         ("下载等待勿 Ctrl+C 提示", "不要按 Ctrl+C 或关闭窗口"),
         ("marker 校验增强 sync_api", "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright"),
-        ("marker 版本校验 v1.27", 'findstr /c:"green ready v1.27" "%MARK%"'),
+        ("marker 版本校验 v1.28", 'findstr /c:"green ready v1.28" "%MARK%"'),
         ("桌面壳日志写入绿色启动.log", 'set "REPLICA_SHELL_LOG=%~dp0绿色启动.log"'),
         ("桌面壳 stderr 落日志", '--desktop %* 2>>"%LOG%"'),
         ("WebView 依赖导入校验", "import webview, pythonnet, clr_loader"),
@@ -357,7 +357,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.27", "APP_VER=1.27"),
+        ("版本 1.28", "APP_VER=1.28"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -568,13 +568,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_27"] = (res["version"] == "1.27")
-        if not checks["version_1_27"]:
-            errs.append(f"包内 server.py VERSION 不是 1.27: {res.get('version')}")
+        checks["version_1_28"] = (res["version"] == "1.28")
+        if not checks["version_1_28"]:
+            errs.append(f"包内 server.py VERSION 不是 1.28: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_27"] = ("小瑞日常 v1.27" in idx_html)
-        if not checks["title_1_27"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.27")
+        checks["title_1_28"] = ("小瑞日常 v1.28" in idx_html)
+        if not checks["title_1_28"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.28")
         # v1.23：开发模式默认关闭授权校验，REA_DOULUO_LICENSE_ENFORCE=1 才恢复强制
         policy_src = z.read("replica/licensing/policy.py").decode("utf-8", "replace") if "replica/licensing/policy.py" in nameset else ""
         cli_src = z.read("replica/cli.py").decode("utf-8", "replace") if "replica/cli.py" in nameset else ""
@@ -604,7 +604,6 @@ def verify_green_package(zip_path: Path):
             "REAL_DATA_MISSING_TEXT = \"未接入真实拍卖数据\"" in permit_src
             and "def real_data_status" in permit_src
             and "NO_REAL_DATA_ERROR" in console_src
-            and "演示模式已移除" in console_src
             and "auction_real_data" in srv_src
             and "未接入真实拍卖数据" in app_js
             and "已接入真实拍卖数据" in app_js
@@ -649,16 +648,54 @@ def verify_green_package(zip_path: Path):
         )
         if not checks["audit_history_prestige"]:
             errs.append("包内历史页威望消费列/后端汇总（auction_entries.json/prestige_count）缺失")
-        checks["audit_deal_estimated"] = (
-            "deal_estimated" in app_js
-            and "成交件数（估算）" in app_js
-            and "成交合计（含估算）" in app_js
-            and "deal_estimated" in console_src
-            and "余额减少" in console_src
-            and "演示模式已移除" in console_src
+        # v1.28：合并 feat/auction-protocol-redo，确认协议路径/门禁/未实机验证标注/无坐标点击与演示残留
+        proto_src = z.read("replica/daily/auction_protocol.py").decode("utf-8", "replace") if "replica/daily/auction_protocol.py" in nameset else ""
+        paid_src = z.read("replica/daily/paid_actions.py").decode("utf-8", "replace") if "replica/daily/paid_actions.py" in nameset else ""
+        checks["protocol_unverified_label"] = (
+            "协议路径尚未实机验证" in permit_src
+            and "协议路径尚未实机验证" in proto_src
+            and "协议路径尚未实机验证" in app_js
+            and "协议路径尚未实机验证" in idx_html
         )
-        if not checks["audit_deal_estimated"]:
-            errs.append("包内拍卖成交件数估算标注（deal_estimated/成交件数（估算））缺失或演示模式回归")
+        if not checks["protocol_unverified_label"]:
+            errs.append("包内缺少「协议路径尚未实机验证」明确标注（permit/protocol/app.js/index.html）")
+        checks["protocol_gate_default_off"] = (
+            "确认风险提示（risk_ack）" in permit_src
+            and "单日最大威望（日预算闸/威望预算上限）" in permit_src
+            and "勾选道具档位" in permit_src
+            and "开启拍卖许可必须至少勾选一个真实道具档位" in srv_src
+            and "开启拍卖许可必须设置威望预算上限" in srv_src
+            and "开启拍卖许可需先确认风险提示" in srv_src
+            and "risk_ack" in app_js and "daily_budget" in app_js
+            and "开启拍卖许可必须至少勾选一个真实道具档位" in app_js
+        )
+        if not checks["protocol_gate_default_off"]:
+            errs.append("包内拍卖启用门禁不完整（默认关闭 + 真实档位 + 威望预算上限>0 + 确认风险）")
+        checks["protocol_prestige_budget_stop"] = (
+            "function readPrestige" in proto_src
+            and "发送前读取当前威望失败" in proto_src
+            and "budget_exceeded_actual" in proto_src
+            and "budget_exceeded" in proto_src
+            and "prestige_insufficient" in proto_src
+            and "cm_buyOutCrossAuction" in proto_src
+        )
+        if not checks["protocol_prestige_budget_stop"]:
+            errs.append("包内协议路径缺少「发送前读威望、超预算即停」逻辑")
+        checks["no_coordinate_click_or_demo"] = (
+            "mouse.click" not in console_src.lower()
+            and "deal_count" not in console_src
+            and ("demo" not in console_src.lower())
+            and ("demo" not in proto_src.lower())
+            and ("mouse.click" not in proto_src.lower())
+            and ("btnAucAddDemoTiers" not in app_js)
+            and ("HUB_AUCTION_REF_ITEMS" not in app_js)
+            and ("演示模式" not in app_js)
+            and ("演示模式" not in idx_html)
+            and ('"buyout_button": {' not in permit_src)
+            and ('"confirm_button": {' not in permit_src)
+        )
+        if not checks["no_coordinate_click_or_demo"]:
+            errs.append("包内仍有坐标点击/演示模式残留（mouse.click/deal_count/demo/示例档位/坐标校准字段）")
         # 精简版文档不得继续宣称「全离线」安装全部依赖
         for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
             if dn in nameset:
