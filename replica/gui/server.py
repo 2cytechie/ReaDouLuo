@@ -1477,18 +1477,12 @@ def _auction_permit_response():
     plan = auction_permit.plan_summary(cfg)
     cal = auction_permit.load_calibration()
     ok_cal, missing_cal = auction_permit.calibration_status(cal)
-    cache = {}
-    try:
-        cp = app_root() / "open_verify" / "auction_catalog.json"
-        if cp.is_file():
-            cache = json.loads(cp.read_text(encoding="utf-8"))
-            if not isinstance(cache, dict):
-                cache = {}
-    except (OSError, ValueError):
-        cache = {}
+    cache = auction_permit.load_catalog_cache(app_root())
+    real_data = auction_permit.real_data_status(cal, cache)
     return {"ok": True, "config": cfg, "plan": plan,
             "permit_text": plan.get("permit_text"),
             "ledger": plan.get("ledger"),
+            "real_data": real_data,
             "calibration": {"calibrated": ok_cal, "missing": missing_cal,
                             "prestige_field": cal.get("prestige_field") or "",
                             "items_catalog": cal.get("items_catalog") or [],
@@ -1725,6 +1719,7 @@ class GuiHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 tc = {"found": False, "error": mask_secrets(e), "mapped": [], "unmapped": [],
                       "order": [], "effective_order": []}
+            auc_resp = _auction_permit_response()
             self._json(200, {
                 "ok": True,
                 "version": VERSION,
@@ -1749,8 +1744,11 @@ class GuiHandler(BaseHTTPRequestHandler):
                 },
                 "spending_config": _spending_response()["config"],
                 "spending_plan": _spending_response()["plan"],
-                "auction_permit_config": _auction_permit_response()["config"],
-                "auction_permit_plan": _auction_permit_response()["plan"],
+                "auction_permit_config": auc_resp["config"],
+                "auction_permit_plan": auc_resp["plan"],
+                "auction_permit_calibration": auc_resp["calibration"],
+                "auction_permit_catalog": auc_resp["catalog"],
+                "auction_real_data": auc_resp["real_data"],
                 "auction_console": (self.manager.auction_console.info(layout_cfg=window_layout.load_layout())
                                     if getattr(self.manager, "auction_console", None) is not None else None),
                 "game_view_config": pure_view.load_config(),
@@ -2146,12 +2144,9 @@ class GuiHandler(BaseHTTPRequestHandler):
                         except Exception:
                             lay = None
                     res = mgr.preheat_all(
-                        mode=body.get("mode") or "demo",
+                        mode=body.get("mode") or "real",
                         account_ids=body.get("account_ids") or None,
-                        demo_send_in_s=body.get("demo_send_in_s"),
-                        layout_cfg=lay, channel=body.get("channel") or None,
-                        demo_rounds=body.get("demo_rounds"),
-                        demo_round_interval_s=body.get("demo_round_interval_s"))
+                        layout_cfg=lay, channel=body.get("channel") or None)
                 elif path.endswith("/start"):
                     lay = body.get("layout_cfg") if isinstance(body.get("layout_cfg"), dict) else None
                     if lay is None:
@@ -2160,12 +2155,9 @@ class GuiHandler(BaseHTTPRequestHandler):
                         except Exception:
                             lay = None
                     res = mgr.start_all(
-                        mode=body.get("mode") or "demo",
+                        mode=body.get("mode") or "real",
                         account_ids=body.get("account_ids") or None,
-                        demo_send_in_s=body.get("demo_send_in_s"),
-                        layout_cfg=lay, channel=body.get("channel") or None,
-                        demo_rounds=body.get("demo_rounds"),
-                        demo_round_interval_s=body.get("demo_round_interval_s"))
+                        layout_cfg=lay, channel=body.get("channel") or None)
                 elif path.endswith("/stop"):
                     res = mgr.stop_window(window_id=body.get("window_id") or None,
                                           account_id=body.get("account_id") or None)

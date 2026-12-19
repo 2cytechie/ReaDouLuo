@@ -162,7 +162,7 @@
           <div id="centralTaskList" class="central-task-list">
             <label class="task-row"><input type="checkbox" checked disabled> <span class="task-label">1. 中枢拍卖</span></label>
             <label class="task-row"><input type="checkbox" disabled> <span class="task-label">2. 物品整理（集中到一个账号）</span></label>
-            <p class="ref-note">拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未校准前仅只读待命，不盲点。</p>
+            <p class="ref-note">拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未接入真实拍卖数据/未校准前仅只读待命，不生成模拟数据、不盲点。</p>
           </div>
         </div>
         <div class="tasks-foot">
@@ -623,12 +623,13 @@
           </div>
           <span id="aucPermitPill" class="badge badge-muted">未开启</span>
         </div>
+        <div id="aucDataBanner" class="warn-banner auc-data-banner">未接入真实拍卖数据</div>
         <label class="opt spend-master">
           <input type="checkbox" id="aucEnabled">
           <span>允许在威望上限内竞拍（拍卖许可总开关）</span>
         </label>
         <div id="aucPhase" class="auc-phase meta"></div>
-        <p class="hint">原版 v2.7.0 规格默认：提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms，提前量可调）、调用频率 <strong>4~16ms 每轮随机</strong>、单件上限默认<strong>不限</strong>（0=不限）；保留单日最大威望（日预算闸，开启需 &gt;0）。每周二、四、六 20:31 开拍，20:30:30 预热；支持同名不同价多档（如 神龙鳞片 5000 / 15000、山龙王头骨残骸 90000），每档独立勾选与上限。未校准按钮/确认框前只读探测，不盲点购买。</p>
+        <p class="hint">原版 v2.7.0 规格默认：提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms，提前量可调）、调用频率 <strong>4~16ms 每轮随机</strong>、单件上限默认<strong>不限</strong>（0=不限）；保留单日最大威望（日预算闸，开启需 &gt;0）。每周二、四、六 20:31 开拍，20:30:30 预热；道具档位需由真实只读探测清单添加或手工填写，每档独立勾选与上限。未接入真实拍卖数据或未校准按钮/确认框前不动作、只读待命，不生成模拟商品/价格/记录/成交结果，不盲点购买。</p>
         <div class="auc-grid">
           <label class="opt">单件最高威望（0=不限）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
           <label class="opt">单日最大威望（日预算闸，开启需&gt;0）<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
@@ -646,7 +647,6 @@
           <div class="subhead">道具档位（支持同名不同价多次添加；每档独立勾选/上限/优先级；上限 0=不限/继承全局）</div>
           <div class="card-tools wrap">
             <button id="btnAucAddItem" class="btn btn-sm">添加道具档位</button>
-            <button id="btnAucAddDemoTiers" class="btn btn-sm">添加示例三档</button>
             <button id="btnAucRefreshCatalog" class="btn btn-sm">刷新运行时清单</button>
           </div>
         </div>
@@ -781,7 +781,7 @@
         </div>
         <div class="card-tools wrap">
           <span id="aucConsolePill" class="badge badge-muted">空闲</span>
-          <span id="aucConsoleModeBadge" class="badge badge-muted">演示模式</span>
+          <span id="aucConsoleModeBadge" class="badge badge-muted">未接入真实拍卖数据</span>
           <span id="aucConsoleCores" class="badge badge-muted">物理核 -</span>
         </div>
       </div>
@@ -790,12 +790,8 @@
         <div class="par-selection">
           <label class="opt">运行模式
             <select id="aucConsoleMode">
-              <option value="demo">演示模式（6 窗口模拟，不连接游戏、不扣威望）</option>
-              <option value="real">真实模式（使用启用账号；未校准不盲点）</option>
+              <option value="real">真实模式（仅使用真实账号与真实接口；无真实数据不动作，未校准不盲点）</option>
             </select>
-          </label>
-          <label class="opt">演示倒计时(秒)
-            <input type="number" id="aucDemoDelay" min="0" max="120" step="1" value="5">
           </label>
           <span id="aucConsoleRec" class="meta">推荐并发：-</span>
         </div>
@@ -806,6 +802,7 @@
           <button id="btnAucConsoleReset" class="btn btn-sm">重置</button>
         </div>
       </div>
+      <div id="aucConsoleDataBanner" class="warn-banner auc-data-banner">未接入真实拍卖数据</div>
       <div id="aucConsoleWarn" class="warn-banner hidden"></div>
       <div class="auc-console-meta-grid">
         <div><span class="k">计划发送</span><span id="aucConsolePlanSend">-</span></div>
@@ -814,7 +811,7 @@
         <div><span class="k">真实界面校准</span><span id="aucConsoleCal">-</span></div>
         <div class="wide"><span class="k">道具档位</span><span id="aucConsoleTiers">-</span></div>
       </div>
-      <p class="hint">每窗口独立状态：等待中 / 预热中 / 倒计时 / 发送中 / 已停止 / 未校准只读 / 已完成；逐窗记录发送次数、成交件数、轮次、最近结果与每档位统计，日志输出「发送 N 次、成交 N 件、共 N 轮」。真实界面（商品行、保护期倒计时、一口价、确认弹窗坐标）尚未实机校准前保持只读待命、不盲点购买；演示模式不连接游戏、不扣威望，仅用于界面演示与自检。</p>
+      <p class="hint">每窗口独立状态：等待中 / 预热中 / 倒计时 / 发送中 / 已停止 / 未校准只读 / 已完成；逐窗记录发送次数、成交件数、轮次、最近结果与每档位统计，日志输出「发送 N 次、成交 N 件、共 N 轮」。已移除本地演示/模拟模式：未接入真实拍卖数据时不生成任何商品、价格、倒计时、竞拍记录或成交结果，也不假装执行出价或一口价；真实界面（商品行、保护期倒计时、一口价、确认弹窗坐标）尚未实机校准前保持只读待命、不盲点购买。</p>
     </div>
     <div class="auc-console-grid">
       <div class="card auc-console-windows-panel">
@@ -823,7 +820,7 @@
           <span id="aucConsoleWindowsMeta" class="meta">—</span>
         </div>
         <div id="aucConsoleWindows" class="auc-console-windows">
-          <p class="hint">点击「一键预热全部」后，6 个窗口按 2×3 平铺预热并显示倒计时；到计划发送时刻自动高频发送，也可点「一键开始」立即进入发送；每个窗口可单独停止。</p>
+          <p class="hint">未接入真实拍卖数据：不生成模拟窗口、商品、价格、倒计时、出价或成交结果。接入真实数据并完成实机校准后，再按真实启用账号进行预热/倒计时/发送。</p>
         </div>
       </div>
       <aside class="card auc-console-log-card">
