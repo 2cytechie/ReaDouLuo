@@ -191,7 +191,7 @@ def verify_diag(text):
         ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"), ("空行 echo(", "echo("),
         ("诊断[7] 标记/桌面壳/授权", "[7] 就绪标记 / 桌面壳 / 授权开关 / 启动日志"),
         ("就绪标记检查", r'python\.green_ready'),
-        ("就绪标记版本 v2.9.0", 'findstr /c:"green ready v2.9.0"'),
+        ("就绪标记版本 v2.9.1", 'findstr /c:"green ready v2.9.1"'),
         ("桌面依赖版本", "-m pip show pywebview pythonnet clr_loader"),
         ("包内版本读取", "包内版本"),
         ("授权开关环境变量", "REA_DOULUO_LICENSE_ENFORCE"),
@@ -243,7 +243,7 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v2.9.0", "v2.9.0"),
+        ("绿色版版本 v2.9.1", "v2.9.1"),
         ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
         ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
@@ -276,7 +276,7 @@ def verify_green(text, builder_text):
         ("取消关键词诊断2", "KeyboardInterrupt"),
         ("下载等待勿 Ctrl+C 提示", "不要按 Ctrl+C 或关闭窗口"),
         ("marker 校验增强 sync_api", "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright"),
-        ("marker 版本校验 v2.9.0", 'findstr /c:"green ready v2.9.0" "%MARK%"'),
+        ("marker 版本校验 v2.9.1", 'findstr /c:"green ready v2.9.1" "%MARK%"'),
         ("桌面壳日志写入绿色启动.log", 'set "REPLICA_SHELL_LOG=%~dp0绿色启动.log"'),
         ("桌面壳 stderr 落日志", '--desktop %* 2>>"%LOG%"'),
         ("WebView 依赖导入校验", "import webview, pythonnet, clr_loader"),
@@ -357,7 +357,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 2.9.0", "APP_VER=2.9.0"),
+        ("版本 2.9.1", "APP_VER=2.9.1"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -568,13 +568,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_2_9_0"] = (res["version"] == "2.9.0")
-        if not checks["version_2_9_0"]:
-            errs.append(f"包内 server.py VERSION 不是 2.9.0: {res.get('version')}")
+        checks["version_2_9_1"] = (res["version"] == "2.9.1")
+        if not checks["version_2_9_1"]:
+            errs.append(f"包内 server.py VERSION 不是 2.9.1: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_2_9_0"] = ("小璃日常 v2.9.0" in idx_html)
-        if not checks["title_2_9_0"]:
-            errs.append("包内 index.html 标题不是 小璃日常 v2.9.0")
+        checks["title_2_9_1"] = ("小璃日常 v2.9.1" in idx_html)
+        if not checks["title_2_9_1"]:
+            errs.append("包内 index.html 标题不是 小璃日常 v2.9.1")
         # v1.23：开发模式默认关闭授权校验，REA_DOULUO_LICENSE_ENFORCE=1 才恢复强制
         policy_src = z.read("replica/licensing/policy.py").decode("utf-8", "replace") if "replica/licensing/policy.py" in nameset else ""
         cli_src = z.read("replica/cli.py").decode("utf-8", "replace") if "replica/cli.py" in nameset else ""
@@ -814,6 +814,35 @@ def verify_green_package(zip_path: Path):
         )
         if not checks["v290_unverified_labels"]:
             errs.append("包内未实机验证标注缺失（主窗口/更多设置/倍速/实时动作）")
+        # v2.9.1：实机只读校准（拍卖 model/protocol、威望 SCORE_ITEM_ID 扫描兜底、空商品回包标 empty、倍速还原、窗口尺寸实机验证）
+        proto_src = z.read("replica/daily/auction_protocol.py").decode("utf-8", "replace") if "replica/daily/auction_protocol.py" in nameset else ""
+        paid_src = z.read("replica/daily/paid_actions.py").decode("utf-8", "replace") if "replica/daily/paid_actions.py" in nameset else ""
+        speed_src = z.read("replica/game_speed.py").decode("utf-8", "replace") if "replica/game_speed.py" in nameset else ""
+        layout_src = z.read("replica/window_layout.py").decode("utf-8", "replace") if "replica/window_layout.py" in nameset else ""
+        checks["v291_auction_model_protocol"] = all(t in proto_src for t in (
+            "AuctionControl", "m_model", "m_protocol", "C.m_model || C.model || C._model",
+            "C.m_protocol || C.protocol || C._protocol"))
+        if not checks["v291_auction_model_protocol"]:
+            errs.append("包内拍卖协议未读取 AuctionControl.ins.m_model / .m_protocol")
+        checks["v291_prestige_score_item"] = all(t in proto_src for t in (
+            "DivinityPveModel", "SCORE_ITEM_ID", "1061051", "com.game.divinityBoss", "scan("))
+        if not checks["v291_prestige_score_item"]:
+            errs.append("包内威望未读取 DivinityPveModel.ins.SCORE_ITEM_ID（1061051）或缺少扫描兜底")
+        checks["v291_auction_empty_success"] = all(t in paid_src for t in (
+            '"empty": not bool(goods)', '"has_goods": bool(goods)', '"panelOpen": bool(raw.get("panelOpen"))',
+            'opened = bool('))
+        if not checks["v291_auction_empty_success"]:
+            errs.append("包内空商品回包未按成功处理或缺少 empty/has_goods 标记")
+        checks["v291_speed_restore"] = (
+            "window.__replicaGameSpeed" in speed_src and "build_script(1)" in speed_src
+            and "已注入页面若直接跳过 1x" in speed_src)
+        if not checks["v291_speed_restore"]:
+            errs.append("包内倍速已注入时还原 1x 的修复缺失")
+        checks["v291_window_size_verified"] = (
+            '"verified_browser": True' in srv_src and "Chromium/CDP 窗口尺寸与 canvas 重算已实机验证" in srv_src
+            and "400×700" in layout_src and "273×519 成功" in layout_src)
+        if not checks["v291_window_size_verified"]:
+            errs.append("包内窗口尺寸实机验证标记/记录缺失")
         # 精简版文档不得继续宣称「全离线」安装全部依赖
         for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
             if dn in nameset:
