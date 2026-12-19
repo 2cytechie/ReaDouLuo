@@ -34,7 +34,7 @@ from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_l
 from . import app_shell
 from . import desktop
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}

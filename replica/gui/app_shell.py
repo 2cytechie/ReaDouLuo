@@ -2,7 +2,7 @@
 
 目标：
 - 控制台不再作为普通浏览器标签打开，而是独立 app 窗口（无地址栏/标签栏/工具栏）；
-- 标题由页面 <title> 决定：原版名称「小璃日常 v2.8.0」；
+- 标题由页面 <title> 决定：原版名称「小璃日常 v2.9.0」；
 - 默认窗口 1460×820（最小 1360×740），记住上次位置/尺寸（open_verify/console_window.json，由页面心跳回传）；
 - 浏览器可执行文件解析顺序：环境变量 REPLICA_CONSOLE_APP_EXE → 系统 Chrome（标记/通道）→
   Playwright 内置 Chromium → 系统 Chromium/Chrome/Edge；
