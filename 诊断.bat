@@ -114,7 +114,7 @@ call :out "  wheel 文件清单："
 dir /b "wheels\*.whl" >>"%OUT%" 2>&1
 for %%P in (pip cryptography cffi pycparser proxy_tools) do call :check_wheel_pat %%P
 :wheels_done
-call :out "  说明：v1.24 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
+call :out "  说明：v1.25 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
 if exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：存在"
 if not exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  [警告] pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：缺失（pip 任何安装都会 FileNotFoundError）"
 if not exist "wheels" goto :offline_skip
@@ -130,6 +130,42 @@ goto :offline_done
 :offline_skip
 call :out "  关键依赖离线解析自检：跳过（无 wheels 目录或无可用 Python）"
 :offline_done
+call :blank
+call :out "[7] 就绪标记 / 桌面壳 / 授权开关 / 启动日志"
+if defined DIAG_PY goto :ver_info
+call :out "  无可用 Python，跳过版本/桌面壳/授权检查"
+goto :mark_check
+:ver_info
+"%DIAG_PY%" -c "import re,pathlib; p=pathlib.Path('replica/gui/server.py'); s=p.read_text(encoding='utf-8') if p.exists() else ''; m=re.search(r'VERSION\s*=\s*\x22([0-9.]+)', s); print('  包内版本：', m.group(1) if m else '未知')" >>"%OUT%" 2>&1
+"%DIAG_PY%" -m pip show pywebview pythonnet clr_loader >>"%OUT%" 2>&1
+if errorlevel 1 call :out "  [提示] pywebview/pythonnet/clr_loader 版本查询失败或未安装（原生桌面窗口不可用时会回退 app 窗口）"
+:mark_check
+if exist "python\.green_ready" goto :mark_yes
+call :out "  就绪标记 python\.green_ready：不存在（下次运行 绿色启动.bat 会重新初始化/检查依赖）"
+goto :mark_done
+:mark_yes
+call :out "  就绪标记 python\.green_ready：存在，内容："
+type "python\.green_ready" >>"%OUT%" 2>&1
+findstr /c:"green ready v1.25" "python\.green_ready" >nul 2>nul
+if errorlevel 1 call :out "  [警告] 就绪标记版本不是 v1.25（旧包遗留标记；v1.24+ 运行时首次会重新检查依赖并按需降级桌面小依赖）"
+:mark_done
+if defined REA_DOULUO_LICENSE_ENFORCE call :out "  REA_DOULUO_LICENSE_ENFORCE=%REA_DOULUO_LICENSE_ENFORCE%（启用强制授权校验）"
+if not defined REA_DOULUO_LICENSE_ENFORCE call :out "  REA_DOULUO_LICENSE_ENFORCE：未设置（默认开发模式，授权校验关闭；设为 1 恢复原授权校验）"
+if not defined DIAG_PY goto :lic_done
+"%DIAG_PY%" -c "import sys; sys.path.insert(0,'.'); from replica.licensing.policy import is_dev_mode; print('  授权模式：', '开发模式（授权校验关闭）' if is_dev_mode() else '强制授权校验（REA_DOULUO_LICENSE_ENFORCE=1）')" >>"%OUT%" 2>&1
+:lic_done
+if exist "绿色启动.log" goto :log_yes
+call :out "  绿色启动.log：不存在（尚未运行 绿色启动.bat）"
+goto :log_done
+:log_yes
+call :out "  绿色启动.log 最后 15 行（v1.24+ 桌面壳日志也会写入这里）："
+powershell -NoProfile -Command "Get-Content -LiteralPath '绿色启动.log' -Tail 15 -Encoding UTF8" >>"%OUT%" 2>&1
+findstr /c:"[desktop]" /c:"[replica.gui]" "绿色启动.log" >nul 2>nul
+if errorlevel 1 call :out "  [提示] 绿色启动.log 中没有 [desktop]/[replica.gui] 行：属于 v1.23 或更早版本（未落盘桌面壳日志；v1.24+ 已修复）"
+findstr /i /c:"Traceback" /c:"No module named" /c:"-1073741510" "绿色启动.log" >nul 2>nul
+if not errorlevel 1 call :out "  [警告] 绿色启动.log 命中异常关键词（Traceback / No module named / 负退出码），请把日志发给维护者"
+:log_done
+if exist "open_verify\desktop_shell.log" call :out "  独立桌面壳日志 open_verify\desktop_shell.log：存在（旧版/REPLICA_SHELL_LOG 未指向主日志时使用）"
 call :blank
 >>"%OUT%" echo ============================================
 >>"%OUT%" echo  诊断完成（可把本文件与 install.log / 绿色启动.log 发给维护者）
