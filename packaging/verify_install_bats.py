@@ -232,7 +232,7 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.22", "v1.22"),
+        ("绿色版版本 v1.23", "v1.23"),
         ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
         ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
@@ -341,7 +341,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.22", "APP_VER=1.22"),
+        ("版本 1.23", "APP_VER=1.23"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -455,6 +455,7 @@ def verify_green_package(zip_path: Path):
             "python/Lib/site-packages/pip/_vendor/certifi/cacert.pem",
             "replica/gui/server.py", "客户端/config.json", "客户端/pic/签到.bmp",
             "replica/licensing/verify.py", "replica/licensing/license_store.py",
+            "replica/licensing/policy.py", "replica/cli.py",
             "replica/data/revocation.bin",
             "packaging/installer.iss", "packaging/build_installer.bat", "packaging/安装包制作说明.md",
             "packaging/make_proxy_tools_wheel.py",
@@ -551,13 +552,28 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_22"] = (res["version"] == "1.22")
-        if not checks["version_1_22"]:
-            errs.append(f"包内 server.py VERSION 不是 1.22: {res.get('version')}")
+        checks["version_1_23"] = (res["version"] == "1.23")
+        if not checks["version_1_23"]:
+            errs.append(f"包内 server.py VERSION 不是 1.23: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_22"] = ("小瑞日常 v1.22" in idx_html)
-        if not checks["title_1_22"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.22")
+        checks["title_1_23"] = ("小瑞日常 v1.23" in idx_html)
+        if not checks["title_1_23"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.23")
+        # v1.23：开发模式默认关闭授权校验，REA_DOULUO_LICENSE_ENFORCE=1 才恢复强制
+        policy_src = z.read("replica/licensing/policy.py").decode("utf-8", "replace") if "replica/licensing/policy.py" in nameset else ""
+        cli_src = z.read("replica/cli.py").decode("utf-8", "replace") if "replica/cli.py" in nameset else ""
+        app_js = z.read("replica/gui/static/app.js").decode("utf-8", "replace") if "replica/gui/static/app.js" in nameset else ""
+        checks["dev_mode_policy"] = all(s in policy_src for s in (
+            "REA_DOULUO_LICENSE_ENFORCE", "开发模式，授权校验已关闭",
+            "def is_dev_mode", "def is_license_enforcement_enabled", "def dev_mode_status"))
+        if not checks["dev_mode_policy"]:
+            errs.append("包内 policy.py 缺少开发模式/REA_DOULUO_LICENSE_ENFORCE 实现")
+        checks["dev_mode_wired"] = all(s in srv_src for s in ("is_dev_mode", "dev_mode_status")) and ("is_dev_mode" in cli_src)
+        if not checks["dev_mode_wired"]:
+            errs.append("包内 server.py/cli.py 未接入开发模式开关")
+        checks["dev_mode_ui"] = ("开发模式，授权校验已关闭" in app_js and "查看授权（可选）" in app_js)
+        if not checks["dev_mode_ui"]:
+            errs.append("包内 app.js 缺少开发模式横幅「开发模式，授权校验已关闭」")
         # 精简版文档不得继续宣称「全离线」安装全部依赖
         for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
             if dn in nameset:
