@@ -2527,7 +2527,7 @@
     const schema = state.moreSchema || [];
     const cfg = state.moreConfig || {};
     if ($("moreMeta")) {
-      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 改动即时保存（未校准项不执行）`;
+      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后下次运行生效（自动抽奖已接真实执行引擎，其余未校准项不执行）`;
     }
     if (!schema.length) { tabsEl.innerHTML = ""; panel.innerHTML = '<p class="hint">更多设置加载中…</p>'; return; }
     if (!schema.some((t) => t.id === state.moreTab)) state.moreTab = schema[0].id;
@@ -5986,7 +5986,7 @@
         else if (v === "settings") openMoreSettingsModal();
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小璃日常 v" + (boot.version || "2.7.0");
+      document.title = "小璃日常 v" + (boot.version || "2.8.0");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();

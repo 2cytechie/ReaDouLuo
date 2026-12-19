@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小璃日常 v2.7.0</title>
+  <title>小璃日常 v2.8.0</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/windows.css">
 </head>
 <body data-view="overview" class="slim-ui ref-ui">
 <div class="app slim-app">
   <header class="ref-header">
     <div class="ref-title-row">
-      <div class="ref-brand">小璃日常 <span id="versionTag" class="ref-ver">v2.7.0</span></div>
+      <div class="ref-brand">小璃日常 <span id="versionTag" class="ref-ver">v2.8.0</span></div>
     </div>
     <div class="ref-auth-row">
       <span id="authStatus" class="ref-auth-status">授权检查中…</span>
@@ -89,10 +90,14 @@
       <section class="ref-card win-ops-card">
         <div class="ref-card-head"><span class="ref-card-title">窗口操作</span></div>
         <div class="win-ops-grid">
-          <button id="btnBatchOpen" class="ref-btn" type="button">批量打开勾选</button>
+          <button id="btnWinOpenChecked" class="ref-btn" type="button">批量打开勾选</button>
           <button id="btnWinCloseAll" class="ref-btn" type="button">批量关闭窗口</button>
+          <button id="btnWinLayoutQuick" class="ref-btn" type="button">窗口布局</button>
+          <button id="btnWinPureQuick" class="ref-btn" type="button">纯净画面</button>
+          <button id="btnWinHistoryQuick" class="ref-btn" type="button">运行历史</button>
           <button id="btnOpenLoginManager" class="ref-btn" type="button">打开上号器</button>
-          <button id="btnItemStats" class="ref-btn" type="button">物品统计</button>
+          <button id="btnItemStatsQuick" class="ref-btn" type="button">物品统计</button>
+          <button id="btnOpenLotteryWindow" class="ref-btn" type="button">小璃抽奖</button>
         </div>
         <button id="btnWinLayoutQuick" class="d-none" type="button">窗口布局</button>
         <button id="btnWinPureQuick" class="d-none" type="button">纯净画面</button>
@@ -119,45 +124,44 @@
         <p class="ref-note" id="winListSourceNote">来源：按账号库勾选与当前/最近一次任务状态在本地生成，固定 6 个槽位；不枚举系统窗口句柄或标题，也不代表对应独立窗口一定已打开（真实窗口是否打开以任务中的 browser_open 为准）。</p>
       </section>
 
-      <section class="ref-card ref-row-card sync-card">
-        <div class="ref-row-line">
-          <span class="ctrl-label">同步器:</span>
-          <select id="syncMasterSelect" class="ref-select"><option value="">主控</option></select>
-          <span class="tb-spacer"></span>
-          <button id="btnSyncStart" class="ref-btn ref-btn-sm" type="button">开始同步</button>
-          <button id="btnSyncStop" class="ref-btn ref-btn-sm" type="button">停止</button>
-          <button id="btnSyncEsc" class="ref-btn ref-btn-sm" type="button">ESC急停</button>
+      <section class="ref-card main-sync-card">
+        <div class="ctrl-row main-sync-row">
+          <span class="ctrl-label">同步器</span>
+          <span class="ref-muted">主控：</span>
+          <select id="mainSyncMaster" class="ref-btn ref-btn-sm" style="min-width:130px"><option value="">（未检测到游戏窗口）</option></select>
+          <button id="btnMainSyncRefresh" class="ref-btn ref-btn-sm" type="button">刷新</button>
+          <button id="btnMainSyncStart" class="ref-btn ref-btn-sm" type="button">开始同步</button>
+          <button id="btnMainSyncStop" class="ref-btn ref-btn-sm" type="button">停止同步</button>
+          <button id="btnMainSyncEsc" class="ref-btn ref-btn-sm" type="button">ESC 急停</button>
+          <button id="btnOpenSyncWindow" class="ref-btn ref-btn-sm" type="button">打开同步器</button>
+          <span id="mainSyncStatus" class="ref-muted">未运行</span>
         </div>
       </section>
 
-      <section class="ref-card ref-row-card timer-card">
-        <div class="ref-row-line">
-          <label class="ref-chk"><input type="checkbox" id="chkTimer"> 定时</label>
-          <span id="timerStatus" class="ref-muted">未启用</span>
+      <section class="ref-card run-ctrl-card">
+        <div class="ctrl-row">
+          <span class="ctrl-label">运行控制</span>
+          <button id="btnRealRun" class="ref-btn ref-btn-green" type="button">开始运行</button>
+          <button id="btnStop" class="ref-btn ref-btn-red" type="button" disabled>停止</button>
+          <button id="btnPause" class="ref-btn" type="button" disabled>暂停</button>
+          <button id="btnResume" class="ref-btn" type="button" disabled>继续</button>
+          <button id="btnCloseBrowser" class="ref-btn ref-btn-red-soft" type="button" disabled>关闭游戏窗口</button>
           <span class="tb-spacer"></span>
-          <button id="btnRealRun" class="ref-btn ref-btn-green" type="button">启动脚本</button>
-          <button id="btnStop" class="ref-btn ref-btn-red" type="button" disabled>停止脚本</button>
+          <button id="btnDryRun" class="ref-btn" type="button" title="按已勾选步骤演练一遍（不操作游戏）">演练</button>
         </div>
-        <button id="btnPause" class="d-none" type="button">暂停</button>
-        <button id="btnResume" class="d-none" type="button">继续</button>
-        <button id="btnCloseBrowser" class="d-none" type="button">关闭游戏窗口</button>
-        <button id="btnDryRun" class="d-none" type="button">演练</button>
-      </section>
-
-      <section class="ref-card ref-row-card speed-card">
-        <div class="ref-row-line">
-          <span class="ctrl-label">倍速</span>
-          <input id="speedInput" class="ref-input ref-speed-input" type="number" min="1" max="150" step="0.5" value="1">
-          <span>x</span>
+        <div class="ctrl-row ctrl-row-2">
+          <span class="ctrl-label">当前任务</span>
+          <span class="ref-muted">步骤：</span><span id="ctrlCurrentStep" class="ref-ctrl-step">空闲</span>
           <span class="tb-spacer"></span>
-          <button id="btnSpeedApply" class="ref-btn ref-btn-sm" type="button">应用</button>
-          <button id="btnSpeedRestore" class="ref-btn ref-btn-sm" type="button">还原</button>
+          <span class="ref-muted">账号：</span><span id="ctrlCurrentAccount" class="ref-ctrl-step">-</span>
         </div>
       </section>
 
-      <span id="ctrlCurrentStep" class="d-none">空闲</span>
-      <span id="ctrlCurrentAccount" class="d-none">-</span>
-      <div class="d-none"><div id="progressBar" class="progress-bar"></div><span id="ctrlProgressText">0%</span></div>
+      <div class="progress-strip">
+        <span class="ctrl-label">任务进度</span>
+        <div class="ref-progress"><div id="progressBar" class="progress-bar"></div></div>
+        <span id="ctrlProgressText" class="ref-muted">0%</span>
+      </div>
 
       <section class="ref-card log-dock" id="logDock">
         <div class="log-dock-head">
@@ -1012,6 +1016,7 @@
     </div>
   </div>
 </div>
+<script src="/static/windows.js"></script>
 <script src="/static/app.js"></script>
 <script>
 (function () {

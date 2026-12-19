@@ -1668,6 +1668,10 @@ class GuiHandler(BaseHTTPRequestHandler):
         parsed = urlsplit(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
+        if path.startswith(("/api/login-manager", "/api/sync/", "/api/item-stats", "/api/lottery")):
+            from . import full_windows_api
+            if full_windows_api.handle_get(self, path, qs):
+                return
         if path in ("/", "/index.html"):
             fp = static_dir() / "index.html"
             if not fp.is_file():
@@ -2041,6 +2045,10 @@ class GuiHandler(BaseHTTPRequestHandler):
         except ValueError as e:
             self._json(400, {"ok": False, "error": str(e)})
             return
+        if path.startswith(("/api/login-manager", "/api/sync/", "/api/item-stats", "/api/lottery")):
+            from . import full_windows_api
+            if full_windows_api.handle_post(self, path, body):
+                return
         if path == "/api/license/activate":
             code = body.get("code", "")
             if not isinstance(code, str):
@@ -2236,8 +2244,16 @@ class GuiHandler(BaseHTTPRequestHandler):
             except (OSError, ValueError) as e:
                 self._json(500, {"ok": False, "error": f"保存更多设置失败: {type(e).__name__}: {e}"})
                 return
+            try:
+                from . import full_windows_api as _fwa
+                _lm, _ss, _ls = _fwa._svc(self)
+                _ad = more_settings.load_settings().get("auto_draw_cfg") or {}
+                _ls.save_cfg({"accounts": _ad.get("accounts", 10),
+                              "target": _ad.get("target_big", 1)})
+            except Exception:
+                pass
             resp = _more_settings_response()
-            resp["message"] = "已保存更多设置（写入 config.json，下次运行生效；未校准项不执行）"
+            resp["message"] = "已保存更多设置（写入 config.json，下次运行生效；自动抽奖由独立抽奖引擎执行，其余未校准项不执行）"
             self._json(200, resp)
             return
         if path == "/api/more-settings/reset":
@@ -2259,7 +2275,35 @@ class GuiHandler(BaseHTTPRequestHandler):
             from ..daily import more_settings
             tab = str(body.get("tab") or "").strip()
             action = str(body.get("action") or "").strip()
-            res = more_settings.safe_action(tab, action, body.get("payload"))
+            if tab == "draw":
+                try:
+                    from . import full_windows_api as _fwa
+                    _lm, _ss, _ls = _fwa._svc(self)
+                    if action == "refresh_reward_pool":
+                        r = _ls.refresh_pool()
+                        res = {"ok": bool(r.get("ok")),
+                               "message": r.get("message") or (f"在线奖励池已刷新：{len(r.get('live_pool', {}).get('items') or [])} 个奖品" if r.get("ok") else "刷新奖励池失败"),
+                               "error": r.get("error") or ""}
+                    elif action == "one_key_config":
+                        r = _ls.one_key_config()
+                        res = {"ok": True, "message": "已按原版名额自动选满奖励池（S1/A2/B5）"}
+                    elif action == "start":
+                        ad = more_settings.load_settings().get("auto_draw_cfg") or {}
+                        over = {"accounts": ad.get("accounts", 10), "target": ad.get("target_big", 1),
+                                "tasks": {"enter": False, "draw": True, "gift": False, "qiehhao": False}}
+                        if not _ls.cfg.get("picks") or not any(_ls.cfg["picks"].values()):
+                            _ls.one_key_config()
+                        r = _ls.start(overrides=over)
+                        res = {"ok": True, "message": "自动抽奖已启动（真实执行引擎；未实机验证）"}
+                    elif action == "stop":
+                        r = _ls.stop()
+                        res = {"ok": True, "message": "已请求停止自动抽奖"}
+                    else:
+                        res = more_settings.safe_action(tab, action, body.get("payload"))
+                except Exception as e:
+                    res = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+            else:
+                res = more_settings.safe_action(tab, action, body.get("payload"))
             res["ok"] = bool(res.get("ok"))
             res["tab"] = tab
             res["action"] = action
