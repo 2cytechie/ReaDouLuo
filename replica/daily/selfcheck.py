@@ -425,7 +425,7 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
                 if str(d).startswith("FAIL"):
                     errors.append(f"desktop.self_test 失败: {d}")
         else:
-            summary.append(f"原生桌面壳（pywebview 窗口/位置记忆/三级回退/WebView2 提示/打包配置）离线自检通过（{len(dk_details)} 项）")
+            summary.append(f"原生桌面壳（pywebview 窗口/位置记忆/独立窗口回退/明确失败提示/WebView2 提示/打包配置）离线自检通过（{len(dk_details)} 项）")
             if verbose:
                 for d in dk_details:
                     summary.append("  desktop: " + d)

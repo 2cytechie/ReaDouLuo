@@ -19,7 +19,6 @@ import sys
 import threading
 import time
 import urllib.request
-import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
@@ -88,10 +87,10 @@ def probe_existing_console(host, port, timeout=1.0):
 def maybe_open_console_browser(url, manager=None, no_browser=False, opener=None, max_age=10.0,
                                root=None, channel=None, log=None, shell_mode=None,
                                webview_mod=None, app_launcher=None, browser_launcher=None):
-    """按需打开控制台窗口：原生桌面窗口（pywebview）→ 独立 app 窗口 → 默认浏览器。
+    """按需打开控制台桌面窗口：原生桌面窗口（pywebview）→ 独立 app 窗口 → 明确失败提示。
 
     返回：disabled（--no-browser / 环境变量）、existing_window（已有窗口心跳）、opened、failed。
-    opener 仅保留给旧调用/测试注入；正常路径不再用系统默认浏览器标签打开。
+    默认路径不再回退系统浏览器；opener 仅保留给旧调用/测试注入。
     """
     if no_browser or os.environ.get("REPLICA_GUI_NO_BROWSER"):
         return "disabled"
@@ -2653,9 +2652,9 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8760, help="监听端口（默认 8760）")
     ap.add_argument("--no-browser", action="store_true", help="启动后不自动打开控制台窗口（调试用）")
     ap.add_argument("--desktop", action="store_true",
-                    help="优先使用原生桌面窗口（pywebview + Windows WebView2；不可用时自动回退 app/浏览器）")
+                    help="优先使用原生桌面窗口（pywebview + Windows WebView2；不可用时回退无浏览器界面的独立窗口）")
     ap.add_argument("--shell", choices=list(desktop.SHELL_MODES), default=None,
-                    help="窗口外壳：auto（默认，原生→app→浏览器）/desktop/app/browser")
+                    help="窗口外壳：auto（默认，原生→独立窗口）/desktop/app（不回退系统浏览器）")
     ap.add_argument("--app-shell", action="store_true",
                     help="强制以 Chromium/Chrome --app 独立窗口打开（跳过原生桌面窗口；兼容/测试）")
     ap.add_argument("--links", default=None, help="链接文件路径（默认 应用根目录/链接.txt）")
@@ -2688,6 +2687,17 @@ def main(argv=None):
             pass
         _append_shell_log(msg)
 
+    def _show_shell_failure(res):
+        res = res if isinstance(res, dict) else {}
+        msg = str(res.get("message") or "").strip() or desktop.failure_message(
+            reason=res.get("reason", ""), hint=res.get("hint", ""),
+            app_error=res.get("error", ""))
+        try:
+            desktop.show_error_dialog(msg)
+        except Exception:
+            pass
+        return 1
+
     # 启动校验：始终读取授权状态；未授权/过期/吊销/机器不匹配等中文提示，剩余 >15 天不打扰
     _startup_license = _license_status_safe()
     if not _startup_license.get("ok"):
@@ -2716,7 +2726,10 @@ def main(argv=None):
         res = desktop.launch_console_shell(url, app_root_dir, version=VERSION, channel=app_channel,
                                            log=_say, shell_mode=shell_mode)
         _say(f"[replica.gui] 复用已有服务；当前窗口模式：{desktop.mode_text(res.get('mode'))}")
-        return 0 if res.get("ok") else 1
+        if not res.get("ok"):
+            _say("[desktop] 未能打开桌面窗口，已取消系统浏览器回退")
+            return _show_shell_failure(res)
+        return 0
 
     srv = create_server(args.host, args.port, args.root, args.links)
     host, port = srv.server_address[0], srv.server_address[1]
@@ -2763,7 +2776,7 @@ def main(argv=None):
             _shutdown()
         return 0
 
-    # 优先原生桌面窗口（pywebview）→ 不可用时回退独立 app 窗口（Chromium --app）→ 再回退默认浏览器
+    # 优先原生桌面窗口（pywebview）→ 不可用时回退独立 app 窗口（无浏览器界面）；不再回退系统浏览器
     res = desktop.launch_console_shell(url, app_root_dir, version=VERSION, channel=app_channel,
                                        log=_say, shell_mode=shell_mode)
     if res.get("mode") == "desktop" and res.get("ok"):
@@ -2771,7 +2784,9 @@ def main(argv=None):
         _shutdown()
         return 0
     if not res.get("ok"):
-        _say("[desktop] 所有窗口方式均不可用，本地服务仍在运行；可用浏览器手动打开上面地址")
+        _say("[desktop] 无可用桌面窗口，正在停止本地服务并退出")
+        _shutdown()
+        return _show_shell_failure(res)
     try:
         while serve_thread.is_alive():
             serve_thread.join(0.5)

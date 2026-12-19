@@ -7,7 +7,7 @@
 - 浏览器可执行文件解析顺序：环境变量 REPLICA_CONSOLE_APP_EXE → 系统 Chrome（标记/通道）→
   Playwright 内置 Chromium → 系统 Chromium/Chrome/Edge；
 - 本模块仅使用标准库 + 可选调用 playwright 取可执行文件路径，不依赖网络；
-- 备选原生壳（pywebview / PySide6）暂不引入，见 docs/14 §15。
+- 作为原生桌面窗口（pywebview）不可用时的独立窗口回退方案，不打开普通浏览器标签/窗口。
 """
 from __future__ import annotations
 
@@ -247,7 +247,7 @@ def launch_console_app(url, root, channel=None, log=None, exe=None, extra_args=N
     if not browser:
         return {"ok": False, "exe": "", "url": target, "geometry": {},
                 "pid": None,
-                "error": "未找到 Chromium/Chrome（可安装 Chrome，或保留 Playwright 内置 Chromium）"}
+                "error": "未找到 Chromium/Chrome/Edge（可安装 Chrome/Edge，或保留 Playwright 内置 Chromium）"}
     area = None
     try:
         from .. import window_layout
