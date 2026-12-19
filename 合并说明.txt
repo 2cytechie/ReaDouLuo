@@ -1,0 +1,75 @@
+小瑞日常 绿色便携版 v1.23 分卷合并说明（2026-12-19 重新生成）
+====================================================
+
+说明：原文件 ReaDouLuo-green-v1.23.zip 已确认不在原目录（疑似被清理），
+现已按仓库 v1.23 代码重新生成并校验；以下均为新产物的文件名与 sha256。
+
+一、文件清单（同目录）
+----------------------
+1. 带时间戳整包（推荐直接下载，未分卷）：
+   ReaDouLuo-green-v1.23-20261219-222048.zip
+   大小：19938296 字节（约 19.0 MiB）
+   sha256：883a15477354f03cdf5c95d2f2860a51326b5bbef65df847d47b7f58b6d9ae71
+
+2. 规范名整包（与带时间戳整包逐字节一致，可任选其一）：
+   ReaDouLuo-green-v1.23.zip
+   大小：19938296 字节
+   sha256：883a15477354f03cdf5c95d2f2860a51326b5bbef65df847d47b7f58b6d9ae71
+
+3. 分卷（4 个，按 001→002→003→004 顺序合并后与上面整包完全一致）：
+   ReaDouLuo-green-v1.23-20261219-222048.zip.001
+     大小：4984574 字节（约 4.75 MiB）  sha256：a2409d4d5eede57c8c6d28884a42ba71bcef57c0fafe503094f1073a5fe490f5
+   ReaDouLuo-green-v1.23-20261219-222048.zip.002
+     大小：4984574 字节（约 4.75 MiB）  sha256：200c24461c3ee7ed734dead1568d80751bed19e3d126b3913eb1f6264e532c8d
+   ReaDouLuo-green-v1.23-20261219-222048.zip.003
+     大小：4984574 字节（约 4.75 MiB）  sha256：abf0996e26774e39ade63f51a515d395b71cc508c738a745a550cd789e79b9a9
+   ReaDouLuo-green-v1.23-20261219-222048.zip.004
+     大小：4984574 字节（约 4.75 MiB）  sha256：8295a4555c702bbe5b730f878731e9be554b539c05f2bdcc74a5798a58615b17
+   （逐文件校验和见同目录 SHA256SUMS.txt；整包校验文件为 *.zip.sha256）
+
+二、合并方法（任选一种）
+------------------------
+合并前请确认 4 个分卷（.001/.002/.003/.004）都下载完整，且放在同一文件夹里；
+合并后的文件名建议为 ReaDouLuo-green-v1.23-20261219-222048.zip。
+
+1) Windows 命令提示符（cmd）—— copy /b
+   打开 cmd，进入 4 个分卷所在目录（或写完整路径）：
+     cd /d D:\下载目录
+     copy /b "ReaDouLuo-green-v1.23-20261219-222048.zip.001"+"ReaDouLuo-green-v1.23-20261219-222048.zip.002"+"ReaDouLuo-green-v1.23-20261219-222048.zip.003"+"ReaDouLuo-green-v1.23-20261219-222048.zip.004" "ReaDouLuo-green-v1.23-20261219-222048.zip"
+   注意：copy /b 的 + 号两边不要加空格；顺序必须是 001 → 002 → 003 → 004。
+
+2) Windows PowerShell
+     $parts = "ReaDouLuo-green-v1.23-20261219-222048.zip.001","ReaDouLuo-green-v1.23-20261219-222048.zip.002","ReaDouLuo-green-v1.23-20261219-222048.zip.003","ReaDouLuo-green-v1.23-20261219-222048.zip.004"
+     $out = [System.IO.File]::Create("ReaDouLuo-green-v1.23-20261219-222048.zip")
+     foreach ($p in $parts) {
+       $bytes = [System.IO.File]::ReadAllBytes((Join-Path (Get-Location) $p))
+       $out.Write($bytes, 0, $bytes.Length)
+     }
+     $out.Close()
+   或调用 cmd：
+     cmd /c copy /b "ReaDouLuo-green-v1.23-20261219-222048.zip.001"+"ReaDouLuo-green-v1.23-20261219-222048.zip.002"+"ReaDouLuo-green-v1.23-20261219-222048.zip.003"+"ReaDouLuo-green-v1.23-20261219-222048.zip.004" "ReaDouLuo-green-v1.23-20261219-222048.zip"
+
+3) 7-Zip
+   把 4 个分卷放在同一目录，用 7-Zip / 7-Zip File Manager 打开第一个分卷
+   （ReaDouLuo-green-v1.23-20261219-222048.zip.001），选择“提取/解压”即可自动合并；
+   命令行也可用：
+     7z x "ReaDouLuo-green-v1.23-20261219-222048.zip.001" -o"合并输出目录" -y
+   注意：必须从 .001 开始打开，不要单独解压 .002/.003/.004。
+
+三、合并后校验（建议必做）
+--------------------------
+Windows cmd：
+    certutil -hashfile "ReaDouLuo-green-v1.23-20261219-222048.zip" SHA256
+PowerShell：
+    Get-FileHash -Algorithm SHA256 ".\ReaDouLuo-green-v1.23-20261219-222048.zip"
+合并后的 sha256 应为：
+    883a15477354f03cdf5c95d2f2860a51326b5bbef65df847d47b7f58b6d9ae71
+应与 ReaDouLuo-green-v1.23-20261219-222048.zip.sha256 / SHA256SUMS.txt 中记录一致；
+不一致说明分卷下载不完整或顺序/文件名不对，请重新下载损坏分卷后再合并。
+
+四、使用提示
+------------
+- 如果网页下载链接仍过期或被清理，请直接用本次带时间戳的新文件下载；可分卷逐个下载。
+- 任选一种：下载未分卷整包（ReaDouLuo-green-v1.23-20261219-222048.zip），或下载 4 个分卷后合并。
+- 合并完成后解压到纯英文短路径（如 D:\ReaDouLuo），双击 绿色启动.bat。
+- 本次全部产物的 sha256 汇总见同目录 SHA256SUMS.txt。
