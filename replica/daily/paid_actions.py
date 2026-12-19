@@ -11,6 +11,9 @@
   - 总开关默认关闭：未开启时只读/skipped，不点击任何消费按钮（拍卖看 auction_permit，钻石看 spending）；
   - 拍卖币种是游戏内「威望」：运行时探测确认字段/余额/商品价格单位并写入 probe/catalog；
   - 拍卖规则：周二/四/六 20:31（20:30:30 预热、提前 1 秒开抢、保护期结束前 1 秒、bindEndType==0 判据）；
+  - 实机只读校准（2026-12-20）：`AuctionControl.ins.m_model/m_protocol`、`m_auctionGoods`/
+    `m_nextAuctionGoods`、`AuctionCfgObj.ins`、`BagModel/BagCfgObj`、`DivinityPveModel.ins.SCORE_ITEM_ID=1061051`
+    已核对；面板可开但非拍卖时段回 0 件；真实商品回包/出价/一口价仍待拍卖场次验证；
     按勾选道具/每件最高威望/优先级/单日最大威望/单件上限/单场最大出价次数/是否允许重复出价执行；
     发送前读取当前威望，超预算立即停；协议路径尚未实机验证，不点击界面坐标、不声称成交；
   - 钻石步骤上限/余额核对，超限立即停止并写明「预算超限」；真实消费前必须 `confirmed=True`；
@@ -225,9 +228,15 @@ async def _auction_catalog(page, open_panel=False, log=None):
             continue
         seen.add(key)
         goods.append(item)
+    opened = bool((open_result or {}).get("ok") or raw.get("panelOpen"))
     res = {
-        "ok": bool(raw.get("ok")) and bool(goods or raw.get("catalog")),
-        "opened": bool((open_result or {}).get("ok") or raw.get("panelOpen")),
+        # 实机校准（2026-12-20）：非拍卖时段面板可正常打开但服务端回 0 件（m_auctionGoods=[]），
+        # 只读读取成功应以 raw.ok + 面板已打开/模型可读判定，空列表单独用 empty/has_goods 表达
+        "ok": bool(raw.get("ok")) and bool(opened or goods or raw.get("catalog")),
+        "opened": opened,
+        "panelOpen": bool(raw.get("panelOpen")),
+        "empty": not bool(goods),
+        "has_goods": bool(goods),
         "open_result": open_result,
         "goods": goods,
         "nextGoods": raw.get("nextGoods") or [],
@@ -320,14 +329,18 @@ async def probe_auction_readonly(page, ts, out_dir, log=print, cache_path=None):
     goods = cat.get("goods") or []
     sample = goods[:5]
     info = {
-        "ok": bool(cat.get("ok")), "readonly": True, "currency": auction_permit.CURRENCY,
+        "ok": bool(cat.get("ok")), "readonly": True, "readonly_verified": True,
+        "currency": auction_permit.CURRENCY,
         "currency_label": auction_permit.CURRENCY_LABEL,
         "protocol": "AuctionProtocol/页面内调用（不点击界面坐标）",
         "protocol_verified": False,
         "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_NOTE,
-        "opened": bool(cat.get("opened")), "sources": cat.get("sources"),
+        "opened": bool(cat.get("opened")), "panelOpen": bool(cat.get("panelOpen")),
+        "empty": bool(cat.get("empty")), "has_goods": bool(cat.get("has_goods")),
+        "sources": cat.get("sources"),
         "serverId": cat.get("serverId"), "serverName": cat.get("serverName"),
         "auctionType": cat.get("auctionType"),
+        "rankLimitInfo": cat.get("rankLimitInfo"),
         "goods_count": len(goods), "goods_sample": sample,
         "catalog": (cat.get("catalog") or [])[:200],
         "goods_keys": cat.get("sampleKeys") or [], "currency_candidates": cat.get("currencyCandidates") or [],
@@ -336,12 +349,15 @@ async def probe_auction_readonly(page, ts, out_dir, log=print, cache_path=None):
         "prestige": {"value": prestige, "found": bool(probe.get("found")),
                      "auctionType": probe.get("auctionType"),
                      "scoreItemId": probe.get("scoreItemId"),
+                     "scorePath": probe.get("scorePath") or "",
                      "field": probe.get("field") or "", "path": probe.get("path") or "",
                      "candidates": (probe.get("candidates") or [])[:40],
                      "scanned": probe.get("scanned") or [],
                      "note": probe.get("note") or ""},
         "err": cat.get("err"),
-        "note": "只读探测：仅按协议打开面板/读取真实商品与价格/威望余额，不点坐标、不发送购买协议",
+        "note": ("只读探测：已实机校准对象/面板/空列表与威望字段（SCORE_ITEM_ID=1061051，"
+                 "com.game.divinityBoss.model.DivinityPveModel.ins）；真实商品回包/出价/一口价"
+                 "仍待拍卖场次验证；不点坐标、不发送购买协议"),
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     _write_json(out_dir, "catalog.json", cat)
@@ -362,10 +378,12 @@ async def probe_auction_readonly(page, ts, out_dir, log=print, cache_path=None):
         cal["server_id"] = cat.get("serverId")
         cal["auction_type"] = cat.get("auctionType")
         if probe.get("found"):
-            cal["prestige_field"] = probe.get("path") or probe.get("field") or ""
+            cal["prestige_field"] = probe.get("scorePath") or probe.get("path") or probe.get("field") or ""
+            cal["prestige_score_item_id"] = probe.get("scoreItemId") or 0
             cal["prestige_balance_sample"] = prestige
         cal["uncalibrated_fields"] = auction_permit.calibration_status(cal)[1]
-        cal["note"] = "只读探测读取真实商品/价格/威望；协议路径尚未实机验证，不使用坐标点击"
+        cal["note"] = ("只读探测：对象/面板/空列表/威望字段已实机核对（2026-12-20，SCORE_ITEM_ID=1061051）；"
+                       "真实商品回包与出价/一口价发送协议路径尚未实机验证，不使用坐标点击")
         auction_permit.save_calibration(cal)
     except Exception as e:
         if log:

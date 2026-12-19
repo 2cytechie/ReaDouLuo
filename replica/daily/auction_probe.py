@@ -1,6 +1,10 @@
 """中枢拍卖只读探测（页面内 AuctionProtocol 读取真实商品/价格/威望，不点坐标、不发购买协议）。
 
-协议路径尚未实机验证；本工具只读：
+实机只读校准（2026-12-20）：`AuctionControl.ins.m_model` / `m_protocol`、`m_auctionGoods` /
+`m_nextAuctionGoods`、`AuctionCfgObj.ins`、`BagModel/BagCfgObj`、
+`com.game.divinityBoss.model.DivinityPveModel.ins.SCORE_ITEM_ID=1061051` 已核对；非拍卖时段
+面板可打开但回包 0 件（空列表）。出价/一口价发送与真实商品回包仍标注「协议路径尚未实机验证」。
+本工具只读：
     python -m replica.daily.auction_probe --link-file 链接.txt --out open_verify/auction_probe
     python -m replica.daily.auction_probe --link "https://..." --headless
 
@@ -76,7 +80,9 @@ async def probe_auction(link, out_dir=None, headless=False, keep_open=False, cha
             "ok": bool(info.get("ok")), "readonly": True, "entry": entry, "probe": info,
             "time": time.strftime("%Y-%m-%d %H:%M:%S"),
             "protocol_unverified": True,
-            "note": "只读探测：页面内 AuctionProtocol 读取真实商品/价格/威望余额；不点坐标、不发送购买协议；协议路径尚未实机验证",
+            "readonly_verified": True,
+            "note": ("只读探测：对象/面板/空列表/威望字段已实机核对（2026-12-20）；"
+                     "真实商品回包与出价/一口价发送协议路径尚未实机验证；不点坐标、不发送购买协议"),
         })
         # 打印真实商品样例摘要（不含链接）
         sample = info.get("goods_sample") or []

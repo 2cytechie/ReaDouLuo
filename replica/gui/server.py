@@ -1769,11 +1769,14 @@ def _handle_more_settings_action(handler, body):
                         "message": f"窗口大小已保存为 {w}×{h}，但当前没有已打开的游戏窗口，未应用到游戏（下次运行生效；未实机验证）",
                         "error": "当前没有已打开的游戏窗口"}
             ok = applied > 0
-            msg = (f"已把 {w}×{h} 应用到 {applied}/{total} 个已打开游戏窗口（未实机验证）"
+            msg = (f"已把 {w}×{h} 应用到 {applied}/{total} 个已打开游戏窗口"
+                   "（Chromium/CDP 窗口尺寸与 canvas 重算已实机验证；Windows 外框校正仍仅离线单测）"
                    if applied == total and ok else
-                   f"应用窗口大小 {w}×{h}：成功 {applied}/{total} 个窗口（未实机验证）")
+                   f"应用窗口大小 {w}×{h}：成功 {applied}/{total} 个窗口"
+                   "（Chromium/CDP 窗口尺寸已实机验证；其余窗口失败）")
             return {"ok": ok, "applied": applied, "total_open": total, "saved": True,
-                    "layout": layout_cfg, "unverified": True, "layout_result": mgr_res,
+                    "layout": layout_cfg, "unverified": False, "verified_browser": True,
+                    "layout_result": mgr_res,
                     "sync_result": sync_res, "message": msg,
                     "error": "" if ok else "窗口无响应或已关闭，未应用成功"}
     if tab == "hub":
@@ -2061,7 +2064,8 @@ class GuiHandler(BaseHTTPRequestHandler):
             self._json(200, {"ok": True, "speed": game_speed.load_speed(),
                              "min": game_speed.MIN_SPEED, "max": game_speed.MAX_SPEED,
                              "open_ports": ports, "total_open": len(ports),
-                             "unverified": True, "note": game_speed.UNVERIFIED_NOTE})
+                             "unverified": True, "verified_browser": True,
+                             "note": game_speed.UNVERIFIED_NOTE})
             return
         if path == "/api/more-settings":
             self._json(200, _more_settings_response(self))

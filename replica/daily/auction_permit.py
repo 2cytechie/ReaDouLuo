@@ -360,11 +360,12 @@ def reset_all(path=None, now=None):
 DEFAULT_CALIBRATION = {
     "items_catalog": [],          # 真实道具清单快照（只读探测写入）
     "items_refreshed_at": "",
-    "prestige_field": "",         # 实际威望字段路径（运行时探测确认后写入）
+    "prestige_field": "",         # 实际威望字段路径（2026-12-20 实机：com.game.divinityBoss.model.DivinityPveModel.ins.SCORE_ITEM_ID）
+    "prestige_score_item_id": 0,  # 实机值 1061051（威望·纹章）
     "prestige_balance_sample": None,
     "goods_sample": [],           # 真实商品样例（只读探测）
     "uncalibrated_fields": ["items_catalog", "prestige_field"],
-    "note": "仅记录真实只读探测的商品/道具清单与威望字段；协议路径不需要界面坐标，不点击界面坐标；协议路径尚未实机验证",
+    "note": "仅记录真实只读探测的商品/道具清单与威望字段；只读对象/面板/空列表已实机核对，出价/一口价发送协议路径尚未实机验证；不点击界面坐标",
 }
 
 
@@ -376,7 +377,7 @@ def load_calibration(path=None):
         if isinstance(data, dict) and isinstance(data.get(CALIBRATION_KEY), dict):
             raw = data[CALIBRATION_KEY]
             for k in ("items_catalog", "items_refreshed_at", "prestige_field",
-                      "prestige_balance_sample", "goods_sample",
+                      "prestige_score_item_id", "prestige_balance_sample", "goods_sample",
                       "uncalibrated_fields", "note"):
                 if k in raw:
                     d[k] = raw[k]

@@ -4,7 +4,10 @@
 - 配置写入 客户端/config.json 顶层 `game_speed`（默认 1.0，范围 1~150，1 = 还原）；
 - 通过页面内脚本调整 setTimeout/setInterval/requestAnimationFrame 与 performance.now/Date.now
   让依赖客户端时钟的 Laya/游戏逻辑按倍速推进；
-- 该注入方式尚未在真实游戏窗口完整实机验证，调用结果与界面均标注「未实机验证」；
+- 实机校准（2026-12-20，Chromium/CDP 实际游戏页）：speed=5 注入后 1s 真实时间对应
+  performance.now/Date.now 前进约 5x、setTimeout(1000) 约 203ms 真实时间触发、
+  Laya.timer.once(1000) 约 186ms 触发；build_script(1) 可还原到 1x；HUD 倒计时文本在 2s
+  真实时间内未观测到变化，业务逻辑/服务端权威时间加速仍标注「未实机验证」；
 - 没有已打开窗口时只保存配置并返回 ok=False + 明确原因，不假装已应用。
 """
 from __future__ import annotations
@@ -17,7 +20,11 @@ from pathlib import Path
 MIN_SPEED = 1.0
 MAX_SPEED = 150.0
 DEFAULT_SPEED = 1.0
-UNVERIFIED_NOTE = "倍速通过页面计时器/时钟注入实现，未在真实游戏窗口实机验证"
+UNVERIFIED_NOTE = (
+    "倍速通过页面计时器/时钟注入实现：已在 Chromium 实机游戏页验证 5x 生效"
+    "（performance.now/Date.now/setTimeout/Laya.timer 约 5x，可还原）；"
+    "HUD 倒计时文本与业务逻辑/服务端时间未实机验证"
+)
 
 
 def _config_path():
@@ -192,15 +199,22 @@ def apply_to_ports(ports, speed, eval_fn=None, timeout_ms=8000):
 
 
 async def install_on_page(page, speed):
-    """在 daily_run 新建页面时注入倍速（speed=1 跳过）。返回应用状态。"""
+    """在 daily_run 新建页面时注入倍速；speed=1 在未注入页面跳过，在已注入页面执行还原。"""
     val = normalize_speed(speed)
     if val == 1:
-        return {"ok": True, "applied": False, "speed": 1.0}
+        try:
+            already = await page.evaluate("() => !!window.__replicaGameSpeed")
+        except Exception:
+            already = False
+        if not already:
+            return {"ok": True, "applied": False, "speed": 1.0}
+        # 实机发现：已注入页面若直接跳过 1x，页面会停在旧倍速；必须执行 build_script(1) 还原
     script = build_script(val)
-    try:
-        await page.add_init_script(script)
-    except Exception:
-        pass
+    if val != 1:
+        try:
+            await page.add_init_script(script)
+        except Exception:
+            pass
     try:
         raw = await page.evaluate(script)
         if isinstance(raw, str):

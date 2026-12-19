@@ -3,9 +3,10 @@
 要点：
 - 每窗口独立：每个启用账号各自一个 Playwright 页面，独立启动账号自己的页面内 JS 循环，
   按本窗口 serverId 与本服真实拍卖目录解析勾选 resourceId，互不共享/覆盖勾选；
-- 真实商品与价格：页面内读 m_auctionGoods/m_nextAuctionGoods +
+- 真实商品与价格：页面内读 AuctionControl.ins.m_model 的 m_auctionGoods/m_nextAuctionGoods +
   AuctionCfgObj.getAuctionCfgById(resourceId) 的 startPrice/finalPrice/increase；
-- 威望：auctionType==2 的 SCORE_ITEM_ID 道具数量；
+- 威望：auctionType==2 的 SCORE_ITEM_ID 道具数量（实机路径 2026-12-20：
+  com.game.divinityBoss.model.DivinityPveModel.ins.SCORE_ITEM_ID=1061051，BagModel 余额）；
 - 打开面板：cm_showCrossAuctionGoods() + cm_openCrossAuctionPanel(true)；
 - 发送：cm_buyOutCrossAuction(goodsId, type)（不传价格），页面内 4~16ms 随机节拍，
   对勾选且 bindEndType==0 的商品每轮同步发送；每周二/四/六 20:30:59 启动；

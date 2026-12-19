@@ -1329,7 +1329,7 @@
     if (res && res.saved && !res.ok) {
       el.textContent = `${val}x（已保存，未应用到游戏：无已打开窗口或注入失败；未实机验证）`;
     } else if (res && res.ok) {
-      el.textContent = `${val}x（已应用到 ${res.applied || 0}/${res.total_open || res.total || 0} 个窗口；未实机验证）`;
+      el.textContent = `${val}x（已应用到 ${res.applied || 0}/${res.total_open || res.total || 0} 个窗口；页面计时器/Laya.timer 已实机验证，HUD/业务逻辑未实机验证）`;
     } else {
       el.textContent = `${val}x（未实机验证）`;
     }
@@ -5556,7 +5556,7 @@
         state.gameSpeed = res.speed || 1;
         if ($("speedInput")) $("speedInput").value = String(state.gameSpeed);
         renderSpeedStatus(state.gameSpeed, res);
-        toast(res.ok ? "倍速已还原为 1x 并应用到已打开窗口（未实机验证）"
+        toast(res.ok ? "倍速已还原为 1x 并应用到已打开窗口（页面计时器/Laya.timer 还原已实机验证）"
           : (res.message || "倍速配置已还原为 1x；当前没有已打开窗口未注入"), res.ok ? "ok" : "error", 4800);
       } catch (e) {
         toast("还原倍速失败: " + e.message, "error", 4500);

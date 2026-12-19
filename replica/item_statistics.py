@@ -3,6 +3,12 @@
 采集真实游戏页面数据（只统计可赠送物品：present=1 且 canGive=1；魂核/中枢/背包+仓库），
 输出 物品统计.json 与 物品统计.xlsx（5 Sheet：魂核统计/中枢统计/背包统计/物品总统计/区服总统计）。
 没有已打开的游戏窗口时如实返回空结果，不生成任何占位假数据。
+实机校准（2026-12-20，pid=7 唐门18709服）：`item_stats_collect.js` 直接执行成功，返回
+server/name/vip/uid/diamond/roles/power/prestigeDragonBone/prestigeMifa/giftCount/items
+等字段；items 含中枢(cat=1, 1 项)与可赠送(cat=90, 按种类去重 9 项)，giftCount=9；
+KeelModel.ins.bagData / WarehouseModel.ins.warehouseData / WuHunRealControl.ins.model._hunheBagData /
+SeasonShopModel.ins.m_coinItem / CrossServerTransactionControl.ins._$get_model().getBagData()
+路径均存在且可读。实例级赠送扫描 `GIFT_JS_SCAN_ALL` 返回 66 条（同一物品多实例）。
 """
 from __future__ import annotations
 

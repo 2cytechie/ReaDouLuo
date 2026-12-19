@@ -16,11 +16,35 @@
   的商品同步发一口价；
 - 多窗口：每个账号窗口各自启动独立页面内循环，按本窗口 serverId 与真实目录解析勾选。
 
+实机只读校准（2026-12-20，pid=7 / 唐门18709服，Chromium/CDP 实际进入游戏，未出价/未消费）：
+- `com.game.auction.AuctionControl.ins` 存在，方法在 prototype（openAuctionPanel/openPanel/
+  openAuctionRecoderPanel/setRedTips/setBubbleTxt/isAuctionOpen...），实例字段 `m_model` /
+  `m_protocol` / `m_auctionPanel` / `m_recoderPanel` / `m_auctionConfirmAlert`；
+- `AuctionModel.ins` 实际不存在（为 null），模型实例 = `AuctionControl.ins.m_model`；
+  自有字段 `m_auctionGoods` / `m_nextAuctionGoods` 初始为 null（getter `auctionGoods` /
+  `nextAuctionGoods` 懒初始化为 []），`m_newGoodsOnSale` / `m_banTimestemp` / `rankLimitInfo`
+  等存在；`m_auctionGoods` 真值由 `updateAuctionGoods(SM_ShowCrossAuctionGoods)` 写入；
+- `AuctionProtocol.ins` 实际不存在，协议实例 = `AuctionControl.ins.m_protocol`
+  （instanceof AuctionProtocol 为 true），cm_* 方法在 prototype；
+- `AuctionCfgObj.ins` 存在（`getAuctionCfgById`；`m_auctionMap` 268 项，字段
+  id/type/item/time/startPrice/finalPrice/increase/reward/floor；`QCCROSSAUCTIONRESOURCE` 运行时为 null）；
+- `BagModel.ins` / `BagCfgObj.ins` 位于 `com.game.bag.model.*`，
+  `getItemNumByModelId` / `getItemById` 可用；
+- `SCORE_ITEM_ID` 实际路径 = `com.game.divinityBoss.model.DivinityPveModel.ins.SCORE_ITEM_ID`
+  （实机值 1061051「威望·纹章」，BagModel 余额 0）；`Fd` 只是编译后模块内别名、不是 window 全局，
+  旧逆向的 912200 已过时；
+- 打开拍卖面板实机结果：`openAuctionPanel()` 打开 `X5_AuctionPanel`（auctionType=2），
+  发出 `cm_showCrossAuctionGoods` / `cm_openCrossAuctionPanel(true)`，当前服务器回 0 件在售
+  （面板「商品上架中」，m_auctionGoods/m_nextAuctionGoods 均为空数组，rankLimitInfo
+  presentCanUse=1/crossAuctionCanUse=0，banAuction=false）；真实商品回包字段样例与出价/一口价
+  发送结果仍只能等周二/四/六 20:30 拍卖场次验证。
+
 安全边界：
 - 默认关闭；启用需 `risk_ack=True` 且 `daily_budget > 0`（威望预算上限）；
 - 每次发送前读取当前威望；无法确认拍卖场为威望场(2)/SCORE_ITEM_ID/BagModel/
   一口价时立即停止；余额不足或估算已发送金额将超过预算立即停止；
-- 协议路径尚未实机验证，界面与结果 JSON 均明确标注，不声称已成交，不生成假商品/假记录。
+- 协议路径尚未实机验证（只读对象/面板/空回包已实机核对；出价/一口价发送/回包/扣费未验证），
+  界面与结果 JSON 均明确标注，不声称已成交，不生成假商品/假记录。
 """
 from __future__ import annotations
 
@@ -33,8 +57,10 @@ from . import auction_permit
 
 PROTOCOL_UNVERIFIED_TEXT = "协议路径尚未实机验证"
 PROTOCOL_UNVERIFIED_NOTE = (
-    "协议路径尚未实机验证：仅按原版页面内 AuctionProtocol 调用链实现，"
-    "未在真实拍卖场验证发送结果/回包/扣费，不声称已成交。"
+    "协议路径尚未实机验证：只读对象/面板打开/空商品回包已实机核对（AuctionControl.ins.m_model/"
+    "m_protocol、m_auctionGoods/m_nextAuctionGoods、AuctionCfgObj.ins、BagModel/BagCfgObj、"
+    "DivinityPveModel.ins.SCORE_ITEM_ID=1061051），但出价/一口价的真实发送、回包与扣费"
+    "仍需在拍卖场次验证，不声称已成交。"
 )
 PRESTIGE_AUCTION_TYPE = 2
 WINDOW_MS = 34 * 60 * 1000 + 1000  # 20:30:59 ~ 21:05:00
@@ -250,6 +276,21 @@ _JS_PRESTIGE_CORE = r"""
   const _args = (typeof __ARGS__ !== 'undefined') ? __ARGS__ : null;
   if (_args && _args.scoreItemId) { score = LI(_args.scoreItemId); scorePath = 'arg.scoreItemId'; }
   if (!score) {
+    // 实机校准路径（2026-12-20）：SCORE_ITEM_ID=1061051「威望·纹章」在 DivinityPveModel.ins
+    try {
+      const DP = com.game.divinityBoss && com.game.divinityBoss.model && com.game.divinityBoss.model.DivinityPveModel;
+      const dm = DP && (DP.ins || DP._ins);
+      if (dm && dm.SCORE_ITEM_ID !== undefined) {
+        const n = LI(dm.SCORE_ITEM_ID);
+        if (n > 0) {
+          score = n;
+          scorePath = 'com.game.divinityBoss.model.DivinityPveModel.ins.SCORE_ITEM_ID';
+        }
+      }
+    } catch(e) {}
+  }
+  if (!score) {
+    // 兼容旧逆向：Fd 是编译后模块内别名，实机 window 上不存在；仅作兜底
     try {
       if (typeof Fd !== 'undefined' && Fd && Fd.ins && Fd.ins.SCORE_ITEM_ID !== undefined) {
         const n = LI(Fd.ins.SCORE_ITEM_ID);
@@ -289,6 +330,7 @@ _JS_PRESTIGE_CORE = r"""
       if (!score && com.game.bag) scan(com.game.bag, 'com.game.bag', 0, 3);
       if (!score && com.game.consts) scan(com.game.consts, 'com.game.consts', 0, 3);
       if (!score && com.game.model) scan(com.game.model, 'com.game.model', 0, 3);
+      if (!score && com.game.divinityBoss) scan(com.game.divinityBoss, 'com.game.divinityBoss', 0, 4);
       if (!score && com.game) scan(com.game, 'com.game', 0, 2);
     } catch(e) {}
   }
@@ -371,8 +413,19 @@ JS_AUCTION_START_AUTO = r"""(arg) => { try {
   }
 
   // 解析 SCORE_ITEM_ID（仅 auctionType==2 威望场使用）
+  // 实机校准路径（2026-12-20）：com.game.divinityBoss.model.DivinityPveModel.ins.SCORE_ITEM_ID=1061051
   let SCORE_ID = Number(arg.scoreItemId || 0) || null;
   if (!SCORE_ID) {
+    try {
+      const DP = com.game.divinityBoss && com.game.divinityBoss.model && com.game.divinityBoss.model.DivinityPveModel;
+      const dm = DP && (DP.ins || DP._ins);
+      if (dm && dm.SCORE_ITEM_ID !== undefined) {
+        const n = LI(dm.SCORE_ITEM_ID); if (n > 0) SCORE_ID = n;
+      }
+    } catch(e) {}
+  }
+  if (!SCORE_ID) {
+    // 兼容旧逆向：Fd 只是编译后模块内别名，实机 window 上不存在；仅作兜底
     try {
       if (typeof Fd !== 'undefined' && Fd && Fd.ins && Fd.ins.SCORE_ITEM_ID !== undefined) {
         const n = LI(Fd.ins.SCORE_ITEM_ID); if (n > 0) SCORE_ID = n;
@@ -400,6 +453,7 @@ JS_AUCTION_START_AUTO = r"""(arg) => { try {
       if (!SCORE_ID && com.game.bag) scan(com.game.bag, 0, 3);
       if (!SCORE_ID && com.game.consts) scan(com.game.consts, 0, 3);
       if (!SCORE_ID && com.game.model) scan(com.game.model, 0, 3);
+      if (!SCORE_ID && com.game.divinityBoss) scan(com.game.divinityBoss, 0, 4);
       if (!SCORE_ID && com.game) scan(com.game, 0, 2);
     } catch(e) {}
   }
@@ -1240,10 +1294,10 @@ def self_test():
 
     # 4) start_auto 参数构造：必须带正预算、4~16ms、勾选与上限
     args = build_start_args(good_cfg, sel, g_ok["budget_remaining"],
-                            expected_auction_type=2, score_item_id=912200, now_ts=1.0)
+                            expected_auction_type=2, score_item_id=1061051, now_ts=1.0)
     check(args["sel"] == [247] and args["budget"] == 1000 and args["freqMin"] == 4
           and args["freqMax"] == 16 and args["expectedAuctionType"] == 2
-          and args["scoreItemId"] == 912200 and args["maxSends"] == 0,
+          and args["scoreItemId"] == 1061051 and args["maxSends"] == 0,
           "页面内循环参数：勾选 resourceId/威望预算/4~16ms/SCORE_ITEM_ID/无单场次数=不限")
     bad_args = build_start_args(good_cfg, sel, 0)
     check(bad_args["budget"] == 0, "预算为 0 时参数明确（页面 JS 会拒绝启动）")
@@ -1255,6 +1309,7 @@ def self_test():
                "cm_buyOutCrossAuction", "m_auctionGoods", "m_nextAuctionGoods",
                "getAuctionCfgById", "startPrice", "finalPrice", "increase",
                "SCORE_ITEM_ID", "getItemNumByModelId", "bindEndType",
+               "DivinityPveModel", "m_model", "m_protocol",
                "AuctionProtocol", "FIX_HOUR = 20", "FIX_MIN = 30", "FIX_SEC = 59",
                "nextDelay", "budget_exceeded", "prestige_unknown",
                "prestige_insufficient", "协议路径尚未实机验证"]
