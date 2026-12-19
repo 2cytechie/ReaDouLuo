@@ -170,11 +170,21 @@ def verify_diag(text):
         ("python 命令", "where python"), ("python 版本", "python --version"),
         ("venv 状态", "%VENV_PY%"), ("绿色 Python 状态", "%GREEN_PY%"),
         ("_pth 内容检查", "python\\python312._pth"), ("内置 pip 检查", "python\\Lib\\site-packages\\pip\\__init__.py"),
-        ("依赖版本", "for m in ('pip', 'playwright', 'cv2', 'numpy')"),
+        ("依赖版本", "for m in ('pip', 'playwright', 'cv2', 'numpy', 'cryptography', 'webview')"),
         ("Playwright 缓存", "%LOCALAPPDATA%\\ms-playwright"),
         ("Chrome 路径", "Google\\Chrome\\Application\\chrome.exe"),
         ("端口 8760 netstat", 'netstat -ano | findstr ":8760 "'),
         ("端口 8760 PowerShell", "Get-NetTCPConnection -LocalPort 8760"),
+        ("路径中文/空格检测", "路径含中文或空格"),
+        ("代理环境变量检测", "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"),
+        ("系统代理检测", "ProxyEnable"),
+        ("wheel 数量", "wheels 目录 wheel 数量"),
+        ("wheel 文件清单", "wheel 文件清单"),
+        ("wheel 缺失检查子程序", "call :check_wheel_pat %%P"),
+        ("pip 离线安装自检", 'install --dry-run --ignore-installed --no-index --find-links "wheels" --only-binary=:all: -r requirements.txt'),
+        ("pip 离线自检通过提示", "pip 离线安装自检：通过"),
+        ("pip 离线自检失败提示", "pip 离线安装自检：失败"),
+        ("pip 内置 CA 证书检查", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"), ("空行 echo(", "echo("),
     ]:
         if s not in text:
@@ -195,9 +205,13 @@ def verify_green(text, builder_text):
         ("启用 site", "import site"), ("_pth 修复", "python312._pth"),
         ("根目录 .. 路径", "Where-Object { $_ -eq '..' }"),
         ("pip 检查", "-m pip --version"), ("离线 pip 引导", "bootstrap_pip.py"),
-        ("pip wheel 目录", "wheels\\pip-*.whl"), ("离线依赖 wheel", "wheels\\opencv_python-*.whl"),
+        ("pip wheel 目录", "wheels\\pip-*.whl"),
+        ("wheel 清单统计", "wheels\\*.whl"),
+        ("wheel 清单核心依赖", "for %%P in (playwright pyee greenlet opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle typing_extensions)"),
+        ("全离线安装参数", "--no-index --find-links wheels"),
+        ("全离线安装调用", 'call :run_pip "全离线 wheel 安装"'),
         ("镜像1", "PIP_MIRROR_1"), ("镜像2", "PIP_MIRROR_2"),
-        ("官方源回退", "pip install --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"),
+        ("官方源回退", "--no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"),
         ("Chromium 镜像", "PLAYWRIGHT_DOWNLOAD_HOST"), ("npmmirror", "https://npmmirror.com/mirrors/playwright"),
         ("Chromium 可执行校验", "p.chromium.executable_path"),
         ("系统 Chrome 回退", "Google\\Chrome\\Application\\chrome.exe"),
@@ -205,9 +219,23 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.17", "v1.17"),
+        ("绿色版版本 v1.18", "v1.18"),
         ("授权离线 wheel", "wheels\\cryptography-*.whl"),
-        ("cryptography 离线安装兜底", 'pip install --no-index --find-links "wheels"'),
+        ("cryptography 离线安装兜底", 'call :run_pip "仅 cryptography 离线安装"'),
+        ("pip 输出写入独立文件", '> "%PIP_LAST%" 2>&1'),
+        ("pip 输出追加进日志", 'type "%PIP_LAST%" >> "%LOG%"'),
+        ("失败打印末尾报错子程序", "call :print_last_error"),
+        ("末尾报错 Tail 20", "-Tail 20"),
+        ("失败提示发日志给客服", "绿色启动.log 发给客服"),
+        ("代理环境变量检测", "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"),
+        ("系统代理检测", "ProxyEnable"),
+        ("SSL 报错检测", "CERTIFICATE_VERIFY_FAILED"),
+        ("SSL 中文提示", "SSL/证书校验失败"),
+        ("wheel 缺失/平台不匹配提示", "No matching distribution found"),
+        ("权限错误检测", "WinError 5"),
+        ("文件缺失检测", "FileNotFoundError"),
+        ("中文/空格路径检测", "[^\\x00-\\x7F]"),
+        ("中文路径建议 D:\\ReaDouLuo", "D:\\ReaDouLuo"),
         ("cryptography 启动前 import 校验", "from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey"),
         ("完整依赖含 cryptography import", "import cv2, numpy, playwright, cryptography"),
         ("日志", "绿色启动.log"), ("英文路径建议", "英文"),
@@ -216,10 +244,12 @@ def verify_green(text, builder_text):
             errs.append(f"绿色启动.bat 缺少 {label}: {s}")
     if "get-pip" in text.lower():
         errs.append("绿色启动.bat 仍引用旧 get-pip（v1.4 根因，改用随包 pip wheel/bootstrap_pip.py）")
+    if "可能网络/代理受阻" in text:
+        errs.append("绿色启动.bat 仍只提示「可能网络/代理受阻」（v1.18 应打印末尾错误并分情况诊断）")
     # 分支顺序：_pth/site → pip → bootstrap → 依赖安装 → Chromium → 启动
     order = [
         ("_pth", idx(text, "call :ensure_pth")),
-        ("pip", idx(text, '"-m pip"') if False else idx(text, '-m pip --version')),
+        ("pip", idx(text, '-m pip --version')),
         ("bootstrap_pip", idx(text, "bootstrap_pip.py")),
         ("deps", idx(text, "call :pip_install_deps")),
         ("chromium", idx(text, "call :pw_install")),
@@ -228,13 +258,21 @@ def verify_green(text, builder_text):
     vals = [v for _, v in order]
     if not all(vals[i] < vals[i + 1] for i in range(len(vals) - 1)):
         errs.append("绿色启动.bat 分支顺序异常: " + str(order))
+    # pip 安装顺序：全离线 → cryptography 离线兜底 → 清华 → 阿里云 → 官方
+    p_off = idx(text, 'call :run_pip "全离线 wheel 安装"')
+    p_crypto = idx(text, 'call :run_pip "仅 cryptography 离线安装"')
+    p_m1 = idx(text, '-i %PIP_MIRROR_1%')
+    p_m2 = idx(text, '-i %PIP_MIRROR_2%')
+    p_official = idx(text, 'set "PIP_ATTEMPT_ARGS=--no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"')
+    if not (p_off < p_crypto < p_m1 < p_m2 < p_official):
+        errs.append("绿色启动.bat pip 顺序异常（应为 全离线→cryptography 离线兜底→清华→阿里云→官方）")
     # 绿色启动.bat 失败分支均有 pause + exit /b 1
     for lab in ("fail_nopy", "fail_py_broken", "fail_pth", "fail_pip_bootstrap", "fail_pip", "fail_crypto_import", "fail_deps_import", "fail_pw"):
         p0 = label_pos(text, lab)
         if p0 >= 10**8:
             errs.append(f"绿色启动.bat 缺少失败分支 :{lab}")
             continue
-        blk = text[p0:p0 + 800]
+        blk = text[p0:p0 + 1200]
         nxt = re.search(r"\n:", blk[1:])
         blk = blk[:nxt.start() + 1] if nxt else blk
         if "pause" not in blk or "exit /b 1" not in blk:
@@ -249,15 +287,34 @@ def verify_green(text, builder_text):
         ("内置吊销列表", "replica\\data\\revocation.bin"),
         ("排除签发工具目录", "\"%STAGE%\\tools\""),
         ("清理私钥", "*.pem"),
+        ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
+        ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.17", "APP_VER=1.17"),
+        ("版本 1.18", "APP_VER=1.18"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
-        ("下载 cryptography wheel", "cryptography>=41.0"),
-        ("win_amd64 授权 wheel", "cryptography-*-win_amd64.whl"),
+        ("平台参数 win_amd64", "--platform win_amd64"),
+        ("Python 3.12 参数", "--python-version 3.12"),
+        ("cp312 ABI 参数", "--abi cp312"),
+        ("下载 playwright wheel", "playwright==1.61.0"),
+        ("下载 pyee wheel", "pyee==13.0.0"),
+        ("下载 greenlet wheel", "greenlet==3.5.3"),
+        ("下载 opencv wheel", "opencv-python==4.13.0.92"),
+        ("下载 numpy wheel", "numpy==2.5.3"),
+        ("下载 cryptography wheel", "cryptography==49.0.0"),
+        ("下载 cffi wheel", "cffi==2.0.0"),
+        ("下载 pycparser wheel", "pycparser==3.0"),
+        ("下载 pywebview wheel", "pywebview==6.2"),
+        ("下载 pythonnet wheel", "pythonnet==3.0.5"),
+        ("下载 clr_loader 0.2.x", "clr_loader==0.2.10"),
+        ("下载 bottle wheel", "bottle==0.13.4"),
+        ("下载 typing_extensions wheel", "typing_extensions==4.16.0"),
+        ("proxy_tools wheel 辅助脚本", "make_proxy_tools_wheel.py"),
+        ("完整 wheel 存在校验列表", "for %%P in (playwright pyee greenlet typing_extensions opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle pip)"),
         ("生成 sha256", "Get-FileHash"),
         ("写入 .sha256", ".sha256"),
         ("清理 links.example.txt", "links.example.txt"),
         ("复制启动控制台", "启动控制台.bat"),
+        ("全离线优先说明", "--no-index --find-links wheels"),
     ]:
         if s not in builder_text:
             errs.append(f"build_green_portable.bat 缺少 {label}: {s}")
@@ -265,11 +322,27 @@ def verify_green(text, builder_text):
         errs.append("build_green_portable.bat 仍引用旧 get-pip.py")
     if re.search(r"copy\s+/y[^\r\n]*links\.example\.txt", builder_text, re.I):
         errs.append("build_green_portable.bat 不应复制 links.example.txt（发行包禁止携带链接示例/链接文件）")
-    p_off = idx(text, ":pip_crypto_offline")
-    p_m1 = idx(text, '-i "%PIP_MIRROR_1%"')
-    if not (p_off < p_m1):
-        errs.append("绿色启动.bat 应先尝试 cryptography 离线 wheel，再走在线镜像")
+    # 清理 *.pem 不得再无条件删除（v1.17 根因：pip 内置 cacert.pem 被 for /r *.pem 删除）
+    errs += check_pem_cleanup_safe(builder_text)
     # 绿色版显式校验 pip 已预装可用：检查 pip 版本后不需要旧 get-pip
+    return errs
+
+
+def check_pem_cleanup_safe(builder_text: str):
+    """检查构建脚本清理 *.pem 时显式排除 pip 内置 CA 证书，防止 v1.17 根因回归。"""
+    errs = []
+    bad_unconditional = False
+    for ln in builder_text.splitlines():
+        s = ln.strip()
+        if not s or s.lower().startswith("rem"):
+            continue
+        # 旧的 for /r ... (*.pem ...) do del 无条件清理
+        if re.search(r"for\s+/r\b.*\(\*\.pem\b", s, re.I) and "cacert" not in s.lower():
+            bad_unconditional = True
+    if bad_unconditional:
+        errs.append("build_green_portable.bat 仍用 for /r (*.pem) 无条件删除 .pem（会误删 pip 内置 cacert.pem）")
+    if "pip\\_vendor\\certifi\\cacert.pem" not in builder_text:
+        errs.append("build_green_portable.bat 未显式保留/断言 pip 内置 cacert.pem")
     return errs
 
 
@@ -331,10 +404,12 @@ def verify_green_package(zip_path: Path):
             "python/python.exe", "python/python312._pth",
             "python/Lib/site-packages/pip/__init__.py",
             "python/Lib/site-packages/pip/_internal/cli/cmdoptions.py",
+            "python/Lib/site-packages/pip/_vendor/certifi/cacert.pem",
             "replica/gui/server.py", "客户端/config.json", "客户端/pic/签到.bmp",
             "replica/licensing/verify.py", "replica/licensing/license_store.py",
             "replica/data/revocation.bin",
             "packaging/installer.iss", "packaging/build_installer.bat", "packaging/安装包制作说明.md",
+            "packaging/make_proxy_tools_wheel.py",
             "启动控制台.bat",
         ]
         checks = res["checks"]
@@ -342,6 +417,16 @@ def verify_green_package(zip_path: Path):
         missing = [n for n in req if n not in nameset]
         if missing:
             errs.append("缺少关键文件: " + ", ".join(missing))
+        # pip 内置 CA 证书（v1.17 根因：被清理规则误删导致所有 pip 安装 FileNotFoundError）
+        cacert_name = "python/Lib/site-packages/pip/_vendor/certifi/cacert.pem"
+        checks["pip_cacert_present"] = (cacert_name in nameset)
+        if not checks["pip_cacert_present"]:
+            errs.append("缺少 pip 内置 CA 证书 python/Lib/site-packages/pip/_vendor/certifi/cacert.pem（pip 将无法创建 SSL 上下文）")
+        else:
+            cacert_raw = z.read(cacert_name)
+            checks["pip_cacert_valid"] = b"-----BEGIN CERTIFICATE-----" in cacert_raw and b"-----END CERTIFICATE-----" in cacert_raw
+            if not checks["pip_cacert_valid"]:
+                errs.append("pip 内置 CA 证书内容异常（不是有效 PEM）")
         wheels = [n for n in names if re.match(r"^wheels/pip-.*\.whl$", n)]
         checks["pip_wheel_bundled"] = bool(wheels)
         if not wheels:
@@ -363,16 +448,61 @@ def verify_green_package(zip_path: Path):
             except Exception as e:
                 checks["cryptography_wheel_valid"] = False
                 errs.append(f"随包 cryptography wheel 无法读取: {e}")
+        # v1.18：Windows 全量离线 wheel 集（cp312/win_amd64 + 纯 Python）
+        wheel_specs = [
+            ("pip", r"^wheels/pip-.*\.whl$"),
+            ("playwright", r"^wheels/playwright-.*win_amd64\.whl$"),
+            ("pyee", r"^wheels/pyee-.*\.whl$"),
+            ("greenlet", r"^wheels/greenlet-.*win_amd64\.whl$"),
+            ("typing_extensions", r"^wheels/typing_extensions-.*\.whl$"),
+            ("opencv_python", r"^wheels/opencv_python-.*win_amd64\.whl$"),
+            ("numpy", r"^wheels/numpy-.*win_amd64\.whl$"),
+            ("cffi", r"^wheels/cffi-.*win_amd64\.whl$"),
+            ("pycparser", r"^wheels/pycparser-.*\.whl$"),
+            ("pywebview", r"^wheels/pywebview-.*\.whl$"),
+            ("pythonnet", r"^wheels/pythonnet-.*\.whl$"),
+            ("clr_loader", r"^wheels/clr_loader-0\.2\.[0-9]+-.*\.whl$"),
+            ("proxy_tools", r"^wheels/proxy_tools-.*\.whl$"),
+            ("bottle", r"^wheels/bottle-.*\.whl$"),
+        ]
+        missing_wheels = []
+        invalid_wheels = []
+        wheel_names_found = {}
+        for label, pat in wheel_specs:
+            hits = [n for n in names if re.match(pat, n)]
+            if not hits:
+                missing_wheels.append(label)
+                continue
+            wheel_names_found[label] = hits[0]
+            try:
+                with zipfile.ZipFile(io.BytesIO(z.read(hits[0]))) as ww:
+                    wn = set(ww.namelist())
+                has_meta = any(n.endswith(".dist-info/METADATA") for n in wn)
+                if not has_meta:
+                    invalid_wheels.append(f"{label}:缺 METADATA")
+                if label == "proxy_tools" and "proxy_tools/__init__.py" not in wn:
+                    invalid_wheels.append("proxy_tools:缺 proxy_tools/__init__.py")
+                if label == "clr_loader" and not any(n.endswith(".py") for n in wn):
+                    invalid_wheels.append("clr_loader:缺 .py")
+            except Exception as e:
+                invalid_wheels.append(f"{label}:无法读取({e})")
+        res["wheels"] = wheel_names_found
+        checks["full_wheel_set_14"] = not missing_wheels
+        if missing_wheels:
+            errs.append("缺少 Windows 离线 wheel: " + ", ".join(missing_wheels))
+        checks["wheels_valid"] = not invalid_wheels
+        if invalid_wheels:
+            errs.append("随包 wheel 内容异常: " + ", ".join(invalid_wheels))
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_17"] = (res["version"] == "1.17")
-        if not checks["version_1_17"]:
-            errs.append(f"包内 server.py VERSION 不是 1.17: {res.get('version')}")
+        checks["version_1_18"] = (res["version"] == "1.18")
+        if not checks["version_1_18"]:
+            errs.append(f"包内 server.py VERSION 不是 1.18: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_17"] = ("小瑞日常 v1.17" in idx_html)
-        if not checks["title_1_17"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.17")
+        checks["title_1_18"] = ("小瑞日常 v1.18" in idx_html)
+        if not checks["title_1_18"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.18")
         pics = [n for n in names if n.startswith("客户端/pic/") and not n.endswith("/")]
         res["pic_count"] = len(pics)
         checks["pic_93"] = len(pics) >= 93
@@ -393,7 +523,10 @@ def verify_green_package(zip_path: Path):
             if low.startswith("tools/") or "/tools/" in low or low.startswith("tests/") or "/tests/" in low:
                 bad.append(n)
             if base.endswith(".pem") or base.endswith(".pem.enc") or base.startswith("license_ledger") or "licensegen" in base:
-                bad.append(n)
+                if low == "python/lib/site-packages/pip/_vendor/certifi/cacert.pem":
+                    pass
+                else:
+                    bad.append(n)
             if (low.endswith(".zip") and not low.startswith("python/")) or low.endswith(".sha256") or low.endswith(".log"):
                 bad.append(n)
         checks["no_forbidden"] = not bad
@@ -455,6 +588,9 @@ def verify_green_package(zip_path: Path):
             (tmp / "bootstrap_pip.py").write_bytes(wz.read("bootstrap_pip.py"))
             wheel_name = wheels[0]
             (tmp / "wheels" / Path(wheel_name).name).write_bytes(wz.read(wheel_name))
+            pt_wheels = [n for n in names if re.match(r"^wheels/proxy_tools-.*\.whl$", n)]
+            for wname in pt_wheels[:1]:
+                (tmp / "wheels" / Path(wname).name).write_bytes(wz.read(wname))
             wz.close()
             site = tmp / "python" / "Lib" / "site-packages"
             site.mkdir(parents=True, exist_ok=True)
@@ -469,17 +605,47 @@ def verify_green_package(zip_path: Path):
             env = dict(os.environ)
             env["PYTHONPATH"] = str(site)
             p2 = subprocess.run([sys.executable, "-S", "-m", "pip", "--version"], env=env, capture_output=True, text=True)
+            sim_cacert = site / "pip" / "_vendor" / "certifi" / "cacert.pem"
+            checks["bootstrap_sim_cacert_ok"] = sim_cacert.is_file() and sim_cacert.stat().st_size > 1000
+            # 回归验证 v1.17 根因：pip 26.x 安装命令会走 _create_truststore_ssl_context → certifi.where()
+            # 若 cacert.pem 缺失则这里必定 FileNotFoundError；离线 --no-index 也必须通过
+            p3_cmd = [sys.executable, "-S", "-m", "pip", "install", "--dry-run", "--ignore-installed",
+                      "--no-index", "--find-links", str(tmp / "wheels"), "--no-deps",
+                      "--disable-pip-version-check", "--break-system-packages", "proxy_tools"]
+            p3 = subprocess.run(p3_cmd, env=env, capture_output=True, text=True)
+            # 反向对照：临时移走 cacert.pem，必须复现用户 v1.17 的 FileNotFoundError（证明冒烟能抓住根因）
+            neg_hit = False
+            try:
+                bak = sim_cacert.with_suffix(".pem.bak")
+                sim_cacert.rename(bak)
+                pneg = subprocess.run(p3_cmd, env=env, capture_output=True, text=True)
+                neg_out = (pneg.stdout or "") + (pneg.stderr or "")
+                neg_hit = (pneg.returncode != 0 and "FileNotFoundError" in neg_out
+                           and "load_verify_locations" in neg_out)
+            finally:
+                if sim_cacert.with_suffix(".pem.bak").exists():
+                    sim_cacert.with_suffix(".pem.bak").rename(sim_cacert)
             res["bootstrap_sim"] = {
                 "before_pip_missing_rc": p_before.returncode,
                 "bootstrap_rc": p.returncode,
                 "bootstrap_out": (p.stdout or "").strip(),
                 "pip_rc": p2.returncode,
                 "pip_version_out": (p2.stdout or "").strip(),
+                "pip_cacert_ok": checks["bootstrap_sim_cacert_ok"],
+                "pip_offline_rc": p3.returncode,
+                "pip_offline_tail": ((p3.stdout or "") + (p3.stderr or "")).strip().splitlines()[-2:],
+                "cacert_missing_repro_ok": neg_hit,
             }
             checks["bootstrap_sim_ok"] = (p_before.returncode != 0 and p.returncode == 0 and p2.returncode == 0
-                                          and "pip " in (p2.stdout or ""))
+                                          and "pip " in (p2.stdout or "") and checks["bootstrap_sim_cacert_ok"])
             if not checks["bootstrap_sim_ok"]:
                 errs.append("bootstrap_pip.py 模拟解压/运行失败: " + json.dumps(res["bootstrap_sim"], ensure_ascii=False))
+            checks["pip_offline_smoke_ok"] = (p3.returncode == 0 and "proxy_tools" in ((p3.stdout or "") + (p3.stderr or "")).lower())
+            if not checks["pip_offline_smoke_ok"]:
+                errs.append("随包 pip 离线安装冒烟失败（cacert.pem/truststore 回归）: " + json.dumps(res["bootstrap_sim"], ensure_ascii=False))
+            checks["cacert_missing_repro_ok"] = neg_hit
+            if not neg_hit:
+                errs.append("反向对照失败：移走 cacert.pem 后未复现 FileNotFoundError/load_verify_locations（根因回归用例失效）")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     res["ok"] = not errs

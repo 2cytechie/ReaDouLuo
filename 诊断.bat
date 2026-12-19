@@ -62,7 +62,7 @@ call :out "  当前检查的 Python：%DIAG_PY%"
 "%DIAG_PY%" --version >>"%OUT%" 2>&1
 "%DIAG_PY%" -m pip --version >>"%OUT%" 2>&1
 if errorlevel 1 call :out "  pip：不可用"
-"%DIAG_PY%" -c "import sys, importlib.util as u; print('Python', sys.version.split()[0]); [print('  ' + m + ':', (getattr(__import__(m), '__version__', '已安装') if u.find_spec(m) else '未安装')) for m in ('pip', 'playwright', 'cv2', 'numpy')]" >>"%OUT%" 2>&1
+"%DIAG_PY%" -c "import sys, importlib.util as u; print('Python', sys.version.split()[0]); [print('  ' + m + ':', (getattr(__import__(m), '__version__', '已安装') if u.find_spec(m) else '未安装')) for m in ('pip', 'playwright', 'cv2', 'numpy', 'cryptography', 'webview')]" >>"%OUT%" 2>&1
 if errorlevel 1 call :out "  依赖版本查询失败（模块导入异常）"
 :sec_pw
 call :blank
@@ -96,10 +96,39 @@ if not exist "install.log" call :out "  install.log：不存在"
 if exist "绿色启动.log" call :out "  绿色启动.log：存在"
 if not exist "绿色启动.log" call :out "  绿色启动.log：不存在"
 if exist ".use_system_chrome" call :out "  浏览器通道标记：.use_system_chrome 存在（默认系统 Chrome）"
+powershell -NoProfile -Command "if ((Get-Location).Path -match '[^\x00-\x7F]' -or (Get-Location).Path -match ' ') { Write-Output '  路径含中文或空格：是（建议换 D:\ReaDouLuo）' } else { Write-Output '  路径含中文或空格：否' }" >>"%OUT%" 2>&1
+for %%V in (HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy) do if defined %%V call :out "  代理环境变量：%%V 已设置"
+powershell -NoProfile -Command "$k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'; $p=Get-ItemProperty $k -ErrorAction SilentlyContinue; if($p.ProxyEnable -eq 1){ Write-Output ('  系统代理：已开启 ' + $p.ProxyServer) } else { Write-Output '  系统代理：未开启' }" >>"%OUT%" 2>&1
 call :out "  [端口] 默认控制台端口 8760 占用情况："
 netstat -ano | findstr ":8760 " >>"%OUT%" 2>&1
 if errorlevel 1 call :out "  netstat：未发现 8760 端口占用"
 powershell -NoProfile -Command "try { Get-NetTCPConnection -LocalPort 8760 -ErrorAction Stop | Select-Object LocalAddress,LocalPort,State,OwningProcess | Format-Table -AutoSize | Out-String | Write-Output } catch { Write-Output '8760 端口未被占用' }" >>"%OUT%" 2>&1
+call :blank
+call :out "[6] 离线 wheel 目录清单与 pip 离线安装自检"
+if exist "wheels" goto :wheels_yes
+call :out "  wheels 目录：缺失"
+goto :wheels_done
+:wheels_yes
+for /f %%C in ('dir /b "wheels\*.whl" 2^>nul ^| find /c /v ""') do call :out "  wheels 目录 wheel 数量：%%C"
+call :out "  wheel 文件清单："
+dir /b "wheels\*.whl" >>"%OUT%" 2>&1
+for %%P in (playwright pyee greenlet typing_extensions opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle pip) do call :check_wheel_pat %%P
+:wheels_done
+if exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：存在"
+if not exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  [警告] pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：缺失（pip 任何安装都会 FileNotFoundError）"
+if not exist "wheels" goto :offline_skip
+if not defined DIAG_PY goto :offline_skip
+call :out "  pip 离线安装自检（--dry-run --ignore-installed --no-index --find-links wheels --only-binary=:all: -r requirements.txt）："
+"%DIAG_PY%" -m pip install --dry-run --ignore-installed --no-index --find-links "wheels" --only-binary=:all: -r requirements.txt >>"%OUT%" 2>&1
+if errorlevel 1 goto :offline_fail
+call :out "  pip 离线安装自检：通过（全部 wheel 可离线解析）"
+goto :offline_done
+:offline_fail
+call :out "  pip 离线安装自检：失败（请查看上方 pip 输出与 wheel 清单，并运行 绿色启动.bat 查看窗口末尾报错）"
+goto :offline_done
+:offline_skip
+call :out "  pip 离线安装自检：跳过（无 wheels 目录或无可用 Python）"
+:offline_done
 call :blank
 >>"%OUT%" echo ============================================
 >>"%OUT%" echo  诊断完成（可把本文件与 install.log / 绿色启动.log 发给维护者）
@@ -118,6 +147,11 @@ if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME_
 if exist "%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe" set "CHROME_EXE=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
 if defined CHROME_EXE call :out "  系统 Chrome：%CHROME_EXE%"
 if not defined CHROME_EXE call :out "  系统 Chrome：未检测到"
+exit /b 0
+
+:check_wheel_pat
+dir /b "wheels\%~1-*.whl" >nul 2>nul
+if errorlevel 1 call :out "  [缺失] wheels\%~1-*.whl"
 exit /b 0
 
 :out
