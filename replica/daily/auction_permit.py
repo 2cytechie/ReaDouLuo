@@ -27,6 +27,7 @@ CONFIG_KEY = "auction_permit_cfg"
 CALIBRATION_KEY = "auction_calibration_cfg"
 PERMIT_OFF_TEXT = "需开启拍卖许可"
 OVER_BUDGET_TEXT = "预算超限"
+PROTOCOL_UNVERIFIED_TEXT = "协议路径尚未实机验证"
 CURRENCY = "prestige"
 CURRENCY_LABEL = "威望"
 AUCTION_WEEKDAYS = (1, 3, 5)  # 周二、周四、周六（Monday=0）
@@ -149,9 +150,13 @@ def _norm_items(raw_items, default_unit=0):
             tid = f"{base_tid}_{n}"
             n += 1
         seen_tids.add(tid)
+        resource_id = _as_int(it.get("resource_id", it.get("rid", 0)), 0)
+        server_id = str(it.get("server_id", it.get("serverId", "")) or "").strip()
         out.append({
             "tier_id": tid,
             "item_id": item_id,
+            "resource_id": resource_id,
+            "server_id": server_id,
             "name": name or item_id,
             "category": category,
             "enabled": bool(enabled),
@@ -439,18 +444,19 @@ def calibration_status(cal=None):
 def limits_status(cfg):
     """返回 (configured_ok, missing_fields)。
 
-    - 至少勾选一个道具档位；
-    - 单日最大威望（日预算闸）必须 >0；
+    安全边界：必须勾选道具、先确认风险提示（risk_ack）、并设置威望预算上限（daily_budget>0）。
     - 单件最高威望默认 0=不限（每档可单独设置，0 表示继承全局；全局 0 则不限）；
     - 最多件数/单场最大出价次数 0=不限（>0 时强制校验）。
     """
     c = normalize_config(cfg)
     missing = []
+    if not c.get("risk_ack"):
+        missing.append("确认风险提示（risk_ack）")
     has_items = bool(c["whitelist"]) or any(it["enabled"] for it in c["items"])
     if not has_items:
         missing.append("勾选道具档位（道具清单/白名单）")
     if (c.get("daily_budget") or 0) <= 0:
-        missing.append("单日最大威望（日预算闸）")
+        missing.append("单日最大威望（日预算闸/威望预算上限）")
     return (len(missing) == 0), missing
 
 
@@ -464,7 +470,10 @@ def effective_item_rules(cfg):
             tier_id = it.get("tier_id") or f"t{idx + 1}"
             unit = it.get("max_unit_price") or global_unit
             rules.append({"key": tier_id, "tier_id": tier_id, "name": it["name"],
-                          "item_id": it["item_id"], "category": it["category"],
+                          "item_id": it["item_id"],
+                          "resource_id": it.get("resource_id", 0) or 0,
+                          "server_id": it.get("server_id", "") or "",
+                          "category": it["category"],
                           "enabled": bool(it["enabled"]), "priority": it["priority"] or idx + 1,
                           "max_unit_price": unit, "unlimited": unit <= 0})
     else:
@@ -764,6 +773,8 @@ def plan_summary(cfg, now=None):
         "permit_text": "已开启（受威望上限约束）" if c.get("enabled") else PERMIT_OFF_TEXT,
         "gate_text": (PERMIT_OFF_TEXT if not c.get("enabled") else
                       (f"需配置：{'、'.join(missing)}" if not ok_cfg else "可启用（受威望/日预算约束）")),
+        "protocol_verified": False,
+        "protocol_note": PROTOCOL_UNVERIFIED_TEXT,
         "limits": {"max_unit_price": c["max_unit_price"], "daily_budget": c["daily_budget"],
                    "max_items": c["max_items"], "max_bids_per_session": c["max_bids_per_session"],
                    "allow_repeat_item": c["allow_repeat_item"], "bid_interval_ms": c["bid_interval_ms"],
@@ -1178,6 +1189,12 @@ def self_test():
     })
     okc, missing = limits_status(cfg)
     check(okc and not missing, "拍卖许可上限配置完整（道具/单件最高威望/单日最大威望/最多件数/单场最大出价次数）")
+    ok_noack, miss_noack = limits_status(dict(cfg, risk_ack=False))
+    check((not ok_noack) and any("风险" in m for m in miss_noack),
+          "安全边界：未确认风险提示（risk_ack=false）时 limits_status 不完整")
+    ok_nobudget, miss_nobudget = limits_status(dict(cfg, risk_ack=True, daily_budget=0))
+    check((not ok_nobudget) and any("威望" in m or "预算" in m for m in miss_nobudget),
+          "安全边界：未设置威望预算上限（daily_budget=0）时 limits_status 不完整")
     a1 = evaluate_spend(cfg, unit_price=150, balance=1000, item_name="金龙百锻礼包", item_id="1001")
     check(a1["ok"] and a1["total"] == 150 and a1["currency"] == "prestige"
           and a1["currency_label"] == "威望", "勾选道具、单价≤每件最高威望、余额足够 → 放行（币种：威望）")

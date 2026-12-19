@@ -1472,7 +1472,7 @@ def _spending_response():
 
 
 def _auction_permit_response():
-    from ..daily import auction_permit
+    from ..daily import auction_permit, auction_protocol
     cfg = auction_permit.load_permit()
     plan = auction_permit.plan_summary(cfg)
     cal = auction_permit.load_calibration()
@@ -1488,13 +1488,17 @@ def _auction_permit_response():
         cache = {}
     return {"ok": True, "config": cfg, "plan": plan,
             "permit_text": plan.get("permit_text"),
+            "protocol_verified": False,
+            "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_NOTE,
             "ledger": plan.get("ledger"),
             "calibration": {"calibrated": ok_cal, "missing": missing_cal,
+                            "protocol_verified": False,
+                            "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_TEXT,
                             "prestige_field": cal.get("prestige_field") or "",
                             "items_catalog": cal.get("items_catalog") or [],
                             "goods_sample": cal.get("goods_sample") or [],
                             "items_refreshed_at": cal.get("items_refreshed_at") or "",
-                            "note": cal.get("note") or ""},
+                            "note": cal.get("note") or auction_protocol.PROTOCOL_UNVERIFIED_NOTE},
             "catalog": cache}
 
 
@@ -2093,6 +2097,14 @@ class GuiHandler(BaseHTTPRequestHandler):
             if merged.get("enabled") and not was_enabled and not risk_ack:
                 self._json(400, {"ok": False,
                                  "error": "首次开启拍卖许可需先确认中文风险提示（risk_ack=true）"})
+                return
+            if merged.get("enabled") and not merged.get("risk_ack"):
+                self._json(400, {"ok": False,
+                                 "error": "开启拍卖许可需先确认风险提示（risk_ack=true）"})
+                return
+            if merged.get("enabled") and auction_permit._as_int(merged.get("daily_budget"), 0) <= 0:
+                self._json(400, {"ok": False,
+                                 "error": "开启拍卖许可必须设置威望预算上限（单日最大威望 > 0）"})
                 return
             if isinstance(incoming.get("whitelist"), (list, str)):
                 merged["whitelist"] = auction_permit._norm_whitelist(incoming.get("whitelist"))

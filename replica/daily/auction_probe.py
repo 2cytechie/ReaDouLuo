@@ -1,12 +1,14 @@
-"""中枢拍卖只读探测（不点击任何商品/一口价/确认/竞价按钮）。
+"""中枢拍卖只读探测（页面内 AuctionProtocol 读取真实商品/价格/威望，不点坐标、不发购买协议）。
 
-用途（明晚拍卖活动开启后校准前使用）：
+协议路径尚未实机验证；本工具只读：
     python -m replica.daily.auction_probe --link-file 链接.txt --out open_verify/auction_probe
     python -m replica.daily.auction_probe --link "https://..." --headless
 
-流程：进入游戏（正常入口导航）→ 只读打开「更多设置→中枢拍卖」面板 → 读取道具清单/价格单位/
-威望字段与余额（记录实际字段名与读取路径）→ 截图 → 写入 out/probe.json、catalog.json、result.json，
-并把最近商品样例/道具清单/威望字段写入 auction_calibration_cfg（不修改 calibrated 开关，不点购买）。
+流程：进入游戏（正常入口导航）→ 页面内调 cm_showCrossAuctionGoods() +
+cm_openCrossAuctionPanel(true) 打开面板 → 读取 m_auctionGoods/m_nextAuctionGoods、
+AuctionCfgObj 价格（startPrice/finalPrice/increase）与威望余额（auctionType=2 的 SCORE_ITEM_ID）
+→ 截图 → 写入 out/probe.json、catalog.json、result.json，并把最近真实商品/价格/威望字段写入
+auction_calibration_cfg（不发送任何购买协议、不生成假商品/假记录）。
 """
 from __future__ import annotations
 
@@ -57,8 +59,9 @@ async def probe_auction(link, out_dir=None, headless=False, keep_open=False, cha
             except Exception:
                 pass
         log("[probe] 进入游戏（正常入口导航，不点击任何购买/拍卖按钮）")
-        entry = await tasks.run_steps(page, ts, tasks.ENTRY, log=log,
-                                      max_popup_rounds=120, dry_run=False)
+        entry_res = await tasks.run_steps(page, ts, tasks.ENTRY, log=log,
+                                          max_popup_rounds=120, dry_run=False)
+        entry = entry_res if isinstance(entry_res, dict) else {"ok": bool(entry_res)}
         _write(out / "entry.json", entry)
         if not bool(entry.get("ok")):
             log(f"[probe] 入口未通过（{entry.get('reason') or entry.get('status')}）；无法进入拍卖面板")
@@ -72,7 +75,8 @@ async def probe_auction(link, out_dir=None, headless=False, keep_open=False, cha
         _write(out / "result.json", {
             "ok": bool(info.get("ok")), "readonly": True, "entry": entry, "probe": info,
             "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "note": "只读探测：打开面板/读取商品列表与威望价格/余额；未点击任何商品/购买",
+            "protocol_unverified": True,
+            "note": "只读探测：页面内 AuctionProtocol 读取真实商品/价格/威望余额；不点坐标、不发送购买协议；协议路径尚未实机验证",
         })
         # 打印真实商品样例摘要（不含链接）
         sample = info.get("goods_sample") or []
@@ -81,8 +85,8 @@ async def probe_auction(link, out_dir=None, headless=False, keep_open=False, cha
         print("威望字段:", (info.get("prestige") or {}).get("path") or "未找到",
               "余额:", (info.get("prestige") or {}).get("value"))
         for g in sample[:3]:
-            print(" 样例:", g.get("name"), "价格:", g.get("unit_price"),
-                  "bindEndType:", g.get("bindEndType"), "leftMs:", g.get("leftMs"))
+            print(" 样例:", g.get("name"), "一口价:", g.get("finalPrice"), "起拍:", g.get("startPrice"),
+                  "加价:", g.get("increase"), "type:", g.get("type"), "bindEndType:", g.get("bindEndType"))
         print("输出目录:", out)
         if keep_open and handle is not None:
             handle["keep_open_requested"] = True

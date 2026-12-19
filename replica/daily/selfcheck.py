@@ -376,6 +376,20 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"auction_permit.self_test 异常: {e}")
     try:
+        from . import auction_protocol
+        aproto_ok, aproto_details = auction_protocol.self_test()
+        if not aproto_ok:
+            for d in aproto_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"auction_protocol.self_test 失败: {d}")
+        else:
+            summary.append(f"中枢拍卖协议路径（页面内 AuctionProtocol/真实商品价格/威望预算/未实机验证标注）离线自检通过（{len(aproto_details)} 项）")
+            if verbose:
+                for d in aproto_details:
+                    summary.append("  auction_protocol: " + d)
+    except Exception as e:
+        errors.append(f"auction_protocol.self_test 异常: {e}")
+    try:
         from . import auction_console
         ac_ok, ac_details = auction_console.self_test()
         if not ac_ok:

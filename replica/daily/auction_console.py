@@ -1,18 +1,18 @@
-"""中枢拍卖控制台引擎：6 窗口（默认 2×3）预热、倒计时待命、到点高频发送与统计。
+"""中枢拍卖控制台引擎：按《小璃日常》页面内 AuctionProtocol 方式执行（不再点击界面坐标）。
 
-对应原版 v2.7.0 规格要点（docs/14 §13、docs/13 §8.42）：
-- 每窗口独立状态：等待中/预热中/倒计时/发送中/已停止/未校准只读/完成；
-  逐窗统计发送次数、成交件数、轮次、最近结果与每档位统计，日志输出
-  「发送 N 次、成交 N 件、共 N 轮」；
-- 日志头「N 个窗口 × 1 个任务，并发数 X（物理核 Y）」，并发推荐值按物理核数计算
-  （16 物理核 → 推荐 6；默认 2×3 = 3 列 × 2 行）；
-- 一键预热全部：预热后倒计时待命，到计划发送时刻（默认 20:30:59）自动进入发送；
-- 一键开始：若未启动则预热后立即发送；倒计时中则立即开始；发送中不重复启动；
-- 单窗口停止：仅停止该窗口（保留其计数与日志），不影响其它窗口；
-- 演示模式（demo）：纯本地模拟 6 窗口（不连接游戏、不扣威望），用于界面演示/自检；
-- 真实模式（real）：独立 app 窗口（2×3 平铺）进入游戏 → 只读预热打开拍卖面板/读商品/读威望；
-  到点发送前检查隐藏校准状态（商品行/保护期倒计时/一口价/确认弹窗坐标等），
-  未校准时只读待命、绝不盲点购买；校准齐全才进入真实点击循环。
+要点：
+- 每窗口独立：每个启用账号各自一个 Playwright 页面，独立启动账号自己的页面内 JS 循环，
+  按本窗口 serverId 与本服真实拍卖目录解析勾选 resourceId，互不共享/覆盖勾选；
+- 真实商品与价格：页面内读 m_auctionGoods/m_nextAuctionGoods +
+  AuctionCfgObj.getAuctionCfgById(resourceId) 的 startPrice/finalPrice/increase；
+- 威望：auctionType==2 的 SCORE_ITEM_ID 道具数量；
+- 打开面板：cm_showCrossAuctionGoods() + cm_openCrossAuctionPanel(true)；
+- 发送：cm_buyOutCrossAuction(goodsId, type)（不传价格），页面内 4~16ms 随机节拍，
+  对勾选且 bindEndType==0 的商品每轮同步发送；每周二/四/六 20:30:59 启动；
+- 安全边界：默认关闭；必须界面确认风险（risk_ack）并设置威望预算上限（daily_budget>0）
+  才允许启用；发送前读取当前威望，无法读取/非威望场/余额不足/超预算立即停止；
+- 明确标注「协议路径尚未实机验证」；不生成假商品/假记录，不声称已成交，只记录
+  发送次数与回包观测（页面模型更新入口 + 原始 WebSocket 帧，不解析成交）。
 """
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ import copy
 import datetime as _dt
 import json
 import os
-import random
 import re
 import subprocess
 import sys
@@ -31,13 +30,13 @@ from pathlib import Path
 
 from .. import window_layout
 from ..report import mask_secrets
-from . import auction_permit
+from . import auction_permit, auction_protocol
 
 WINDOW_STATUS_TEXT = {
     "idle": "等待中",
     "preheating": "预热中",
     "countdown": "倒计时（待命）",
-    "sending": "发送中",
+    "sending": "发送中（协议路径尚未实机验证）",
     "queued": "排队等待",
     "done": "已完成",
     "stopped": "已停止",
@@ -47,24 +46,15 @@ WINDOW_STATUS_TEXT = {
 }
 CONSOLE_PHASE_TEXT = {
     "idle": "空闲",
-    "preheating": "预热中",
+    "preheating": "预热中（只读读取真实商品/价格/威望）",
     "countdown": "倒计时待命",
-    "sending": "高频发送中",
+    "sending": "页面内协议发送中（尚未实机验证）",
     "done": "已完成",
     "stopped": "已停止",
     "blocked": "已阻塞",
     "error": "异常",
 }
-DEFAULT_DEMO_TIERS = [
-    {"name": "神龙鳞片", "category": "中枢", "enabled": True, "max_unit_price": 5000, "priority": 1},
-    {"name": "山龙王头骨残骸", "category": "中枢", "enabled": True, "max_unit_price": 90000, "priority": 2},
-    {"name": "神龙鳞片", "category": "中枢", "enabled": True, "max_unit_price": 15000, "priority": 3},
-]
-DEMO_BUDGET = 200000
-DEMO_DEFAULT_ROUNDS = 4
-DEMO_DEFAULT_SEND_DELAY_S = 5.0
-DEMO_PRESTIGE_BALANCE = 600000
-MAX_ROUNDS = 12
+PROTOCOL_NOTE = auction_protocol.PROTOCOL_UNVERIFIED_NOTE
 
 
 # ────────────────────────── 物理核数 / 并发推荐 / 2×3 布局 ──────────────────────────
@@ -164,29 +154,6 @@ def console_header_text(window_count, concurrency, physical_cores):
             f"（物理核 {int(physical_cores)}）")
 
 
-def default_demo_config(base_cfg=None):
-    """演示/自检使用的配置：优先用已保存配置（有勾选档位且日预算>0），否则回退示例三档。"""
-    cfg = auction_permit.normalize_config(base_cfg or {})
-    enabled_items = [r for r in cfg["items"] if r.get("enabled") and r.get("name")]
-    if not enabled_items or int(cfg.get("daily_budget") or 0) <= 0:
-        demo = {
-            "enabled": True, "risk_ack": True,
-            "items": copy.deepcopy(DEFAULT_DEMO_TIERS),
-            "daily_budget": DEMO_BUDGET,
-            "max_unit_price": 0, "max_items": 0, "max_bids_per_session": 0,
-            "allow_repeat_item": True,
-            "start_early_ms": cfg.get("start_early_ms", 1000),
-            "auction_time": cfg.get("auction_time", auction_permit.AUCTION_TIME),
-            "bid_interval_min_ms": cfg.get("bid_interval_min_ms", 4),
-            "bid_interval_max_ms": cfg.get("bid_interval_max_ms", 16),
-            "bid_interval_random": True,
-        }
-        cfg = auction_permit.normalize_config(demo)
-    cfg["enabled"] = True
-    cfg["risk_ack"] = True
-    return cfg
-
-
 def plan_console_layout(count, root=None, layout_cfg=None):
     """计算控制台 2×3（3 列×2 行，6 窗口）窗口位置（默认 columns=3）。"""
     cfg = window_layout.normalize_layout(layout_cfg if layout_cfg is not None else window_layout.load_layout())
@@ -203,6 +170,16 @@ def plan_console_layout(count, root=None, layout_cfg=None):
 
 def _fmt_hm(dt):
     return dt.strftime("%H:%M:%S")
+
+
+def _fmt_countdown(seconds):
+    try:
+        s = max(0.0, float(seconds))
+    except (TypeError, ValueError):
+        s = 0.0
+    if s >= 3600:
+        return f"{int(s // 3600)}:{int((s % 3600) // 60):02d}:{int(s % 60):02d}"
+    return f"{int(s // 60):02d}:{int(s % 60):02d}"
 
 
 # ────────────────────────── 控制台管理器 ──────────────────────────
@@ -223,7 +200,7 @@ class AuctionConsoleManager:
     def reset_state(self):
         with self.lock:
             self.session_id = ""
-            self.mode = "demo"
+            self.mode = "real"
             self.phase = "idle"
             self.running = False
             self.windows = []
@@ -238,9 +215,6 @@ class AuctionConsoleManager:
             self.recommend = recommend_concurrency(self.cores_info["physical_cores"])
             self.stop_all_flag = threading.Event()
             self.start_now_flag = threading.Event()
-            self._demo_rounds = DEMO_DEFAULT_ROUNDS
-            self._demo_round_interval_s = 0.12
-            self._demo_preheat_delay_s = 0.06
 
     def _log_locked(self, line, win=None):
         text = mask_secrets(str(line))
@@ -282,8 +256,9 @@ class AuctionConsoleManager:
                 wins.append(pw)
             return {
                 "ok": True, "session_id": self.session_id, "mode": self.mode,
-                "mode_text": ("演示模式（6 窗模拟，不连接游戏、不扣威望）" if self.mode == "demo"
-                              else "真实模式（独立 app 窗口 + 只读预热；未校准不盲点）"),
+                "mode_text": "真实模式（Playwright 页面内 AuctionProtocol 调用；协议路径尚未实机验证）",
+                "protocol_unverified": True,
+                "protocol_note": PROTOCOL_NOTE,
                 "phase": self.phase, "phase_text": CONSOLE_PHASE_TEXT.get(self.phase, self.phase),
                 "running": bool(self.running), "finished": bool(self.finished_at and not self.running),
                 "started_at": self.started_at, "finished_at": self.finished_at,
@@ -301,7 +276,6 @@ class AuctionConsoleManager:
                 "header_text": self.detail.get("header_text", ""),
                 "layout": copy.deepcopy(self.detail.get("layout", {})),
                 "layout_text": self.detail.get("layout_text", ""),
-                "calibration": copy.deepcopy(self.detail.get("calibration", {})),
                 "config_summary": copy.deepcopy(self.detail.get("config_summary", {})),
                 "errors": copy.deepcopy(self.detail.get("errors", [])),
                 "windows": wins,
@@ -314,8 +288,6 @@ class AuctionConsoleManager:
         """GET /api/auction-console 返回：配置、推荐并发、布局、可用账号概览与当前快照。"""
         cfg = auction_permit.load_permit()
         plan = auction_permit.plan_summary(cfg)
-        cal = auction_permit.load_calibration()
-        ok_cal, missing_cal = auction_permit.calibration_status(cal)
         co = detect_physical_cores()
         rec = recommend_concurrency(co["physical_cores"])
         try:
@@ -327,38 +299,39 @@ class AuctionConsoleManager:
         snap = self.snapshot()
         snap.update({
             "config": cfg, "plan": plan,
-            "calibration": {"calibrated": ok_cal, "missing": missing_cal,
-                            "note": cal.get("note") or ""},
+            "protocol": {"verified": False, "note": PROTOCOL_NOTE},
+            "calibration": {"note": PROTOCOL_NOTE + "（协议路径不需要界面坐标校准）"},
             "cores": co, "recommend": rec,
             "default_layout": {"columns": lay["layout"].get("columns"), "rows": lay["rows"],
                                "cols": lay["cols"], "positions": lay["entries"],
                                "screen": lay["screen"], "config": lay["layout"]},
             "accounts": accounts, "accounts_total": len(accounts),
-            "demo_tiers": copy.deepcopy(DEFAULT_DEMO_TIERS),
         })
         return snap
 
     # ── 控制入口 ──
-    def preheat_all(self, mode="demo", account_ids=None, demo_send_in_s=None,
+    def preheat_all(self, mode="real", account_ids=None, demo_send_in_s=None,
                     layout_cfg=None, channel=None, demo_rounds=None,
                     demo_round_interval_s=None, force_start=False, headless=False):
-        mode = "real" if str(mode or "").lower() == "real" else "demo"
+        if str(mode or "real").lower() != "real":
+            return {"ok": False,
+                    "error": "已取消演示/模拟模式：不生成任何假商品、假威望或假成交记录；请使用真实模式（协议路径尚未实机验证）"}
         with self.lock:
             if self.running:
                 return {"ok": False, "error": "拍卖控制台正在运行中；请先停止或等待本次完成"}
             self.reset_state()
             now = time.time()
-            cfg_saved = auction_permit.load_permit(now=now)
-            demo = (mode == "demo")
-            cfg = default_demo_config(cfg_saved) if demo else cfg_saved
-            accounts = self._resolve_accounts(mode, account_ids)
-            if mode == "real" and not accounts:
+            cfg = auction_permit.load_permit(now=now)
+            gate = auction_protocol.check_send_gate(cfg, now=now)
+            if not gate.get("ok"):
+                self.phase = "blocked"
+                return {"ok": False, "error": gate.get("reason") or "协议调用前门禁未通过"}
+            accounts = self._resolve_accounts("real", account_ids)
+            if not accounts:
+                self.phase = "blocked"
                 return {"ok": False,
                         "error": "真实模式需要先在「账号管理」添加并启用账号（当前没有可用启用账号）"}
-            if demo and not accounts:
-                accounts = [{"id": f"demo_{i + 1:02d}", "alias": f"演示窗口 {i + 1:02d}",
-                             "group": "演示", "link": "", "link_fp": ""} for i in range(6)]
-            if not demo and len(accounts) > 6:
+            if len(accounts) > 6:
                 accounts = accounts[:6]
             n = len(accounts)
             co = detect_physical_cores()
@@ -366,7 +339,7 @@ class AuctionConsoleManager:
             conc = max(1, min(n, int(rec.get("recommended_concurrency") or 1)))
             lay = plan_console_layout(n, root=self.root, layout_cfg=layout_cfg)
             self.session_id = time.strftime("auction_%Y%m%d_%H%M%S")
-            self.mode = mode
+            self.mode = "real"
             self.started_at = time.strftime("%Y-%m-%d %H:%M:%S")
             self.started_ts = now
             self.finished_at = None
@@ -376,27 +349,16 @@ class AuctionConsoleManager:
             self.running = True
             self.stop_all_flag = threading.Event()
             self.start_now_flag = threading.Event()
-                    # 计划发送时刻：演示用 demo_send_in_s（默认 5s，随时可演示）；真实按周二/四/六定时
-            if demo:
-                delay = DEMO_DEFAULT_SEND_DELAY_S if demo_send_in_s is None else max(0.0, float(demo_send_in_s))
-                plan_send_ts = now + delay
-                early_ms = int(cfg.get("start_early_ms") or 1000)
-                formal_ts = plan_send_ts + early_ms / 1000.0
-                preheat_ts = plan_send_ts - float(cfg.get("preheat_lead_s") or 30)
-                extra_note = ("演示模式：使用演示倒计时" if delay != DEMO_DEFAULT_SEND_DELAY_S
-                              else "演示模式：当前非拍卖时段按 5 秒演示倒计时")
-                self.detail["demo_note"] = extra_note
-            else:
-                timer = auction_permit.plan_timer(_dt.datetime.fromtimestamp(now), cfg,
-                                                  max_preheat_wait_s=cfg.get("max_preheat_wait_s", 7200))
-                if timer.get("action") in ("skip_out_of_window", "missed"):
-                    self.running = False
-                    self.phase = "idle"
-                    return {"ok": False, "error": timer.get("reason") or "当前不在拍卖开放时间"}
-                early_ms = int(cfg.get("start_early_ms") or 1000)
-                plan_send_ts = float(timer.get("next_early_start_ts") or (now + 1))
-                formal_ts = float(timer.get("next_start_ts") or (plan_send_ts + early_ms / 1000.0))
-                preheat_ts = float(timer.get("next_preheat_ts") or (plan_send_ts - 30))
+            timer = auction_permit.plan_timer(_dt.datetime.fromtimestamp(now), cfg,
+                                              max_preheat_wait_s=cfg.get("max_preheat_wait_s", 7200))
+            if timer.get("action") in ("skip_out_of_window", "missed"):
+                self.running = False
+                self.phase = "idle"
+                return {"ok": False, "error": timer.get("reason") or "当前不在拍卖开放时间"}
+            early_ms = int(cfg.get("start_early_ms") or 1000)
+            plan_send_ts = float(timer.get("next_early_start_ts") or (now + 1))
+            formal_ts = float(timer.get("next_start_ts") or (plan_send_ts + early_ms / 1000.0))
+            preheat_ts = float(timer.get("next_preheat_ts") or (plan_send_ts - 30))
             self.detail.update({
                 "plan_send_at": plan_send_ts,
                 "plan_send_at_text": _fmt_hm(_dt.datetime.fromtimestamp(plan_send_ts)),
@@ -410,13 +372,12 @@ class AuctionConsoleManager:
                            "margin": lay["layout"].get("margin"),
                            "screen": lay["screen"], "positions": lay["entries"]},
                 "layout_text": f"{lay['rows']} 行 × {lay['cols']} 列（2×3 六窗口默认平铺）",
-                "calibration": {"calibrated": auction_permit.calibration_status(
-                    auction_permit.load_calibration())[0],
-                    "missing": auction_permit.calibration_status(
-                        auction_permit.load_calibration())[1]},
+                "protocol_unverified": True,
+                "protocol_note": PROTOCOL_NOTE,
                 "config_summary": {
                     "enabled": bool(cfg.get("enabled")), "risk_ack": bool(cfg.get("risk_ack")),
                     "daily_budget": cfg.get("daily_budget", 0),
+                    "budget_remaining": gate.get("budget_remaining", 0),
                     "max_unit_price": cfg.get("max_unit_price", 0),
                     "max_items": cfg.get("max_items", 0),
                     "max_bids_per_session": cfg.get("max_bids_per_session", 0),
@@ -424,22 +385,20 @@ class AuctionConsoleManager:
                     "start_early_ms": cfg.get("start_early_ms", 1000),
                     "interval": [cfg.get("bid_interval_min_ms", 4), cfg.get("bid_interval_max_ms", 16)],
                     "tiers": [{"tier_id": r.get("tier_id"), "name": r.get("name"),
+                               "resource_id": r.get("resource_id", 0),
+                               "server_id": r.get("server_id", ""),
                                "max_unit_price": r.get("max_unit_price"), "enabled": r.get("enabled"),
                                "priority": r.get("priority")}
                               for r in auction_permit.effective_item_rules(cfg)],
                 },
             })
-            self._demo_rounds = max(1, min(MAX_ROUNDS, int(demo_rounds or DEMO_DEFAULT_ROUNDS)))
-            self._demo_round_interval_s = max(0.0, float(
-                0.12 if demo_round_interval_s is None else demo_round_interval_s))
-            self._demo_preheat_delay_s = 0.06
             rules = [r for r in auction_permit.effective_item_rules(cfg) if r.get("enabled")]
             self.windows = []
             for i, a in enumerate(accounts):
                 ent = lay["entries"][i] if i < len(lay["entries"]) else {}
-                tid_stats = [{"tier_id": r.get("tier_id") or r.get("key"), "name": r.get("name"),
-                              "max_unit_price": r.get("max_unit_price", 0),
-                              "send_count": 0, "deal_count": 0, "last_result": "待发送"}
+                tid_stats = [{"tier_id": r.get("tier_id") or r.get("key"), "rid": r.get("resource_id") or 0,
+                              "name": r.get("name"), "max_unit_price": r.get("max_unit_price", 0),
+                              "send_count": 0, "last_result": "待发送"}
                              for r in rules]
                 self.windows.append({
                     "id": f"win_{i + 1:02d}", "index": i + 1,
@@ -452,62 +411,59 @@ class AuctionConsoleManager:
                                "height": int(ent.get("height") or 519),
                                "row": int(ent.get("row") or 0), "column": int(ent.get("column") or 0)},
                     "status": "preheating", "status_text": WINDOW_STATUS_TEXT["preheating"],
-                    "mode": mode, "preheat_done": False, "goods_count": 0, "prestige": None,
-                    "prestige_before": None, "prestige_after": None,
-                    "send_count": 0, "deal_count": 0, "rounds": 0,
+                    "mode": "real", "preheat_done": False, "goods_count": 0, "prestige": None,
+                    "prestige_before": None, "prestige_after": None, "response_count": 0,
+                    "ws_frame_count": 0, "sent_estimate_prestige": 0,
+                    "selection_count": 0, "server_id": None, "server_name": "", "auction_type": None,
+                    "send_count": 0, "rounds": 0,
                     "last_result": "预热中…", "last_interval_ms": None,
                     "seconds_to_send": max(0.0, plan_send_ts - now),
                     "countdown_text": _fmt_countdown(max(0.0, plan_send_ts - now)),
                     "plan_send_at": plan_send_ts,
                     "plan_send_at_text": self.detail["plan_send_at_text"],
                     "tier_stats": tid_stats, "log_tail": [], "stop_requested": False,
-                    "error": "", "out_dir": str(self.log_dir / self.session_id / f"window_{i + 1:02d}"),
+                    "error": "", "protocol_note": PROTOCOL_NOTE,
+                    "out_dir": str(self.log_dir / self.session_id / f"window_{i + 1:02d}"),
                     "_account": a,
                 })
             self._log_locked(f"[console] {self.detail['header_text']}")
             self._log_locked(f"[console] 模式：{self.snapshot()['mode_text']}；窗口布局 {self.detail['layout_text']}；"
                              f"计划发送 {self.detail['plan_send_at_text']}（正式开拍 {self.detail['formal_start_at_text']}，"
-                             f"提前 {early_ms}ms），调用频率 {cfg.get('bid_interval_min_ms', 4)}~"
+                             f"提前 {early_ms}ms），页面内调用频率 {cfg.get('bid_interval_min_ms', 4)}~"
                              f"{cfg.get('bid_interval_max_ms', 16)}ms 每轮随机")
             tier_txt = "、".join(f"{r['name']}@{r['max_unit_price'] or '不限'}" for r in rules) or "（无勾选档位）"
-            self._log_locked(f"[console] 道具档位（{len(rules)} 档，同名不同价独立）：{tier_txt}；"
-                             f"单件上限 {'不限' if not cfg.get('max_unit_price') else cfg.get('max_unit_price')}；"
-                             f"日预算闸 {cfg.get('daily_budget', 0)} 威望；并发 {conc}（推荐 {rec['recommended_concurrency']}）")
-            if not demo:
-                ok_cal = self.detail["calibration"]["calibrated"]
-                if not ok_cal:
-                    self._log_locked("[console] 真实界面尚未校准（缺少："
-                                     + "、".join(self.detail["calibration"]["missing"])
-                                     + "）；未校准前保持只读待命、绝不盲点购买")
+            self._log_locked(f"[console] 道具档位（{len(rules)} 档）：{tier_txt}；"
+                             f"威望预算上限 {cfg.get('daily_budget', 0)}（本次剩余 {gate.get('budget_remaining', 0)}）；"
+                             f"并发 {conc}（推荐 {rec['recommended_concurrency']}）；"
+                             f"{auction_protocol.PROTOCOL_UNVERIFIED_TEXT}")
             self._thread = threading.Thread(
                 target=self._run_session,
-                args=(mode, cfg, channel, bool(force_start)),
+                args=("real", cfg, channel, bool(force_start)),
                 name=f"replica-auction-console-{self.session_id}", daemon=True)
             self._thread.start()
             return {"ok": True, "snapshot": self.snapshot()}
 
-    def start_all(self, mode="demo", account_ids=None, demo_send_in_s=None,
+    def start_all(self, mode="real", account_ids=None, demo_send_in_s=None,
                   layout_cfg=None, channel=None, demo_rounds=None,
                   demo_round_interval_s=None):
-        mode = "real" if str(mode or "").lower() == "real" else "demo"
+        mode = str(mode or "real").lower()
+        if mode != "real":
+            return {"ok": False,
+                    "error": "已取消演示/模拟模式：不生成任何假商品、假记录；请使用真实模式"}
         with self.lock:
             if not self.running:
-                if mode == "real":
-                    cfg = auction_permit.load_permit()
-                    ok_cfg, missing = auction_permit.limits_status(cfg)
-                    if not cfg.get("enabled"):
-                        return {"ok": False, "error": "需先开启「拍卖许可（威望）」并确认风险提示，才能一键开始"}
-                    if not ok_cfg:
-                        return {"ok": False, "error": f"拍卖许可未配置完整（缺少：{'、'.join(missing)}）"}
-                res = self.preheat_all(mode=mode, account_ids=account_ids, demo_send_in_s=demo_send_in_s,
-                                       layout_cfg=layout_cfg, channel=channel, demo_rounds=demo_rounds,
-                                       demo_round_interval_s=demo_round_interval_s, force_start=True)
+                cfg = auction_permit.load_permit()
+                gate = auction_protocol.check_send_gate(cfg)
+                if not gate.get("ok"):
+                    return {"ok": False, "error": gate.get("reason") or "协议调用前门禁未通过"}
+                res = self.preheat_all(mode="real", account_ids=account_ids,
+                                       layout_cfg=layout_cfg, channel=channel, force_start=True)
                 if res.get("ok"):
-                    self.log("[console] 一键开始：预热完成后立即进入高频发送循环")
+                    self.log("[console] 一键开始：预热完成后立即进入页面内协议发送循环")
                 return res
             if self.phase in ("preheating", "countdown"):
                 self.start_now_flag.set()
-                self.log("[console] 一键开始：立即进入高频发送循环（跳过剩余倒计时）")
+                self.log("[console] 一键开始：立即进入页面内协议发送循环（跳过剩余倒计时）")
                 return {"ok": True, "snapshot": self.snapshot()}
             if self.phase == "sending":
                 return {"ok": True, "already_sending": True, "snapshot": self.snapshot()}
@@ -565,9 +521,7 @@ class AuctionConsoleManager:
 
     # ── 账号解析 ──
     def _resolve_accounts(self, mode, account_ids=None):
-        if mode != "real":
-            return []
-        if self.account_store is None:
+        if mode != "real" or self.account_store is None:
             return []
         try:
             if account_ids:
@@ -607,29 +561,19 @@ class AuctionConsoleManager:
     async def _async_session(self, mode, cfg, channel, force_start):
         if force_start:
             self.start_now_flag.set()
-        # 1) 预热全部窗口
         ts = None
         pw = None
-        if mode == "real":
-            from .matcher import TemplateSet
-            ts = TemplateSet()
-            from playwright.async_api import async_playwright
-            pw = await async_playwright().start()
+        from .matcher import TemplateSet
+        ts = TemplateSet()
+        from playwright.async_api import async_playwright
+        pw = await async_playwright().start()
         try:
-            if mode == "real":
-                await self._real_preheat_all(pw, ts, cfg, channel)
-            else:
-                await self._demo_preheat_all(cfg)
-            # 2) 倒计时待命（到点自动发送）
-            await self._countdown_loop(mode)
+            await self._real_preheat_all(pw, ts, cfg, channel)
+            await self._countdown_loop("real")
             if self.stop_all_flag.is_set():
                 self._finish_stopped_all()
                 return
-            # 3) 发送阶段
-            if mode == "real":
-                await self._real_send_phase(pw, ts, cfg, channel)
-            else:
-                await self._demo_send_phase(cfg)
+            await self._real_send_phase(pw, ts, cfg, channel)
         finally:
             if pw is not None:
                 for w in self.windows:
@@ -653,32 +597,6 @@ class AuctionConsoleManager:
             if last_result is not None:
                 w["last_result"] = last_result
 
-    async def _demo_preheat_all(self, cfg):
-        for w in self.windows:
-            if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                self._set_window_status(w, "stopped", "已停止（未预热）")
-                continue
-            self._set_window_status(w, "preheating", "正在预热：打开拍卖面板、读取商品表与威望余额…")
-            self.log(f"[窗口 {w['index']:02d}] 预热：打开拍卖面板 / 刷新商品表 / 读取威望余额"
-                     f"（演示模式，布局 {w['window']['row'] + 1} 行 {w['window']['column'] + 1} 列 @"
-                     f"({w['window']['x']},{w['window']['y']}) {w['window']['width']}×{w['window']['height']}）", w)
-            if self._demo_preheat_delay_s > 0:
-                await asyncio.sleep(self._demo_preheat_delay_s)
-            if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                self._set_window_status(w, "stopped", "已停止（未预热完成）")
-                continue
-            plan_send = w.get("plan_send_at") or time.time()
-            remain = max(0.0, plan_send - time.time())
-            w["preheat_done"] = True
-            w["goods_count"] = 12
-            w["prestige"] = DEMO_PRESTIGE_BALANCE
-            w["prestige_before"] = DEMO_PRESTIGE_BALANCE
-            w["seconds_to_send"] = remain
-            w["countdown_text"] = _fmt_countdown(remain)
-            self._set_window_status(w, "countdown", "待命")
-            self.log(f"[窗口 {w['index']:02d}] 预热完成：商品表 12 件，威望余额 {DEMO_PRESTIGE_BALANCE}；"
-                     f"倒计时至 {w['plan_send_at_text']}（还有 {remain:.1f}s）", w)
-
     async def _countdown_loop(self, mode):
         with self.lock:
             self.phase = "countdown"
@@ -689,7 +607,7 @@ class AuctionConsoleManager:
                 return
             wins = list(self.windows)
             active = [w for w in wins if not w.get("stop_requested")
-                      and w["status"] not in ("stopped", "done", "uncalibrated", "error")]
+                      and w["status"] not in ("stopped", "done", "uncalibrated", "error", "blocked")]
             if not active:
                 return
             plan_send = self.detail.get("plan_send_at") or now
@@ -702,14 +620,14 @@ class AuctionConsoleManager:
                 w["countdown_text"] = _fmt_countdown(sec)
             if self.start_now_flag.is_set() or remain <= 0:
                 if self.start_now_flag.is_set() and remain > 0.05:
-                    self.log(f"[console] 一键开始：跳过剩余 {remain:.1f}s 倒计时，立即进入发送阶段")
+                    self.log(f"[console] 一键开始：跳过剩余 {remain:.1f}s 倒计时，立即进入页面内协议发送阶段")
                 else:
-                    self.log(f"[console] 到达计划发送时刻 {self.detail.get('plan_send_at_text')}，进入高频发送阶段")
+                    self.log(f"[console] 到达计划发送时刻 {self.detail.get('plan_send_at_text')}，进入页面内协议发送阶段")
                 break
             if remain >= 5 and now - last_log >= 5.0:
                 last_log = now
                 self.log(f"[console] 倒计时：距计划发送 {self.detail.get('plan_send_at_text')} 还有 {remain:.1f}s，"
-                         f"{len(active)} 个窗口挂机待命")
+                         f"{len(active)} 个窗口挂机待命（协议路径尚未实机验证）")
             await asyncio.sleep(0.1)
 
     def _finish_stopped_all(self):
@@ -718,98 +636,10 @@ class AuctionConsoleManager:
                 self._set_window_status(w, "stopped", "已停止")
         self.log("[console] 已全部停止")
 
-    # ── 演示发送 ──
-    async def _demo_send_phase(self, cfg):
-        with self.lock:
-            self.phase = "sending"
-        conc = max(1, int(self.detail.get("concurrency") or len(self.windows) or 1))
-        sem = asyncio.Semaphore(conc)
-        await asyncio.gather(*[self._demo_window_send(w, cfg, sem) for w in self.windows])
-
-    async def _demo_window_send(self, w, cfg, sem):
-        if self.stop_all_flag.is_set() or w.get("stop_requested"):
-            self._set_window_status(w, "stopped", "已停止（未发送）")
-            self.log(f"[窗口 {w['index']:02d}] {self._summary_text(w)}（未发送，已停止）", w)
-            return
-        rules = [r for r in auction_permit.effective_item_rules(cfg) if r.get("enabled")]
-        for r in rules:
-            for ts in w["tier_stats"]:
-                if ts["tier_id"] == (r.get("tier_id") or r.get("key")):
-                    ts["max_unit_price"] = r.get("max_unit_price", 0)
-        daily_budget = int(cfg.get("daily_budget") or 0)
-        spent = 0
-        rng = random.Random(20261218 + w["index"] * 97)
-        async with sem:
-            if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                self._set_window_status(w, "stopped", "已停止（未发送）")
-                return
-            self._set_window_status(w, "sending", "高频发送中…")
-            self.log(f"[窗口 {w['index']:02d}] 进入发送循环：{len(rules)} 档位，"
-                     f"调用间隔 {cfg.get('bid_interval_min_ms', 4)}~{cfg.get('bid_interval_max_ms', 16)}ms 每轮随机", w)
-            rounds_target = int(self._demo_rounds)
-            for rnd in range(1, rounds_target + 1):
-                if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                    break
-                round_sends = 0
-                round_deals = 0
-                parts = []
-                for ti, rule in enumerate(rules):
-                    if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                        break
-                    price = int(rule.get("max_unit_price") or 0)
-                    if price <= 0:
-                        price = 10000  # 单件上限不限的演示估算价
-                    if daily_budget > 0 and spent + price > daily_budget:
-                        self.log(f"[窗口 {w['index']:02d}] 日预算闸：已用 {spent}/{daily_budget} 威望，"
-                                 f"跳过 {rule['name']}@{price}", w)
-                        continue
-                    interval = auction_permit.next_bid_interval_ms(cfg, rng)
-                    w["last_interval_ms"] = interval
-                    w["send_count"] += 1
-                    round_sends += 1
-                    ts = next((x for x in w["tier_stats"]
-                               if x["tier_id"] == (rule.get("tier_id") or rule.get("key"))), None)
-                    won = ((rnd + ti + w["index"]) % 3 == 1)
-                    if won:
-                        w["deal_count"] += 1
-                        round_deals += 1
-                        spent += price
-                        if ts is not None:
-                            ts["deal_count"] += 1
-                            ts["last_result"] = f"轮{rnd} 成交 @{price}"
-                        result_txt = f"成交 @{price}"
-                        w["last_result"] = f"轮{rnd} {rule['name']}@{price} 成交"
-                    else:
-                        if ts is not None:
-                            ts["last_result"] = f"轮{rnd} 未中 @{price}"
-                        result_txt = f"未中 @{price}"
-                        w["last_result"] = f"轮{rnd} {rule['name']}@{price} 未中"
-                    if ts is not None:
-                        ts["send_count"] += 1
-                    parts.append(f"{rule['name']}@{price} {result_txt}")
-                    # 模拟一轮内微间隔（不真正拖慢演示）
-                    await asyncio.sleep(min(0.01, interval / 1000.0))
-                w["rounds"] = rnd
-                self.log(f"[窗口 {w['index']:02d}] 第 {rnd} 轮：发送 {round_sends} 次，本轮成交 {round_deals} 件，"
-                         f"累计 发送 {w['send_count']} 次 / 成交 {w['deal_count']} 件 / 共 {w['rounds']} 轮"
-                         f"（" + "；".join(parts) + f"；本轮到点间隔随机 {w['last_interval_ms']}ms）", w)
-                if self._demo_round_interval_s > 0:
-                    await asyncio.sleep(self._demo_round_interval_s)
-            stopped = bool(self.stop_all_flag.is_set() or w.get("stop_requested"))
-            if stopped:
-                self._set_window_status(w, "stopped", f"已停止（发送 {w['send_count']} 次、成交 {w['deal_count']} 件、共 {w['rounds']} 轮）")
-                self.log(f"[窗口 {w['index']:02d}] {self._summary_text(w)}（已单窗口停止）", w)
-            else:
-                self._set_window_status(w, "done", f"发送 {w['send_count']} 次、成交 {w['deal_count']} 件、共 {w['rounds']} 轮")
-                self.log(f"[窗口 {w['index']:02d}] {self._summary_text(w)}", w)
-
-    def _summary_text(self, w):
-        return f"发送 {w['send_count']} 次、成交 {w['deal_count']} 件、共 {w['rounds']} 轮"
-
-    # ── 真实模式：app 窗口预热/倒计时/发送/未校准门禁 ──
+    # ── 真实模式：逐账号窗口只读预热 ──
     async def _real_preheat_all(self, pw, ts, cfg, channel):
         from .. import pure_view as _pv
-        from . import paid_actions, tasks as task_mod
+        from . import tasks as task_mod
         pure_on = bool(_pv.load_config().get("pure_mode", True))
 
         async def one(w):
@@ -847,23 +677,54 @@ class AuctionConsoleManager:
                 if self.stop_all_flag.is_set() or w.get("stop_requested"):
                     self._set_window_status(w, "stopped", "已停止（预热阶段）")
                     return
-                cat = await paid_actions._auction_catalog(page, open_panel=True, log=_log)
-                balance, probe = await paid_actions.get_prestige(page)
-                goods = cat.get("goods") or []
-                w["_goods"] = goods
+                read = await auction_protocol.open_and_read(page, log=_log)
+                catalog = read.get("catalog") or {}
+                prestige = read.get("prestige") or {}
+                goods = catalog.get("goods") or []
                 w["_page"] = page
+                w["_catalog"] = catalog
+                w["_prestige_probe"] = prestige
                 w["preheat_done"] = True
                 w["goods_count"] = len(goods)
-                w["prestige"] = balance
-                w["prestige_before"] = balance
+                w["server_id"] = catalog.get("serverId")
+                w["server_name"] = catalog.get("serverName") or ""
+                w["auction_type"] = catalog.get("auctionType")
+                bal = prestige.get("value") if isinstance(prestige, dict) else None
+                w["prestige"] = bal
+                w["prestige_before"] = bal
                 now = time.time()
                 remain = max(0.0, float(w.get("plan_send_at") or now) - now)
                 w["seconds_to_send"] = round(remain, 1)
                 w["countdown_text"] = _fmt_countdown(remain)
-                self._set_window_status(w, "countdown", "预热完成，待命")
-                self.log(f"[窗口 {w['index']:02d}] 预热完成：面板打开={bool(cat.get('opened'))}，商品 "
-                         f"{len(goods)} 件，威望余额 {balance}（字段 {probe.get('path') or '未找到'}）；"
-                         f"倒计时至 {w['plan_send_at_text']}（还有 {remain:.1f}s）", w)
+                if not read.get("ok"):
+                    msg = "未读到真实拍卖目录：" + str(catalog.get("reason") or "拍卖面板/模型不可用")
+                    w["error"] = msg
+                    self._set_window_status(w, "error", msg)
+                    self.log(f"[窗口 {w['index']:02d}] {msg}；协议路径尚未实机验证，不发送", w)
+                    return
+                if catalog.get("auctionType") != auction_protocol.PRESTIGE_AUCTION_TYPE:
+                    msg = (f"auctionType={catalog.get('auctionType')} 非威望场(2)，"
+                           "按安全边界不发送")
+                    w["error"] = msg
+                    self._set_window_status(w, "blocked", msg)
+                    self.log(f"[窗口 {w['index']:02d}] {msg}", w)
+                    return
+                if not prestige.get("ok") or bal is None:
+                    msg = ("未读取到当前威望（auctionType=2 的 SCORE_ITEM_ID）："
+                           + str(prestige.get("note") or "未知") + "；按安全边界不发送")
+                    w["error"] = msg
+                    self._set_window_status(w, "blocked", msg)
+                    self.log(f"[窗口 {w['index']:02d}] {msg}", w)
+                    return
+                sel_prev = auction_protocol.build_selection(catalog, cfg, server_id=catalog.get("serverId"))
+                w["selection_count"] = len(sel_prev.get("sel") or [])
+                self._set_window_status(w, "countdown", "预热完成，待命（协议路径尚未实机验证）")
+                self.log(f"[窗口 {w['index']:02d}] 预热完成（只读）：面板打开={bool((read.get('opened') or {}).get('ok'))}，"
+                         f"真实商品 {len(goods)} 件，本服目录 {len(catalog.get('catalog') or [])} 档，"
+                         f"serverId={catalog.get('serverId')}，auctionType={catalog.get('auctionType')}，"
+                         f"威望余额 {bal}（{prestige.get('path') or '字段未确认'}），"
+                         f"已解析本窗口勾选 {len(sel_prev.get('sel') or [])} 档；"
+                         f"倒计时至 {w['plan_send_at_text']}（还有 {remain:.1f}s）；协议路径尚未实机验证", w)
             except Exception as e:
                 w["error"] = f"{type(e).__name__}: {mask_secrets(e)}"
                 self._set_window_status(w, "error", f"预热失败：{w['error']}")
@@ -878,130 +739,208 @@ class AuctionConsoleManager:
 
         await asyncio.gather(*[guarded(w) for w in self.windows])
 
+    # ── 真实模式：逐账号页面内协议发送 ──
     async def _real_send_phase(self, pw, ts, cfg, channel):
-        ok_cfg, missing_cfg = auction_permit.limits_status(cfg)
-        if not cfg.get("enabled"):
+        gate = auction_protocol.check_send_gate(cfg)
+        self.detail["protocol_gate"] = {k: gate.get(k) for k in ("status", "reason", "budget_remaining",
+                                                                  "spent_prestige", "protocol_note")}
+        if not gate.get("ok"):
             for w in self.windows:
                 if w["status"] not in ("stopped", "error"):
-                    self._set_window_status(w, "blocked", "需开启拍卖许可（总开关关闭），不发送")
-            self.log("[console] 真实模式：拍卖许可总开关关闭，保持只读、不发送（未点击任何购买按钮）")
+                    self._set_window_status(w, "blocked", gate.get("reason") or "协议调用前门禁未通过")
+            self.log(f"[console] 协议调用前门禁未通过：{gate.get('reason')}（未发送任何协议）")
             with self.lock:
                 self.phase = "blocked"
             return
-        if not ok_cfg:
-            for w in self.windows:
-                if w["status"] not in ("stopped", "error"):
-                    self._set_window_status(w, "blocked", f"拍卖许可未配置完整（缺少：{'、'.join(missing_cfg)}）")
-            self.log(f"[console] 真实模式：拍卖许可未配置完整（缺少：{'、'.join(missing_cfg)}），保持只读、不发送")
-            with self.lock:
-                self.phase = "blocked"
-            return
-        cal = auction_permit.load_calibration()
-        ok_cal, missing_cal = auction_permit.calibration_status(cal)
-        if not ok_cal:
-            msg = ("真实界面未校准（缺少：" + "、".join(missing_cal) + "），未校准前保持只读待命、不盲点购买")
-            for w in self.windows:
-                if w["status"] not in ("stopped", "error"):
-                    self._set_window_status(w, "uncalibrated", "未校准，只读待命（未发送）")
-                    w["last_result"] = "未校准，未发送（不盲点）"
-                    self.log(f"[窗口 {w['index']:02d}] {msg}；{self._summary_text(w)}", w)
-            self.log(f"[console] {msg}；本次 0 次真实点击")
+        ready = []
+        for w in self.windows:
+            if w["status"] in ("stopped", "error", "blocked") or w.get("stop_requested") or self.stop_all_flag.is_set():
+                if w["status"] not in ("done", "stopped", "blocked", "error"):
+                    self._set_window_status(w, "stopped", "已停止（未发送）")
+                continue
+            page = w.get("_page")
+            catalog = w.get("_catalog") or {}
+            if page is None:
+                self._set_window_status(w, "blocked", "无页面句柄，未发送")
+                continue
+            pre = auction_protocol.preflight(catalog, cfg, server_id=w.get("server_id"))
+            if not pre.get("ok"):
+                self._set_window_status(w, "blocked", pre.get("reason") or "协议调用前门禁未通过")
+                self.log(f"[窗口 {w['index']:02d}] 未进入协议发送：{pre.get('reason')}", w)
+                continue
+            w["_preflight"] = pre
+            w["selection_count"] = len((pre.get("selection") or {}).get("sel") or [])
+            ready.append(w)
+        if not ready:
+            self.log("[console] 没有可进入协议发送的窗口（未发送任何协议；协议路径尚未实机验证）")
             with self.lock:
                 self.phase = "done"
             return
-        await self._real_send_calibrated(cfg, cal)
+        with self.lock:
+            self.phase = "sending"
+        await asyncio.gather(*[self._real_window_protocol(w, cfg, gate) for w in ready])
+        # 汇总本场发送次数/估算金额到账本（不声称成交）
+        total_sent = sum(int(w.get("send_count") or 0) for w in self.windows)
+        total_resp = sum(int(w.get("response_count") or 0) for w in self.windows)
+        total_est = sum(int(w.get("sent_estimate_prestige") or 0) for w in self.windows)
+        if total_sent > 0:
+            try:
+                with self.lock:
+                    cur = auction_permit.load_permit()
+                    c2 = auction_permit.record_bid(
+                        cur, item=f"控制台协议发送汇总（{total_sent} 次，协议路径尚未实机验证，未确认成交）",
+                        item_id="", unit_price=0, qty=total_sent, total=total_est,
+                        source="auction_console_protocol_unverified", outcome="pending")
+                    entries = c2.get("ledger", {}).get("entries") or []
+                    if entries:
+                        entries[-1]["verified"] = False
+                        entries[-1]["protocol_note"] = auction_protocol.PROTOCOL_UNVERIFIED_TEXT
+                        entries[-1]["responses"] = total_resp
+                    auction_permit.save_permit(c2)
+            except Exception as e:
+                self.log(f"[console] 会话汇总写入账本失败（不影响结果）：{mask_secrets(e)}")
+        self.log(f"[console] 页面内协议发送结束：发送合计 {total_sent} 次、回包观测合计 {total_resp} 次、"
+                 f"估算金额合计 {total_est} 威望；协议路径尚未实机验证，不声称成交")
         with self.lock:
             self.phase = "done"
 
-    async def _real_send_calibrated(self, cfg, cal):
-        """已校准后的真实高频发送循环（当前无真实校准数据；保留安全框架）。"""
-        from . import paid_actions
+    def _sync_tier_stats(self, w, state):
+        """按本窗口真实 goodsId→resourceId 映射把发送次数汇总到档位（不做成交判断）。"""
+        per_item = (state or {}).get("perItem") or {}
+        goods_map = {}
+        for g in ((w.get("_catalog") or {}).get("goods") or []):
+            try:
+                goods_map[str(g.get("goodsId"))] = int(g.get("resourceId") or 0)
+            except (TypeError, ValueError):
+                continue
+        counts = {}
+        for gid, cnt in per_item.items():
+            rid = goods_map.get(str(gid))
+            if rid:
+                counts[rid] = counts.get(rid, 0) + int(cnt or 0)
+        for ts in w.get("tier_stats") or []:
+            rid = int(ts.get("rid") or 0)
+            if rid:
+                ts["send_count"] = counts.get(rid, 0)
+                ts["last_result"] = "已发送（协议路径尚未实机验证，不声称成交）" if counts.get(rid) else "未发送"
+
+    async def _real_window_protocol(self, w, cfg, gate):
+        page = w.get("_page")
+        pre = w.get("_preflight") or {}
+        sel = pre.get("selection") or {}
+        if page is None or w.get("stop_requested") or self.stop_all_flag.is_set():
+            self._set_window_status(w, "stopped", "已停止（未发送）")
+            return
+        # 初始化档位统计（来自本窗口真实解析结果）
+        resolved = sel.get("resolved") or []
+        if resolved:
+            stats = []
+            seen_rid = set()
+            for r in resolved:
+                rid = int(r.get("rid") or 0)
+                if not rid or rid in seen_rid:
+                    continue
+                seen_rid.add(rid)
+                stats.append({"tier_id": str(r.get("tier_id") or f"r{rid}"), "rid": rid,
+                              "name": r.get("name") or f"rid{rid}",
+                              "max_unit_price": int(r.get("max_unit_price") or 0),
+                              "send_count": 0, "last_result": "待发送"})
+            with self.lock:
+                w["tier_stats"] = stats
+        frames = auction_protocol.attach_ws_frames(page)
+        prestige_probe = w.get("_prestige_probe") or {}
+        args = auction_protocol.build_start_args(
+            cfg, sel, gate.get("budget_remaining"),
+            expected_auction_type=w.get("auction_type"),
+            score_item_id=prestige_probe.get("scoreItemId"))
+        started = await auction_protocol.start_auto(page, args)
+        if not started.get("ok"):
+            msg = ("页面内协议循环未启动：" + str(started.get("reason") or "未知")
+                   + "（协议路径尚未实机验证）")
+            self._set_window_status(w, "error", msg)
+            w["error"] = msg
+            self.log(f"[窗口 {w['index']:02d}] {msg}", w)
+            return
+        self._set_window_status(w, "sending", "页面内协议循环已启动（协议路径尚未实机验证，不声称成交）")
+        self.log(f"[窗口 {w['index']:02d}] 启动页面内协议循环：本窗口勾选 {len(args['sel'])} 档，"
+                 f"预算剩余 {args['budget']} 威望，节拍 {args['freqMin']}~{args['freqMax']}ms 每轮随机，"
+                 f"每周二/四/六 20:30:59 启动、发送前读当前威望；{auction_protocol.PROTOCOL_UNVERIFIED_TEXT}", w)
+        state = {}
+        while True:
+            st = await auction_protocol.poll_state(page)
+            state = st if isinstance(st, dict) else {}
+            sent = int(state.get("sent") or 0)
+            resp = int(state.get("responses") or 0)
+            with self.lock:
+                w["send_count"] = sent
+                w["rounds"] = int(state.get("rounds") or 0)
+                w["response_count"] = resp
+                w["ws_frame_count"] = len([f for f in (frames or []) if f.get("dir") == "recv"])
+                w["prestige"] = state.get("prestige")
+                w["prestige_after"] = state.get("prestige")
+                w["sent_estimate_prestige"] = int(round(float(state.get("spentEstimate") or 0)))
+                last_send = state.get("lastSend") or {}
+                if int(state.get("waiting") or 0) > 0:
+                    w["seconds_to_send"] = round(float(state.get("waiting") or 0) / 1000.0, 1)
+                    w["countdown_text"] = _fmt_countdown(float(state.get("waiting") or 0) / 1000.0)
+                stopped_reason = state.get("stopped") or ""
+                if not state.get("running") and stopped_reason:
+                    w["last_result"] = (f"停止={stopped_reason}；发送 {sent} 次、回包观测 {resp} 次、"
+                                        f"轮次 {w['rounds']}（协议路径尚未实机验证，不声称成交）")
+                elif last_send:
+                    w["last_result"] = (f"最近发送 {last_send.get('name') or last_send.get('rid')} "
+                                        f"@{last_send.get('price')} 威望（发送 {sent} 次、回包观测 {resp} 次；"
+                                        f"协议路径尚未实机验证，不声称成交）")
+                elif state.get("lastErr"):
+                    w["last_result"] = f"最近提示：{state.get('lastErr')}"
+            self._sync_tier_stats(w, state)
+            if self.stop_all_flag.is_set() or w.get("stop_requested"):
+                await auction_protocol.stop_auto(page, "manual")
+                try:
+                    await asyncio.sleep(0.15)
+                    state = await auction_protocol.poll_state(page) or state
+                except Exception:
+                    pass
+                break
+            if not state.get("running"):
+                break
+            await asyncio.sleep(0.5)
+        # 收尾：读最终威望、落盘会话 JSON（含回包观测原始帧头部）
+        try:
+            fin_prestige = await auction_protocol.read_prestige(
+                page, score_item_id=prestige_probe.get("scoreItemId"))
+        except Exception:
+            fin_prestige = {}
         with self.lock:
-            self.phase = "sending"
-        conc = max(1, int(self.detail.get("concurrency") or len(self.windows) or 1))
-        sem = asyncio.Semaphore(conc)
-        bid_bt = cal.get("buyout_button") or {}
-        cf_bt = cal.get("confirm_button") or {}
-        rows = cal.get("goods_list") or {}
-        row_y0 = int(rows.get("y") or 0)
-        row_h = int(rows.get("row_height") or 0)
-        max_rounds = 50
-
-        async def one(w):
-            page = w.get("_page")
-            if page is None or w.get("stop_requested") or self.stop_all_flag.is_set():
-                if w["status"] not in ("done", "stopped", "error", "uncalibrated"):
-                    self._set_window_status(w, "stopped", "已停止")
-                return
-            async with sem:
-                self._set_window_status(w, "sending", "高频发送中…")
-                rng = random.Random()
-                for rnd in range(1, max_rounds + 1):
-                    if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                        break
-                    balance = w.get("prestige")
-                    try:
-                        balance, _ = await paid_actions.get_prestige(page)
-                    except Exception:
-                        pass
-                    if balance is not None:
-                        w["prestige"] = balance
-                    goods = w.get("_goods") or []
-                    sel = auction_permit.select_bid_candidates(
-                        goods, cfg, balance=balance, now=None, session_bids=w["send_count"],
-                        session_item_counts={t["tier_id"]: t["send_count"] for t in w["tier_stats"]})
-                    if not sel.get("candidates"):
-                        w["last_result"] = sel.get("stop_reason") or "无候选"
-                        self.log(f"[窗口 {w['index']:02d}] 第 {rnd} 轮无候选：{w['last_result']}", w)
-                        await asyncio.sleep(0.2)
-                        continue
-                    for cand in sel["candidates"]:
-                        if self.stop_all_flag.is_set() or w.get("stop_requested"):
-                            break
-                        try:
-                            row_i = 0
-                            for gi, g in enumerate(goods):
-                                if str(g.get("goodsId") or "") == str(cand.get("goodsId") or ""):
-                                    row_i = gi
-                                    break
-                            await page.mouse.click(int(bid_bt.get("x") or 0),
-                                                   row_y0 + row_i * row_h if row_h else int(bid_bt.get("y") or 0))
-                            await page.wait_for_timeout(auction_permit.next_bid_interval_ms(cfg, rng))
-                            await page.mouse.click(int(cf_bt.get("x") or 0), int(cf_bt.get("y") or 0))
-                            await page.wait_for_timeout(60)
-                        except Exception as e:
-                            w["last_result"] = f"点击异常：{type(e).__name__}"
-                            self.log(f"[窗口 {w['index']:02d}] 点击一口价/确认异常，停止该窗口：{e}", w)
-                            break
-                        w["send_count"] += 1
-                        ts = next((x for x in w["tier_stats"]
-                                   if x["tier_id"] == cand.get("tier_id")), None)
-                        if ts is not None:
-                            ts["send_count"] += 1
-                            ts["last_result"] = f"轮{rnd} 已发送 @{cand.get('unit_price')}"
-                        w["last_result"] = f"轮{rnd} {cand.get('name')}@{cand.get('unit_price')} 已发送（结果待判定）"
-                        await page.wait_for_timeout(auction_permit.next_bid_interval_ms(cfg, rng))
-                    w["rounds"] = rnd
-                    # 每轮后按威望余额变化粗判成交（校准后可按真实结果字段替换）
-                    try:
-                        bal_after, _ = await paid_actions.get_prestige(page)
-                        if bal_after is not None and w.get("prestige") is not None:
-                            drop = float(w["prestige"]) - float(bal_after)
-                            if drop > 0:
-                                w["deal_count"] += 1
-                                w["last_result"] = f"轮{rnd} 余额减少 {drop:.0f} 威望（疑似成交 1 件，待核对）"
-                            w["prestige"] = bal_after
-                            w["prestige_after"] = bal_after
-                    except Exception:
-                        pass
-                    self.log(f"[窗口 {w['index']:02d}] 第 {rnd} 轮：{self._summary_text(w)}；最近：{w['last_result']}", w)
-                    await asyncio.sleep(0.05)
-                stopped = bool(self.stop_all_flag.is_set() or w.get("stop_requested"))
-                self._set_window_status(w, "stopped" if stopped else "done",
-                                        f"发送 {w['send_count']} 次、成交 {w['deal_count']} 件、共 {w['rounds']} 轮")
-                self.log(f"[窗口 {w['index']:02d}] {self._summary_text(w)}", w)
-
-        await asyncio.gather(*[one(w) for w in self.windows])
+            w["send_count"] = int(state.get("sent") or w.get("send_count") or 0)
+            w["rounds"] = int(state.get("rounds") or w.get("rounds") or 0)
+            w["response_count"] = int(state.get("responses") or w.get("response_count") or 0)
+            w["ws_frame_count"] = len([f for f in (frames or []) if f.get("dir") == "recv"])
+            w["sent_estimate_prestige"] = int(round(float(state.get("spentEstimate") or 0)))
+            if fin_prestige.get("ok"):
+                w["prestige"] = fin_prestige.get("value")
+                w["prestige_after"] = fin_prestige.get("value")
+        self._sync_tier_stats(w, state)
+        recv_frames = [f for f in (frames or []) if f.get("dir") == "recv"]
+        payload = {
+            "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "protocol_unverified": True,
+            "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_NOTE,
+            "window_id": w["id"], "alias": w["alias"],
+            "server_id": w.get("server_id"), "auction_type": w.get("auction_type"),
+            "selection": sel, "args": {k: v for k, v in args.items() if k != "realNowMs"},
+            "state": state, "final_prestige_probe": fin_prestige,
+            "ws_frames_received": len(recv_frames),
+            "ws_frames_received_sample": recv_frames[-20:],
+            "note": "只记录发送次数/回包观测（模型更新入口计数 + 原始 WS 帧样本，不解析 opcode/成交）；不声称成交",
+        }
+        auction_protocol.save_session_result(w["out_dir"], "auction_protocol_session.json", payload)
+        stopped = bool(self.stop_all_flag.is_set() or w.get("stop_requested")
+                       or state.get("stopped") in ("manual", "window_closed", "timeout"))
+        summary = (f"发送 {w['send_count']} 次、回包观测 {w['response_count']} 次、共 {w['rounds']} 轮"
+                   f"（停止={state.get('stopped') or 'finished'}；协议路径尚未实机验证，不声称成交）")
+        self._set_window_status(w, "stopped" if stopped else "done", summary)
+        self.log(f"[窗口 {w['index']:02d}] {summary}", w)
 
     def _finalize_session(self):
         with self.lock:
@@ -1012,13 +951,13 @@ class AuctionConsoleManager:
                     self.phase = "stopped"
                 else:
                     self.phase = "done"
-            total_send = sum(w["send_count"] for w in self.windows)
-            total_deal = sum(w["deal_count"] for w in self.windows)
-            total_rounds = sum(w["rounds"] for w in self.windows)
+            total_send = sum(w.get("send_count", 0) for w in self.windows)
+            total_resp = sum(w.get("response_count", 0) for w in self.windows)
+            total_rounds = sum(w.get("rounds", 0) for w in self.windows)
             self.running = False
             self._log_locked(f"[console] 本次结束：{len(self.windows)} 个窗口，发送合计 {total_send} 次、"
-                             f"成交合计 {total_deal} 件、轮次合计 {total_rounds} 轮")
-            # 落盘快照（不含链接）
+                             f"回包观测合计 {total_resp} 次、轮次合计 {total_rounds} 轮"
+                             f"（协议路径尚未实机验证，不声称成交）")
             try:
                 d = self.log_dir / self.session_id
                 d.mkdir(parents=True, exist_ok=True)
@@ -1031,20 +970,10 @@ class AuctionConsoleManager:
                 pass
 
 
-def _fmt_countdown(seconds):
-    try:
-        s = max(0.0, float(seconds))
-    except (TypeError, ValueError):
-        s = 0.0
-    if s >= 3600:
-        return f"{int(s // 3600)}:{int((s % 3600) // 60):02d}:{int(s % 60):02d}"
-    return f"{int(s // 60):02d}:{int(s % 60):02d}"
-
-
-# ────────────────────────── 离线自检 ──────────────────────────
+# ────────────────────────── 离线自检（协议调用前分支） ──────────────────────────
 
 def self_test():
-    """离线自检：物理核推荐/2×3 默认布局/演示控制台完整流程/单窗停止/日志统计。"""
+    """离线自检：不启动浏览器、不调用协议、不生成假商品/假记录。"""
     import tempfile
     details, ok = [], True
 
@@ -1073,76 +1002,81 @@ def self_test():
           and lay["entries"][0]["row"] == 0 and lay["entries"][5]["row"] == 1
           and lay["entries"][5]["column"] == 2 and lay["layout"]["columns"] == 3,
           "控制台默认 2×3 平铺：3 列 × 2 行共 6 个窗口")
-    dcfg = default_demo_config({})
-    drules = auction_permit.effective_item_rules(dcfg)
-    check(dcfg["enabled"] and len(drules) == 3
-          and sorted((r["name"], r["max_unit_price"]) for r in drules)
-          == [("山龙王头骨残骸", 90000), ("神龙鳞片", 5000), ("神龙鳞片", 15000)],
-          "演示配置示例三档：神龙鳞片 5000 / 山龙王头骨残骸 90000 / 神龙鳞片 15000（同名两档独立）")
-    with tempfile.TemporaryDirectory() as td:
-        mgr = AuctionConsoleManager(td)
-        res = mgr.preheat_all(mode="demo", demo_send_in_s=0.6, demo_rounds=2,
-                              demo_round_interval_s=0.02,
-                              layout_cfg={"width": 273, "height": 519, "columns": 3,
-                                          "screen_width": 1920, "screen_height": 1200})
-        snap = mgr.snapshot()
-        check(res.get("ok") and snap["running"] and snap["window_count"] == 6
-              and snap["layout"]["rows"] == 2 and snap["layout"]["cols"] == 3
-              and any("6 个窗口 × 1 个任务，并发数" in x["line"] for x in snap["logs"])
-              and any("计划发送" in x["line"] and "4~16ms" in x["line"] for x in snap["logs"])
-              and all(w["status"] in ("preheating", "countdown") for w in snap["windows"]),
-              "一键预热全部：6 窗口先预热→倒计时待命，日志含窗口数/并发/物理核/计划发送/4~16ms 随机")
-        deadline = time.time() + 6.0
-        while time.time() < deadline:
-            s = mgr.snapshot()
-            if not s["running"]:
-                break
-            time.sleep(0.05)
-        s = mgr.snapshot()
-        lines = [x["line"] for x in s["logs"]]
-        check((not s["running"]) and s["phase"] == "done" and len(s["windows"]) == 6
-              and all(w["status"] == "done" and w["rounds"] == 2 and w["send_count"] > 0
-                      and w["deal_count"] > 0 for w in s["windows"])
-              and any(re.search(r"发送 \d+ 次、成交 \d+ 件、共 2 轮", ln) for ln in lines)
-              and all(len(w["tier_stats"]) == 3 and all(t["send_count"] > 0 for t in w["tier_stats"])
-                      for w in s["windows"]),
-              "演示流程到点自动高频发送：逐窗记录发送次数/成交件数/轮次/每档位统计，日志含「发送 N 次、成交 N 件、共 2 轮」")
-        # 单窗口停止（长倒计时阶段停止 win_2，不影响其它窗口）
-        res2 = mgr.preheat_all(mode="demo", demo_send_in_s=30.0, demo_rounds=1,
-                               layout_cfg={"width": 273, "height": 519, "columns": 3,
-                                           "screen_width": 1920, "screen_height": 1200})
-        time.sleep(0.35)
-        sr = mgr.stop_window("win_02")
-        time.sleep(0.25)
-        snap2 = mgr.snapshot()
-        w2 = next(w for w in snap2["windows"] if w["id"] == "win_02")
-        w1 = next(w for w in snap2["windows"] if w["id"] == "win_01")
-        check(res2.get("ok") and sr.get("ok") and w2["status"] == "stopped"
-              and w2["stop_requested"] is True and w1["status"] == "countdown"
-              and "单窗口停止请求" in "\n".join(x["line"] for x in snap2["logs"]),
-              "单窗口停止：只停止 win_02，其它窗口仍倒计时待命")
-        sr2 = mgr.start_all()
-        deadline = time.time() + 4.0
-        while time.time() < deadline:
-            s3 = mgr.snapshot()
-            if not s3["running"]:
-                break
-            time.sleep(0.05)
-        s3 = mgr.snapshot()
-        w2b = next(w for w in s3["windows"] if w["id"] == "win_02")
-        w3 = next(w for w in s3["windows"] if w["id"] == "win_03")
-        check(sr2.get("ok") and not s3["running"] and w2b["status"] == "stopped"
-              and w2b["send_count"] == 0 and w3["status"] == "done" and w3["send_count"] > 0,
-              "一键开始：立即跳过倒计时发送；已单窗停止的窗口保持停止不发送，其它窗口正常完成")
-        info = mgr.info(layout_cfg={"width": 273, "height": 519, "columns": 3,
-                                    "screen_width": 1920, "screen_height": 1200})
-        check(info["ok"] and info["recommend"]["recommended_concurrency"] >= 1
-              and info["default_layout"]["rows"] == 2 and info["default_layout"]["cols"] == 3
-              and "accounts" in info and "calibration" in info,
-              "GET 控制台信息：含推荐并发/默认 2×3 布局/账号概览/校准状态")
-        rs = mgr.reset()
-        check(rs.get("ok") and mgr.snapshot()["phase"] == "idle" and not mgr.snapshot()["windows"],
-              "重置控制台：清空窗口与日志状态")
+    check((not hasattr(AuctionConsoleManager, "_real_send_calibrated"))
+          and (not hasattr(AuctionConsoleManager, "_demo_send_phase"))
+          and (not hasattr(AuctionConsoleManager, "_demo_preheat_all")),
+          "已移除坐标点击发送路径与演示假数据路径（无 _real_send_calibrated/_demo_*）")
+    src = Path(__file__).read_text(encoding="utf-8")
+    check(("mouse." + "click") not in src and ("DEMO_" + "PRESTIGE_BALANCE") not in src
+          and ("成交" + "件数") not in src and ("deal_" + "count") not in src,
+          "控制台源码不再点界面坐标、不生成假余额/假成交")
+
+    # 门禁与真实模式分支（使用临时配置路径，避免触碰真实配置）
+    old_env = os.environ.get("REPLICA_AUCTION_PERMIT_PATH")
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            cfgp = Path(td) / "config.json"
+            os.environ["REPLICA_AUCTION_PERMIT_PATH"] = str(cfgp)
+            mgr = AuctionConsoleManager(td)
+            # 1) 演示模式被拒绝：不生成假商品/假记录
+            r_demo = mgr.preheat_all(mode="demo")
+            check((not r_demo.get("ok")) and "演示" in str(r_demo.get("error"))
+                  and "不生成" in str(r_demo.get("error")),
+                  "演示模式已拒绝：不生成假商品/假威望/假记录")
+            # 2) 默认配置关闭 → 协议调用前拦截
+            r_off = mgr.preheat_all(mode="real")
+            check((not r_off.get("ok")) and ("需开启拍卖许可" in str(r_off.get("error"))
+                                             or "风险" in str(r_off.get("error"))),
+                  "默认关闭：真实模式在协议调用前拦截并提示需开启拍卖许可/确认风险")
+            # 3) 开启但未确认风险 → 拦截
+            cfg1 = auction_permit.normalize_config({
+                "enabled": True, "risk_ack": False, "daily_budget": 1000,
+                "items": [{"name": "A", "resource_id": 247, "server_id": "13",
+                           "enabled": True, "max_unit_price": 300}]})
+            auction_permit.save_permit(cfg1, path=cfgp)
+            r_noack = mgr.preheat_all(mode="real")
+            check((not r_noack.get("ok")) and "风险" in str(r_noack.get("error")),
+                  "开启但未确认风险提示 → 协议调用前拦截")
+            # 4) 确认风险但未设置威望预算上限 → 拦截
+            cfg2 = auction_permit.normalize_config(dict(cfg1, risk_ack=True, daily_budget=0))
+            auction_permit.save_permit(cfg2, path=cfgp)
+            r_nobudget = mgr.preheat_all(mode="real")
+            check((not r_nobudget.get("ok")) and "预算" in str(r_nobudget.get("error")),
+                  "确认风险但未设置威望预算上限 → 协议调用前拦截")
+            # 5) 门禁通过但无启用账号 → 停在启动浏览器/协议调用之前
+            cfg3 = auction_permit.normalize_config(dict(cfg1, risk_ack=True, daily_budget=1000))
+            auction_permit.save_permit(cfg3, path=cfgp)
+            r_noacc = mgr.preheat_all(mode="real")
+            check((not r_noacc.get("ok")) and "账号" in str(r_noacc.get("error")),
+                  "配置完整但无启用账号 → 停在启动浏览器/协议调用前（不生成假窗口）")
+            info = mgr.info(layout_cfg={"width": 273, "height": 519, "columns": 3,
+                                        "screen_width": 1920, "screen_height": 1200})
+            check(info["ok"] and info.get("protocol_unverified") is True
+                  and "协议路径尚未实机验证" in info.get("protocol_note", "")
+                  and "demo_tiers" not in info and not info.get("windows"),
+                  "GET 控制台信息：标注协议路径尚未实机验证、无演示假档位/假窗口")
+            # 6) 发送阶段门禁：配置关闭时直接 blocked，不启动协议循环
+            cfg_off = auction_permit.normalize_config({})
+            mgr.reset_state()
+            mgr.windows = [{
+                "id": "win_01", "index": 1, "account_id": "a1", "alias": "A",
+                "status": "countdown", "status_text": "倒计时", "stop_requested": False,
+                "send_count": 0, "response_count": 0, "rounds": 0, "last_result": "",
+                "tier_stats": [], "log_tail": [], "prestige": None, "goods_count": 0,
+            }]
+            asyncio.run(mgr._real_send_phase(None, None, cfg_off, None))
+            w0 = mgr.windows[0]
+            check(mgr.phase == "blocked" and w0["status"] == "blocked"
+                  and w0["send_count"] == 0,
+                  "发送阶段门禁：总开关关闭 → 窗口 blocked、0 次发送（不调用协议）")
+            rs = mgr.reset()
+            check(rs.get("ok") and mgr.snapshot()["phase"] == "idle" and not mgr.snapshot()["windows"],
+                  "重置控制台：清空窗口与日志状态")
+    finally:
+        if old_env is None:
+            os.environ.pop("REPLICA_AUCTION_PERMIT_PATH", None)
+        else:
+            os.environ["REPLICA_AUCTION_PERMIT_PATH"] = old_env
     return (not any(str(x).startswith("FAIL") for x in details)), details
 
 

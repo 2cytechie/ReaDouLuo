@@ -22,7 +22,7 @@ import json
 import time
 from pathlib import Path
 
-from . import auction_permit, spending
+from . import auction_permit, auction_protocol, spending
 
 JS_DIAMOND = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
@@ -30,152 +30,7 @@ JS_DIAMOND = r"""() => { try {
   return {diamond:num(pi._bing), gold:num(pi._gold), coin:num(pi._coin)};
 } catch(e) { return {err:String(e), diamond:null, paths:{diamond:'UserObj.ins._playerInfo._bing'}}; } }"""
 
-# 运行时只读探测「威望」字段：扫描 _playerInfo / UserObj / 常见模型，记录实际字段名与读取路径
-JS_PRESTIGE = r"""() => { try {
-  const num=v=>{
-    if (v && typeof v.toNumber === 'function') { try { return v.toNumber(); } catch(e) {} }
-    if (typeof v === 'number' && isFinite(v)) return v;
-    if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
-    return null;
-  };
-  const out = {found:false, field:"", path:"", value:null, candidates:[], scanned:[],
-               player_info_keys:[], source:"playerInfo", note:""};
-  const seen = new Set();
-  const re = /(wei.?wang|prestige|repute|reputation|fame|ming.?wang|sheng.?wang|honor|auction|威望|声望|荣誉)/i;
-  const explicit = ['_weiwang','weiwang','_prestige','prestige','_repute','repute','_reputation',
-                    '_fame','fame','_mingwang','_shengwang','_honorPoint','_honor','honor',
-                    '_auctionMoney','_auctionCoin','_auctionPoint','_auctionScore','_bidMoney',
-                    '_wei','_wang','wewang'];
-  const pushCand = (path, field, v) => {
-    if (out.candidates.length >= 80) return;
-    const n = num(v);
-    if (n === null) return;
-    if (!out.candidates.some(x => x.path === path)) out.candidates.push({path, field, value:n});
-  };
-  const scan = (obj, base, depth, maxDepth) => {
-    if (!obj || typeof obj !== 'object' || depth > maxDepth || seen.has(obj)) return;
-    seen.add(obj);
-    let keys = [];
-    try { keys = Object.keys(obj); } catch(e) { return; }
-    if (depth === 0) out.scanned.push(base + ' {' + keys.slice(0, 60).join(',') + '}');
-    for (const k of keys) {
-      let v; try { v = obj[k]; } catch(e) { continue; }
-      const p = base + '.' + k;
-      if (explicit.indexOf(k) >= 0 || re.test(k)) pushCand(p, k, v);
-      if (v && typeof v === 'object') {
-        if (num(v) !== null) pushCand(p, k, v);
-        else if (depth < maxDepth) scan(v, p, depth + 1, maxDepth);
-      }
-    }
-  };
-  try {
-    const ins = com.game.model.UserObj.ins;
-    const pi = ins && ins._playerInfo;
-    if (pi) {
-      try { out.player_info_keys = Object.keys(pi); } catch(e) {}
-      out.scanned.push('UserObj.ins._playerInfo');
-      scan(pi, 'UserObj.ins._playerInfo', 0, 1);
-    }
-    try { out.playerInfo_alias = ins && ins.playerInfo ? 'UserObj.ins.playerInfo' : ''; } catch(e) {}
-    if (ins) scan(ins, 'UserObj.ins', 0, 1);
-    for (const mk of ['RoleModel','PlayerModel','MainModel','UserModel','UserVo','RoleVo']) {
-      try {
-        const m = com.game.model && com.game.model[mk];
-        if (m && m.ins) scan(m.ins, 'com.game.model.' + mk + '.ins', 0, 2);
-        else if (m) scan(m, 'com.game.model.' + mk, 0, 2);
-      } catch(e) {}
-    }
-    try {
-      const au = com.game.auction;
-      if (au) {
-        if (au.AuctionModel && au.AuctionModel.ins) scan(au.AuctionModel.ins, 'com.game.auction.AuctionModel.ins', 0, 1);
-        if (au.AuctionControl && au.AuctionControl.ins) scan(au.AuctionControl.ins, 'com.game.auction.AuctionControl.ins', 0, 1);
-      }
-    } catch(e) {}
-  } catch(e) { out.err = String(e); }
-  // 选择优先级：显式字段名优先，其次路径包含 playerInfo
-  const prefer = ['_weiwang','weiwang','_prestige','prestige','_repute','_reputation','_shengwang',
-                  '_mingwang','_auctionMoney','_auctionCoin','_auctionPoint','_honorPoint','_honor','honor'];
-  let chosen = null;
-  for (const nm of prefer) {
-    chosen = out.candidates.find(x => x.field === nm && x.path.indexOf('_playerInfo') >= 0)
-          || out.candidates.find(x => x.field === nm);
-    if (chosen) break;
-  }
-  if (!chosen) chosen = out.candidates.find(x => x.path.indexOf('_playerInfo') >= 0) || out.candidates[0] || null;
-  if (chosen) {
-    out.found = true; out.field = chosen.field; out.path = chosen.path; out.value = chosen.value;
-  } else {
-    out.note = '未在已扫描对象中找到威望字段；请在实机拍卖面板开启时运行只读探测并记录真实字段名';
-  }
-  return out;
-} catch(e) { return {found:false, err:String(e), candidates:[], scanned:[]}; } }"""
-
-JS_AUCTION = r"""(arg) => { try {
-  const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
-  const A = com.game.auction || null;
-  const out = {module: !!A, opened: false, goods: [], sources: [], err: null, controlMethods: [], modelKeys: [], goodsKeys: [], currencyCandidates: [], sampleKeys: []};
-  if (!A) return out;
-  let C=null, M=null;
-  try { C = A.AuctionControl && A.AuctionControl.ins; } catch(e) {}
-  try { M = A.AuctionModel && A.AuctionModel.ins; } catch(e) {}
-  try { out.controlMethods = C ? Object.keys(C).filter(k => /open|panel/i.test(k)) : []; } catch(e) {}
-  try { out.opened = !!(C && (C.isAuctionOpen || (C.get_isAuctionOpen && C.get_isAuctionOpen()))); } catch(e) {}
-  if (arg && arg.open && !out.opened && C) {
-    try {
-      if (typeof C.openAuctionPanel === 'function') { C.openAuctionPanel(); out.opened = true; }
-      else if (typeof C.openPanel === 'function') { C.openPanel(); out.opened = true; }
-    } catch(e) { out.err = 'open: ' + String(e); }
-  }
-  if (!M) return out;
-  try { out.modelKeys = Object.keys(M).slice(0, 80); } catch(e) {}
-  const normId = v => { if (v == null) return ''; try { if (typeof v === 'object' && typeof v.toString === 'function') { const s=String(v.toString()); if (s && s !== '[object Object]') return s; } } catch(e) {} return String(v); };
-  const pick = (o, keys) => { for (const k of keys) { try { if (o && o[k] !== undefined && o[k] !== null) return o[k]; } catch(e) {} } return null; };
-  const pushGoods = (srcLabel, arr) => {
-    try {
-      if (!arr) return;
-      const list = Array.isArray(arr) ? arr : (Array.isArray(arr.vos) ? arr.vos : Object.values(arr));
-      out.sources.push(srcLabel + ':' + list.length);
-      for (const raw of list.slice(0, 120)) {
-        if (!raw || typeof raw !== 'object') continue;
-        const vo = raw.vo || raw.goodsVo || raw._vo || raw;
-        if (out.sampleKeys.length < 3) {
-          try {
-            const ks = Object.keys(vo).slice(0, 80);
-            out.sampleKeys.push({keys: ks});
-            for (const k of ks) {
-              if (/(currency|money|coin|cost|price|weiwang|prestige|repute|fame|honor|bid|out)/i.test(k)
-                  && out.currencyCandidates.length < 80) out.currencyCandidates.push(k);
-            }
-          } catch(e) {}
-        }
-        const itemId = pick(vo, ['itemModeId','itemId','modelId','goodsItemId','id']);
-        const goodsId = pick(vo, ['goodsId','id','uid','guid','auctionId','orderId']);
-        const name = pick(vo, ['chinaname','itemName','name','goodsName','title']) || '';
-        const price = pick(vo, ['buyOutPrice','nowPrice','price','onePrice','curPrice','unitPrice','bidPrice']);
-        const prestigePrice = pick(vo, ['weiwangPrice','prestigePrice','reputePrice','auctionPrice','sellPrice']);
-        const currencyType = pick(vo, ['currencyType','moneyType','costType','priceType','coinType','moneyId']);
-        const bindEndType = pick(vo, ['bindEndType','bind_end_type']);
-        const endTime = pick(vo, ['endTime','end_time','sellEndTime']);
-        const leftMs = pick(vo, ['leftTime','leftMs','remainTime','restTime']);
-        const qty = pick(vo, ['num','count','goodsNum','sellNum']);
-        const state = pick(vo, ['state','status']);
-        out.goods.push({goodsId: normId(goodsId), itemId: normId(itemId), name: String(name),
-          unit_price: num(price), prestige_price: prestigePrice === null ? null : num(prestigePrice),
-          currency_type: currencyType === null ? null : String(currencyType),
-          bindEndType: bindEndType === null || bindEndType === undefined ? null : num(bindEndType),
-          endTime: endTime === null ? null : num(endTime), leftMs: leftMs === null ? null : num(leftMs),
-          qty: qty === null ? 1 : num(qty), state: state === null ? null : num(state), source: srcLabel});
-      }
-    } catch(e) {}
-  };
-  try { pushGoods('auctionGoods', M.auctionGoods); } catch(e) {}
-  try { pushGoods('nextAuctionGoods', M.nextAuctionGoods); } catch(e) {}
-  try { pushGoods('newGoodsOnSale', M.newGoodsOnSale); } catch(e) {}
-  try { out.banAuction = !!(M.banAuction); out.banTimestemp = num(M.banTimestemp); out.hasAuction = !!M.hasAuction; } catch(e) {}
-  try { out.protocolMethods = Object.keys(A.AuctionProtocol && A.AuctionProtocol.prototype || {}).filter(k => /cm_/.test(k)); } catch(e) {}
-  return out;
-} catch(e) { return {err:String(e), goods: []}; } }"""
+# 威望/拍卖目录读取统一走 auction_protocol（页面内 AuctionProtocol 等价链路，不再使用旧猜字段/坐标逻辑）
 
 JS_ARENA = r"""() => { try {
   const num=v=>(v&&typeof v.toNumber==='function')?v.toNumber():v;
@@ -222,22 +77,23 @@ async def get_diamonds(page):
 
 
 async def probe_prestige(page):
-    """只读探测游戏内「威望」字段：返回 probe dict（found/field/path/value/candidates/scanned）。"""
-    try:
-        r = await page.evaluate(JS_PRESTIGE)
-    except Exception as e:
-        return {"found": False, "field": "", "path": "", "value": None, "candidates": [],
-                "scanned": [], "err": f"{type(e).__name__}: {e}",
-                "note": "威望字段探测异常（保持只读，不猜测、不消费）"}
+    """只读探测游戏内「威望」余额：auctionType==2 的 SCORE_ITEM_ID 道具数量（不猜测、不消费）。"""
+    r = await auction_protocol.read_prestige(page)
     if not isinstance(r, dict):
         return {"found": False, "field": "", "path": "", "value": None, "candidates": [],
-                "scanned": [], "note": "威望字段探测返回格式异常"}
+                "scanned": [], "note": "威望探测返回格式异常"}
+    out = dict(r)
+    out["field"] = "SCORE_ITEM_ID" if r.get("scoreItemId") else ""
+    out["scanned"] = [r.get("path") or r.get("scorePath") or ""]
+    out["candidates"] = []
     if r.get("value") is not None:
         try:
-            r["value"] = int(round(float(r["value"])))
+            out["value"] = int(round(float(r["value"])))
         except (TypeError, ValueError):
             pass
-    return r
+    if not out.get("note"):
+        out["note"] = "auctionType=2 威望场 SCORE_ITEM_ID 余额读取成功" if out.get("ok") else "未读取到威望"
+    return out
 
 
 async def get_prestige(page):
@@ -313,43 +169,91 @@ def _append_job_spend_in(out_dir, entry):
 
 
 async def _auction_catalog(page, open_panel=False, log=None):
-    res = {"ok": False, "opened": False, "goods": [], "sources": [], "err": None}
-    try:
-        r = await page.evaluate(JS_AUCTION, {"open": bool(open_panel)})
-    except Exception as e:
-        r = {"err": f"{type(e).__name__}: {e}", "goods": []}
-    if not isinstance(r, dict):
-        r = {"err": "invalid result", "goods": []}
+    """读取真实拍卖商品/价格（页面内 m_auctionGoods/m_nextAuctionGoods + AuctionCfgObj），不点坐标。"""
+    open_result = None
     if open_panel:
+        open_result = await auction_protocol.open_panel(page)
         try:
-            await page.wait_for_timeout(1200)
-            r2 = await page.evaluate(JS_AUCTION, {"open": False})
-            if isinstance(r2, dict):
-                if r2.get("goods"):
-                    r["goods"] = r2.get("goods")
-                r["sources"] = r2.get("sources") or r.get("sources")
-                r["opened"] = r2.get("opened") or r.get("opened")
-                r["banAuction"] = r2.get("banAuction")
-                r["banTimestemp"] = r2.get("banTimestemp")
-                r["sampleKeys"] = r2.get("sampleKeys") or r.get("sampleKeys") or []
-                r["currencyCandidates"] = r2.get("currencyCandidates") or r.get("currencyCandidates") or []
-                r["modelKeys"] = r2.get("modelKeys") or r.get("modelKeys") or []
+            await page.wait_for_timeout(900)
         except Exception:
             pass
-    # 去重
-    seen, goods = set(), []
-    for g in (r.get("goods") or []):
-        key = (str(g.get("goodsId") or ""), str(g.get("itemId") or ""), str(g.get("unit_price")), str(g.get("name")))
+    raw = await auction_protocol.read_catalog(page, refresh=bool(open_panel))
+    if open_panel:
+        try:
+            await page.wait_for_timeout(300)
+            raw2 = await auction_protocol.read_catalog(page, refresh=False)
+            if isinstance(raw2, dict) and raw2.get("ok"):
+                if not raw2.get("goods") and raw.get("goods"):
+                    raw2["goods"] = raw.get("goods")
+                if not raw2.get("catalog") and raw.get("catalog"):
+                    raw2["catalog"] = raw.get("catalog")
+                raw = raw2
+        except Exception:
+            pass
+    if not isinstance(raw, dict):
+        raw = {"ok": False, "reason": "invalid result"}
+    goods, seen = [], set()
+    for g in (raw.get("goods") or []):
+        if not isinstance(g, dict):
+            continue
+        item = {
+            "goodsId": str(g.get("goodsId") or ""),
+            "resourceId": int(g.get("resourceId") or 0),
+            "resource_id": int(g.get("resourceId") or 0),
+            "itemId": g.get("itemId"),
+            "name": g.get("name") or "",
+            "quality": g.get("quality"),
+            "unit_price": g.get("finalPrice"),
+            "prestige_price": g.get("finalPrice"),
+            "finalPrice": g.get("finalPrice"),
+            "startPrice": g.get("startPrice"),
+            "increase": g.get("increase"),
+            "type": g.get("type"),
+            "bindEndType": g.get("bindEndType"),
+            "state": g.get("state"),
+            "nowPrice": g.get("nowPrice"),
+            "initPrice": g.get("initPrice"),
+            "onShelfTime": g.get("onShelfTime"),
+            "offShelfTime": g.get("offShelfTime"),
+            "nextOnShelfTime": g.get("nextOnShelfTime"),
+            "queue": g.get("queue"),
+            "playerLimit": g.get("playerLimit"),
+            "source": "m_auctionGoods",
+        }
+        key = (item["goodsId"], item["resourceId"], str(item["unit_price"]), item["name"])
         if key in seen:
             continue
         seen.add(key)
-        goods.append(g)
-    r["goods"] = goods
-    r["ok"] = bool(r.get("goods"))
+        goods.append(item)
+    res = {
+        "ok": bool(raw.get("ok")) and bool(goods or raw.get("catalog")),
+        "opened": bool((open_result or {}).get("ok") or raw.get("panelOpen")),
+        "open_result": open_result,
+        "goods": goods,
+        "nextGoods": raw.get("nextGoods") or [],
+        "catalog": raw.get("catalog") or [],
+        "sources": [f"m_auctionGoods:{raw.get('total')}", f"m_nextAuctionGoods:{raw.get('nextTotal')}"],
+        "serverId": raw.get("serverId"),
+        "serverName": raw.get("serverName"),
+        "auctionType": raw.get("auctionType"),
+        "banAuction": raw.get("banAuction"),
+        "banTimestemp": raw.get("banTimestemp"),
+        "hasAuction": raw.get("hasAuction"),
+        "rankLimitInfo": raw.get("rankLimitInfo"),
+        "protocolMethods": raw.get("protocolMethods") or [],
+        "modelFields": raw.get("modelFields") or {},
+        "sampleKeys": [],
+        "currencyCandidates": ["SCORE_ITEM_ID"],
+        "modelKeys": [],
+        "err": raw.get("reason"),
+        "protocol_verified": False,
+        "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_NOTE,
+    }
     if log:
-        log(f"[auction] catalog opened={r.get('opened')} sources={r.get('sources')} goods={len(goods)} "
-            f"ban={r.get('banAuction')} err={r.get('err')}")
-    return r
+        log(f"[auction] catalog opened={res.get('opened')} sources={res.get('sources')} goods={len(goods)} "
+            f"auctionType={res.get('auctionType')} serverId={res.get('serverId')} ban={res.get('banAuction')} "
+            f"err={res.get('err')}")
+    return res
 
 
 def _auction_plan(goods, cfg, balance=None, now=None, session_bids=0, session_item_counts=None):
@@ -418,18 +322,26 @@ async def probe_auction_readonly(page, ts, out_dir, log=print, cache_path=None):
     info = {
         "ok": bool(cat.get("ok")), "readonly": True, "currency": auction_permit.CURRENCY,
         "currency_label": auction_permit.CURRENCY_LABEL,
+        "protocol": "AuctionProtocol/页面内调用（不点击界面坐标）",
+        "protocol_verified": False,
+        "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_NOTE,
         "opened": bool(cat.get("opened")), "sources": cat.get("sources"),
+        "serverId": cat.get("serverId"), "serverName": cat.get("serverName"),
+        "auctionType": cat.get("auctionType"),
         "goods_count": len(goods), "goods_sample": sample,
+        "catalog": (cat.get("catalog") or [])[:200],
         "goods_keys": cat.get("sampleKeys") or [], "currency_candidates": cat.get("currencyCandidates") or [],
+        "protocolMethods": cat.get("protocolMethods") or [],
         "banAuction": cat.get("banAuction"), "banTimestemp": cat.get("banTimestemp"),
         "prestige": {"value": prestige, "found": bool(probe.get("found")),
+                     "auctionType": probe.get("auctionType"),
+                     "scoreItemId": probe.get("scoreItemId"),
                      "field": probe.get("field") or "", "path": probe.get("path") or "",
                      "candidates": (probe.get("candidates") or [])[:40],
-                     "player_info_keys": (probe.get("player_info_keys") or [])[:80],
                      "scanned": probe.get("scanned") or [],
                      "note": probe.get("note") or ""},
         "err": cat.get("err"),
-        "note": "只读探测：仅打开面板/读取列表与威望余额，不点击任何商品/一口价/确认按钮",
+        "note": "只读探测：仅按协议打开面板/读取真实商品与价格/威望余额，不点坐标、不发送购买协议",
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     _write_json(out_dir, "catalog.json", cat)
@@ -437,15 +349,23 @@ async def probe_auction_readonly(page, ts, out_dir, log=print, cache_path=None):
     try:
         cal = auction_permit.load_calibration()
         cal["items_catalog"] = [{"name": g.get("name") or "", "item_id": g.get("itemId") or "",
-                                 "goods_id": g.get("goodsId") or "", "price": g.get("unit_price"),
-                                 "bindEndType": g.get("bindEndType"), "leftMs": g.get("leftMs")}
+                                 "resource_id": g.get("resourceId") or "",
+                                 "server_id": cat.get("serverId") or "",
+                                 "goods_id": g.get("goodsId") or "",
+                                 "price": g.get("finalPrice"),
+                                 "one": g.get("finalPrice"), "start": g.get("startPrice"),
+                                 "increase": g.get("increase"), "type": g.get("type"),
+                                 "bindEndType": g.get("bindEndType")}
                                 for g in goods[:200]]
         cal["items_refreshed_at"] = info["time"]
         cal["goods_sample"] = sample
+        cal["server_id"] = cat.get("serverId")
+        cal["auction_type"] = cat.get("auctionType")
         if probe.get("found"):
             cal["prestige_field"] = probe.get("path") or probe.get("field") or ""
             cal["prestige_balance_sample"] = prestige
         cal["uncalibrated_fields"] = auction_permit.calibration_status(cal)[1]
+        cal["note"] = "只读探测读取真实商品/价格/威望；协议路径尚未实机验证，不使用坐标点击"
         auction_permit.save_calibration(cal)
     except Exception as e:
         if log:
@@ -529,145 +449,58 @@ async def _wait_auction_window(page, ts, cfg, out_dir, log=print, now_fn=None, s
     return {"ok": True, "status": "open", "preheat": preheat, "timer": plan}
 
 
-async def _execute_auction_calibrated(page, ts, queue, cfg, out_dir, log=print, now=None):
-    """已校准后的一口价执行框架：按间隔轮转出价→确认→记录→约 5 秒后跟踪结果。
-
-    仅当 auction_calibration_cfg 全部字段校准（calibrated=true + 按钮/列表/道具清单/威望字段）时执行；
-    未校准时由调用方直接返回 skipped_ui_uncalibrated，绝不盲点。
-    """
-    cal = auction_permit.load_calibration()
-    ok_cal, missing = auction_permit.calibration_status(cal)
-    if not ok_cal:
-        return {"ok": True, "status": "skipped_ui_uncalibrated",
-                "uncalibrated": missing, "bids": [], "entries": [],
-                "reason": ("拍卖按钮/列表/道具清单尚未实机校准（缺少："
-                           + "、".join(missing) + "），按安全边界不盲点购买（未扣威望）")}
-    session_id = time.strftime("s%Y%m%d_%H%M%S")
-    entries = []
-    max_bids = auction_permit._as_int(cfg.get("max_bids_per_session"), 0)
-    interval_ms = auction_permit._as_int(cfg.get("bid_interval_ms", 8), 4, 16)
-    bid_bt = cal.get("buyout_button") or {}
-    cf_bt = cal.get("confirm_button") or {}
-    row_h = int((cal.get("goods_list") or {}).get("row_height") or 0)
-    for idx, cand in enumerate(queue):
-        if max_bids > 0 and idx >= max_bids:
-            break
-        balance, probe = await get_prestige(page)
-        gate = auction_permit.evaluate_spend(
-            cfg, unit_price=cand.get("unit_price"), qty=1, balance=balance,
-            item_name=cand.get("name"), item_id=cand.get("itemId"), session_bids=idx,
-            session_item_bids=0, now=now, rule_key=cand.get("rule_key"))
-        if not gate.get("ok"):
-            if log:
-                log(f"[auction] 出价前门禁停止: {gate.get('reason')}")
-            break
-        # 已校准路径（未来实机校准后启用）：点击一口价 → 确认（每轮 4~16ms 随机间隔）
-        try:
-            await page.mouse.click(int(bid_bt.get("x") or 0),
-                                   int(bid_bt.get("y") or 0) + (idx * row_h))
-            await page.wait_for_timeout(auction_permit.next_bid_interval_ms(cfg))
-            await page.mouse.click(int(cf_bt.get("x") or 0), int(cf_bt.get("y") or 0))
-            await page.wait_for_timeout(120)
-        except Exception as e:
-            if log:
-                log(f"[auction] 点击一口价/确认异常，停止出价: {e}")
-            break
-        after_bal, _ = await get_prestige(page)
-        cfg = auction_permit.record_bid(
-            cfg, item=cand.get("name") or "", item_id=cand.get("itemId") or "",
-            unit_price=cand.get("unit_price"), qty=1, total=cand.get("total") or cand.get("unit_price"),
-            balance_before=balance, balance_after=after_bal, source="auction_buy",
-            now=now, session_id=session_id, bid_seq=idx + 1, outcome="pending")
-        try:
-            auction_permit.save_permit(cfg, path=None, now=now)
-        except Exception:
-            pass
-        entry = (cfg.get("ledger", {}).get("entries") or [])[-1]
-        entries.append(entry)
-        if log:
-            log(f"[auction] 出价 #{idx + 1}: {cand.get('name')} 单价 {cand.get('unit_price')} 威望 "
-                f"余额 {balance} -> {after_bal}（约 5 秒后随机发放）")
-        await page.wait_for_timeout(interval_ms)
-    # 约 5 秒随机发放后跟踪中签/未中（单笔可按余额变化判断；多笔/无法读取时保留 unknown 并如实标注）
-    if entries:
-        draw_wait_ms = 5000
-        log(f"[auction] 等待约 {draw_wait_ms / 1000:g} 秒随机发放并跟踪结果...")
-        try:
-            await page.wait_for_timeout(draw_wait_ms)
-        except Exception:
-            pass
-        bal_after, probe_after = await get_prestige(page)
-        first_before = entries[0].get("balance_before")
-        total_deducted = None
-        if bal_after is not None and first_before is not None:
-            total_deducted = max(0.0, float(first_before) - float(bal_after))
-        led_entries = cfg.get("ledger", {}).get("entries") or []
-        base_idx = max(0, len(led_entries) - len(entries))
-        outcome_counts = {"won": 0, "lost": 0, "unknown": 0}
-        for k, e in enumerate(entries):
-            total = float(e.get("total") or 0)
-            if len(entries) == 1 and total_deducted is not None:
-                out = "won" if total_deducted >= max(1.0, total) * 0.9 else "lost"
-            elif total_deducted is None:
-                out = "unknown"
-            else:
-                out = "unknown"
-            cfg = auction_permit.record_outcome(cfg, entry_index=base_idx + k, outcome=out,
-                                                balance_after=bal_after, session_id=session_id)
-            outcome_counts[out] = outcome_counts.get(out, 0) + 1
-        try:
-            auction_permit.save_permit(cfg, path=None, now=now)
-        except Exception:
-            pass
-        entries = (cfg.get("ledger", {}).get("entries") or [])[base_idx:]
-        ledger = auction_permit.ledger_summary(cfg, now=now)
-        log(f"[auction] 结果跟踪：中签 {outcome_counts['won']} / 未中 {outcome_counts['lost']} / "
-            f"待确认 {outcome_counts['unknown']}；当前威望余额={bal_after}"
-            + ("" if probe_after.get("found") else "（未找到威望字段，结果保留 unknown）"))
-    if entries:
-        try:
-            for p in (Path(out_dir) / "auction_entries.json",
-                      Path(out_dir).parent / "auction_entries.json"):
-                old = []
-                if p.is_file():
-                    try:
-                        old = json.loads(p.read_text(encoding="utf-8"))
-                    except Exception:
-                        old = []
-                if not isinstance(old, list):
-                    old = []
-                for e in entries:
-                    if e not in old:
-                        old.append(e)
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(json.dumps(old, ensure_ascii=False, indent=1), encoding="utf-8")
-        except Exception:
-            pass
-    result = {"ok": True, "status": "executed" if entries else "skipped_no_candidate",
-              "bids": entries, "entries": entries, "session_id": session_id,
-              "ledger": ledger if entries else auction_permit.ledger_summary(cfg, now=now),
-              "reason": (f"已按校准配置出价 {len(entries)} 次（同一件最多 5 人抢，约 5 秒后随机发放；"
-                         f"中签/未中已记录，多笔或无法从余额判断时标 unknown 待核对）" if entries else "无候选可出价")}
-    return result
+async def _execute_auction_protocol(page, ts, cfg, out_dir, log=print, now=None, stop_check=None):
+    """按《小璃日常》页面内 AuctionProtocol 链路发一口价：不点任何界面坐标、不声称成交。"""
+    session = await auction_protocol.run_protocol_session(
+        page, cfg, log=log, out_dir=out_dir, stop_check=stop_check, now=now)
+    state = session.get("state") or {}
+    cfg2 = auction_protocol.record_session_summary(cfg, state, now=now, log=log)
+    try:
+        auction_permit.save_permit(cfg2, path=None, now=now)
+    except Exception:
+        pass
+    entries = (cfg2.get("ledger", {}).get("entries") or [])[-1:] if int(state.get("sent") or 0) > 0 else []
+    session["ledger"] = auction_permit.ledger_summary(cfg2, now=now)
+    session["entries"] = entries
+    session["bids"] = entries
+    session["protocol_verified"] = False
+    session["protocol_note"] = auction_protocol.PROTOCOL_UNVERIFIED_NOTE
+    return session
 
 
 async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirmed=False,
                            cfg=None, cfg_path=None, now=None):
-    """中枢拍卖（跨服一口价，可选）：独立「拍卖许可」，币种=威望。"""
+    """中枢拍卖（页面内协议一口价，可选）：独立「拍卖许可」，币种=威望，协议路径尚未实机验证。"""
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     cfg = auction_permit.load_permit(path=cfg_path, now=now) if cfg is None else auction_permit.reset_ledger_if_new_day(cfg, now=now)
     result = _auction_result_init(cfg, dry_run=dry_run)
+    result["protocol"] = "AuctionProtocol(页面内 cm_showCrossAuctionGoods/cm_openCrossAuctionPanel/cm_buyOutCrossAuction)"
+    result["protocol_verified"] = False
+    result["protocol_note"] = auction_protocol.PROTOCOL_UNVERIFIED_NOTE
     log(f"[auction] permit={result['permit']['gate_text']} enabled={cfg.get('enabled')} "
-        f"currency=威望 dry_run={dry_run} confirmed={confirmed}")
+        f"currency=威望 dry_run={dry_run} confirmed={confirmed} 协议路径尚未实机验证")
     if not cfg.get("enabled"):
         result.update(ok=True, status="skipped_permit_off",
-                      reason=f"{auction_permit.PERMIT_OFF_TEXT}：总开关关闭，仅只读不竞拍（需在控制台「拍卖许可」开启并配置道具/上限）")
+                      reason=f"{auction_permit.PERMIT_OFF_TEXT}：总开关关闭，仅只读不竞拍（需在控制台「拍卖许可」开启、确认风险并设置威望预算上限）")
+        _write_json(out_dir, "result.json", result)
+        return result
+    if not cfg.get("risk_ack"):
+        result.update(ok=True, status="blocked_risk_ack",
+                      reason="开启拍卖许可需先在界面确认风险提示并设置威望预算上限（未确认风险，不发送）")
         _write_json(out_dir, "result.json", result)
         return result
     ok_cfg, missing = auction_permit.limits_status(cfg)
     if not ok_cfg:
         result.update(ok=True, status="blocked_limits_unset",
-                      reason=f"拍卖许可未配置完整（缺少：{'、'.join(missing)}），只读浏览不竞拍")
+                      reason=f"拍卖许可未配置完整（缺少：{'、'.join(missing)}），只读浏览不发送")
+        _write_json(out_dir, "result.json", result)
+        return result
+    gate0 = auction_protocol.check_send_gate(cfg, now=now)
+    result["permit"]["protocol_gate"] = {k: gate0.get(k) for k in ("status", "reason", "budget_remaining",
+                                                                    "spent_prestige", "protocol_note")}
+    if not gate0.get("ok"):
+        result.update(ok=True, status=gate0.get("status") or "blocked_preflight",
+                      reason=gate0.get("reason") or "协议调用前门禁未通过")
         _write_json(out_dir, "result.json", result)
         return result
     # 真实且已确认：先按周二/四/六 20:30:30 预热 → 20:30:59（提前 1 秒）开抢定时器
@@ -684,11 +517,12 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
             _write_json(out_dir, "result.json", result)
             return result
         now = None  # 开抢后使用当前时间记录/校验
-    # 只读读取拍卖面板与威望字段/余额（不点击商品/购买）
+    # 只读读取真实拍卖目录/价格与威望余额（不点坐标、不发购买协议）
     cat = await _auction_catalog(page, open_panel=True, log=log)
     result["catalog"] = {"ok": cat.get("ok"), "opened": cat.get("opened"), "sources": cat.get("sources"),
                          "goods_count": len(cat.get("goods") or []), "banAuction": cat.get("banAuction"),
-                         "err": cat.get("err")}
+                         "serverId": cat.get("serverId"), "serverName": cat.get("serverName"),
+                         "auctionType": cat.get("auctionType"), "err": cat.get("err")}
     _write_json(out_dir, "catalog.json", cat)
     await _shot(page, out_dir, "before.png")
     balance, probe = await get_prestige(page)
@@ -698,7 +532,7 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
     plan = _auction_plan(cat.get("goods") or [], cfg, balance=balance, now=now)
     max_spend = auction_permit.plan_summary(cfg, now=now)["max_spend_prestige"]
     if not cat.get("goods"):
-        plan["note"] = "未读到实时拍卖商品列表（可能未在拍卖开放时间/面板未打开）；以下按配置上限估算，实际运行前需以游戏内列表为准"
+        plan["note"] = "未读到实时拍卖商品列表（可能未在拍卖开放时间/空场）；不生成假商品，实际运行以页面真实商品为准"
         plan["estimated_total_prestige"] = int(max_spend or 0)
     result["plan"] = plan
     result["bids"] = plan["candidates"]
@@ -708,18 +542,19 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
                                         "currency_candidates": cat.get("currencyCandidates") or [],
                                         "time": time.strftime("%Y-%m-%d %H:%M:%S")})
     log(f"[auction] candidates={len(plan['candidates'])} total={plan['estimated_total_prestige']} 威望 "
-        f"rejected={len(plan['rejected'])} balance={balance} prestige_field={probe.get('path') or '未找到'}")
+        f"rejected={len(plan['rejected'])} balance={balance} prestige_path={probe.get('path') or '未找到'} "
+        f"auctionType={cat.get('auctionType')} serverId={cat.get('serverId')}")
     for c in plan["candidates"]:
         log(f"[auction] 候选: {c['name'] or c['itemId']} 单价 {c['unit_price']:.0f} 威望 x{c['qty']} "
             f"共 {c['total']:.0f} 威望（优先级 {c.get('priority')}）")
     if balance is None:
         plan["note"] = ((plan.get("note") or "") +
-                        "；未找到威望字段/余额（只读探测结果见 prestige_probe），无法校验余额，不执行出价").strip("；")
+                        "；未读取到当前威望（auctionType=2 的 SCORE_ITEM_ID），无法校验余额，不执行发送").strip("；")
     if dry_run:
         result.update(ok=True, status="dry_run",
-                      reason=(f"dry-run 计划（威望）：候选 {len(plan['candidates'])} 件，"
+                      reason=(f"dry-run 计划（威望/协议路径尚未实机验证）：候选 {len(plan['candidates'])} 件，"
                               f"预计总价 {plan['estimated_total_prestige']} 威望"
-                              f"（未点击购买；实时商品 {len(cat.get('goods') or [])} 件；"
+                              f"（未发送；实时商品 {len(cat.get('goods') or [])} 件；"
                               f"单场最多 {cfg.get('max_bids_per_session') or '不限'} 次，"
                               f"间隔 {cfg.get('bid_interval_min_ms', 4)}~{cfg.get('bid_interval_max_ms', 16)}ms 每轮随机，"
                               f"计划发送 {cfg.get('plan_send_time', '20:30:59')}）"))
@@ -727,37 +562,32 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
         return result
     if not confirmed:
         result.update(ok=True, status="skipped_need_confirmation",
-                      reason=(f"需运行前确认：将按勾选道具与优先级出价 {len(plan['candidates'])} 件，"
-                              f"预计总价 {plan['estimated_total_prestige']} 威望（未确认，未出价）"))
+                      reason=(f"需运行前确认（协议路径尚未实机验证）：将按勾选商品/威望上限在页面内发一口价，"
+                              f"当前实时列表候选 {len(plan['candidates'])} 件，"
+                              f"预计总价 {plan['estimated_total_prestige']} 威望（未确认，未发送）"))
         _write_json(out_dir, "result.json", result)
         return result
     if balance is None:
         result.update(ok=True, status="blocked_prestige_unknown",
-                      reason="未读取到威望字段/余额（请先运行只读探测确认威望字段与拍卖面板），按安全边界不出价")
+                      reason="未读取到当前威望（auctionType=2 的 SCORE_ITEM_ID），按安全边界不发送")
         _write_json(out_dir, "result.json", result)
         return result
-    if not plan["candidates"]:
-        over = next((r for r in plan["rejected"]
-                     if str(r.get("status") or "").startswith(("blocked_budget", "blocked_insufficient",
-                                                               "blocked_session"))), None)
-        if over:
-            result.update(ok=False, status=over.get("status") or "blocked_budget_exceeded",
-                          reason=over.get("reason") or f"{auction_permit.OVER_BUDGET_TEXT}：{over.get('reason')}")
-        else:
-            result.update(ok=True, status="skipped_no_candidate",
-                          reason="勾选道具中暂无可一口价竞拍商品（bindEndType==0/威望余额/上限满足），未出价")
-        _write_json(out_dir, "result.json", result)
-        return result
-    # 真实出价：未校准按钮/确认框前只读，不盲点
-    sched = auction_permit.build_bid_schedule(plan["candidates"], cfg, balance)
-    exec_res = await _execute_auction_calibrated(page, ts, sched["queue"], cfg, out_dir,
-                                                log=log, now=now)
-    result.update(ok=bool(exec_res.get("ok", True)),
-                  status=exec_res.get("status") or "skipped_ui_uncalibrated",
-                  reason=exec_res.get("reason") or "")
-    if exec_res.get("uncalibrated"):
-        result["uncalibrated"] = exec_res.get("uncalibrated")
-    result["session_plan"] = sched
+    # 正式执行：页面内协议循环（不点坐标），由 JS 每轮发送前读威望并按预算立即停
+    session = await _execute_auction_protocol(page, ts, cfg, out_dir, log=log, now=now)
+    result.update(ok=bool(session.get("ok", True)),
+                  status=session.get("status") or "blocked_protocol",
+                  reason=session.get("reason") or "")
+    result["protocol_session"] = {k: v for k, v in session.items()
+                                  if k not in ("entries", "bids", "ledger", "state", "ws_frames")}
+    result["state"] = session.get("state")
+    result["entries"] = session.get("entries") or []
+    result["bids"] = session.get("bids") or []
+    result["ledger"] = session.get("ledger")
+    result["sent"] = session.get("sent", 0)
+    result["rounds"] = session.get("rounds", 0)
+    result["responses"] = session.get("responses", 0)
+    result["protocol_verified"] = False
+    result["protocol_note"] = auction_protocol.PROTOCOL_UNVERIFIED_NOTE
     _write_json(out_dir, "result.json", result)
     return result
 
