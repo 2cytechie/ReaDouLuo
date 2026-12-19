@@ -1514,7 +1514,7 @@
     table.className = "acc-table history-table";
     const thead = document.createElement("thead");
     const trh = document.createElement("tr");
-    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "钻石消费", "导出"]) {
+    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "钻石消费", "威望消费", "导出"]) {
       const th = document.createElement("th");
       th.textContent = h;
       trh.appendChild(th);
@@ -1534,6 +1534,9 @@
         (it.spend_total_diamonds || it.spend_count)
           ? `${it.spend_total_diamonds || 0} 钻 / ${it.spend_count || 0} 笔`
           : "0 钻",
+        (it.spend_total_prestige || it.prestige_count)
+          ? `${it.spend_total_prestige || 0} 威望 / ${it.prestige_count || 0} 笔`
+          : "0 威望",
       ];
       cells.forEach((c, idx) => {
         const td = document.createElement("td");
@@ -2866,7 +2869,7 @@
       renderAuctionLedger();
       if (added) toast(`已从运行时清单加入 ${added} 个道具（默认未勾选，请勾选并设置每件最高威望）`, "ok", 5000);
       else if (catalog.length) toast("运行时清单已是最新", "ok");
-      else toast("未接入真实拍卖数据：需在拍卖开放时间运行只读探测（更多设置 → 刷新运行时清单/只读探测），不会生成示例数据", "error", 5500);
+      else toast("未接入真实拍卖数据：暂无运行时探测快照，请在拍卖开放时间运行 python -m replica.daily.auction_probe 只读探测（或在拍卖控制台真实模式预热时读取）", "error", 6000);
     } catch (e) {
       toast("刷新运行时清单失败: " + e.message, "error", 5000);
     }
@@ -2908,11 +2911,16 @@
     const box = $("aucConsoleWindows");
     if (!box) return;
     const wins = (data && data.windows) || [];
+    const anyEstimated = wins.some((w) => w.deal_estimated);
     const meta = $("aucConsoleWindowsMeta");
     if (meta) {
       const sendSum = wins.reduce((a, w) => a + (w.send_count || 0), 0);
       const dealSum = wins.reduce((a, w) => a + (w.deal_count || 0), 0);
-      meta.textContent = wins.length ? `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · 成交合计 ${dealSum} 件` : "未接入真实拍卖数据";
+      if (wins.length) {
+        meta.textContent = `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · ${anyEstimated ? "成交合计（含估算）" : "成交合计"} ${dealSum} 件`;
+      } else {
+        meta.textContent = "未接入真实拍卖数据";
+      }
     }
     if (!wins.length) {
       box.textContent = "";
@@ -2966,8 +2974,10 @@
         const vv = document.createElement("strong"); vv.textContent = String(v);
         d.append(kk, vv); return d;
       };
-      stats.append(mkStat("发送次数", w.send_count ?? 0), mkStat("成交件数", w.deal_count ?? 0),
-                   mkStat("轮次", w.rounds ?? 0), mkStat("商品/余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
+      const dealLabel = w.deal_estimated ? "成交件数（估算）" : "成交件数";
+      stats.append(mkStat("发送次数", w.send_count ?? 0), mkStat(dealLabel, w.deal_count ?? 0),
+                   mkStat("轮次", w.rounds ?? 0),
+                   mkStat("商品/余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
       card.appendChild(stats);
 
       const last = document.createElement("div");
@@ -4608,10 +4618,54 @@
       num.textContent = `${i + 1}.`;
       const label = document.createElement("span");
       label.className = "task-label";
-      label.textContent = s.label || s.id;
+      label.textContent = `${s.label || s.id}${s.gated ? "（未校准）" : ""}`;
       row.append(cb, num, label);
       box.appendChild(row);
     });
+    renderCentralTaskList();
+  }
+
+  const CENTRAL_TASK_IDS = ["auction_buy", "item_transfer"];
+  function renderCentralTaskList() {
+    const box = $("centralTaskList");
+    if (!box) return;
+    const steps = state.steps || [];
+    const items = CENTRAL_TASK_IDS.map((id) => steps.find((s) => s.id === id)).filter(Boolean);
+    box.textContent = "";
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "ref-note";
+      p.textContent = "当前版本未提供中枢任务步骤。";
+      box.appendChild(p);
+      return;
+    }
+    items.forEach((s, i) => {
+      const row = document.createElement("label");
+      row.className = "task-row" + (s.checked ? "" : " off");
+      row.title = `${s.label || s.id}（${s.id}${s.gated ? " · 未校准/默认不执行" : ""}）`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!s.checked;
+      cb.addEventListener("change", () => {
+        s.checked = cb.checked;
+        saveLayout();
+        renderSteps();
+        renderStepsCount();
+        if (!state.job || !state.job.running) renderStatusPreview();
+      });
+      const num = document.createElement("span");
+      num.className = "task-num";
+      num.textContent = `${i + 1}.`;
+      const label = document.createElement("span");
+      label.className = "task-label";
+      label.textContent = `${s.label || s.id}${s.gated ? "（未校准）" : ""}`;
+      row.append(cb, num, label);
+      box.appendChild(row);
+    });
+    const p = document.createElement("p");
+    p.className = "ref-note";
+    p.textContent = "勾选状态与任务步骤配置同步（来源：任务步骤状态）；拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未校准前仅只读待命，不盲点。";
+    box.appendChild(p);
   }
 
   function hubAuctionEnabledDraft() {
@@ -4685,7 +4739,7 @@
       <div class="hub-ref-title">中枢拍卖（跨服一口价）</div>
       <label class="hub-ref-enable${enabled ? " on" : ""}"><input type="checkbox" id="hubAuctionEnable" ${enabled ? "checked" : ""}> 启用中枢拍卖</label>
       <div class="hub-ref-actions">
-        <button type="button" class="ref-btn ref-btn-sm" id="hubRefreshCatalog">刷新商品表</button>
+        <button type="button" class="ref-btn ref-btn-sm" id="hubRefreshCatalog">刷新运行时商品表</button>
       </div>
       <div class="hub-ref-freq">调用频率：
         <span class="hub-freq-box"><input type="number" id="hubFreqMin" min="1" max="2000" step="1" value="${escMore(freqMin)}"><span>ms</span><span class="hub-step" data-hub-step="min+" title="增加">+</span><span class="hub-step" data-hub-step="min-" title="减少">−</span></span>
@@ -4831,8 +4885,16 @@
     });
     refBind("btnAccSideManage2", () => { window.location.href = "/api/accounts/export"; });
     refBind("btnRefreshWindowList", async () => {
-      await loadAccounts(); renderWindowList(state.job);
-      toast("窗口列表已刷新", "ok");
+      await loadAccounts();
+      try {
+        const latest = await api("/api/job/latest");
+        if (latest && latest.id && (!state.job || state.job.id !== latest.id)) {
+          await attachJob(latest.id, false);
+        }
+      } catch (e) { /* 保留当前任务状态 */ }
+      renderWindowList(state.job);
+      renderTaskSideList();
+      toast("已刷新本地窗口视图（账号库 + 最近任务状态）", "ok");
     });
     refBind("btnWinCloseAll", () => {
       if (state.job && state.job.running) jobAction("close_browser", "已请求关闭游戏窗口");

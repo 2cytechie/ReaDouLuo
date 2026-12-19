@@ -98,17 +98,18 @@
     <main class="ref-col ref-center">
       <section class="ref-card win-list-card">
         <div class="ref-card-head">
-          <span class="ref-card-title">窗口列表</span>
+          <span class="ref-card-title">窗口列表（本地任务视图）</span>
           <span class="tb-spacer"></span>
-          <label class="ref-chk"><input type="checkbox" id="chkKeepTitle" checked disabled> 不更改标题名</label>
+          <span class="ref-muted" title="标题名由游戏/应用壳决定，本项目不改写">固定：不改写窗口标题名</span>
           <button id="btnRefreshWindowList" class="ref-btn ref-btn-sm" type="button">刷新窗口列表</button>
         </div>
         <div class="win-table-wrap">
           <table class="win-table">
-            <thead><tr><th class="wt-cb">勾选</th><th class="wt-idx">序号</th><th class="wt-acc">账号</th><th class="wt-title">窗口标题</th><th class="wt-state">运行状态</th></tr></thead>
+            <thead><tr><th class="wt-cb">勾选</th><th class="wt-idx">序号</th><th class="wt-acc">账号</th><th class="wt-title">窗口标题（本地别名）</th><th class="wt-state">运行状态</th></tr></thead>
             <tbody id="winTableBody"></tbody>
           </table>
         </div>
+        <p class="ref-note" id="winListSourceNote">来源：按账号库勾选与当前/最近一次任务状态在本地生成，固定 6 个槽位；不枚举系统窗口句柄或标题，也不代表对应独立窗口一定已打开（真实窗口是否打开以任务中的 browser_open 为准）。</p>
       </section>
 
       <section class="ref-card run-ctrl-card">
@@ -160,9 +161,7 @@
           </div>
           <div class="ref-card-title tasks-heading central-heading">中枢任务（按顺序执行勾选项）</div>
           <div id="centralTaskList" class="central-task-list">
-            <label class="task-row"><input type="checkbox" checked disabled> <span class="task-label">1. 中枢拍卖</span></label>
-            <label class="task-row"><input type="checkbox" disabled> <span class="task-label">2. 物品整理（集中到一个账号）</span></label>
-            <p class="ref-note">拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未接入真实拍卖数据/未校准前仅只读待命，不生成模拟数据、不盲点。</p>
+            <p class="ref-note">加载任务状态…</p>
           </div>
         </div>
         <div class="tasks-foot">
@@ -647,7 +646,7 @@
           <div class="subhead">道具档位（支持同名不同价多次添加；每档独立勾选/上限/优先级；上限 0=不限/继承全局）</div>
           <div class="card-tools wrap">
             <button id="btnAucAddItem" class="btn btn-sm">添加道具档位</button>
-            <button id="btnAucRefreshCatalog" class="btn btn-sm">刷新运行时清单</button>
+            <button id="btnAucRefreshCatalog" class="btn btn-sm" title="读取已保存的真实只读探测快照；不会生成模拟商品">刷新运行时清单（读取探测快照）</button>
           </div>
         </div>
         <div class="auc-items-wrap">

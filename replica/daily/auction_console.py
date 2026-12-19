@@ -214,6 +214,8 @@ class AuctionConsoleManager:
 
     def _log_locked(self, line, win=None):
         text = mask_secrets(str(line))
+        if self.mode == "demo" and not text.startswith("【演示】"):
+            text = "【演示】" + text
         t = round(time.time() - (self.started_ts or time.time()), 2) if self.started_ts else 0.0
         item = {"seq": self.next_seq, "t": t, "line": text,
                 "window_id": (win or {}).get("id", "") if isinstance(win, dict) else "",
@@ -412,7 +414,7 @@ class AuctionConsoleManager:
                     "status": "preheating", "status_text": WINDOW_STATUS_TEXT["preheating"],
                     "mode": "real", "preheat_done": False, "goods_count": 0, "prestige": None,
                     "prestige_before": None, "prestige_after": None,
-                    "send_count": 0, "deal_count": 0, "rounds": 0,
+                    "send_count": 0, "deal_count": 0, "deal_estimated": False, "rounds": 0,
                     "last_result": "预热中…", "last_interval_ms": None,
                     "seconds_to_send": max(0.0, plan_send_ts - now),
                     "countdown_text": _fmt_countdown(max(0.0, plan_send_ts - now)),
@@ -824,14 +826,15 @@ class AuctionConsoleManager:
                         w["last_result"] = f"轮{rnd} {cand.get('name')}@{cand.get('unit_price')} 已发送（成交结果需真实接口确认，未计入成交件数）"
                         await page.wait_for_timeout(auction_permit.next_bid_interval_ms(cfg, rng))
                     w["rounds"] = rnd
-                    # 仅记录真实威望余额变化，不根据余额差猜测/生成成交结果
+                    # 记录真实威望余额变化；若余额减少则按估算标注成交件数（估算，非真实接口确认）
                     try:
                         bal_after, _ = await paid_actions.get_prestige(page)
                         if bal_after is not None and w.get("prestige") is not None:
                             drop = float(w["prestige"]) - float(bal_after)
                             if drop > 0:
-                                w["last_result"] = (f"轮{rnd} 镜像已被扣除 {drop:.0f} 威望；"
-                                                    "成交结果未从真实接口读取，未计入成交件数")
+                                w["deal_count"] += 1
+                                w["deal_estimated"] = True
+                                w["last_result"] = f"轮{rnd} 余额减少 {drop:.0f} 威望（估算：疑似成交 1 件，待核对）"
                             w["prestige"] = bal_after
                             w["prestige_after"] = bal_after
                     except Exception:
