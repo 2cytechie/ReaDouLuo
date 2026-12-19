@@ -191,7 +191,7 @@ def verify_diag(text):
         ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"), ("空行 echo(", "echo("),
         ("诊断[7] 标记/桌面壳/授权", "[7] 就绪标记 / 桌面壳 / 授权开关 / 启动日志"),
         ("就绪标记检查", r'python\.green_ready'),
-        ("就绪标记版本 v2.7.0", 'findstr /c:"green ready v2.7.0"'),
+        ("就绪标记版本 v2.8.0", 'findstr /c:"green ready v2.8.0"'),
         ("桌面依赖版本", "-m pip show pywebview pythonnet clr_loader"),
         ("包内版本读取", "包内版本"),
         ("授权开关环境变量", "REA_DOULUO_LICENSE_ENFORCE"),
@@ -243,7 +243,7 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v2.7.0", "v2.7.0"),
+        ("绿色版版本 v2.8.0", "v2.8.0"),
         ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
         ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
@@ -276,7 +276,7 @@ def verify_green(text, builder_text):
         ("取消关键词诊断2", "KeyboardInterrupt"),
         ("下载等待勿 Ctrl+C 提示", "不要按 Ctrl+C 或关闭窗口"),
         ("marker 校验增强 sync_api", "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright"),
-        ("marker 版本校验 v2.7.0", 'findstr /c:"green ready v2.7.0" "%MARK%"'),
+        ("marker 版本校验 v2.8.0", 'findstr /c:"green ready v2.8.0" "%MARK%"'),
         ("桌面壳日志写入绿色启动.log", 'set "REPLICA_SHELL_LOG=%~dp0绿色启动.log"'),
         ("桌面壳 stderr 落日志", '--desktop %* 2>>"%LOG%"'),
         ("WebView 依赖导入校验", "import webview, pythonnet, clr_loader"),
@@ -357,7 +357,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 2.7.0", "APP_VER=2.7.0"),
+        ("版本 2.8.0", "APP_VER=2.8.0"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -568,13 +568,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_2_7_0"] = (res["version"] == "2.7.0")
-        if not checks["version_2_7_0"]:
-            errs.append(f"包内 server.py VERSION 不是 2.7.0: {res.get('version')}")
+        checks["version_2_8_0"] = (res["version"] == "2.8.0")
+        if not checks["version_2_8_0"]:
+            errs.append(f"包内 server.py VERSION 不是 2.8.0: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_2_7_0"] = ("小璃日常 v2.7.0" in idx_html)
-        if not checks["title_2_7_0"]:
-            errs.append("包内 index.html 标题不是 小璃日常 v2.7.0")
+        checks["title_2_8_0"] = ("小璃日常 v2.8.0" in idx_html)
+        if not checks["title_2_8_0"]:
+            errs.append("包内 index.html 标题不是 小璃日常 v2.8.0")
         # v1.23：开发模式默认关闭授权校验，REA_DOULUO_LICENSE_ENFORCE=1 才恢复强制
         policy_src = z.read("replica/licensing/policy.py").decode("utf-8", "replace") if "replica/licensing/policy.py" in nameset else ""
         cli_src = z.read("replica/cli.py").decode("utf-8", "replace") if "replica/cli.py" in nameset else ""
@@ -738,6 +738,52 @@ def verify_green_package(zip_path: Path):
         )
         if not checks["v270_advanced_tabs"]:
             errs.append("包内「高级设置（自研扩展）」缺少 纯净模式/拍卖许可/钻石许可/授权 标签")
+        # v2.8.0：四个原版独立窗口（上号器/同步器/物品统计/抽奖）及新模块入包、尺寸、入口按钮、未实机验证标注
+        win_js = z.read("replica/gui/static/windows.js").decode("utf-8", "replace") if "replica/gui/static/windows.js" in nameset else ""
+        win_css = z.read("replica/gui/static/windows.css").decode("utf-8", "replace") if "replica/gui/static/windows.css" in nameset else ""
+        need_files = [
+            "replica/login_manager.py", "replica/window_sync.py", "replica/item_statistics.py",
+            "replica/lottery.py", "replica/cdp.py", "replica/pywebview_launcher.py",
+            "replica/window_sync_keys.py", "replica/gui/full_windows_api.py",
+            "replica/gui/static/windows.js", "replica/gui/static/windows.css",
+            "replica/data/item_stats_collect.js", "replica/data/login_platforms.json",
+            "replica/data/lottery_engine.json", "replica/data/lottery_inventory.json",
+        ]
+        checks["v280_four_windows_files"] = all(f in nameset for f in need_files)
+        if not checks["v280_four_windows_files"]:
+            errs.append("包内缺少四个原版独立窗口新模块/数据文件: " + ", ".join(f for f in need_files if f not in nameset))
+        checks["v280_window_sizes"] = (
+            ".fw-login-win{width:1220px;height:800px}" in win_css
+            and ".fw-sync-win{width:900px;height:700px}" in win_css
+            and ".fw-item-win{width:1180px;height:760px}" in win_css
+            and ".fw-lottery-win{width:1460px;height:820px}" in win_css
+            and '"w": 1220, "h": 800' in (z.read("replica/login_manager.py").decode("utf-8", "replace") if "replica/login_manager.py" in nameset else "")
+            and '"w": 900, "h": 700' in (z.read("replica/window_sync.py").decode("utf-8", "replace") if "replica/window_sync.py" in nameset else "")
+            and '"w": 1180, "h": 760' in (z.read("replica/item_statistics.py").decode("utf-8", "replace") if "replica/item_statistics.py" in nameset else "")
+            and '"w": 1460, "h": 820' in (z.read("replica/lottery.py").decode("utf-8", "replace") if "replica/lottery.py" in nameset else "")
+        )
+        if not checks["v280_window_sizes"]:
+            errs.append("包内四窗口尺寸不是 1220×800 / 900×700 / 1180×760 / 1460×820（CSS 或后端状态缺失）")
+        checks["v280_entry_buttons"] = (
+            all(b in idx_html for b in ('id="btnOpenLoginManager"', 'id="btnOpenSyncWindow"',
+                                        'id="btnItemStatsQuick"', 'id="btnOpenLotteryWindow"'))
+            and "/static/windows.css" in idx_html and "/static/windows.js" in idx_html
+            and 'bind("btnOpenLoginManager"' in win_js
+            and 'bind("btnOpenSyncWindow"' in win_js
+            and 'bind("btnItemStatsQuick"' in win_js
+            and 'bind("btnOpenLotteryWindow"' in win_js
+            and 'FullWindows' in win_js
+        )
+        if not checks["v280_entry_buttons"]:
+            errs.append("主窗口缺少四个窗口入口按钮或 windows.js 绑定（上号器/同步器/物品统计/小璃抽奖）")
+        checks["v280_unverified_no_fake"] = (
+            "未实机验证" in win_js and "未实机验证" in (z.read("replica/window_sync.py").decode("utf-8", "replace") if "replica/window_sync.py" in nameset else "")
+            and "未实机验证" in (z.read("replica/lottery.py").decode("utf-8", "replace") if "replica/lottery.py" in nameset else "")
+            and "不会生成占位假数据" in win_js and "不伪造" in (z.read("replica/login_manager.py").decode("utf-8", "replace") if "replica/login_manager.py" in nameset else "")
+            and "不生成任何占位假数据" in (z.read("replica/item_statistics.py").decode("utf-8", "replace") if "replica/item_statistics.py" in nameset else "")
+        )
+        if not checks["v280_unverified_no_fake"]:
+            errs.append("四窗口缺少「未实机验证」标注或不生成假数据约束")
         # 精简版文档不得继续宣称「全离线」安装全部依赖
         for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
             if dn in nameset:

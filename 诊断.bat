@@ -114,7 +114,7 @@ call :out "  wheel 文件清单："
 dir /b "wheels\*.whl" >>"%OUT%" 2>&1
 for %%P in (pip cryptography cffi pycparser proxy_tools) do call :check_wheel_pat %%P
 :wheels_done
-call :out "  说明：v2.7.0 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
+call :out "  说明：v2.8.0 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
 if exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：存在"
 if not exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  [警告] pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：缺失（pip 任何安装都会 FileNotFoundError）"
 if not exist "wheels" goto :offline_skip
@@ -146,8 +146,8 @@ goto :mark_done
 :mark_yes
 call :out "  就绪标记 python\.green_ready：存在，内容："
 type "python\.green_ready" >>"%OUT%" 2>&1
-findstr /c:"green ready v2.7.0" "python\.green_ready" >nul 2>nul
-if errorlevel 1 call :out "  [警告] 就绪标记版本不是 v2.7.0（旧包遗留标记；v1.24+ 运行时首次会重新检查依赖并按需降级桌面小依赖）"
+findstr /c:"green ready v2.8.0" "python\.green_ready" >nul 2>nul
+if errorlevel 1 call :out "  [警告] 就绪标记版本不是 v2.8.0（旧包遗留标记；v1.24+ 运行时首次会重新检查依赖并按需降级桌面小依赖）"
 :mark_done
 if defined REA_DOULUO_LICENSE_ENFORCE call :out "  REA_DOULUO_LICENSE_ENFORCE=%REA_DOULUO_LICENSE_ENFORCE%（启用强制授权校验）"
 if not defined REA_DOULUO_LICENSE_ENFORCE call :out "  REA_DOULUO_LICENSE_ENFORCE：未设置（默认开发模式，授权校验关闭；设为 1 恢复原授权校验）"

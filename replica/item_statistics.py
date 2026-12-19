@@ -357,6 +357,7 @@ def load_state(root):
     """读取上次真实采集结果（没有文件时返回空，不造占位数据）。"""
     root = Path(root)
     info = {"ok": True, "has_data": False, "generated_at": "", "count": 0,
+            "size": {"w": 1180, "h": 760},
             "sheets": SHEETS, "stats": [], "files": {}, "errors": []}
     jp = root / "物品统计.json"
     xp = root / "物品统计.xlsx"

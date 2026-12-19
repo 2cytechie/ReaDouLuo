@@ -167,7 +167,7 @@
    "pid": 476
   },
   "猪猪游-黄金修罗服": {
-   "login_url": "https://m.zhuzyou.com/sdk.php/game?game_id=313&agent_id=0&token=a0b081601dbd6705566d5fbae80284c3",
+   "login_url": "https://m.zhuzyou.com/sdk.php/game?game_id=313&agent_id=0&token=<TOKEN>",
    "gid": 1023327,
    "pid": 787
   },
