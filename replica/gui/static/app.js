@@ -2377,7 +2377,7 @@
     const cfg = state.moreConfig || {};
     const meta = state.moreMeta || {};
     if ($("moreMeta")) {
-      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后下次运行生效（未校准项不执行）`;
+      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后下次运行生效（自动抽奖已接真实执行引擎，其余未校准项不执行）`;
     }
     if (!schema.length) { tabsEl.innerHTML = ""; panel.innerHTML = '<p class="hint">更多设置加载中…</p>'; return; }
     if (!schema.some((t) => t.id === state.moreTab)) state.moreTab = schema[0].id;

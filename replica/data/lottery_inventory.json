@@ -1,0 +1,315 @@
+{
+ "pool_ui": {
+  "S": [
+   {
+    "label": "  修罗宝箱(2026)  不限",
+    "name": "修罗宝箱(2026)",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  圣火金龙极火  ×3",
+    "name": "圣火金龙极火",
+    "limit": "×3",
+    "checked": false
+   },
+   {
+    "label": "  多一半钻石肠  ×3",
+    "name": "多一半钻石肠",
+    "limit": "×3",
+    "checked": false
+   }
+  ],
+  "A": [
+   {
+    "label": "  雪茄选择宝箱  不限",
+    "name": "雪茄选择宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  蛛皇之血宝箱  不限",
+    "name": "蛛皇之血宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  蓝银之种宝箱  不限",
+    "name": "蓝银之种宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  森灵领域宝箱  不限",
+    "name": "森灵领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  万魂领域宝箱  不限",
+    "name": "万魂领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  五行领域宝箱  不限",
+    "name": "五行领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  万剑归宗宝箱  不限",
+    "name": "万剑归宗宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  深海魔鲸宝箱  不限",
+    "name": "深海魔鲸宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  金龙狂暴宝箱  不限",
+    "name": "金龙狂暴宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  暗月领域宝箱  不限",
+    "name": "暗月领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  炎神领域宝箱  不限",
+    "name": "炎神领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  魔鲨领域宝箱  不限",
+    "name": "魔鲨领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  深红领域宝箱  不限",
+    "name": "深红领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  幻之领域宝箱  不限",
+    "name": "幻之领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  吞噬领域宝箱  不限",
+    "name": "吞噬领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  玄武之域宝箱  不限",
+    "name": "玄武之域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  霸皇雷域宝箱  不限",
+    "name": "霸皇雷域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  天梦领域宝箱  不限",
+    "name": "天梦领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  七杀领域宝箱  不限",
+    "name": "七杀领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  极冰领域宝箱  不限",
+    "name": "极冰领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  剑痴领域宝箱  不限",
+    "name": "剑痴领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  破魔领域宝箱  不限",
+    "name": "破魔领域宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  海神领域宝箱  不限",
+    "name": "海神领域宝箱",
+    "limit": "不限",
+    "checked": false
+   }
+  ],
+  "B": [
+   {
+    "label": "  沧海之粟  ×150",
+    "name": "沧海之粟",
+    "limit": "×150",
+    "checked": false
+   },
+   {
+    "label": "  森灵之叶  ×300",
+    "name": "森灵之叶",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  耀光之花  ×300",
+    "name": "耀光之花",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  中阶致命魂石  ×200",
+    "name": "中阶致命魂石",
+    "limit": "×200",
+    "checked": false
+   },
+   {
+    "label": "  中阶攻击魂石  ×300",
+    "name": "中阶攻击魂石",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  中阶生命魂石  ×300",
+    "name": "中阶生命魂石",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  小腊肠(永久)  ×300",
+    "name": "小腊肠(永久)",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  3千魂环碎片  ×100",
+    "name": "3千魂环碎片",
+    "limit": "×100",
+    "checked": false
+   },
+   {
+    "label": "  强化套装石·防  ×100",
+    "name": "强化套装石·防",
+    "limit": "×100",
+    "checked": false
+   },
+   {
+    "label": "  钨钢  不限",
+    "name": "钨钢",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  魔晶  不限",
+    "name": "魔晶",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  御之星尘  不限",
+    "name": "御之星尘",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  兽魂选择宝箱  不限",
+    "name": "兽魂选择宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  魂印经验宝箱  不限",
+    "name": "魂印经验宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  魂核精华宝箱  不限",
+    "name": "魂核精华宝箱",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  仙草之尘礼包  不限",
+    "name": "仙草之尘礼包",
+    "limit": "不限",
+    "checked": false
+   },
+   {
+    "label": "  天使微光礼包  ×300",
+    "name": "天使微光礼包",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  破之星尘礼包  ×100",
+    "name": "破之星尘礼包",
+    "limit": "×100",
+    "checked": false
+   },
+   {
+    "label": "  坐骑精魄礼包  ×300",
+    "name": "坐骑精魄礼包",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  方晶碎片  ×300",
+    "name": "方晶碎片",
+    "limit": "×300",
+    "checked": false
+   },
+   {
+    "label": "  蕴神液*300  ×300",
+    "name": "蕴神液*300",
+    "limit": "×300",
+    "checked": false
+   }
+  ]
+ },
+ "pool_limits_ui": {
+  "S": "3 个 / 可选 1",
+  "A": "23 个 / 可选 2",
+  "B": "21 个 / 可选 5"
+ },
+ "tasks_ui": [
+  {
+   "text": "1. 进入游戏（功能1）",
+   "checked": true
+  },
+  {
+   "text": "2. 大活动抽奖（功能2）",
+   "checked": false
+  },
+  {
+   "text": "3. 赠送物品（功能3，本区送本区）",
+   "checked": false
+  },
+  {
+   "text": "4. 切号循环",
+   "checked": false
+  }
+ ]
+}

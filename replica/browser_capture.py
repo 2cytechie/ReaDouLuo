@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 
 from playwright.async_api import async_playwright
 
-from .platforms import get
+from .platforms import DEFAULT_SELECTORS, get
 
 _NAMES = ("u_token", "g_token", "access_token", "token", "time", "sign", "gid", "pid")
 _AGREE_RE = re.compile(r"同意|已阅读|用户协议|隐私政策")
@@ -123,14 +123,48 @@ async def _login(page, sel, log):
     return False
 
 
-async def _enter_game(page, sel, small_account, log):
+def pick_small_index(candidates, rule=None):
+    """按原版小号规则选择索引：名称精确 > 前缀 > 包含 > 序号第 N 个；默认第 1 个，超界取最后。"""
+    items = [str(x or "").strip() for x in (candidates or [])]
+    if not items:
+        return 0
+    rule = str(rule or "").strip()
+    if rule:
+        for i, txt in enumerate(items):
+            if txt == rule:
+                return i
+        for i, txt in enumerate(items):
+            if txt.startswith(rule):
+                return i
+        for i, txt in enumerate(items):
+            if rule in txt:
+                return i
+        m = re.search(r"(?:序号|第)?\s*(\d+)\s*(?:个)?$", rule)
+        if m:
+            want = int(m.group(1))
+            if want >= 1:
+                return min(want - 1, len(items) - 1)
+    return 0
+
+
+async def _enter_game(page, sel, small_account, log, small_rule=None):
     try:
         loc = page.get_by_text(_ENTER_RE)
         if not await loc.count():
             loc = page.locator(sel["enter_game"])
         n = await loc.count()
         if n:
-            idx = min(max(int(small_account) - 1, 0), n - 1) if small_account not in (None, "", 0) else 0
+            rule = small_rule if small_rule not in (None, "") else small_account
+            if isinstance(rule, str) and rule.strip() and not rule.strip().isdigit():
+                texts = []
+                for i in range(n):
+                    try:
+                        texts.append(await loc.nth(i).inner_text(timeout=800))
+                    except Exception:
+                        texts.append("")
+                idx = pick_small_index(texts, rule)
+            else:
+                idx = min(max(int(small_account) - 1, 0), n - 1) if small_account not in (None, "", 0) else 0
             await loc.nth(idx).click(timeout=8000)
             log(f"进入第 {idx + 1} 个（共 {n}）")
     except Exception as e:
@@ -225,5 +259,127 @@ async def capture(platform_key, account, password, gid=None, small_account=None,
     if diag is not None:
         diag["captured"] = {"token": _mask(token), "time": cap.get("time"),
                             "sign": cap.get("sign"), "gid": gid, "pid": cap.get("pid")}
+        out["_diag"] = diag
+    return out
+
+
+async def capture_login(login_url, account, password, gid="", pid="",
+                        small_rule=None, selectors=None, headless=True,
+                        timeout_ms=40000, log=print, proxy=None,
+                        user_data_dir=None, debug=False):
+    """上号器通用登录抓包：按平台 login_url + 通用选择器进入游戏并抓取 token/time/sign。
+
+    与旧 capture() 的区别：直接接受 52 平台定义里的 login_url，不依赖 catalog 17 个键；
+    支持代理（Playwright proxy 字典）与独立浏览器 profile（.profiles/<账号>）。
+    平台验证码/页面结构差异需实机校准；失败返回 error 而不伪造 token。
+    """
+    sel = dict(DEFAULT_SELECTORS)
+    if selectors:
+        sel.update(selectors)
+    cap = {}
+    diag = {"login_url": _mask(login_url), "stages": [], "cookie_names": [],
+            "events": []} if debug else None
+
+    async def snap(target, stage):
+        if diag is not None:
+            d = await _snapshot(target, stage)
+            d["url"] = _mask(d.get("url"))
+            diag["stages"].append(d)
+
+    launch_kwargs = {"headless": bool(headless)}
+    if proxy:
+        launch_kwargs["proxy"] = proxy
+    pw = await async_playwright().start()
+    browser = None
+    ctx = None
+    try:
+        if user_data_dir:
+            ctx = await pw.chromium.launch_persistent_context(
+                str(user_data_dir), **launch_kwargs,
+                args=["--no-first-run", "--no-default-browser-check"])
+        else:
+            browser = await pw.chromium.launch(**launch_kwargs)
+            ctx = await browser.new_context()
+
+        def attach(pg):
+            def on_req(r):
+                _harvest(cap, f"{r.url} {r.post_data or ''}")
+                if diag is not None and re.search(r"(token|u_token|time|sign)=",
+                                                  r.url + " " + (r.post_data or ""), re.I):
+                    diag["events"].append({"kind": "request", "url": _mask(r.url)})
+            def on_resp(r):
+                _harvest(cap, r.url)
+                if diag is not None and re.search(r"(token|u_token|time|sign)=", r.url, re.I):
+                    diag["events"].append({"kind": "response", "url": _mask(r.url)})
+            pg.on("request", on_req)
+            pg.on("response", on_resp)
+
+        ctx.on("page", attach)
+        pages = list(ctx.pages)
+        page = pages[0] if pages else await ctx.new_page()
+        attach(page)
+        try:
+            log(f"打开登录页: {_mask(login_url)}")
+            await page.goto(login_url, wait_until="domcontentloaded", timeout=timeout_ms)
+            await snap(page, "after_goto")
+            if not await page.locator(sel["account"]).count():
+                # 入口可能是游戏详情页：尝试点击进入/开始游戏
+                await _enter_game(page, sel, None, log)
+                await page.wait_for_timeout(3000)
+            await _fill(page, sel, account, password, log)
+            await _agree(page, sel, log)
+            await _login(page, sel, log)
+            await page.wait_for_timeout(4000)
+            await snap(page, "after_login")
+            live = [x for x in ctx.pages if not x.is_closed()]
+            page = live[-1] if live else page
+            await _enter_game(page, sel, None, log, small_rule=small_rule)
+            await page.wait_for_timeout(4000)
+            await snap(page, "after_enter")
+
+            for c in await ctx.cookies():
+                if "token" in c["name"].lower():
+                    cap.setdefault(c["name"], c["value"])
+                if diag is not None:
+                    diag["cookie_names"].append({"name": c["name"], "len": len(c["value"])})
+            for x in [pg for pg in ctx.pages if not pg.is_closed()]:
+                try:
+                    entries = await x.evaluate("() => Object.fromEntries(Object.entries(localStorage))")
+                    for k, v in (entries or {}).items():
+                        _harvest(cap, f"{k}={v}")
+                except Exception:
+                    pass
+                _harvest(cap, x.url)
+            cap["_pages"] = [x.url for x in ctx.pages if not x.is_closed()]
+        except Exception as e:
+            log(f"[!] 抓包异常: {type(e).__name__}: {e}")
+            done = {"token": None, "time": None, "sign": None, "gid": gid,
+                    "pid": None, "raw": cap, "error": f"{type(e).__name__}: {e}"}
+            if diag is not None:
+                done["_diag"] = diag
+            return done
+    finally:
+        try:
+            if ctx is not None:
+                await ctx.close()
+        except Exception:
+            pass
+        try:
+            if browser is not None:
+                await browser.close()
+        except Exception:
+            pass
+        try:
+            await pw.stop()
+        except Exception:
+            pass
+
+    token = (cap.get("u_token") or cap.get("token") or cap.get("g_token")
+             or cap.get("4399_HTML5_ACCESS_TOKEN") or cap.get("access_token"))
+    out = {"token": token, "time": cap.get("time"), "sign": cap.get("sign"),
+           "gid": gid, "pid": cap.get("pid") or pid, "raw": cap, "error": ""}
+    if diag is not None:
+        diag["captured"] = {"token": _mask(token), "time": cap.get("time"),
+                            "sign": cap.get("sign"), "gid": gid, "pid": out.get("pid")}
         out["_diag"] = diag
     return out

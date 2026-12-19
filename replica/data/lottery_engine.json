@@ -1,0 +1,262 @@
+{
+ "js": {
+  "MYTH_JS_POOL": "\n(function(){\n  function L(v){\n    if (v === null || v === undefined) return 0;\n    if (typeof v === 'number') return v;\n    if (typeof v === 'object' && v.low !== undefined) return v.high*4294967296 + (v.low>>>0);\n    return Number(v||0);\n  }\n  var out = {ok:1, groups:[], diamond:0, score:0, maxScore:0, times:0,\n             chooseIds:[], server:'', nick:'', sid:0};\n\n  function findByName(root, nm){\n    if (!root) return null;\n    if (root.name === nm) return root;\n    var n = 0;\n    try{ n = root.numChildren || 0; }catch(e){ return null; }\n    for (var i=0;i<n;i++){\n      var r = findByName(root.getChildAt(i), nm);\n      if (r) return r;\n    }\n    return null;\n  }\n  function collectItems(nd, depth, acc, budget){\n    if (!nd || depth > 9 || budget.n <= 0) return;\n    budget.n--;\n    try{\n      var ds = nd.dataSource;\n      if (ds && typeof ds === 'object' && ds._modelId !== undefined){\n        var mid = Number(ds._modelId);\n        if (mid){\n          var nm2 = '';\n          try{\n            var BC = com.game.bag.model.BagCfgObj.ins;\n            var ic = BC.getItemById(mid);\n            if (ic) nm2 = String(ic._chinaname || ic.chinaname || '');\n          }catch(e){}\n          acc.push({modelId: mid, num: L(ds._num), name: nm2});\n        }\n      }\n    }catch(e){}\n    var n = 0;\n    try{ n = nd.numChildren || 0; }catch(e){ return; }\n    for (var i=0;i<n;i++) collectItems(nd.getChildAt(i), depth+1, acc, budget);\n  }\n\n  try{\n    var M = com.game.seaTreasure.model.SeaTreasureModel.ins;\n    var C = com.game.commonActivity.CommonActivityCfgObj.ins;\n\n    // 账号信息\n    try{\n      var U = com.game.model.UserObj.ins;\n      out.server = String(U._serverName || '');\n      out.sid = L(U._serverId);\n      out.nick = String((U.playerInfo && (U.playerInfo._nickName || U.playerInfo._playerName)) || '');\n      out.diamond = L(U.playerInfo && U.playerInfo._gold);\n    }catch(e){}\n\n    // 活动进度\n    try{\n      var si = M._seaTreasureInfo;\n      out.score = L(si.score);\n      out.times = L(si.times);\n      out.chooseIds = (si.chooseIds || []).map(function(x){ return L(x); });\n      var AM = com.game.activity.model.ActivityModel.ins;\n      var rid = L(AM.getActivityResIdByActId(10244));\n      out.resId = rid;\n      out.maxScore = L(M.getActMaxScore(rid));\n    }catch(e){ out.err1 = String(e); }\n\n    // egg 基础信息（顺序与面板一致）\n    var gs = C.getEggByQuality(10244, true) || [];\n    var LBL = ['大奖', '珍稀奖', '普通奖'];\n    var LIM = [1, 2, 5];\n    var eggGroups = [];\n    for (var gi=0; gi<gs.length; gi++){\n      var grp = gs[gi] || [];\n      var arr = [];\n      for (var i=0;i<grp.length;i++){\n        var e = grp[i];\n        if (!e) continue;\n        arr.push({\n          eggId: L(e.id),\n          rewardIds: String(e.rewardIds || ''),\n          num: L(e.num),\n          remain: L(M.getResNum(L(e.id))),\n          index: L(e.index)\n        });\n      }\n      eggGroups.push(arr);\n    }\n\n    // 面板渲染的 modelId 列表（需面板已打开）\n    var panelGroups = [];\n    try{\n      var stage = Laya.stage;\n      var popL = null;\n      for (var i2=0;i2<stage.numChildren;i2++){\n        var pl = findByName(stage.getChildAt(i2), 'popLayer');\n        if (pl){ popL = pl; break; }\n      }\n      var panel = null;\n      if (popL){\n        for (var j=popL.numChildren-1;j>=0;j--){\n          var ch = popL.getChildAt(j);\n          if (ch && ch.constructor && ch.constructor.name === 'RPc'){ panel = ch; break; }\n        }\n      }\n      if (panel){\n        var allItem = panel.allItem || [];\n        for (var li=0; li<allItem.length; li++){\n          var lst = allItem[li];\n          var cells = [];\n          try{ cells = lst.cells || []; }catch(e){}\n          if (!cells.length){\n            var n3 = 0;\n            try{ n3 = lst.numChildren || 0; }catch(e){}\n            for (var q=0;q<n3;q++){ try{ cells.push(lst.getChildAt(q)); }catch(e){} }\n          }\n          var grid = cells[3] || cells[cells.length-1];\n          var acc = [];\n          if (grid) collectItems(grid, 0, acc, {n: 8000});\n          panelGroups.push(acc);\n        }\n      }\n    }catch(e){ out.panelErr = String(e); }\n    out.panelOpen = panelGroups.length > 0;\n\n    // 合并\n    for (var gi2=0; gi2<eggGroups.length; gi2++){\n      var eggs = eggGroups[gi2] || [];\n      var models = panelGroups[gi2] || [];\n      var items = [];\n      for (var k=0;k<eggs.length;k++){\n        var eg = eggs[k];\n        var md = models[k] || {};\n        items.push({\n          eggId: eg.eggId,\n          rewardIds: eg.rewardIds,\n          num: eg.num,\n          remain: eg.remain,\n          index: eg.index,\n          modelId: md.modelId || 0,\n          name: md.name || ''\n        });\n      }\n      out.groups.push({\n        level: 3 - gi2,\n        label: LBL[gi2] || ('组' + gi2),\n        limit: LIM[gi2] || 0,\n        items: items\n      });\n    }\n  }catch(e){ out.err = String(e); }\n  return JSON.stringify(out);\n})()\n",
+  "MYTH_JS_OPEN_PANEL": "\n(function(){\n  function findByName(root, nm){\n    if (!root) return null;\n    if (root.name === nm) return root;\n    var n = 0;\n    try{ n = root.numChildren || 0; }catch(e){ return null; }\n    for (var i=0;i<n;i++){\n      var r = findByName(root.getChildAt(i), nm);\n      if (r) return r;\n    }\n    return null;\n  }\n  function findByText(root, kw, budget, acc){\n    if (!root || budget.n <= 0) return;\n    budget.n--;\n    try{ if (root.text && String(root.text).indexOf(kw) >= 0) acc.push(root); }catch(e){}\n    var n = 0;\n    try{ n = root.numChildren || 0; }catch(e){ return; }\n    for (var i=0;i<n;i++) findByText(root.getChildAt(i), kw, budget, acc);\n  }\n  try{\n    var stage = Laya.stage;\n    var popL = null;\n    for (var i=0;i<stage.numChildren;i++){\n      var pl = findByName(stage.getChildAt(i), 'popLayer');\n      if (pl){ popL = pl; break; }\n    }\n    if (!popL) return JSON.stringify({ok:0, err:'无 popLayer'});\n\n    // 已有 RPc 就直接返回\n    for (var j=popL.numChildren-1;j>=0;j--){\n      var ch = popL.getChildAt(j);\n      if (ch && ch.constructor && ch.constructor.name === 'RPc'){\n        return JSON.stringify({ok:1, already:1});\n      }\n    }\n\n    // 找「更换奖励」按钮（changeRewardBtn）\n    var acc = [];\n    findByText(popL, '寻宝值', {n: 20000}, acc);\n    if (!acc.length) return JSON.stringify({ok:0, err:'活动面板未打开'});\n    var panel = acc[0].parent.parent;\n    var btn = panel.changeRewardBtn;\n    if (!btn) return JSON.stringify({ok:0, err:'无 changeRewardBtn'});\n    try{ btn.event('click', btn); }catch(e){\n      try{ btn.event('click'); }catch(e2){ return JSON.stringify({ok:0, err:String(e2)}); }\n    }\n    return JSON.stringify({ok:1, clicked:1});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "MYTH_JS_CLOSE_PANEL": "\n(function(){\n  function findByName(root, nm){\n    if (!root) return null;\n    if (root.name === nm) return root;\n    var n = 0;\n    try{ n = root.numChildren || 0; }catch(e){ return null; }\n    for (var i=0;i<n;i++){\n      var r = findByName(root.getChildAt(i), nm);\n      if (r) return r;\n    }\n    return null;\n  }\n  try{\n    var stage = Laya.stage;\n    var popL = null;\n    for (var i=0;i<stage.numChildren;i++){\n      var pl = findByName(stage.getChildAt(i), 'popLayer');\n      if (pl){ popL = pl; break; }\n    }\n    if (popL){\n      for (var j=popL.numChildren-1;j>=0;j--){\n        var ch = popL.getChildAt(j);\n        if (ch && ch.constructor && ch.constructor.name === 'RPc'){\n          try{ ch.close(); }catch(e){}\n          return JSON.stringify({ok:1, closed:1});\n        }\n      }\n    }\n    return JSON.stringify({ok:1, closed:0});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "MYTH_JS_SUBMIT_SELECT": "\n(function(){\n  try{\n    var M = com.game.seaTreasure.model.SeaTreasureModel.ins;\n    var P = com.game.seaTreasure.SeaTreasureProtocol.ins\n            || com.game.seaTreasure.SeaTreasureProtocol;\n    var ids = __IDS__;\n    // 先清空本地选择数组，再按 level 分组填入\n    M.selectArrayS = [];\n    M.selectArrayA = [];\n    M.selectArrayB = [];\n    var C = com.game.commonActivity.CommonActivityCfgObj.ins;\n    for (var i=0;i<ids.length;i++){\n      var egg = C.getMetalRewardById(ids[i]);\n      if (!egg) continue;\n      M.pushItem(egg);\n    }\n    P.reqSelectResultReward(ids);\n    return JSON.stringify({ok:1, sent:ids.length,\n                           S:M.selectArrayS.length,\n                           A:M.selectArrayA.length,\n                           B:M.selectArrayB.length});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "MYTH_JS_DO_DIAL": "\n(function(){\n  try{\n    var P = com.game.seaTreasure.SeaTreasureProtocol.ins\n            || com.game.seaTreasure.SeaTreasureProtocol;\n    P.reqDoSeaTreasureDial(__TEN__, true);\n    return JSON.stringify({ok:1, sent:1, ten:__TEN__});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "MYTH_JS_SNAPSHOT": "\n(function(){\n  function L(v){\n    if (v === null || v === undefined) return 0;\n    if (typeof v === 'number') return v;\n    if (typeof v === 'object' && v.low !== undefined) return v.high*4294967296 + (v.low>>>0);\n    return Number(v||0);\n  }\n  var out = {ok:1, remain:{}, diamond:0, score:0, times:0, chooseIds:[]};\n  try{\n    var M = com.game.seaTreasure.model.SeaTreasureModel.ins;\n    var C = com.game.commonActivity.CommonActivityCfgObj.ins;\n    var gs = C.getEggByQuality(10244, true) || [];\n    for (var gi=0; gi<gs.length; gi++){\n      var grp = gs[gi] || [];\n      for (var i=0;i<grp.length;i++){\n        var e = grp[i];\n        if (!e) continue;\n        var eid = L(e.id);\n        out.remain[eid] = L(M.getResNum(eid));\n      }\n    }\n    var si = M._seaTreasureInfo;\n    out.score = L(si.score);\n    out.times = L(si.times);\n    out.chooseIds = (si.chooseIds || []).map(function(x){ return L(x); });\n\n    try{\n      var U = com.game.model.UserObj.ins;\n      out.diamond = L(U.playerInfo && U.playerInfo._gold);\n    }catch(e){}\n\n    // ★ 大奖判定：直接读背包数量\n    //   金箍棒宝箱 1058232 是无限量奖品（egg.num=-1），\n    //   getResNum 恒为 -1 不衰减，只能靠背包数量差值。\n    //   这里把三个大奖的背包数量都读出来，抽完再读一次做差。\n    out.bag = {};\n    try{\n      var B = com.game.bag.model.BagModel.ins;\n      var BIG_IDS = __BIGIDS__;\n      for (var bi=0; bi<BIG_IDS.length; bi++){\n        var mid = BIG_IDS[bi];\n        var n = 0;\n        try{ n = L(B.getItemNumByModelId(mid)); }catch(e){}\n        out.bag[mid] = n;\n      }\n    }catch(e){ out.bagErr = String(e); }\n  }catch(e){ out.err = String(e); }\n  return JSON.stringify(out);\n})()\n",
+  "GIFT_JS_SCAN_ALL": "\n(function(){\n  var out = {ok:1, me:null, list:[]};\n  try{\n    var U = com.game.model.UserObj.ins;\n    out.me = {\n      nick: U.playerInfo._nickName,\n      server: U._serverName || U.serverName,\n      sid: String(U._serverId || U.serverId),\n      // ★ VIP 等级（赠送要求 VIP>=3）\n      vip: Number((U.playerInfo._vipInfo && U.playerInfo._vipInfo.tmpVipLv)\n                  || U.playerInfo._vip || 0)\n    };\n  }catch(e){ out.meErr = String(e); }\n\n  function LI(v){\n    if (v===null||v===undefined) return 0;\n    if (typeof v==='number') return v;\n    if (typeof v==='object' && v.low!==undefined)\n      return (v.high||0)*4294967296 + (v.low>>>0);\n    return Number(v||0);\n  }\n  // ★ Long → 精确十进制字符串\n  //   绝不能用 high*2^32+low 参与字符串拼接：JS 双精度超过 2^53 会丢精度。\n  //   实测 onlyId 真值 ...866，公式算出来是 ...860（差 6），\n  //   服务端收到不存在的 guid 会静默丢弃（2026-10-21 用户实测「赠送不过去」）。\n  function SS(v){\n    if (v===null||v===undefined) return '';\n    if (typeof v === 'object' && v.low !== undefined){\n      try{\n        if (typeof v.toString === 'function'){\n          var s = v.toString();\n          if (s && s !== '[object Object]') return String(s);\n        }\n      }catch(e){}\n      try{\n        if (typeof v.getStr === 'function') return String(v.getStr());\n      }catch(e){}\n      return String((v.high||0)*4294967296 + (v.low>>>0));\n    }\n    return String(v);\n  }\n\n  try{\n    var CFG = com.game.bag.model.BagCfgObj.ins;\n    var B   = com.game.bag.model.BagModel.ins;\n    var HC  = null;\n    try{ HC = com.game.wuhunReal.model.WuHunRealCfgObj.ins; }catch(e){}\n    if(!HC){ try{ HC = com.game.wuhunReal.WuHunRealCfgObj.ins; }catch(e){} }\n\n    var acc = {};\n\n    function push(arr, bagType, where, onlyStar2){\n      if(!arr || !arr.length) return;\n      for(var i=0;i<arr.length;i++){\n        var v=arr[i]; if(!v) continue;\n        var id = LI(v.itemModeId);\n        if(!id) continue;\n        var cfg=null;\n        try{ cfg=CFG.getItemById(id); }catch(e){}\n        if(!cfg) continue;\n        if(Number(cfg.canGive||0)!==1) continue;\n        if(Number(v.present||0)!==1) continue;\n\n        var star = -1;\n        try{\n          if(HC && HC.getHunheById){\n            var hc = HC.getHunheById(id);\n            if(hc) star = Number(hc.starNum||0);\n          }\n        }catch(e){}\n        if(onlyStar2 && star !== 2) continue;\n\n        var num = LI(v.num);\n        if(num <= 0) continue;\n        var oid = SS(v.onlyId);\n        if(!oid || oid === '0') continue;\n\n        var nm = cfg._chinaname || cfg.chinaname || ('mid'+id);\n        // key: 物品实例唯一标识（同一件货）\n        // kind: 同种物品标识（不含 onlyId），用于跨窗口凑数量\n        var key = bagType + '|' + id + '|' + oid;\n        var kind = bagType + '|' + id;\n        if(acc[key]){\n          acc[key].num += num;\n          continue;\n        }\n        acc[key] = {\n          key: key,\n          kind: kind,\n          itemId: id,\n          onlyId: oid,\n          name: String(nm),\n          num: num,\n          bagType: bagType,\n          where: where,\n          star: star,\n          quality: Number(cfg.quality||0),\n          // ★ itemCost 是物品成本价，比 quality 更能反映实际价值\n          //   实测：金箍棒宝箱 12000 / 雪茄宝箱 4000 / 魂师魂核 1200 / 魔晶 0\n          cost: Number(cfg.itemCost||0)\n        };\n      }\n    }\n\n    push(B.propsList,    1, '背包', false);\n    push(B._equipList,   1, '背包', false);\n    push(B.gemList,      1, '背包', false);\n    push(B.medicineList, 1, '背包', false);\n    push(B._boneList,    1, '背包', false);\n\n    try{\n      var WM = com.game.warehouse.model.WarehouseModel;\n      push((WM&&WM.ins)?WM.ins.warehouseData:null, 1, '仓库', false);\n    }catch(e){ out.whErr = String(e); }\n\n    try{\n      var WRC = com.game.wuhunReal.WuHunRealControl;\n      if(WRC && WRC.ins && WRC.ins.model){\n        push(WRC.ins.model._hunheBagData, 2, '魂核', false);\n      }\n    }catch(e){ out.hunheErr = String(e); }\n\n    for(var k in acc) out.list.push(acc[k]);\n    out.list.sort(function(a,b){\n      if(a.bagType !== b.bagType) return a.bagType - b.bagType;\n      if(a.where !== b.where) return a.where < b.where ? -1 : 1;\n      if(a.name !== b.name) return a.name < b.name ? -1 : 1;\n      return b.quality - a.quality;\n    });\n    out.count = out.list.length;\n  }catch(e){ out.err = String(e); }\n  return JSON.stringify(out);\n})()\n",
+  "GIFT_JS_SEARCH": "\n(function(){\n  try{\n    var FC = com.game.friend.control.FriendControl;\n    var ins = FC && (FC.ins || FC._ins);\n    if(!ins) return JSON.stringify({ok:0, err:'no FriendControl'});\n    var p = ins.protocol || ins._protocol;\n    if(!p || typeof p.reqSearch !== 'function')\n      return JSON.stringify({ok:0, err:'no reqSearch'});\n    p.reqSearch(__NICK__);\n    return JSON.stringify({ok:1});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_SEARCH_RESULT": "\n(function(){\n  var want = __NICK__;\n  try{\n    var FM = com.game.friend.model.FriendModel;\n    var m = FM && (FM.ins || FM._ins);\n    if(!m) return JSON.stringify({ok:0, err:'no FriendModel'});\n    function LI(v){\n      if(v===null||v===undefined) return 0;\n      if(typeof v==='number') return v;\n      if(typeof v==='object' && v.low!==undefined)\n        return (v.high||0)*4294967296 + (v.low>>>0);\n      return Number(v||0);\n    }\n    function SS(v){\n      if(v===null||v===undefined) return '';\n      if(typeof v==='object' && v.low!==undefined){\n        try{ var s=String(v); if(s && s!=='[object Object]') return s; }catch(e){}\n        try{ if(typeof v.getStr==='function') return String(v.getStr()); }catch(e){}\n        return String(LI(v));\n      }\n      return String(v);\n    }\n\n    // ★ 先在【好友列表】里找 —— 不触发任何 UI\n    // ★ 实测字段名是 _friends（2026-10-23），其余候选都为空\n    var friends = m._friends || m.friendList || m._friendList || m.friends || [];\n    for(var j=0;j<friends.length;j++){\n      var f = friends[j];\n      if(!f) continue;\n      var fn = String(f.name || f.nickName || '');\n      if(fn !== want) continue;\n      return JSON.stringify({\n        ok:1, isFriend:true, from:'friends',\n        matched:[{\n          name: fn,\n          friendId: SS(f.friendId || f.id),\n          serverId: Number(f.serverId || 0),\n          serverName: String(f.serverName || '')\n        }]\n      });\n    }\n\n    // 再搜搜索结果缓存（reqSearch 之后才有）\n    var searchs = m._searchs || m.searchs || m.searchsArray || [];\n    var matched = [];\n    for(var i=0;i<searchs.length;i++){\n      var x = searchs[i];\n      if(!x) continue;\n      var nm = String(x.name || x.nickName || '');\n      if(nm !== want) continue;\n      matched.push({\n        name: nm,\n        friendId: SS(x.friendId || x.id || x.playerid),\n        serverId: Number(x.serverId || 0),\n        serverName: String(x.serverName || ''),\n        level: Number(x.level || 0),\n        power: Number(x.power || 0)\n      });\n    }\n    return JSON.stringify({ok:1, matched: matched, isFriend: false,\n                           total: searchs.length});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_CLOSE_SEARCH": "\n(function(){\n  try{\n    var FC = com.game.friend.control.FriendControl;\n    var ins = FC && (FC.ins || FC._ins);\n    if(!ins) return JSON.stringify({ok:0});\n    var closed = [];\n    // 1) 好友搜索面板\n    try{\n      var sv = ins._search;\n      if(sv && sv.isOpen){ sv.close(); closed.push('search'); }\n    }catch(e){}\n    // 2) 好友主面板（reqSearch 也可能带出来）\n    try{\n      var fp = ins._friendPanel;\n      if(fp && fp.isOpen && !window.__xl_keep_friend){ fp.close(); closed.push('friend'); }\n    }catch(e){}\n    // 3) 通用：关掉所有 Uiutil 记录的面板里带 Search 字样的\n    try{\n      var keys = [];\n      for(var k in ins){\n        if(k.indexOf('Panel')>=0 || k.indexOf('View')>=0) keys.push(k);\n      }\n      return JSON.stringify({ok:1, closed:closed, panels:keys.slice(0,10)});\n    }catch(e){}\n    return JSON.stringify({ok:1, closed:closed});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_TAKE_OUT": "\n(function(){\n  try{\n    var W = com.game.warehouse.protocol.WarehouseProtocol;\n    var ins = W && (W.ins || W._ins);\n    if(!ins) return JSON.stringify({ok:0, err:'no WarehouseProtocol'});\n    if(typeof ins.reqTakeItem !== 'function')\n      return JSON.stringify({ok:0, err:'no reqTakeItem'});\n    var LC = com.game.model.UserObj.ins.playerInfo.personId.constructor;\n    ins.reqTakeItem(LC.fromString(__GUID__));\n    return JSON.stringify({ok:1});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_CLOSE_POPUP": "\n(function(){\n  var out = {ok:1, closed:[]};\n  try{\n    // 1) 通用 cue 弹窗\n    try{\n      if(window.FrameworkGlobal && FrameworkGlobal.popmanager){\n        if(typeof FrameworkGlobal.popmanager.closeCueBox === 'function'){\n          FrameworkGlobal.popmanager.closeCueBox();\n          out.closed.push('cue');\n        }\n        // 关掉最上层通用面板\n        try{\n          var pm = FrameworkGlobal.popmanager;\n          if(pm && typeof pm.closeAll === 'function'){ pm.closeAll(); out.closed.push('all'); }\n        }catch(e){}\n      }\n    }catch(e){ out.cueErr = String(e); }\n\n    // 2) 好友相关面板\n    try{\n      var ins = com.game.friend.control.FriendControl.ins;\n      if(ins){\n        try{ if(ins._search && ins._search.isOpen){ ins._search.close(); out.closed.push('search'); } }catch(e){}\n        try{ if(ins._friendPanel && ins._friendPanel.isOpen){ ins._friendPanel.close(); out.closed.push('friend'); } }catch(e){}\n      }\n    }catch(e){}\n\n    // 3) 赠送相关面板\n    try{\n      var ig = com.game.itemGive.ItemGiveControl.ins;\n      if(ig){\n        try{ if(ig._giveFriendPanel && ig._giveFriendPanel.isOpen){ ig._giveFriendPanel.close(); out.closed.push('giveFriend'); } }catch(e){}\n        try{ if(ig._giveConfirmAlert && ig._giveConfirmAlert.isOpen){ ig._giveConfirmAlert.close(); out.closed.push('giveConfirm'); } }catch(e){}\n        try{ ig.presenting = false; }catch(e){}\n      }\n    }catch(e){}\n\n    // 4) 背包面板（取出仓库物品时可能被带出来）\n    try{\n      var bc = com.game.bag.control.BagControl.ins;\n      if(bc && bc.bagBox && bc.bagBox.isOpen){\n        try{ bc.bagBox.close(); out.closed.push('bag'); }catch(e){}\n      }\n    }catch(e){}\n\n    return JSON.stringify(out);\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_FIND_IN_BAG": "\n(function(){\n  var want = __GUID__;\n  try{\n    var B = com.game.bag.model.BagModel.ins;\n    var CFG = com.game.bag.model.BagCfgObj.ins;\n    function LI(v){\n      if(v===null||v===undefined) return 0;\n      if(typeof v==='number') return v;\n      if(typeof v==='object' && v.low!==undefined) return (v.high||0)*4294967296+(v.low>>>0);\n      return Number(v||0);\n    }\n    function SS(v){\n      if(v===null||v===undefined) return '';\n      if(typeof v==='object' && v.low!==undefined){\n        try{ var s=String(v); if(s && s!=='[object Object]') return s; }catch(e){}\n        try{ if(typeof v.getStr==='function') return String(v.getStr()); }catch(e){}\n        return String(LI(v));\n      }\n      return String(v);\n    }\n    var lists = [B.propsList, B._equipList, B.gemList, B.medicineList, B._boneList];\n    for (var li=0; li<lists.length; li++){\n      var arr = lists[li];\n      if (!arr) continue;\n      for (var i=0;i<arr.length;i++){\n        var v = arr[i];\n        if (!v) continue;\n        if (SS(v.onlyId) !== want) continue;\n        var cfg = CFG.getItemById(LI(v.itemModeId));\n        return JSON.stringify({\n          ok:1, found:1,\n          onlyId: SS(v.onlyId),\n          itemId: LI(v.itemModeId),\n          name: cfg ? (cfg.chinaname || cfg._chinaname) : '',\n          num: LI(v.num),\n          present: Number(v.present||0),\n          canGive: cfg ? Number(cfg.canGive||0) : 0\n        });\n      }\n    }\n    return JSON.stringify({ok:1, found:0});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_ADD_FRIEND": "\n(function(){\n  try{\n    var FC = com.game.friend.control.FriendControl;\n    var ins = FC && (FC.ins || FC._ins);\n    if(!ins) return JSON.stringify({ok:0, err:'no FriendControl'});\n    var p = ins.protocol || ins._protocol;\n    if(!p || typeof p.reqAddFriend !== 'function')\n      return JSON.stringify({ok:0, err:'no reqAddFriend'});\n    // ★ friendId 是 Long，值超过 2^53，必须用 Long.fromString 保精度。\n    //   页面作用域里没有全局 long 变量（打包成模块了），\n    //   但 Long 类挂在任意已有 Long 实例的 constructor 上，\n    //   这里用 UserObj.playerInfo.personId 反查。\n    var LC = null;\n    try{ LC = com.game.model.UserObj.ins.playerInfo.personId.constructor; }catch(e){}\n    if(!LC || typeof LC.fromString !== 'function')\n      return JSON.stringify({ok:0, err:'取不到 Long.fromString'});\n    p.reqAddFriend(__NICK__, LC.fromString(__FID__), Number(__SID__), false);\n    return JSON.stringify({ok:1});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_PRESENT": "\n(function(){\n  try{\n    var IG = com.game.itemGive.ItemGiveControl;\n    var ins = IG && (IG.ins || IG._ins);\n    if(!ins) return JSON.stringify({ok:0, err:'no ItemGiveControl'});\n    var p = ins.protocol || ins._protocol;\n    if(!p || typeof p.reqPresent !== 'function')\n      return JSON.stringify({ok:0, err:'no reqPresent'});\n    // ★ guid 也是 Long，同样用 constructor 上的 fromString 保精度。\n    var LC = null;\n    try{ LC = com.game.model.UserObj.ins.playerInfo.personId.constructor; }catch(e){}\n    if(!LC || typeof LC.fromString !== 'function')\n      return JSON.stringify({ok:0, err:'取不到 Long.fromString'});\n    p.reqPresent(LC.fromString(__GUID__), Number(__NUM__), __NICK__, __MSG__,\n                 Number(__BAG__), Number(__SID__));\n    return JSON.stringify({ok:1});\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n",
+  "GIFT_JS_MYINFO": "\n(function(){\n  try{\n    var U = com.game.model.UserObj.ins;\n    return JSON.stringify({\n      ok:1,\n      nick: U.playerInfo._nickName,\n      server: U._serverName || U.serverName,\n      sid: String(U._serverId || U.serverId)\n    });\n  }catch(e){ return JSON.stringify({ok:0, err:String(e)}); }\n})()\n"
+ },
+ "egg_map": {
+  "33891": {
+   "modelId": 1058232,
+   "name": "金箍棒宝箱",
+   "level": 3
+  },
+  "33892": {
+   "modelId": 111113,
+   "name": "多一半钻石肠",
+   "level": 3
+  },
+  "33893": {
+   "modelId": 111142,
+   "name": "神谕钻石肠",
+   "level": 3
+  },
+  "33894": {
+   "modelId": 1058235,
+   "name": "雪茄选择宝箱",
+   "level": 2
+  },
+  "33895": {
+   "modelId": 1058201,
+   "name": "蛛皇之血宝箱",
+   "level": 2
+  },
+  "33896": {
+   "modelId": 1058202,
+   "name": "蓝银之种宝箱",
+   "level": 2
+  },
+  "33897": {
+   "modelId": 1058203,
+   "name": "森灵领域宝箱",
+   "level": 2
+  },
+  "33898": {
+   "modelId": 1058204,
+   "name": "万魂领域宝箱",
+   "level": 2
+  },
+  "33899": {
+   "modelId": 1058205,
+   "name": "五行领域宝箱",
+   "level": 2
+  },
+  "33900": {
+   "modelId": 1058206,
+   "name": "万剑归宗宝箱",
+   "level": 2
+  },
+  "33901": {
+   "modelId": 1058207,
+   "name": "深海魔鲸宝箱",
+   "level": 2
+  },
+  "33902": {
+   "modelId": 1058208,
+   "name": "金龙狂暴宝箱",
+   "level": 2
+  },
+  "33903": {
+   "modelId": 1058209,
+   "name": "暗月领域宝箱",
+   "level": 2
+  },
+  "33904": {
+   "modelId": 1058210,
+   "name": "炎神领域宝箱",
+   "level": 2
+  },
+  "33905": {
+   "modelId": 1058211,
+   "name": "魔鲨领域宝箱",
+   "level": 2
+  },
+  "33906": {
+   "modelId": 1058212,
+   "name": "深红领域宝箱",
+   "level": 2
+  },
+  "33907": {
+   "modelId": 1058213,
+   "name": "幻之领域宝箱",
+   "level": 2
+  },
+  "33908": {
+   "modelId": 1058214,
+   "name": "吞噬领域宝箱",
+   "level": 2
+  },
+  "33909": {
+   "modelId": 1058215,
+   "name": "玄武之域宝箱",
+   "level": 2
+  },
+  "33910": {
+   "modelId": 1058216,
+   "name": "霸皇雷域宝箱",
+   "level": 2
+  },
+  "33911": {
+   "modelId": 1058217,
+   "name": "天梦领域宝箱",
+   "level": 2
+  },
+  "33912": {
+   "modelId": 1058218,
+   "name": "七杀领域宝箱",
+   "level": 2
+  },
+  "33913": {
+   "modelId": 1058219,
+   "name": "极冰领域宝箱",
+   "level": 2
+  },
+  "33914": {
+   "modelId": 1058220,
+   "name": "剑痴领域宝箱",
+   "level": 2
+  },
+  "33915": {
+   "modelId": 1058221,
+   "name": "破魔领域宝箱",
+   "level": 2
+  },
+  "33916": {
+   "modelId": 1058222,
+   "name": "海神领域宝箱",
+   "level": 2
+  },
+  "33917": {
+   "modelId": 111109,
+   "name": "水晶毛虫肠(永久)",
+   "level": 2
+  },
+  "33918": {
+   "modelId": 152003,
+   "name": "沧海之粟",
+   "level": 1
+  },
+  "33919": {
+   "modelId": 152001,
+   "name": "森灵之叶",
+   "level": 1
+  },
+  "33920": {
+   "modelId": 152002,
+   "name": "耀光之花",
+   "level": 1
+  },
+  "33921": {
+   "modelId": 150022,
+   "name": "中阶致命魂石",
+   "level": 1
+  },
+  "33922": {
+   "modelId": 150012,
+   "name": "中阶攻击魂石",
+   "level": 1
+  },
+  "33923": {
+   "modelId": 150002,
+   "name": "中阶生命魂石",
+   "level": 1
+  },
+  "33924": {
+   "modelId": 111101,
+   "name": "小腊肠(永久)",
+   "level": 1
+  },
+  "33925": {
+   "modelId": 109255,
+   "name": "3千魂环碎片",
+   "level": 1
+  },
+  "33926": {
+   "modelId": 120032,
+   "name": "强化套装石·防",
+   "level": 1
+  },
+  "33927": {
+   "modelId": 108040,
+   "name": "钨钢",
+   "level": 1
+  },
+  "33928": {
+   "modelId": 108030,
+   "name": "魔晶",
+   "level": 1
+  },
+  "33929": {
+   "modelId": 108052,
+   "name": "御之星尘",
+   "level": 1
+  },
+  "33930": {
+   "modelId": 132029,
+   "name": "兽魂选择宝箱",
+   "level": 1
+  },
+  "33931": {
+   "modelId": 132221,
+   "name": "魂印经验宝箱",
+   "level": 1
+  },
+  "33932": {
+   "modelId": 1009553,
+   "name": "魂核精华宝箱",
+   "level": 1
+  },
+  "33933": {
+   "modelId": 132224,
+   "name": "仙草之尘礼包",
+   "level": 1
+  },
+  "33934": {
+   "modelId": 1011325,
+   "name": "天使微光礼包",
+   "level": 1
+  },
+  "33935": {
+   "modelId": 1011326,
+   "name": "破之星尘礼包",
+   "level": 1
+  },
+  "33936": {
+   "modelId": 1015001,
+   "name": "坐骑精魄礼包",
+   "level": 1
+  },
+  "33937": {
+   "modelId": 1022999,
+   "name": "方晶碎片",
+   "level": 1
+  },
+  "33938": {
+   "modelId": 1038690,
+   "name": "蕴神液*300",
+   "level": 1
+  }
+ }
+}

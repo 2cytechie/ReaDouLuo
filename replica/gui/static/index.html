@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>小瑞日常 v1.23</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/windows.css">
 </head>
 <body data-view="overview" class="slim-ui ref-ui">
 <div class="app slim-app">
@@ -86,10 +87,13 @@
       <section class="ref-card win-ops-card">
         <div class="ref-card-head"><span class="ref-card-title">窗口操作</span></div>
         <div class="win-ops-grid">
+          <button id="btnWinOpenChecked" class="ref-btn" type="button">批量打开勾选</button>
           <button id="btnWinCloseAll" class="ref-btn" type="button">批量关闭窗口</button>
           <button id="btnWinLayoutQuick" class="ref-btn" type="button">窗口布局</button>
           <button id="btnWinPureQuick" class="ref-btn" type="button">纯净画面</button>
           <button id="btnWinHistoryQuick" class="ref-btn" type="button">运行历史</button>
+          <button id="btnOpenLoginManager" class="ref-btn" type="button">打开上号器</button>
+          <button id="btnItemStatsQuick" class="ref-btn" type="button">物品统计</button>
         </div>
       </section>
     </aside>
@@ -108,6 +112,20 @@
             <thead><tr><th class="wt-cb">勾选</th><th class="wt-idx">序号</th><th class="wt-acc">账号</th><th class="wt-title">窗口标题</th><th class="wt-state">运行状态</th></tr></thead>
             <tbody id="winTableBody"></tbody>
           </table>
+        </div>
+      </section>
+
+      <section class="ref-card main-sync-card">
+        <div class="ctrl-row main-sync-row">
+          <span class="ctrl-label">同步器</span>
+          <span class="ref-muted">主控：</span>
+          <select id="mainSyncMaster" class="ref-btn ref-btn-sm" style="min-width:130px"><option value="">（未检测到游戏窗口）</option></select>
+          <button id="btnMainSyncRefresh" class="ref-btn ref-btn-sm" type="button">刷新</button>
+          <button id="btnMainSyncStart" class="ref-btn ref-btn-sm" type="button">开始同步</button>
+          <button id="btnMainSyncStop" class="ref-btn ref-btn-sm" type="button">停止同步</button>
+          <button id="btnMainSyncEsc" class="ref-btn ref-btn-sm" type="button">ESC 急停</button>
+          <button id="btnOpenSyncWindow" class="ref-btn ref-btn-sm" type="button">打开同步器</button>
+          <span id="mainSyncStatus" class="ref-muted">未运行</span>
         </div>
       </section>
 
@@ -169,6 +187,7 @@
           <button id="btnMoreSettings" class="ref-btn tasks-more-btn" type="button">更多设置（魂兽森林 / 背包清理）</button>
           <div class="tasks-links">
             <button id="btnOpenAuction" class="link-btn" type="button">拍卖控制台</button>
+            <button id="btnOpenLotteryWindow" class="link-btn" type="button">小璃抽奖</button>
             <button id="btnLogDockHistory" class="link-btn" type="button">历史与截图</button>
             <button id="btnLogDir" class="link-btn" type="button">日志目录</button>
           </div>
@@ -511,7 +530,7 @@
           </div>
           <span id="morePill" class="badge badge-ok">9 品类</span>
         </div>
-        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存后下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
+        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存后下次运行生效。已实机验证的步骤沿用既有自动化流程；「自动抽奖」已接入独立抽奖窗口同一真实执行引擎（CDP 协议，需真实游戏窗口，界面标注「未实机验证」）；其余未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易或赠送。</p>
         <div id="moreTabs" class="more-tabs" role="tablist"></div>
         <div id="morePanel" class="more-panel"></div>
         <div class="btn-row more-actions">
@@ -999,6 +1018,7 @@
     </div>
   </div>
 </div>
+<script src="/static/windows.js"></script>
 <script src="/static/app.js"></script>
 <script>
 (function () {

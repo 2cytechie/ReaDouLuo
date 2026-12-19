@@ -1,0 +1,356 @@
+{
+ "platforms": {
+  "28-青春老板服": {
+   "login_url": "https://www.28zhe.com/dist/game-detail?id=19292",
+   "gid": 1024596,
+   "pid": 787,
+   "needs_small_account": true
+  },
+  "4399": {
+   "login_url": "https://ptlogin.4399.com/oauth2/authorize.do?client_id=a9a16636dbaeb917e2ffb16f0d52006e&redirect_uri=https%3A%2F%2Fh.api.4399.com%2Fintermodal%2Fuser%2Flogin%3FgameId%3D100057159%26gameUrl%3Dhttps%253A%252F%252Fwww.zxwyouxi.com%252Fg%252F100057159&response_type=token&show_ext_login=true&loginRealNameLevel=8&regRealNameLevel=8&bizId=1199005354",
+   "gid": 1003202,
+   "pid": 462
+  },
+  "E兔玩-青春灵眸服": {
+   "login_url": "https://game.etuw.cn/#/h5/1/1013",
+   "gid": 1024595,
+   "pid": 787
+  },
+  "E兔玩-黄金灵眸服": {
+   "login_url": "https://game.etuw.cn//#/h5/1/1008",
+   "gid": 1023302,
+   "pid": 797
+  },
+  "KK玩-昊天服": {
+   "login_url": "https://kkw.kkwanyx.com/pages/discover/gameDetail/index?gameId=32",
+   "gid": 1003202,
+   "pid": 542
+  },
+  "KK玩-白虎极速服": {
+   "login_url": "https://kkw-tuiguang-admin.kkwanyx.com/game?code=MjU5OTI%3D",
+   "gid": 1022618,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "七里-天使青春服": {
+   "login_url": "https://d.7li.cn/#/play/1/572",
+   "gid": 1024587,
+   "pid": 797
+  },
+  "七里-天使黄金服": {
+   "login_url": "https://game.7li.cn/#/play/179/472",
+   "gid": 1023301,
+   "pid": 797
+  },
+  "会游-黄金神王服": {
+   "login_url": "https://game.huiyouyx.com/#/play/1/2315",
+   "gid": 1023306,
+   "pid": 476
+  },
+  "凤凰QQ服": {
+   "login_url": "https://ui.ptlogin2.qq.com/cgi-bin/login?pt_hide_ad=1&style=9&daid=5&appid=549000929&s_url=https%3A%2F%2Fmobile.qzone.qq.com%2Fmapp%2Fmapp_addAuthorize.cgi%3F%3D%26platform%3Dwanba%26appid%3D1107953026%26ext_args%3Dplatform%3D2%26pf%3Dwanba_ts.98%26_bid%3D201614%26via%3DQZSTORE.V6.MY.APPS%26resource%3Dpc",
+   "gid": 1003202,
+   "pid": 367
+  },
+  "好游戏-青春怀旧服-单小号": {
+   "login_url": "http://applyapi.ggxx.net/h5game/hapi-h5/entrance?gid=1091&ctype=hapi&sdkVersionCode=1.4.3&lid=2266",
+   "gid": 1024594,
+   "pid": 787,
+   "needs_small_account": true
+  },
+  "好游戏-黄金雷神服": {
+   "login_url": "https://applyapi.ggxx.net/h5game/g50pk-h5/entrance?gid=1016&ctype=g50pkh5&sdkVersionCode=1.4.3&lid=335",
+   "gid": 1023118,
+   "pid": 787,
+   "needs_small_account": true
+  },
+  "尊享服": {
+   "login_url": "https://d.xiaodong.games/dcm/zx/",
+   "gid": 1023849,
+   "pid": 1
+  },
+  "小叮当-青春极速服": {
+   "login_url": "https://page.xiaodingd.cn/active/h5Iframe?url=https%3A%2F%2Fm.xiaodingd.cn%2Fsdk.php%2Fgame%3Fgame_id%3D6566%26agent_id%3D2%26q_id%3D&iframeTitle=%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%86H5-%E9%9D%92%E6%98%A5%E6%9E%81%E9%80%9F%E6%9C%8D%EF%BC%88%E5%95%86%E4%BA%BA%E7%94%A8%EF%BC%89-%E5%B0%8F%E5%8F%AE%E5%BD%93%E5%B9%B3%E5%8F%B0_%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%86H5_%E5%B0%8F%E5%8F%AE%E5%BD%93",
+   "gid": 1024588,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "小叮当-青春极速服（自助版）": {
+   "login_url": "https://page.xiaodingd.cn/active/h5Iframe?url=https%3A%2F%2Fm.xiaodingd.cn%2Fsdk.php%2Fgame%3Fgame_id%3D6564%26agent_id%3D874%26q_id%3D&iframeTitle=%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%86H5-%E9%9D%92%E6%98%A5%E6%9E%81%E9%80%9F%E6%9C%8D-%E5%B0%8F%E5%8F%AE%E5%BD%93%E5%B9%B3%E5%8F%B0_%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%86H5_%E5%B0%8F%E5%8F%AE%E5%BD%93",
+   "gid": 1024588,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "小叮当-黄金极速服": {
+   "login_url": "http://page.xiaodingd.cn/active/h5Iframe?url=https%3A%2F%2Fm.xiaodingd.cn%2Fsdk.php%2Fgame%3Fgame_id%3D6534%26agent_id%3D2%26q_id%3D&iframeTitle=%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%86H5-%E6%9E%81%E9%80%9F%E9%BB%84%E9%87%91%E6%9C%8D-%E5%B0%8F%E5%8F%AE%E5%BD%93%E5%B9%B3%E5%8F%B0_%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%86H5_%E5%B0%8F%E5%8F%AE%E5%BD%93",
+   "gid": 1023303,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "手游派-创世服": {
+   "login_url": "http://www.zjdzb.com/media/game/hdetail/game_id/261.html",
+   "gid": 1019236,
+   "pid": 735,
+   "needs_small_account": true
+  },
+  "旋风玩-青春极速服": {
+   "login_url": "https://www.xuanfengwan.com/?ct=h5login&gid=6272",
+   "gid": 1024588,
+   "pid": 797,
+   "needs_username": true
+  },
+  "旋风玩-黄金极速服": {
+   "login_url": "https://www.xuanfengwan.com/?ct=h5login&gid=6110",
+   "gid": 1023303,
+   "pid": 797,
+   "needs_username": true
+  },
+  "旋风玩-黄金神王服": {
+   "login_url": "https://www.xuanfengwan.com/?ct=h5login&gid=6112",
+   "gid": 1023306,
+   "pid": 476,
+   "needs_username": true
+  },
+  "桃花里-万魂极速服": {
+   "login_url": "https://game.tao648.cn/#/h5/1/112",
+   "gid": 1023303,
+   "pid": 797
+  },
+  "桃花里-万魂烈魂服": {
+   "login_url": "https://game.tao648.cn/#/h5/1/111",
+   "gid": 1023305,
+   "pid": 797
+  },
+  "欢乐游-黄金烈魂服": {
+   "login_url": "https://hlygames.com/#/h5/3/14",
+   "gid": 1023305,
+   "pid": 797
+  },
+  "熊猫-极速黄金版": {
+   "login_url": "https://m.xmshouyou.xin/sdk.php/game?game_id=111&agent_id=10",
+   "gid": 1023303,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "熊猫-青春幽冥服": {
+   "login_url": "https://m.xmshouyou.xin/sdk.php/game?game_id=146&agent_id=116",
+   "gid": 1024589,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "熊猫-青春极速服": {
+   "login_url": "https://m.xmshouyou.xin/sdk.php/game?game_id=148&agent_id=0",
+   "gid": 1024588,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "熊猫-黄金武魂服": {
+   "login_url": "https://m.xmshouyou.xin/sdk.php/game?game_id=137&agent_id=6",
+   "gid": 1024105,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "熊猫-黄金猎魂服": {
+   "login_url": "https://m.xmshouyou.xin/sdk.php/game?game_id=123&agent_id=6",
+   "gid": 1023305,
+   "pid": 797,
+   "needs_small_account": true
+  },
+  "猪猪游-青春修罗服": {
+   "login_url": "https://game.zhuzyou.com/#/h5/bae/8",
+   "gid": 1024597,
+   "pid": 787
+  },
+  "猪猪游-青春无限服": {
+   "login_url": "https://game.zhuzyou.com/#/h5/18/9",
+   "gid": 1024590,
+   "pid": 476
+  },
+  "猪猪游-黄金修罗服": {
+   "login_url": "https://m.zhuzyou.com/sdk.php/game?game_id=313&agent_id=0&token=a0b081601dbd6705566d5fbae80284c3",
+   "gid": 1023327,
+   "pid": 787
+  },
+  "猪猪游-黄金极速服": {
+   "login_url": "https://m.zhuzyou.com/sdk.php/game?game_id=298&agent_id=134766",
+   "gid": 1023303,
+   "pid": 797
+  },
+  "畅玩-青春绝世服": {
+   "login_url": "https://h5.xingyuyx.com/h5/login/index?gid=3&ag=1",
+   "gid": 1024592,
+   "pid": 476
+  },
+  "真好玩-青春绝世服": {
+   "login_url": "https://game.tian-xsy.com/#/h5/4/4",
+   "gid": 1024592,
+   "pid": 476
+  },
+  "苹果-海神服": {
+   "login_url": "https://37.com.cn/h5game/public/?pid=46&gid=1005176",
+   "gid": 1005176,
+   "pid": 46
+  },
+  "造梦-黄金龙皇服": {
+   "login_url": "https://game.zaomeng.cc/#/h5/7/104",
+   "gid": 1024103,
+   "pid": 787
+  },
+  "醉心-黄金极速服": {
+   "login_url": "https://zx300.cn/media/game/open_game?game_id=524&pid=0#",
+   "gid": 1023303,
+   "pid": 797,
+   "needs_username": true
+  },
+  "饺子-昊天服": {
+   "login_url": "https://h5.jzsyvip.cn/wap/#/pages/exhibition/register-pages/login/login?redirect_url=%2Fpages%2Fexhibition%2Fhome-pages%2Fparticulars%2Fparticulars%3Fappid%3D3515&_channel=10000",
+   "gid": 1003202,
+   "pid": 443
+  },
+  "饺子-极速黄金版": {
+   "login_url": "http://h5.jzsyvip.cn/wap/#/pages/exhibition/register-pages/login/login?redirect_url=%2Fpages%2Fexhibition%2Fhome-pages%2Fparticulars%2Fparticulars%3Fappid%3D6496&u=11896061&_channel=30336",
+   "gid": 1023303,
+   "pid": 797
+  },
+  "28-黄金老板服": {
+   "login_url": "https://wz.28zhe.com/dist/game-detail?id=14997&channelUid=2355115",
+   "gid": 1023329,
+   "pid": 787,
+   "needs_small_account": true
+  },
+  "28-昊天服-协议版": {
+   "login_url": "https://www.28zhe.com/dist/game-detail?id=13721",
+   "gid": 1003202,
+   "pid": 443,
+   "proto": "hao28",
+   "needs_small_account": true
+  },
+  "4399-协议版": {
+   "login_url": "https://ptlogin.4399.com/oauth2/authorize.do?client_id=a9a16636dbaeb917e2ffb16f0d52006e&redirect_uri=https%3A%2F%2Fh.api.4399.com%2Fintermodal%2Fuser%2Flogin%3FgameId%3D100057159%26gameUrl%3Dhttps%253A%252F%252Fwww.zxwyouxi.com%252Fg%252F100057159&response_type=token&show_ext_login=true&loginRealNameLevel=8&regRealNameLevel=8&bizId=1199005354",
+   "gid": 1003202,
+   "pid": 462,
+   "proto": "4399"
+  },
+  "畅玩-青春极速服-协议版": {
+   "login_url": "https://h5.xingyuyx.com/h5/login/index?gid=7&ag=4",
+   "gid": 1024588,
+   "pid": 797,
+   "proto": "cwjisu",
+   "needs_small_account": true
+  },
+  "七里-天使极速服-协议版": {
+   "login_url": "https://ts.7li.cn/#/jxfios/179/397",
+   "gid": 1021252,
+   "pid": 797,
+   "proto": "7lits"
+  },
+  "七里-天使青春服-协议版": {
+   "login_url": "https://d.7li.cn/#/play/1/572",
+   "gid": 1024587,
+   "pid": 797,
+   "proto": "7li"
+  },
+  "七兔-黄金极速服-协议版": {
+   "login_url": "https://72.cheinapp.com/h5/#/home/pages/detail/index?id=131&appid=10006578",
+   "gid": 1023303,
+   "pid": 797,
+   "proto": "qitu",
+   "needs_small_account": true
+  },
+  "熊猫-青春极速服-协议版": {
+   "login_url": "https://m.xmshouyou.xin/sdk.php/game?game_id=148&agent_id=0",
+   "gid": 1024588,
+   "pid": 797,
+   "proto": "xms",
+   "qc_game_id": "2599"
+  },
+  "猪猪游-黄金极速服-协议版": {
+   "login_url": "https://m.zhuzyou.com/sdk.php/game?game_id=298&agent_id=134766",
+   "gid": 1023303,
+   "pid": 797,
+   "proto": "zzygold",
+   "needs_small_account": false
+  },
+  "猪猪游-青春无限服-协议版": {
+   "login_url": "https://game.zhuzyou.com/#/h5/18/9",
+   "gid": 1024590,
+   "pid": 476,
+   "proto": "zzy"
+  },
+  "猪猪游-青春修罗服-协议版": {
+   "login_url": "https://game.zhuzyou.com/#/h5/18/8",
+   "gid": 1024597,
+   "pid": 787,
+   "proto": "zzy"
+  },
+  "旋风玩-黄金极速服-协议版": {
+   "login_url": "https://www.xuanfengwan.com/?ct=h5login&gid=6110",
+   "gid": 1023303,
+   "pid": 797,
+   "proto": "xfgold",
+   "needs_small_account": true
+  },
+  "会游-黄金极速服-协议版": {
+   "login_url": "https://game.huiyouyx.com/#/play/1/2314",
+   "gid": 1023303,
+   "pid": 797,
+   "proto": "huiyou"
+  }
+ },
+ "link_types": {
+  "type1": {
+   "label": "类型1 · app.xxh5.z7xz.com",
+   "host": "https://app.xxh5.z7xz.com/login.php",
+   "with_empty_imei": false
+  },
+  "type2": {
+   "label": "类型2 · 7tu7tu.com/dldl",
+   "host": "https://7tu7tu.com/dldl",
+   "with_empty_imei": true
+  },
+  "type3": {
+   "label": "类型3 · dldl.50pk.com",
+   "host": "https://dldl.50pk.com/login.php",
+   "with_empty_imei": true
+  },
+  "type4": {
+   "label": "类型4 · 伊号 yihao8888.com",
+   "host": "http://www.yihao8888.com/login.php",
+   "with_empty_imei": true
+  },
+  "type5": {
+   "label": "类型5 · 新玩加速器",
+   "host": "https://xinwan.xinwanwl.com/login.php",
+   "with_empty_imei": true
+  },
+  "type6": {
+   "label": "类型6 · 猪猪游加速器",
+   "host": "https://zzy.zhuzyou.com/login.php",
+   "with_empty_imei": true
+  },
+  "type7": {
+   "label": "类型7 · 小童话加速器",
+   "host": "https://xiaotonghua.cn/login",
+   "with_empty_imei": true
+  }
+ },
+ "paths": {
+  "DATA_FILE": "/tmp/xwork/fakeroot/adl/douluo_login_manager/accounts_data.json",
+  "AUTH_FILE": "/tmp/xwork/fakeroot/adl/douluo_login_manager/.auth_cache.json",
+  "LINK_EXPORT_DIR": "/tmp/xwork/fakeroot/adl/douluo_login_manager/导出链接",
+  "PROFILE_ROOT": "/tmp/xwork/fakeroot/adl/douluo_login_manager/.profiles"
+ },
+ "apis": {
+  "VERIFY_API": "https://backend.appmiaoda.com/projects/supabase338130544682381312/functions/v1/verify-account",
+  "VERIFY_SYNC_API": "https://backend.appmiaoda.com/projects/supabase338130544682381312/functions/v1/verify-sync",
+  "NOTIFICATIONS_API": "https://backend.appmiaoda.com/projects/supabase338130544682381312/functions/v1/notifications",
+  "QUOTA_API_BASE": "https://backend.appmiaoda.com/projects/supabase338130544682381312/functions/v1"
+ },
+ "notes": "说明书称 44 平台/显示到期剩余时间/lic.dat；实际代码 52 平台、账号文件 accounts_data.json、授权缓存 .auth_cache.json、链接导出 导出链接、profiles .profiles（已确认）",
+ "auth_dialog": {
+  "title": "斗罗大陆H5上号器 · 授权",
+  "size": "460×357（运行实例）",
+  "widgets": null,
+  "note": "运行实例显示 StartupLoginDialog 被 v3 激活弹窗替换：标题「斗罗大陆H5上号器 · 授权」，副标题「与「小璃日常」同一授权 · 日常已激活可直接使用」；旧代码另有 ADL 登录弹窗（已确认存在）"
+ }
+}

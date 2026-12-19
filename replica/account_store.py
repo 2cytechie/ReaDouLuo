@@ -430,13 +430,24 @@ class AccountStore:
         created, skipped = [], []
         with self.lock:
             self.load()
+            used = {str(a.get("alias") or "") for a in self.data["accounts"]}
+            seq = 1
             for e in entries:
+                alias = e["alias"]
+                if not alias:
+                    while True:
+                        cand = f"导入_{seq:03d}"
+                        seq += 1
+                        if cand not in used:
+                            alias = cand
+                            break
+                    used.add(alias)
                 try:
-                    acc = self.add_account(e["link"], alias=e["alias"], group=e["group"],
+                    acc = self.add_account(e["link"], alias=alias, group=e["group"],
                                            note=e["note"], enabled=True)
                     created.append(acc)
                 except AccountStoreError as err:
-                    skipped.append({"alias": e["alias"], "group": e["group"],
+                    skipped.append({"alias": alias, "group": e["group"],
                                     "link_masked": mask_link(e["link"]), "reason": str(err)})
             return {"created": created, "skipped": skipped, "errors": errors,
                     "created_count": len(created), "skipped_count": len(skipped)}

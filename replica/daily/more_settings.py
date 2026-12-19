@@ -367,13 +367,13 @@ TABS = [
         "sections": [
             {"id": "draw", "title": "自动抽奖",
              "fields": [
-                 {"key": "auto_draw_cfg.accounts", "type": "number", "label": "参与账号数（按钻石排序，原版 10）", "min": 1, "max": 200},
-                 {"key": "auto_draw_cfg.target_big", "type": "number", "label": "每号目标大奖数（原版 1）", "min": 1, "max": 100},
+                 {"key": "auto_draw_cfg.accounts", "type": "number", "label": "参与账号数（按钻石降序）:", "min": 1, "max": 99},
+                 {"key": "auto_draw_cfg.target_big", "type": "number", "label": "每号目标大奖数:", "min": 1, "max": 99},
              ], "actions": [{"action": "refresh_reward_pool", "label": "刷新奖励池"},
                              {"action": "one_key_config", "label": "一键配置"},
-                             {"action": "start", "label": "开始抽奖（未校准）", "danger": True},
+                             {"action": "start", "label": "开始抽奖", "danger": True},
                              {"action": "stop", "label": "停止"}],
-             "note": "视频说明：按钻石余额挑选账号，自动提交自选奖励 + 十连抽奖；涉及钻石十连抽，需钻石消费许可与真实画面校准；新增可选步骤 auto_draw 默认 gated/未校准，不自动抽奖。"},
+             "note": "未实机验证：已接入独立抽奖窗口同一真实执行引擎（CDP 读取在线奖励池 → 提交自选 → 十连 → 背包差值判大奖），奖励池/协议需在真实游戏窗口验证；抽奖结果追加到 douluo_auto/bp_records.xlsx。"},
         ],
     },
 ]
