@@ -635,7 +635,7 @@ def evaluate_honor_exchange(price, cost_text="", balance=0, limit_text=None):
                 reason=f"兑换消耗 {price} 荣誉积分（非钻石/付费），余额 {balance} 足够")
 
 
-def pick_honor_exchange_item(cards, balance):
+def pick_honor_exchange_item(cards, balance, wanted_names=None):
     """从积分商店（荣誉兑换）卡片文本中选最便宜且可兑换项（限购未满/余额足够）。"""
     cand = []
     for c in cards or []:
@@ -665,6 +665,11 @@ def pick_honor_exchange_item(cards, balance):
         gate = evaluate_honor_exchange(price, f"{price}荣誉", balance, limit_text)
         if not gate.get("ok"):
             continue
+        wanted = [str(x).strip() for x in (wanted_names or []) if str(x).strip()]
+        if wanted:
+            width = " ".join(texts).replace(" ", "")
+            if not any(w in width for w in wanted):
+                continue
         cand.append({"idx": c.get("idx"), "name": name, "price": price,
                      "limit_text": limit_text, "c": c.get("c"), "texts": texts})
     cand.sort(key=lambda x: (x["price"], x["idx"] if isinstance(x.get("idx"), int) else 999))
@@ -1976,6 +1981,18 @@ async def role_up_once(page, ts, out_dir, log=print, dry_run=False):
     cls = classify_role_exp_items(st.get("expItems"))
     players = st.get("players") or []
     eligible = [p for p in players if p.get("canLevelUp") and not p.get("isMaxLevel")]
+    selected_roles, max_clicks = None, 0
+    try:
+        from . import more_settings as _ms
+        mcfg = _ms.load_settings()
+        selected_roles = [int(x) for x in (mcfg.get("role_up_selection") or [])]
+        max_clicks = max(0, int(mcfg.get("role_up_times") or 0))
+        if selected_roles:
+            eligible = [p for p in eligible if int(p.get("idx")) in selected_roles]
+        result["more_settings"] = {"role_up_selection": selected_roles,
+                                   "role_up_times": max_clicks}
+    except Exception:
+        selected_roles, max_clicks = None, 0
     result["before"] = {
         "players": players, "expPool": st.get("expPool"), "expItems": st.get("expItems"),
         "classified": cls, "cfg81200": st.get("cfg81200"), "popLevel": st.get("popLevel"),
@@ -2063,7 +2080,9 @@ async def role_up_once(page, ts, out_dir, log=print, dry_run=False):
     result["exp_pool_ui"] = ui
     if not eligible:
         await _close_all(page, log)
-        result.update(ok=True, status="max_level", reason="全部角色均已满级/不可升级，且无角色经验丹，未点击")
+        reason = ("全部角色均已满级/不可升级或不在更多设置勾选角色内，且无角色经验丹，未点击"
+                  if selected_roles else "全部角色均已满级/不可升级，且无角色经验丹，未点击")
+        result.update(ok=True, status="max_level", reason=reason)
         return result
     btns = {b.get("nm"): b for b in (ui.get("buttons") or []) if b.get("nm") and b.get("c")}
     target = None
@@ -2084,27 +2103,61 @@ async def role_up_once(page, ts, out_dir, log=print, dry_run=False):
         await _close_all(page, log)
         result.update(ok=True, status="dry_run", reason=f"已定位 {role.get('name')} 的升级按钮，dry_run 未点击")
         return result
-    log(f"[role_up] click LUBtn {btn.get('nm')} @{btn.get('c')} role={role.get('name')}")
-    await page.mouse.click(btn["c"][0], btn["c"][1])
-    await page.wait_for_timeout(2600)
-    after = await _core(page)
+    # 按更多设置「总升级次数」循环；0 = 升满（安全上限 50 次，直到经验不足/无可升按钮）
+    click_budget = max_clicks if max_clicks > 0 else 50
+    clicks, last_role, last_level, rounds = 0, role, role.get("level"), []
+    while clicks < click_budget:
+        if clicks > 0:
+            try:
+                ui = await page.evaluate(JS_EXP_POOL_UI)
+            except Exception:
+                break
+            btns = {b.get("nm"): b for b in (ui.get("buttons") or []) if b.get("nm") and b.get("c")}
+            target = None
+            for p in eligible:
+                b = btns.get(f"LUBtn_{int(p.get('idx')) + 1}")
+                if b:
+                    target = (p, b)
+                    break
+            if not target:
+                break
+            role, btn = target
+        log(f"[role_up] click LUBtn {btn.get('nm')} @{btn.get('c')} role={role.get('name')} ({clicks + 1}/{click_budget})")
+        await page.mouse.click(btn["c"][0], btn["c"][1])
+        await page.wait_for_timeout(2600)
+        after = await _core(page)
+        pa = next((p for p in (after.get("players") or []) if str(p.get("pid")) == str(role.get("pid"))), None)
+        rb, ra = before.get("resources") or {}, after.get("resources") or {}
+        res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin")
+                     if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
+        lv_delta = (pa.get("level") or 0) - (role.get("level") or 0) if pa else None
+        result["after"] = {"player": pa, "resources": ra, "fightPower": after.get("fightPower"),
+                           "resources_delta": res_delta}
+        result["deltas"] = {"level": lv_delta, "resources": res_delta}
+        if any(v for v in res_delta.values()):
+            result.update(status="safety_violation", reason=f"检测到资源变化: {res_delta}")
+            await _close_all(page, log)
+            return result
+        if not lv_delta or lv_delta <= 0:
+            if clicks == 0:
+                result.update(status="unverified", reason=f"点击升级后面板/等级未按预期变化: level_delta={lv_delta}")
+            break
+        clicks += 1
+        last_role, last_level = role, role.get("level")
+        rounds.append({"role": role.get("name"), "from": role.get("level"),
+                       "to": pa.get("level") if pa else None})
+        # 更新本地角色等级，供下一次循环判断
+        for p in eligible:
+            if str(p.get("pid")) == str(role.get("pid")) and pa:
+                p["level"] = pa.get("level")
     _write_json(out_dir, "after_core.json", after)
     await _shot(page, out_dir, "after.png")
-    pa = next((p for p in (after.get("players") or []) if str(p.get("pid")) == str(role.get("pid"))), None)
-    rb, ra = before.get("resources") or {}, after.get("resources") or {}
-    # level 变化是升级预期结果，不属于受保护资源；仅校验钻石/金币/魂币未减少
-    res_delta = {k: (ra.get(k) - rb.get(k)) for k in ("diamond", "gold", "coin")
-                 if isinstance(rb.get(k), (int, float)) and isinstance(ra.get(k), (int, float))}
-    lv_delta = (pa.get("level") or 0) - (role.get("level") or 0) if pa else None
-    result["after"] = {"player": pa, "resources": ra, "fightPower": after.get("fightPower"), "resources_delta": res_delta}
-    result["deltas"] = {"level": lv_delta, "resources": res_delta}
-    if any(v for v in res_delta.values()):
-        result.update(status="safety_violation", reason=f"检测到资源变化: {res_delta}")
-    elif lv_delta and lv_delta > 0:
+    result["rounds"] = rounds
+    if clicks > 0:
         result.update(ok=True, status="executed",
-                      reason=f"角色「{role.get('name')}」经验池升级成功：等级 {(role.get('level'))}→{pa.get('level')}，钻石/金币未变")
-    else:
-        result.update(status="unverified", reason=f"点击升级后面板/等级未按预期变化: level_delta={lv_delta}")
+                      reason=(f"角色「{last_role.get('name')}」经验池升级成功 {clicks} 次"
+                              f"（{last_level}→{result.get('deltas', {}).get('level', '?')} 最后一级；"
+                              f"更多设置 总次数={max_clicks}，0=升满），钻石/金币未变"))
     await _close_all(page, log)
     return result
 
@@ -4755,11 +4808,34 @@ async def honor_exchange_once(page, ts, out_dir, log=print, dry_run=False):
     _write_json(out_dir, "cards.json", cards)
     card_items = cards.get("items") or []
     result["cards_count"] = len(card_items)
-    chosen = pick_honor_exchange_item(card_items, bal0)
+    wanted_names = []
+    try:
+        from . import more_settings as _ms
+        hcfg = _ms.load_settings().get("honor_exchange_cfg") or {}
+        for wuhun, skills in hcfg.items():
+            wn = str(wuhun or "").strip()
+            for sk in skills or []:
+                s = str(sk or "").strip()
+                if not s:
+                    continue
+                if wn:
+                    # 只匹配「武魂+技能」组合，避免把其他武魂同名技能书当成勾选项购买
+                    wanted_names.extend([f"{wn}{s}", f"{wn}·{s}", f"{wn} {s}", f"{wn}{s}技能"])
+                else:
+                    wanted_names.append(s)
+    except Exception:
+        hcfg = {}
+    result["honor_cfg"] = hcfg
+    chosen = pick_honor_exchange_item(card_items, bal0, wanted_names=wanted_names)
     result["chosen"] = chosen
     if not chosen or not chosen.get("c"):
-        result.update(ok=True, status="skipped_no_item",
-                      reason=f"荣誉积分 {bal0} 下未找到可兑换项（cards={len(card_items)}）")
+        if wanted_names:
+            reason = (f"荣誉积分 {bal0} 下未找到与更多设置勾选匹配的技能书"
+                      f"（配置 {len(wanted_names)} 项候选名，cards={len(card_items)}）；"
+                      "只买当前角色武魂勾选项，未盲目兑换其他商品")
+        else:
+            reason = f"荣誉积分 {bal0} 下未找到可兑换项（cards={len(card_items)}）"
+        result.update(ok=True, status="skipped_no_item", reason=reason)
         await _close_to_main(page, log)
         _write_json(out_dir, "result.json", result)
         return result

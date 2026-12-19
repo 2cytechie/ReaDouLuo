@@ -67,6 +67,12 @@ class LotteryService:
         self.stop_event = threading.Event()
         self.worker = None
         self._progress = {}
+        self.gift_running = False
+        self.gift_stop_event = threading.Event()
+        self.gift_worker = None
+        self.gift_result = None
+        self.gift_items = None
+        self._gift_lock = threading.RLock()
         self.cfg = self._load_cfg()
 
     # ── config ──
@@ -323,11 +329,53 @@ class LotteryService:
         return {"ok": True, "config": cfg}
 
     # ── execution ──
+    def _preflight_start(self, cfg, account_ids=None, group=None):
+        tasks = cfg.get("tasks") or {}
+        if not any(tasks.get(k) for k in TASK_KEYS):
+            raise ValueError("未勾选任何任务，无法启动")
+        live = cdp.scan_game_pages()
+        can_launch = False
+        if tasks.get("enter") and self.sync_service is not None:
+            try:
+                accs, _ = self.account_store.resolve_for_run(
+                    account_ids=account_ids if account_ids else None,
+                    group=group if group and group != "all" else None,
+                    only_enabled=True)
+                can_launch = bool(accs) and all(a.get("link") for a in accs)
+            except Exception:
+                can_launch = False
+        if tasks.get("draw"):
+            picks = cfg.get("picks") or {}
+            if not any(picks.get(lvl) for lvl in ("S", "A", "B")):
+                raise ValueError("未配置自选奖励：请先点「一键配置」或勾选奖励后再开始")
+            accs, errs = self.scan_accounts()
+            if not accs:
+                if can_launch:
+                    self.log("未发现已打开的游戏窗口，将由任务1「进入游戏」打开窗口后再抽奖（未实机验证）")
+                else:
+                    why = "；".join(errs[:2]) if errs else "未检测到已打开且已登录的游戏窗口"
+                    raise ValueError("当前没有已打开的游戏窗口（未登录或未打开），无法启动自动抽奖：" + why)
+            else:
+                floor_min = int(cfg.get("diamond_min") or 0)
+                eligible = [a for a in accs if int(a.get("diamond") or 0) >= max(floor_min, 1)]
+                if not eligible:
+                    raise ValueError(
+                        f"在线窗口 {len(accs)} 个，但没有账号满足钻石门槛 {floor_min}，未启动抽奖")
+        if tasks.get("gift"):
+            if not str(cfg.get("receiver_nick") or "").strip():
+                raise ValueError("已勾选赠送任务但未填写接收人（receiver_nick）")
+            if not live and not can_launch:
+                raise ValueError("当前没有已打开的游戏窗口（未登录或未打开），无法启动赠送任务")
+        if tasks.get("qiehhao") and self.sync_service is None:
+            raise ValueError("切号循环需要窗口启动层（SyncService），当前不可用")
+        return live
+
     def start(self, overrides=None, account_ids=None, group=None):
         with self.lock:
             if self.running:
                 raise ValueError("抽奖任务已在运行")
             cfg = self.normalize_cfg({**self.cfg, **(overrides or {})})
+            self._preflight_start(cfg, account_ids, group)
             self.cfg = cfg
             self.save_cfg(cfg)
             self.stop_event.clear()
@@ -336,12 +384,22 @@ class LotteryService:
             self.worker = threading.Thread(
                 target=self._run, args=(cfg, account_ids, group), daemon=True)
             self.worker.start()
-        return {"ok": True, "running": True}
+        msg = ("自动抽奖任务已启动（真实执行引擎；未实机验证，结果见日志/历史记录）"
+               if cfg["tasks"].get("draw") else
+               "任务已启动（真实执行引擎；未实机验证，结果见日志）")
+        return {"ok": True, "running": True, "started": True,
+                "message": msg, "unverified": True}
 
     def stop(self):
-        self.stop_event.set()
-        self.log("已请求停止抽奖（等待当前十连收包）")
-        return {"ok": True, "stopping": True}
+        with self.lock:
+            if not self.running:
+                self.log("停止抽奖：当前没有运行中的抽奖任务")
+                return {"ok": False, "stopping": False, "running": False,
+                        "message": "当前没有运行中的自动抽奖任务，无需停止"}
+            self.stop_event.set()
+            self.log("已请求停止抽奖（等待当前十连收包）")
+            return {"ok": True, "stopping": True, "running": True,
+                    "message": "已请求停止自动抽奖（等待当前十连收包后停止）"}
 
     def _run(self, cfg, account_ids, group):
         try:
@@ -397,8 +455,16 @@ class LotteryService:
         if tasks.get("enter"):
             wins_after = self._ensure_windows(cfg, account_ids, group)
             if wins_after:
-                self.log("进入游戏完成后等待 4 秒再执行后续任务（原版 15 秒；本地缩短，可实机调整）")
-                time.sleep(4)
+                wait_s = 4
+                try:
+                    from .daily import more_settings as _ms
+                    wait_s = float(_ms.load_settings().get("enter_game_wait") or 4)
+                except Exception:
+                    wait_s = 4
+                wait_s = max(0.0, min(3600.0, wait_s))
+                self.log(f"进入游戏完成后等待 {wait_s:g} 秒再执行后续任务（来自更多设置→日常设置）")
+                if wait_s > 0:
+                    time.sleep(wait_s)
             else:
                 self.log("当前没有在线游戏窗口，跳过等待直接执行后续任务")
         if tasks.get("draw"):
@@ -619,34 +685,219 @@ class LotteryService:
         return out
 
     # ── gift task (guard GIFT 协议，简化版，未实机验证) ──
-    def _task_gift(self, cfg):
+    def _gift_scan_wins(self):
+        """扫描所有已打开游戏窗口的可赠送物品（GIFT_JS_SCAN_ALL）；不伪造在线账号。"""
         js = self.engine.get("js") or {}
-        nick_target = cfg.get("receiver_nick") or ""
-        accs, errs = self.scan_accounts()
-        if not accs:
-            self.log("赠送物品：没有在线游戏窗口")
-            return
-        # 扫描持有可赠物品的窗口（复用 GIFT_JS_SCAN_ALL）
-        wins = {}
         scan_js = js.get("GIFT_JS_SCAN_ALL")
+        wins, errors = {}, []
         if not scan_js:
-            self.log("赠送物品：缺少赠送协议 JS，标记未实机验证")
-            return
-        for a in accs:
-            port = a["port"]
+            return wins, ["缺少赠送协议 JS（GIFT_JS_SCAN_ALL）"]
+        pages = cdp.scan_game_pages()
+        if not pages:
+            return wins, ["未找到已打开的游戏窗口（请先启动游戏并进入主界面）"]
+        for row in pages:
+            port = int(row.get("port") or 0)
+            if not port:
+                continue
             try:
                 r = cdp.eval_port_json(port, scan_js, timeout_ms=18000)
                 if r.get("ok") and (r.get("me") or {}).get("nick"):
                     wins[port] = {"port": port, "me": r.get("me") or {},
+                                  "title": row.get("title") or "",
                                   "items": r.get("list") or []}
+                else:
+                    errors.append(f"端口 {port}: {r.get('err') or r.get('meErr') or '未登录/未进入游戏'}")
             except Exception as e:
-                self.log(f"赠送物品：扫描端口 {port} 失败：{e}")
+                errors.append(f"端口 {port}: {type(e).__name__}: {e}")
+        return wins, errors
+
+    def refresh_gift_items(self):
+        """刷新各窗口可赠送物品（真实扫描）并结合 item_statistics 生成各区服汇总。"""
+        ways, errors = self._gift_scan_wins()
+        if not ways:
+            msg = "刷新可赠送物品失败：" + ("；".join(errors[:3]) if errors else "当前没有已打开且已登录的游戏窗口")
+            self.log("刷新可赠送物品失败：" + msg)
+            return {"ok": False, "status": "no_windows" if not errors or "未找到" in errors[0] else "failed",
+                    "error": msg, "message": msg, "items": [], "accounts": [],
+                    "summary": {"背包 / 仓库": [], "魂核": []}, "unverified": True}
+        items, accounts = [], []
+        for port, w in ways.items():
+            me = w["me"]
+            accounts.append({"port": port, "nick": me.get("nick") or "", "server": me.get("server") or "",
+                             "vip": int(me.get("vip") or 0), "item_count": len(w["items"])})
+            for it in w["items"]:
+                row = dict(it)
+                row.update({"port": port, "nick": me.get("nick") or "",
+                            "server": me.get("server") or "", "vip": int(me.get("vip") or 0)})
+                items.append(row)
+        # 接入现有 item_statistics 执行层做各账号真实背包/魂核/中枢汇总
+        summary = {"背包 / 仓库": [], "魂核": []}
+        stats_res = {"ok": False, "stats": [], "message": ""}
+        try:
+            from . import item_statistics
+            stats_res = item_statistics.collect_all(ports=list(ways.keys()))
+        except Exception as e:
+            stats_res = {"ok": False, "stats": [], "message": f"{type(e).__name__}: {e}"}
+
+        def add_summary(group, name, cnt):
+            if not name or cnt <= 0:
+                return
+            bucket = summary.setdefault(group, [])
+            for x in bucket:
+                if x["name"] == name:
+                    x["count"] += cnt
+                    return
+            bucket.append({"name": name, "count": cnt})
+
+        gift_keys = {it.get("key") for it in items}
+        used_stats = False
+        for stat in stats_res.get("stats") or []:
+            for key, info in (stat.get("items") or {}).items():
+                if not isinstance(info, dict):
+                    continue
+                is_gift = info.get("cat") == 90 or str(key) in gift_keys
+                where = str(info.get("where") or "")
+                if not is_gift and where not in ("背包", "仓库", "魂核"):
+                    continue
+                name = str(info.get("name") or "")
+                try:
+                    can = int(info.get("can") or 0)
+                except (TypeError, ValueError):
+                    can = 0
+                if is_gift and name and can > 0:
+                    add_summary("魂核" if where == "魂核" or info.get("src") == "魂核" else "背包 / 仓库",
+                                name, can)
+                    used_stats = True
+        if not used_stats or not any(summary.values()):
+            summary = {"背包 / 仓库": [], "魂核": []}
+            for it in items:
+                try:
+                    cnt = int(it.get("num") or 0)
+                except (TypeError, ValueError):
+                    cnt = 0
+                add_summary("魂核" if it.get("where") == "魂核" else "背包 / 仓库",
+                            str(it.get("name") or ""), cnt)
+        self.gift_items = {"items": items, "accounts": accounts, "summary": summary,
+                           "stats_ok": bool(stats_res.get("ok")),
+                           "stats_message": stats_res.get("message") or "",
+                           "warnings": errors[:5],
+                           "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+        msg = (f"已扫描 {len(accounts)} 个账号，可赠送物品 {len(items)} 项"
+               + (f"（item_statistics 汇总：{stats_res.get('message')}）" if stats_res.get("ok") else "")
+               + "；赠送协议未实机验证")
+        self.log(msg)
+        return {"ok": True, "status": "success", "message": msg, "unverified": True,
+                "items": items, "accounts": accounts, "summary": summary,
+                "stats_ok": bool(stats_res.get("ok")), "errors": errors[:8]}
+
+    def start_gift(self, gift_cfg=None):
+        """按更多设置→物品赠送配置校验并启动真实赠送线程（复用 GIFT 协议）。"""
+        raw = gift_cfg if isinstance(gift_cfg, dict) else {}
+        with self._gift_lock:
+            if self.gift_running:
+                return {"ok": False, "status": "running", "started": False,
+                        "message": "赠送任务正在运行，请等待当前赠送结束"}
+            target = str(raw.get("target_id") or "").strip()
+            selected = raw.get("selected") or []
+            if isinstance(selected, str):
+                selected = [selected]
+            selected = [str(x) for x in selected if str(x).strip()]
+            try:
+                num = max(1, int(float(raw.get("num") or 1)))
+            except (TypeError, ValueError):
+                num = 1
+            msg = str(raw.get("msg") or "").strip()
+            if not target:
+                return {"ok": False, "status": "missing_target", "started": False,
+                        "message": "请填写对方ID（接收人）后再执行赠送"}
+            if not selected:
+                return {"ok": False, "status": "missing_item", "started": False,
+                        "message": "请先点「刷新物品」并选择要赠送的物品"}
+            wins, errors = self._gift_scan_wins()
+            if not wins:
+                why = "；".join(errors[:2]) if errors else "未检测到已打开且已登录的游戏窗口"
+                return {"ok": False, "status": "no_windows", "started": False,
+                        "message": "当前没有可用的游戏窗口（未登录或未打开）：" + why}
+            want = selected[0]
+            hit = None
+            for w in wins.values():
+                for it in w.get("items") or []:
+                    if str(it.get("key")) == want or str(it.get("name")) == want:
+                        hit = it
+                        break
+                if hit:
+                    break
+            if not hit:
+                # 兼容旧配置只保存物品名的情况
+                for w in wins.values():
+                    for it in w.get("items") or []:
+                        if want in str(it.get("name") or ""):
+                            hit = it
+                            break
+                    if hit:
+                        break
+            if not hit:
+                return {"ok": False, "status": "item_not_found", "started": False,
+                        "message": f"所选物品「{want}」不在当前窗口的可赠送列表中，请重新刷新物品"}
+            want_kind = str(hit.get("kind") or f"{hit.get('bagType')}|{hit.get('itemId')}")
+            holders = []
+            for w in wins.values():
+                for it in w.get("items") or []:
+                    k = str(it.get("kind") or f"{it.get('bagType')}|{it.get('itemId')}")
+                    if k == want_kind and int(w["me"].get("vip") or 0) >= 4:
+                        holders.append(w)
+                        break
+            if not holders:
+                return {"ok": False, "status": "no_vip_holder", "started": False,
+                        "message": "没有 VIP≥4 的账号持有该可赠送物品，无法赠送"}
+            merged = {"receiver_nick": target, "gift_item": str(hit.get("key") or want),
+                      "gift_num": num, "gift_msg": msg}
+            self.gift_stop_event.clear()
+            self.gift_running = True
+            self.gift_result = None
+
+        def worker():
+            res = {}
+            try:
+                res = self._task_gift(merged) or {}
+            except Exception as e:
+                res = {"ok": False, "status": "error", "reason": f"{type(e).__name__}: {e}"}
+                self.log(f"赠送物品异常：{res['reason']}")
+            res["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            res["unverified"] = True
+            with self._gift_lock:
+                self.gift_result = res
+                self.gift_running = False
+
+        self.gift_worker = threading.Thread(target=worker, daemon=True)
+        self.gift_worker.start()
+        ok_holders = [w["me"].get("nick") for w in holders]
+        self.log(f"赠送物品任务已启动：{hit.get('name')} ×{num} → {target}（候选发送账号 {ok_holders[:3]}，未实机验证）")
+        return {"ok": True, "status": "started", "started": True, "running": True,
+                "message": (f"赠送任务已启动：{hit.get('name')} ×{num} → {target}"
+                            "（走真实 GIFT 协议，未实机验证；结果稍后在日志/状态中查看）"),
+                "unverified": True, "item": {"key": hit.get("key"), "name": hit.get("name")},
+                "holders": ok_holders}
+
+    def _task_gift(self, cfg):
+        js = self.engine.get("js") or {}
+        out = {"ok": False, "status": "init", "reason": "", "sent": 0,
+               "remaining": max(1, int(cfg.get("gift_num") or 1)), "logs": []}
+
+        def glog(m):
+            out["logs"].append(str(m))
+            out["logs"] = out["logs"][-80:]
+            self.log(m)
+
+        nick_target = cfg.get("receiver_nick") or ""
+        wins, errors = self._gift_scan_wins()
         if not wins:
-            self.log("赠送物品：没有扫描到可赠送物品/账号")
-            return
+            out.update(status="no_windows",
+                       reason="赠送物品：没有在线游戏窗口" + ("（" + "；".join(errors[:2]) + "）" if errors else ""))
+            glog(out["reason"])
+            return out
         want_key = cfg.get("gift_item") or ""
         if not want_key:
-            # 留空：取第一个可赠物品
             for w in wins.values():
                 for it in w.get("items") or []:
                     if int(it.get("canGive", 1) or 0):
@@ -655,19 +906,21 @@ class LotteryService:
                 if want_key:
                     break
         if not want_key:
-            self.log("赠送物品：窗口内没有可赠送物品")
-            return
+            out.update(status="no_item", reason="赠送物品：窗口内没有可赠送物品")
+            glog(out["reason"])
+            return out
         hit = None
         for w in wins.values():
             for it in w.get("items") or []:
-                if str(it.get("key")) == want_key:
+                if str(it.get("key")) == want_key or str(it.get("name")) == want_key:
                     hit = it
                     break
             if hit:
                 break
         if not hit:
-            self.log("赠送物品：找不到所选物品（请重新刷新）")
-            return
+            out.update(status="item_not_found", reason="赠送物品：找不到所选物品（请重新刷新）")
+            glog(out["reason"])
+            return out
         want_kind = str(hit.get("kind") or f"{hit.get('bagType')}|{hit.get('itemId')}")
         holders = []
         for w in wins.values():
@@ -677,12 +930,14 @@ class LotteryService:
                     holders.append((w, it))
                     break
         if not holders:
-            self.log("赠送物品：没有 VIP≥4 的账号持有该物品")
-            return
+            out.update(status="no_vip_holder", reason="赠送物品：没有 VIP≥4 的账号持有该物品")
+            glog(out["reason"])
+            return out
         remaining = max(1, int(cfg.get("gift_num") or 1))
         target = nick_target
+        found_player = False
         for w, item in holders:
-            if remaining <= 0 or self.stop_event.is_set():
+            if remaining <= 0 or self.stop_event.is_set() or self.gift_stop_event.is_set():
                 break
             port = w["port"]
             me = w["me"]
@@ -692,7 +947,6 @@ class LotteryService:
             if take <= 0:
                 continue
             try:
-                # 搜索玩家（若好友列表中有直接命中）
                 sr = cdp.eval_port_json(
                     port, js["GIFT_JS_SEARCH_RESULT"].replace("__NICK__", json.dumps(target)),
                     timeout_ms=12000)
@@ -704,7 +958,7 @@ class LotteryService:
                     cdp.eval_port_json(port, js["GIFT_JS_SEARCH"].replace("__NICK__", json.dumps(target)),
                                        timeout_ms=12000)
                     for _ in range(8):
-                        if self.stop_event.is_set():
+                        if self.stop_event.is_set() or self.gift_stop_event.is_set():
                             break
                         time.sleep(0.5)
                         cdp.eval_port_json(port, js["GIFT_JS_CLOSE_SEARCH"], timeout_ms=8000)
@@ -716,8 +970,9 @@ class LotteryService:
                             fid, sid = m.get("friendId"), m.get("serverId")
                             break
                 if fid is None:
-                    self.log(f"赠送物品：找不到玩家「{target}」")
+                    glog(f"赠送物品：找不到玩家「{target}」")
                     continue
+                found_player = True
                 guid = str(item.get("onlyId") or item.get("key") or "")
                 msg = cfg.get("gift_msg") or ""
                 pres = js["GIFT_JS_PRESENT"]
@@ -730,17 +985,29 @@ class LotteryService:
                 r = cdp.eval_port_json(port, expr, timeout_ms=12000)
                 if r.get("ok"):
                     remaining -= take
-                    self.log(f"赠送物品：{me.get('nick')} → {target} {hit.get('name')} ×{take}（协议已发送，未实机验证）")
+                    out["sent"] += take
+                    glog(f"赠送物品：{me.get('nick')} → {target} {hit.get('name')} ×{take}（协议已发送，未实机验证）")
                     try:
                         cdp.eval_port_json(port, js["GIFT_JS_CLOSE_POPUP"], timeout_ms=8000)
                     except Exception:
                         pass
                 else:
-                    self.log(f"赠送物品失败：{r.get('err')}")
+                    glog(f"赠送物品失败：{r.get('err')}")
             except Exception as e:
-                self.log(f"赠送物品异常：{type(e).__name__}: {e}")
-        if remaining > 0:
-            self.log(f"赠送物品：还差 {remaining} 个未送出")
+                glog(f"赠送物品异常：{type(e).__name__}: {e}")
+        out["remaining"] = max(0, remaining)
+        if out["sent"] > 0:
+            out.update(ok=True, status="sent",
+                       reason=(f"赠送协议已发送 {out['sent']} 个" +
+                               (f"，还差 {remaining} 个未送出" if remaining > 0 else "") +
+                               "（协议未实机验证，未确认对方到账）"))
+        elif not found_player:
+            out.update(status="player_not_found",
+                       reason=f"赠送物品：找不到玩家「{target}」或未登录（协议未实机验证）")
+        else:
+            out.update(status="failed", reason=f"赠送物品失败：还差 {remaining} 个未送出（协议未实机验证）")
+        glog(out["reason"])
+        return out
 
     def _run_loop(self, cfg, group):
         """任务4 切号循环：按分组批量开窗→跑任务→关窗→下一组无限循环直到停止。"""
@@ -755,6 +1022,14 @@ class LotteryService:
         if not groups:
             groups = [DEFAULT_GROUP]
         batch = max(1, int(cfg.get("batch_windows") or 5))
+        try:
+            from .daily import more_settings as _ms
+            qbatch = int(_ms.load_settings().get("qiehhao_batch") or 0)
+            if qbatch > 0:
+                batch = max(1, min(99, qbatch))
+                self.log(f"切号循环：每批窗口数读取更多设置→日常设置 qiehhao_batch={batch}")
+        except Exception:
+            pass
         while not self.stop_event.is_set():
             for g in groups:
                 if self.stop_event.is_set():
@@ -850,6 +1125,24 @@ def self_test():
         rp = svc.refresh_pool()
         check(rp.get("ok") is False and "未找到" in (rp.get("error") or ""),
               "无游戏窗口时刷新奖励池如实失败（不伪造在线奖励池）")
+        st_idle = svc.stop()
+        check(st_idle.get("ok") is False and st_idle.get("running") is False
+              and "没有运行中" in (st_idle.get("message") or ""),
+              "无运行任务时停止抽奖如实返回未运行")
+        svc.save_cfg({"tasks": {"enter": False, "draw": True, "gift": False, "qiehhao": False}})
+        svc.one_key_config()
+        try:
+            svc.start()
+            check(False, "无窗口启动抽奖应报错")
+        except ValueError as e:
+            check("没有已打开的游戏窗口" in str(e) and "未配置自选奖励" not in str(e),
+                  "无窗口启动自动抽奖如实报错（不在后台假装成功）")
+        gr = svc.refresh_gift_items()
+        check(gr.get("ok") is False and not gr.get("items") and gr.get("unverified") is True,
+              "无窗口刷新可赠送物品如实失败且不生成假物品")
+        gs = svc.start_gift({"target_id": "", "selected": []})
+        check(gs.get("ok") is False and gs.get("status") == "missing_target",
+              "赠送缺少接收人时明确报错")
         # 历史 Excel 真实写出
         svc._record({"port": 9222, "server": "唐门1服", "nick": "小瑞", "dials": 3,
                      "diamondStart": 9000, "diamondEnd": 7380,

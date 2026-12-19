@@ -1283,13 +1283,13 @@
       let ids = [];
       try { ids = JSON.parse(localStorage.getItem("replica_gui_account_sel_v1") || "[]"); } catch (e) { ids = []; }
       if (!Array.isArray(ids) || !ids.length) { fwToast("请先在账号列表勾选要打开的账号", "error"); return; }
-      if (!confirm(`将打开 ${ids.length} 个勾选的链接。\n窗口固定 273×519，从屏幕左上角开始自动平铺。\n\n确认继续？`)) return;
+      if (!confirm(`将打开 ${ids.length} 个勾选的启用账号链接。\n窗口尺寸按「更多设置→日常设置→窗口大小」与窗口布局平铺，\n不会更改窗口标题名。\n\n确认继续？`)) return;
       const r = await apiPost("/api/sync/launch", {
-        account_ids: ids, light_mode: false, width: 273, height: 519,
+        account_ids: ids, use_layout: true, light_mode: false,
         keep_title: false, x5game_path: "", launcher_path: "",
-      });
-      if (r.ok) fwToast("已打开勾选窗口（游戏内状态未实机验证）", "ok");
-      else fwToast((r && r.error) || "批量打开失败", "error");
+      }, true);
+      if (r.ok) fwToast(r.message || "已打开勾选窗口（游戏内登录/进入状态未实机验证）", "ok");
+      else fwToast((r && (r.message || r.error)) || "批量打开失败", "error");
       refreshMainSyncSelect();
     });
     bind("btnOpenLoginManager", () => openLogin());

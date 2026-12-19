@@ -47,6 +47,12 @@
     moreHonorSelected: "修罗神",
     moreTransferAccounts: false,
     moreSaveTimer: null,
+    moreGiftItems: [],
+    moreGiftAccounts: [],
+    moreGiftSummary: null,
+    moreAuctionGoods: [],
+    moreAuctionSelected: new Set(),
+    gameSpeed: 1,
     originalTasks: [],
     linkGroupFilter: "",
     linkQuery: "",
@@ -1313,6 +1319,35 @@
     box.appendChild(note);
   }
 
+  // ── 倍速 / 定时状态 ──
+  function renderSpeedStatus(speed, res) {
+    const val = Number(speed || 1);
+    const inp = $("speedInput");
+    if (inp && document.activeElement !== inp) inp.value = String(val);
+    const el = $("speedStatus");
+    if (!el) return;
+    if (res && res.saved && !res.ok) {
+      el.textContent = `${val}x（已保存，未应用到游戏：无已打开窗口或注入失败；未实机验证）`;
+    } else if (res && res.ok) {
+      el.textContent = `${val}x（已应用到 ${res.applied || 0}/${res.total_open || res.total || 0} 个窗口；未实机验证）`;
+    } else {
+      el.textContent = `${val}x（未实机验证）`;
+    }
+  }
+
+  function renderTimerStatus(st) {
+    const el = $("timerStatus");
+    if (!el) return;
+    const cfg = (st && st.config) || {};
+    if (!cfg.enabled) {
+      el.textContent = "定时未开启（未实机验证）";
+      return;
+    }
+    const starts = (cfg.times || []).join(" / ") || "未设置";
+    const stop = cfg.stop_time || "未设置";
+    el.textContent = `定时已开启：每天 ${starts} 启动 / ${stop} 停止（未实机验证）`;
+  }
+
   // ── 定时运行 ──
   function renderSchedule(st) {
     state.schedule = st || null;
@@ -1326,11 +1361,7 @@
       $("schedMode").value = cfg.mode === "dry_run" ? "dry_run" : "real";
     }
     if ($("chkTimer")) $("chkTimer").checked = !!cfg.enabled;
-    if ($("timerStatus")) {
-      $("timerStatus").textContent = cfg.enabled
-        ? ("已启用（" + ((cfg.times || []).join(" / ") || "未设置时间") + "）")
-        : "未启用";
-    }
+    renderTimerStatus(st);
     const badge = $("schedMeta");
     badge.textContent = cfg.enabled ? "已开启" : "已关闭";
     badge.className = "meta";
@@ -1341,7 +1372,12 @@
     } else {
       parts.push("下次运行：未开启");
     }
+    if (cfg.enabled && cfg.stop_time) {
+      const ns = (st.next_stop_runs || []).map((x) => x.at);
+      parts.push("下次停止：" + (ns.length ? ns.join(" | ") : cfg.stop_time));
+    }
     parts.push("上次触发：" + (st.last_triggered_at || "从未"));
+    if (st.last_stopped_at) parts.push("上次定时停止：" + st.last_stopped_at);
     if (st.last_job_id) parts.push("上次任务：" + st.last_job_id);
     if (st.last_error) parts.push("最近错误：" + st.last_error);
     parts.push("调度线程：" + (st.running ? "运行中" : "未运行"));
@@ -1821,10 +1857,20 @@
   }
 
   async function jobAction(kind, okMsg) {
-    if (!state.jobId) return;
+    if (!state.jobId) { toast("当前没有可控制的运行任务", "error", 3600); return; }
     try {
-      await api(`/api/job/${encodeURIComponent(state.jobId)}/${kind}`, { method: "POST", body: "{}" });
-      if (okMsg) toast(okMsg, "ok");
+      const res = await api(`/api/job/${encodeURIComponent(state.jobId)}/${kind}`, { method: "POST", body: "{}" });
+      const flag = { pause: "pause_requested", resume: "resume_requested", stop: "stop_requested", close_browser: "close_requested" }[kind];
+      const requested = flag && flag in res ? !!res[flag] : true;
+      if (!requested) {
+        const why = { pause: "当前任务不在可暂停状态（可能已暂停/正在停止/已结束）",
+          resume: "当前任务未处于暂停状态，无需继续",
+          stop: "当前任务不在运行中，无需停止",
+          close_browser: "当前任务没有已打开的游戏窗口" }[kind] || "操作未生效";
+        toast(why, "error", 4500);
+      } else if (okMsg) {
+        toast(okMsg + "（真实执行层已响应）", "ok");
+      }
       if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
       state.pollTimer = setTimeout(pollJob, 250);
     } catch (e) {
@@ -2488,8 +2534,23 @@
     }
     if (f.type === "gift_items") {
       const selected = Array.isArray(cfg.item_gift_cfg && cfg.item_gift_cfg.selected) ? cfg.item_gift_cfg.selected : [];
-      const opts = selected.length ? selected.map((x) => `<option value="${escMore(x)}" selected>${escMore(x)}</option>`).join("") : '<option value="">（点「刷新物品」加载可赠送物品）</option>';
-      return `<div class="more-field more-inline more-gift-items"><label>物品：<select data-more-path="${pid}" data-more-type="gift_select">${opts}</select></label>${selected.length ? "" : ""}</div>`;
+      const live = state.moreGiftItems || [];
+      const liveByKey = new Map(live.map((it) => [String(it.key || it.name || ""), it]));
+      const seen = new Set();
+      let opts = selected.map((x) => {
+        seen.add(String(x));
+        const it = liveByKey.get(String(x));
+        const label = it ? `${it.name || x}${it.num ? " ×" + it.num : ""}${it.where ? " · " + it.where : ""}${it.nick ? " · " + it.nick : ""}` : x;
+        return `<option value="${escMore(x)}" selected>${escMore(label)}</option>`;
+      }).join("");
+      for (const it of live) {
+        const key = String(it.key || it.name || "");
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        const label = `${it.name || key}${it.num ? " ×" + it.num : ""}${it.where ? " · " + it.where : ""}${it.nick ? " · " + it.nick : ""}`;
+        opts += `<option value="${escMore(key)}" ${selected.includes(key) ? "selected" : ""}>${escMore(label)}</option>`;
+      }
+      return `<div class="more-field more-inline more-gift-items"><label>物品：<select data-more-path="${pid}" data-more-type="gift_select">${opts || '<option value="">（点「刷新物品」加载可赠送物品）</option>'}</select></label><button type="button" class="more-btn" data-more-action="refresh_items">${escMore(f.action_label || "刷新物品")}</button><span class="more-unverified">未实机验证</span><span class="meta">${live.length ? `已扫描 ${live.length} 项可赠物品` : "尚未刷新"}</span></div>`;
     }
     if (f.type === "gift_selected") {
       const selected = Array.isArray(cfg.item_gift_cfg && cfg.item_gift_cfg.selected) ? cfg.item_gift_cfg.selected : [];
@@ -2497,7 +2558,15 @@
     }
     if (f.type === "gift_summary") {
       const tabs = f.tabs || ["背包 / 仓库", "魂核"];
-      return `<div class="more-field more-gift-summary"><div class="gift-summary-tabs">${tabs.map((t, i) => `<button type="button" class="gift-summary-tab${i === 0 ? " active" : ""}" data-more-summary-tab="${i}">${escMore(t)}</button>`).join("")}</div><div class="gift-summary-body" data-more-summary-body="0">（暂无数据 — 点上方「刷新物品」扫描所有窗口）</div><div class="gift-summary-body hidden" data-more-summary-body="1">（暂无数据 — 点上方「刷新物品」扫描所有窗口）</div></div>`;
+      const sm = state.moreGiftSummary || {};
+      const accs = state.moreGiftAccounts || [];
+      const bodyHtml = (name) => {
+        const rows = Array.isArray(sm[name]) ? sm[name] : [];
+        if (!rows.length) return "（暂无数据 — 点上方「刷新物品」扫描所有窗口）";
+        return rows.map((r) => `<div class="gift-summary-row">${escMore(r.name)} ×${escMore(r.count)}</div>`).join("");
+      };
+      const accHtml = accs.length ? `<div class="meta">在线账号：${accs.map((a) => escMore(`${a.nick || "?"}(${a.server || "?"})`)).join("、")}</div>` : "";
+      return `<div class="more-field more-gift-summary"><div class="gift-summary-tabs">${tabs.map((t, i) => `<button type="button" class="gift-summary-tab${i === 0 ? " active" : ""}" data-more-summary-tab="${i}">${escMore(t)}</button>`).join("")}</div>${tabs.map((t, i) => `<div class="gift-summary-body${i === 0 ? "" : " hidden"}" data-more-summary-body="${i}">${bodyHtml(t)}</div>`).join("")}${accHtml}</div>`;
     }
     if (f.type === "log_view") {
       return `<textarea class="more-log" readonly placeholder=""></textarea>`;
@@ -2517,7 +2586,21 @@
       return `<div class="more-field more-account-picker"><button type="button" class="more-btn" data-more-action="refresh_accounts">${escMore(f.action_label || "刷新账号列表")}</button><div id="moreTransferAccounts">${accHtml}</div></div>`;
     }
     if (f.type === "auction_list") {
-      return `<div class="more-field more-auction-list"><div class="more-auction-status">${escMore(f.status || "状态：等待操作")}</div><div class="more-auction-listbox">${escMore(f.empty || "")}</div><div class="more-auction-desc">${escMore(f.desc || "")}</div></div>`;
+      const goods = state.moreAuctionGoods || [];
+      const sel = state.moreAuctionSelected || new Set();
+      let box = escMore(f.empty || "");
+      if (goods.length) {
+        box = `<div class="more-auction-goods">${goods.map((g, i) => {
+          const name = g.name || g.goods_id || ("商品#" + (i + 1));
+          const id = String(g.goods_id || g.name || i);
+          const price = (g.price !== undefined && g.price !== null && g.price !== "") ? ("一口价 " + g.price) : "";
+          return `<label class="more-opt"><input type="checkbox" data-more-auction-goods="${escMore(id)}" data-more-auction-name="${escMore(name)}" ${sel.has(id) ? "checked" : ""}> <span>${escMore(name)} ${escMore(price)}</span></label>`;
+        }).join("")}</div>`;
+      }
+      const status = goods.length
+        ? `已读取在售商品 ${goods.length} 项，已勾选 ${sel.size} 项（协议未实机验证）`
+        : (f.status || "状态：等待操作");
+      return `<div class="more-field more-auction-list"><div class="more-auction-status">${escMore(status)}</div><div class="more-auction-listbox">${box}</div><div class="more-auction-desc">${escMore(f.desc || "")}</div></div>`;
     }
     return "";
   }
@@ -2527,7 +2610,7 @@
     const schema = state.moreSchema || [];
     const cfg = state.moreConfig || {};
     if ($("moreMeta")) {
-      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后下次运行生效（自动抽奖已接真实执行引擎，其余未校准项不执行）`;
+      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后生效；执行动作已接入真实执行层，无窗口/未校准/未登录会如实报错，仍无法实机验证的标注「未实机验证」`;
     }
     if (!schema.length) { tabsEl.innerHTML = ""; panel.innerHTML = '<p class="hint">更多设置加载中…</p>'; return; }
     if (!schema.some((t) => t.id === state.moreTab)) state.moreTab = schema[0].id;
@@ -2536,9 +2619,10 @@
     panel.innerHTML = (tab.sections || []).map((sec) => {
       const fields = (sec.fields || []).map((f) => renderMoreField(f, cfg, tab.id)).join("");
       const actions = (sec.actions || []).length
-        ? `<div class="more-section-actions">${sec.actions.map((a) => `<button type="button" class="more-btn${a.danger ? " more-btn-danger" : ""}" data-more-action="${escMore(a.action)}">${escMore(a.label)}</button>`).join("")}</div>` : "";
+        ? `<div class="more-section-actions">${sec.actions.map((a) => `<button type="button" class="more-btn${a.danger ? " more-btn-danger" : ""}" data-more-action="${escMore(a.action)}">${escMore(a.label)}</button>${a.unverified ? '<span class="more-unverified" title="该动作尚未在真实游戏窗口完整实机验证">未实机验证</span>' : ""}`).join("")}</div>` : "";
       const notes = (sec.notes && sec.notes.length) ? sec.notes.map((n) => `<p class="more-note">${escMore(n)}</p>`).join("") : (sec.note ? `<p class="more-note">${escMore(sec.note)}</p>` : "");
-      return `<div class="more-section" data-more-section="${escMore(sec.id || "")}"><div class="more-sec-head"><h3>${escMore(sec.title || "")}</h3></div><div class="more-fields">${fields}</div>${actions}${notes}</div>`;
+      const secBadge = sec.unverified ? ' <span class="more-unverified" title="该分类涉及的能力尚未在真实游戏窗口完整实机验证">未实机验证</span>' : "";
+      return `<div class="more-section" data-more-section="${escMore(sec.id || "")}"><div class="more-sec-head"><h3>${escMore(sec.title || "")}${secBadge}</h3></div><div class="more-fields">${fields}</div>${actions}${notes}</div>`;
     }).join("");
     if ($("moreSource")) {
       $("moreSource").textContent = `来源：xiaoli-full-inventory/ui_inventory.json 原版运行实例控件树 · ${tab.summary || ""}`;
@@ -2592,6 +2676,15 @@
   function onMoreChange(e) {
     const el = e.target;
     if (!el || !el.dataset) return;
+    if (el.dataset.moreAuctionGoods !== undefined) {
+      const id = String(el.dataset.moreAuctionGoods || "");
+      if (!state.moreAuctionSelected) state.moreAuctionSelected = new Set();
+      if (el.checked) state.moreAuctionSelected.add(id);
+      else state.moreAuctionSelected.delete(id);
+      const st = document.querySelector(".more-auction-status");
+      if (st) st.textContent = `已读取在售商品 ${(state.moreAuctionGoods || []).length} 项，已勾选 ${state.moreAuctionSelected.size} 项（协议未实机验证）`;
+      return;
+    }
     const type = el.dataset.moreType;
     if (!type) return;
     const draft = state.moreConfig || (state.moreConfig = {});
@@ -2799,40 +2892,92 @@
     const actBtn = target.closest("[data-more-action]");
     if (actBtn) {
       const action = actBtn.dataset.moreAction;
-      if (action === "apply_window_size") {
-        queueMoreSave();
-        toast("窗口大小设置已保存（下次运行生效）", "ok");
+      if (action === "auction_all" || action === "auction_none") {
+        const goods = state.moreAuctionGoods || [];
+        if (!goods.length) {
+          showMoreActionStatus("暂无在售商品 — 请先在已打开并登录的游戏窗口中点「刷新商品表」", false);
+          return;
+        }
+        state.moreAuctionSelected = action === "auction_all"
+          ? new Set(goods.map((g, i) => String(g.goods_id || g.name || i)))
+          : new Set();
+        renderMoreSettingsCard();
         return;
       }
       if (action === "refresh_accounts") {
-        state.moreTransferAccounts = true;
-        renderMoreSettingsCard();
-        try { await loadAccounts(); renderMoreSettingsCard(); } catch (err) { /* ignore */ }
-        return;
-      }
-      if (action === "auction_all" || action === "auction_none") {
-        toast("暂无在售商品 — 请先启动游戏窗口并点「刷新商品表」", "ok", 4200);
+        await runMoreAction(action, actBtn, { openAccounts: true });
         return;
       }
       await runMoreAction(action, actBtn);
     }
   }
-  async function runMoreAction(action, btn) {
+  function showMoreActionStatus(msg, ok) {
+    const st = $("moreActionStatus");
+    if (st) {
+      st.textContent = msg || "";
+      st.classList.add("show");
+    }
+    toast(msg || "操作完成", ok ? "ok" : "error", ok ? 4600 : 6200);
+  }
+  async function runMoreAction(action, btn, opts) {
+    opts = opts || {};
     try {
       if (btn) btn.disabled = true;
+      // 先把当前页最新配置落盘，保证服务端执行层读到刚编辑的值
+      if (state.moreSaveTimer) {
+        clearTimeout(state.moreSaveTimer);
+        state.moreSaveTimer = null;
+        try {
+          const sd = await api("/api/more-settings", { method: "POST", body: JSON.stringify({ config: state.moreConfig }) });
+          if (state.boot) state.boot.more_settings = sd;
+          if ($("moreSaved")) $("moreSaved").textContent = "已自动保存";
+        } catch (e) { /* 保存失败时继续按后端现有配置执行并如实报错 */ }
+      }
+      const payload = {};
+      const gcfg = (state.moreConfig && state.moreConfig.item_gift_cfg) || {};
+      if (state.moreTab === "gift" && action === "start") {
+        payload.target_id = gcfg.target_id || "";
+        payload.server = gcfg.server || "";
+        payload.num = gcfg.num || 1;
+        payload.msg = gcfg.msg || "";
+        payload.selected = Array.isArray(gcfg.selected) ? gcfg.selected : [];
+      }
+      if (state.moreTab === "hub" && action === "execute_once") {
+        const names = [];
+        for (const id of (state.moreAuctionSelected || [])) {
+          const g = (state.moreAuctionGoods || []).find((x, i) => String(x.goods_id || x.name || i) === String(id));
+          if (g) names.push(g.name || g.goods_id || id);
+        }
+        payload.selected = names;
+      }
       const res = await fetch("/api/more-settings/action", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tab: state.moreTab, action: action }),
+        body: JSON.stringify({ tab: state.moreTab, action: action, payload: payload }),
       });
       const data = await res.json().catch(() => ({}));
-      const st = $("moreActionStatus");
-      if (st) {
-        st.textContent = data.message || data.error || "操作完成";
-        st.classList.add("show");
+      if (action === "refresh_items" && data.ok) {
+        state.moreGiftItems = data.items || [];
+        state.moreGiftAccounts = data.accounts || [];
+        state.moreGiftSummary = data.summary || {};
+        renderMoreSettingsCard();
       }
-      toast(data.message || data.error || "操作完成", data.ok ? "ok" : "error", 4600);
+      if (action === "refresh_goods" && data.ok) {
+        state.moreAuctionGoods = data.goods || [];
+        state.moreAuctionSelected = new Set();
+        renderMoreSettingsCard();
+      }
+      if (action === "refresh_accounts") {
+        state.moreTransferAccounts = true;
+        try { await loadAccounts(); } catch (err) { /* ignore */ }
+        renderMoreSettingsCard();
+      }
+      if (opts.openAccounts && data.ok) state.moreTransferAccounts = true;
+      let msg = data.message || data.error || "操作完成";
+      if (data.unverified && msg.indexOf("未实机验证") < 0) msg += "（未实机验证）";
+      showMoreActionStatus(msg, !!data.ok);
+      if (action === "start" && state.moreTab === "draw" && data.ok) setTimeout(refreshMoreSettings, 1200);
     } catch (e) {
-      toast("操作失败: " + e.message, "error", 4500);
+      showMoreActionStatus("操作失败: " + e.message, false);
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -3914,8 +4059,11 @@
     }
     let ids = opts.accountIds || Array.from(state.selectedAccountIds);
     const accounts = state.accounts.filter((a) => ids.includes(a.id) && a.enabled);
-    if (!accounts.length) {
-      toast("请先在「账号管理」勾选至少 1 个启用的账号", "error", 4500);
+    const genericDry = mode === "dry_run" && !accounts.length;
+    if (!accounts.length && !genericDry) {
+      const hasAny = (state.accounts || []).length > 0;
+      toast(hasAny ? "所选账号全部未启用：请先在「账号管理」勾选至少 1 个启用的账号"
+        : "账号库为空：请先在链接管理添加并按提示登录游戏；演练可直接生成通用计划", "error", 5200);
       return;
     }
     const concurrency = clampConcurrency(state.concurrency);
@@ -3940,9 +4088,8 @@
     const body = {
       mode,
       order,
-      account_ids: accounts.map((a) => a.id),
       concurrency,
-      parallel: true,
+      parallel: !genericDry,
       headless: !showWindowChecked(),
       channel: $("optChannel").value || "",
       step_interval_s: numVal("optStepInterval", 0),
@@ -3950,6 +4097,7 @@
       entry_retry_delay_s: numVal("optEntryDelay", 5),
       confirm_spend: confirmSpend,
     };
+    if (!genericDry) body.account_ids = accounts.map((a) => a.id);
     try {
       for (const id of ["btnDryRun", "btnRealRun", "btnAccRunSelected", "btnAccDrySelected", "btnAccRunGroup", "btnParRunSelected", "btnParDryRun", "btnParRunGroup"]) {
         if ($(id)) $(id).disabled = true;
@@ -3962,8 +4110,10 @@
       $("shotsGrid").textContent = "";
       await attachJob(data.job_id, true, data.job);
       if (opts.switchToParallel && window.setGuiView) window.setGuiView("parallel");
-      toast(`已开始${mode === "dry_run" ? "演练" : "运行"}：${accounts.length} 个账号，并发 ${concurrency}`
-        + (data.disabled_skipped && data.disabled_skipped.length ? `（已跳过停用 ${data.disabled_skipped.length} 个）` : ""), "ok", 4200);
+      toast(genericDry
+        ? "已开始演练：未选启用账号，生成通用执行计划（不打开游戏窗口、不产生假账号数据）"
+        : `已开始${mode === "dry_run" ? "演练" : "运行"}：${accounts.length} 个账号，并发 ${concurrency}`
+          + (data.disabled_skipped && data.disabled_skipped.length ? `（已跳过停用 ${data.disabled_skipped.length} 个）` : ""), "ok", 4200);
       if (data.warning) toast(data.warning, "error", 6000);
       loadAccounts();
     } catch (e) {
@@ -5317,10 +5467,23 @@
       state.linkQuery = $("linkSearchInput").value || "";
       renderAccSidebar();
     });
-    refBind("btnBatchOpen", () => {
+    refBind("btnBatchOpen", async () => {
       const sel = selectedAccounts().filter((a) => a.enabled);
-      if (!sel.length) { toast("请先在链接管理列表中勾选要打开的账号", "ok"); return; }
-      toast(`已勾选 ${sel.length} 个账号：批量打开仅打开独立游戏窗口（当前版本请在列表逐项/启动脚本时打开）`, "ok", 4600);
+      if (!sel.length) { toast("请先在链接管理列表中勾选至少 1 个启用的账号", "error", 4500); return; }
+      try {
+        const res = await api("/api/sync/launch", {
+          method: "POST",
+          body: JSON.stringify({
+            account_ids: sel.map((a) => a.id), use_layout: true, light_mode: false,
+            keep_title: false, x5game_path: "", launcher_path: "",
+          }),
+        });
+        toast(res.message || (res.ok ? "已打开勾选窗口（游戏内状态未实机验证）" : "批量打开失败"),
+          res.ok ? "ok" : "error", res.ok ? 4500 : 6000);
+        if (typeof window.FullWindows?.refreshMainSyncSelect === "function") window.FullWindows.refreshMainSyncSelect();
+      } catch (e) {
+        toast("批量打开失败: " + e.message, "error", 5000);
+      }
     });
     refBind("btnOpenLoginManager", () => toast("上号器为原版外部程序入口；当前版本未内置，请使用链接管理导入账号", "ok", 4600));
     refBind("btnItemStats", () => toast("物品统计：当前版本未接入原版统计面板", "ok", 4200));
@@ -5331,35 +5494,73 @@
     if ($("chkTimer")) $("chkTimer").addEventListener("change", async () => {
       const on = !!$("chkTimer").checked;
       const mc = (state.moreConfig && state.moreConfig.daily_schedule_cfg) || {};
-      const times = [mc.auto_start || "08:00", mc.auto_stop || "23:00"];
+      const autoStart = mc.auto_start || "08:00";
+      const autoStop = mc.auto_stop || "";
+      if (on) {
+        if (!selectedIds().length) {
+          $("chkTimer").checked = false;
+          toast("定时启动/停止失败：请先至少勾选 1 个要运行的步骤", "error", 4500);
+          return;
+        }
+        if (!(state.accounts || []).some((a) => a.enabled)) {
+          $("chkTimer").checked = false;
+          toast("定时启动/停止失败：账号库没有启用账号（无法登录游戏）", "error", 4500);
+          return;
+        }
+      }
       try {
         const st = await api("/api/schedule", {
           method: "POST",
           body: JSON.stringify({
             enabled: on,
-            times: times,
+            times: [autoStart],
+            stop_time: on ? autoStop : "",
             mode: "real",
             order: selectedIds(),
             headless: !showWindowChecked(),
             channel: (($("optChannel") && $("optChannel").value) || ""),
           }),
         });
-        renderSchedule(st);
-        toast(on ? ("定时已启用：" + times.join(" / ")) : "定时已关闭", "ok");
+        state.schedule = st;
+        if (typeof renderSchedule === "function") renderSchedule(st);
+        renderTimerStatus(st);
+        toast(on ? `定时启动/停止已启用：每天 ${autoStart} 启动` + (autoStop ? `、${autoStop} 停止` : "（未设置停止时间）")
+          : "定时启动/停止已关闭", "ok", 4200);
       } catch (e) {
         if ($("chkTimer")) $("chkTimer").checked = !on;
         toast("定时设置失败: " + e.message, "error", 4500);
       }
     });
-    refBind("btnSpeedApply", () => {
+    refBind("btnSpeedApply", async () => {
       const inp = $("speedInput");
       let v = Number(inp && inp.value);
-      if (!Number.isFinite(v) || v < 1 || v > 150) { v = 1; if (inp) inp.value = "1"; }
-      toast(`倍速已设为 ${v}x（界面占位；当前版本未接入执行倍速）`, "ok", 3600);
+      if (!Number.isFinite(v) || v < 1 || v > 150) {
+        toast("倍速需为 1~150 之间的数字（1=还原）", "error", 3600);
+        return;
+      }
+      try {
+        const resp = await fetch("/api/game-speed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ speed: v }) });
+        const res = await resp.json().catch(() => ({ ok: false, error: `HTTP ${resp.status}` }));
+        state.gameSpeed = res.speed || v;
+        if (inp) inp.value = String(state.gameSpeed);
+        renderSpeedStatus(res.speed || v, res);
+        toast(res.message || (res.ok ? "倍速已应用" : "倍速未应用"), res.ok ? "ok" : "error", res.ok ? 4200 : 5500);
+      } catch (e) {
+        toast("应用倍速失败: " + e.message, "error", 5000);
+      }
     });
-    refBind("btnSpeedRestore", () => {
-      if ($("speedInput")) $("speedInput").value = "1";
-      toast("倍速已还原为 1x", "ok");
+    refBind("btnSpeedRestore", async () => {
+      try {
+        const resp = await fetch("/api/game-speed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ speed: 1 }) });
+        const res = await resp.json().catch(() => ({ ok: false, error: `HTTP ${resp.status}` }));
+        state.gameSpeed = res.speed || 1;
+        if ($("speedInput")) $("speedInput").value = String(state.gameSpeed);
+        renderSpeedStatus(state.gameSpeed, res);
+        toast(res.ok ? "倍速已还原为 1x 并应用到已打开窗口（未实机验证）"
+          : (res.message || "倍速配置已还原为 1x；当前没有已打开窗口未注入"), res.ok ? "ok" : "error", 4800);
+      } catch (e) {
+        toast("还原倍速失败: " + e.message, "error", 4500);
+      }
     });
     if ($("refKernelSelect")) $("refKernelSelect").addEventListener("change", () => {
       updateKernelDisplay();
@@ -5384,9 +5585,20 @@
       renderTaskSideList();
       toast("已刷新本地窗口视图（账号库 + 最近任务状态）", "ok");
     });
-    refBind("btnWinCloseAll", () => {
-      if (state.job && state.job.running) jobAction("close_browser", "已请求关闭游戏窗口");
-      else toast("当前没有运行中的任务", "ok");
+    refBind("btnWinCloseAll", async () => {
+      try {
+        const resp = await fetch("/api/windows/close-all", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const res = await resp.json().catch(() => ({ ok: false, error: `HTTP ${resp.status}` }));
+        toast(res.message || (res.ok ? "已请求关闭所有游戏窗口" : "没有可关闭的游戏窗口"),
+          res.ok ? "ok" : "error", res.ok ? 4200 : 4200);
+        if (state.jobId) {
+          if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+          state.pollTimer = setTimeout(pollJob, 300);
+        }
+        if (typeof loadAccounts === "function") loadAccounts();
+      } catch (e) {
+        toast("批量关闭失败: " + e.message, "error", 4500);
+      }
     });
     refBind("btnWinLayoutQuick", () => openSettingsModal("window"));
     refBind("btnWinPureQuick", () => openSettingsModal("window"));
@@ -5971,7 +6183,14 @@
       renderStatusPreview();
       await loadAccounts();
       renderTaskConfig(boot.task_config);
-      renderSchedule(boot.schedule);
+      if (boot.more_settings && boot.more_settings.config && !state.moreConfig) {
+        state.moreConfig = JSON.parse(JSON.stringify(boot.more_settings.config));
+        state.moreSchema = boot.more_settings.schema || [];
+      }
+      renderSchedule(boot.schedule || boot.scheduler);
+      state.gameSpeed = Number(boot.game_speed || 1) || 1;
+      if ($("speedInput")) $("speedInput").value = String(state.gameSpeed);
+      renderSpeedStatus(state.gameSpeed);
       await loadHistory();
       renderTopAccountPicker();
       initWindowGrid();

@@ -951,6 +951,7 @@ class JobManager:
             self._scheduler_trigger,
             log_dir=self.root,
             poll_interval=5.0,
+            stop_trigger=self._scheduler_stop,
         )
         try:
             from ..daily import auction_console as _auc_console
@@ -1026,6 +1027,32 @@ class JobManager:
         except Exception as e:
             return {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
         return {"ok": True, "job_id": job.id}
+
+    def _scheduler_stop(self, cfg, slot):
+        """定时到达「每天自动停止」：停止所有运行中任务并请求关闭其游戏窗口。"""
+        with self.lock:
+            jobs = [self.jobs[jid] for jid in self.order if jid in self.jobs]
+        stopped, closed = [], 0
+        for j in jobs:
+            if j.status in ("queued", "running", "paused"):
+                try:
+                    if j.stop():
+                        stopped.append(j.id)
+                except Exception:
+                    pass
+            try:
+                if getattr(j, "browser_open", False) and j.close_browser():
+                    closed += 1
+            except Exception:
+                pass
+        note = (f"已停止定时任务 {len(stopped)} 个：{', '.join(stopped[:3])}"
+                if stopped else "到达定时停止时间，但当前没有运行中的任务")
+        sched_mod.append_scheduler_log(
+            self.root,
+            f"[schedule] 自动停止 time={slot} stopped={stopped} closed={closed}",
+        )
+        return {"ok": True, "job_id": stopped[0] if stopped else None,
+                "stopped_jobs": stopped, "closed_jobs": closed, "note": note}
 
     def _on_scheduled_finish(self, job):
         """定时任务结束：写 last_run.json 与 scheduler.log（日志/汇总均在任务 out_dir）。"""
@@ -1149,6 +1176,32 @@ class JobManager:
         msg = (f"已即时隐藏 {applied}/{total_open} 个窗口的悬浮条/工具栏"
                if total_open else "当前没有已打开的游戏窗口")
         return {"applied": applied, "total_open": total_open, "jobs": details, "message": msg}
+
+    def close_all_game_windows(self):
+        """主窗口「批量关闭」：请求关闭所有任务窗口与同步器/主窗口打开的游戏窗口。"""
+        with self.lock:
+            jobs = [self.jobs[jid] for jid in reversed(self.order) if jid in self.jobs]
+        job_closed, job_ids, job_active = 0, [], 0
+        for j in jobs:
+            open_now = bool(getattr(j, "browser_open", False))
+            runs = getattr(j, "runs", None)
+            if runs is not None:
+                for a in runs:
+                    try:
+                        a.check_browser_alive()
+                    except Exception:
+                        pass
+                    open_now = open_now or bool(getattr(a, "browser_open", False))
+            if open_now:
+                try:
+                    if j.close_browser():
+                        job_closed += 1
+                        job_ids.append(j.id)
+                        if j.status in ("queued", "running", "paused"):
+                            job_active += 1
+                except Exception:
+                    pass
+        return {"job_closed": job_closed, "job_ids": job_ids, "job_active": job_active}
 
     def apply_window_layout(self, cfg=None, retile=False):
         """把布局设置应用到当前已打开的游戏窗口（支持并发任务/单账号任务）。"""
@@ -1549,12 +1602,13 @@ def _window_layout_response(count=0, cfg=None):
             "app_mode": "Chromium app 模式（--app=<链接>，无地址栏/标签栏/工具栏）"}
 
 
-def _more_settings_response():
+def _more_settings_response(handler=None):
     from ..daily import more_settings
+    from .. import game_speed
     sc = more_settings.schema()
     cfg = more_settings.load_settings()
     p = more_settings.resolve_config_path()
-    return {
+    out = {
         "ok": True,
         "schema": sc["tabs"],
         "managed_keys": sc["managed_keys"],
@@ -1564,6 +1618,7 @@ def _more_settings_response():
         "dialog_title": sc["dialog_title"],
         "dialog_size": sc["dialog_size"],
         "config": cfg,
+        "game_speed": game_speed.load_speed(),
         "meta": {
             "tabs": len(sc["tabs"]),
             "config_file": p.name,
@@ -1571,6 +1626,270 @@ def _more_settings_response():
             "source": "xiaoli-full-inventory/ui_inventory.json 原版运行实例控件树（REPORT.md §6 / GAP.md §3）",
         },
     }
+    if handler is not None:
+        try:
+            from . import live_actions as _la
+            from . import full_windows_api as _fwa
+            _lm, _ss, _ls = _fwa._svc(handler)
+            _mgr = handler.manager
+            out["runtime"] = {
+                "open_ports": _la.collect_open_ports(_mgr, _ss),
+                "gift": {"running": bool(getattr(_ls, "gift_running", False)),
+                         "result": getattr(_ls, "gift_result", None)},
+                "draw": {"running": bool(getattr(_ls, "running", False))},
+                "schedule": _mgr.scheduler.status(),
+            }
+        except Exception as e:
+            out["runtime"] = {"error": f"{type(e).__name__}: {e}"}
+    return out
+
+
+def _sync_scheduler_from_daily_settings(manager):
+    """更多设置→日常设置 保存后，若已开启定时，则同步启动/停止时间到调度器。"""
+    try:
+        from ..daily import more_settings
+        cfg = more_settings.load_settings()
+        ds = cfg.get("daily_schedule_cfg") or {}
+        cur = manager.scheduler.get_config()
+        if not cur.get("enabled"):
+            return
+        merged = dict(cur)
+        merged["times"] = [ds.get("auto_start") or "08:00"]
+        merged["stop_time"] = ds.get("auto_stop") or ""
+        sched_mod.validate_schedule(merged)
+        manager.scheduler.set_config(merged)
+    except Exception:
+        pass
+
+
+def _handle_more_settings_action(handler, body):
+    """更多设置 9 个标签动作统一路由：接真实执行层，无窗口/未校准/未登录如实报错。"""
+    from ..daily import more_settings
+    from . import full_windows_api as _fwa
+    from . import live_actions as _la
+    from .. import game_speed
+    tab = str(body.get("tab") or "").strip()
+    action = str(body.get("action") or "").strip()
+    payload = body.get("payload") if isinstance(body.get("payload"), dict) else {}
+    manager = handler.manager
+    root = app_root()
+    try:
+        _lm, _ss, _ls = _fwa._svc(handler)
+    except Exception as e:
+        _ss, _ls = None, None
+        svc_err = f"{type(e).__name__}: {e}"
+    else:
+        svc_err = ""
+    cfg = more_settings.load_settings()
+    ports = _la.collect_open_ports(manager, _ss)
+
+    def no_window_msg(what):
+        return f"当前没有已打开的游戏窗口：请先点主窗口「批量打开勾选」并登录游戏后再{what}（未实机验证）"
+
+    if tab == "draw":
+        if _ls is None:
+            return {"ok": False, "message": f"抽奖执行层不可用：{svc_err}", "error": svc_err,
+                    "unverified": True}
+        if action == "refresh_reward_pool":
+            r = _ls.refresh_pool()
+            ok = bool(r.get("ok"))
+            if ok:
+                msg = (r.get("message") or
+                       f"在线奖励池已刷新：{len((r.get('live_pool') or {}).get('items') or [])} 个奖品（未实机验证）")
+            else:
+                err = r.get("error") or "未找到已进入游戏的活动窗口"
+                msg = "刷新奖励池失败：" + err
+            return {"ok": ok, "unverified": True, "message": msg,
+                    "error": r.get("error") or "", "detail": r}
+        if action == "one_key_config":
+            r = _ls.one_key_config()
+            return {"ok": True, "unverified": False,
+                    "message": "已按原版名额自动选满奖励池（S1/A2/B5；仅本地配置，未执行抽奖）",
+                    "detail": r}
+        if action == "start":
+            ad = cfg.get("auto_draw_cfg") or {}
+            over = {"accounts": ad.get("accounts", 10), "target": ad.get("target_big", 1),
+                    "tasks": {"enter": False, "draw": True, "gift": False, "qiehhao": False}}
+            picked_auto = False
+            if not _ls.cfg.get("picks") or not any(_ls.cfg["picks"].values()):
+                _ls.one_key_config()
+                picked_auto = True
+            try:
+                r = _ls.start(overrides=over)
+            except ValueError as e:
+                return {"ok": False, "message": str(e), "error": str(e), "unverified": True}
+            msg = r.get("message") or "自动抽奖任务已启动（未实机验证）"
+            if picked_auto:
+                msg += "；已自动应用一键配置自选奖励"
+            return {"ok": bool(r.get("ok")), "running": True, "started": True,
+                    "message": msg, "unverified": True, "detail": r}
+        if action == "stop":
+            r = _ls.stop()
+            return dict(r, unverified=True)
+    if tab == "gift":
+        if _ls is None:
+            return {"ok": False, "message": f"赠送执行层不可用：{svc_err}", "error": svc_err}
+        if action == "refresh_items":
+            r = _ls.refresh_gift_items()
+            return dict(r, unverified=True)
+        if action == "start":
+            g = cfg.get("item_gift_cfg") or {}
+            gcfg = {"target_id": payload.get("target_id", g.get("target_id")),
+                    "server": payload.get("server", g.get("server")),
+                    "num": payload.get("num", g.get("num")),
+                    "msg": payload.get("msg", g.get("msg")),
+                    "selected": payload.get("selected") or g.get("selected") or []}
+            r = _ls.start_gift(gcfg)
+            return dict(r, unverified=True)
+    if tab == "daily":
+        if action == "apply_window_size":
+            fixed = bool(cfg.get("win_fixed", True))
+            try:
+                w = int(window_layout.BASE_WIDTH if fixed else cfg.get("win_w") or window_layout.BASE_WIDTH)
+                h = int(window_layout.BASE_HEIGHT if fixed else cfg.get("win_h") or window_layout.BASE_HEIGHT)
+            except (TypeError, ValueError):
+                return {"ok": False, "message": "窗口宽/高必须为整数", "error": "窗口宽/高非法"}
+            if fixed:
+                w, h = window_layout.BASE_WIDTH, window_layout.BASE_HEIGHT
+            if not (window_layout.MIN_WIDTH <= w <= window_layout.MAX_WIDTH
+                    and window_layout.MIN_HEIGHT <= h <= window_layout.MAX_HEIGHT):
+                return {"ok": False,
+                        "message": (f"窗口大小 {w}×{h} 超出允许范围 "
+                                    f"{window_layout.MIN_WIDTH}~{window_layout.MAX_WIDTH}×"
+                                    f"{window_layout.MIN_HEIGHT}~{window_layout.MAX_HEIGHT}"),
+                        "error": "窗口大小超出范围"}
+            layout_cfg = window_layout.save_layout(window_layout.load_layout())
+            mgr_res = manager.apply_window_layout(cfg=layout_cfg, retile=False)
+            sync_res = _ss.apply_layout(layout_cfg) if _ss is not None else {"applied": 0, "total_open": 0}
+            applied = int(mgr_res.get("applied") or 0) + int(sync_res.get("applied") or 0)
+            total = int(mgr_res.get("total_open") or 0) + int(sync_res.get("total_open") or 0)
+            if total <= 0:
+                return {"ok": False, "status": "no_windows", "saved": True,
+                        "layout": layout_cfg, "unverified": True,
+                        "message": f"窗口大小已保存为 {w}×{h}，但当前没有已打开的游戏窗口，未应用到游戏（下次运行生效；未实机验证）",
+                        "error": "当前没有已打开的游戏窗口"}
+            ok = applied > 0
+            msg = (f"已把 {w}×{h} 应用到 {applied}/{total} 个已打开游戏窗口（未实机验证）"
+                   if applied == total and ok else
+                   f"应用窗口大小 {w}×{h}：成功 {applied}/{total} 个窗口（未实机验证）")
+            return {"ok": ok, "applied": applied, "total_open": total, "saved": True,
+                    "layout": layout_cfg, "unverified": True, "layout_result": mgr_res,
+                    "sync_result": sync_res, "message": msg,
+                    "error": "" if ok else "窗口无响应或已关闭，未应用成功"}
+    if tab == "hub":
+        if action == "refresh_goods":
+            return _la.refresh_auction_goods(root, manager, _ss)
+        if action in ("auction_all", "auction_none"):
+            return {"ok": True, "unverified": False, "status": "local",
+                    "message": "商品勾选已在前端更新"}
+        if action == "execute_once":
+            hcfg = cfg.get("hub_auction_cfg") or {}
+            if not hcfg.get("enabled"):
+                return {"ok": False, "message": "中枢拍卖未启用：请先在「中枢设置→中枢拍卖」勾选「启用中枢拍卖」",
+                        "error": "中枢拍卖未启用", "unverified": True}
+            selected = payload.get("selected") or payload.get("goods") or []
+            if isinstance(selected, str):
+                selected = [selected]
+            selected = [str(x) for x in selected if str(x).strip()]
+            if not selected:
+                return {"ok": False, "message": "请先点「刷新商品表」并勾选至少一个在售商品",
+                        "error": "未勾选商品", "unverified": True}
+            if not ports:
+                return {"ok": False, "status": "no_windows", "unverified": True,
+                        "message": no_window_msg("执行中枢拍卖"), "error": "没有已打开的游戏窗口"}
+            from ..daily import auction_permit
+            ap = auction_permit.load_permit()
+            if not ap.get("enabled"):
+                return {"ok": False, "status": "blocked_permit", "unverified": True,
+                        "message": "拍卖许可（威望）总开关关闭，本次未执行拍卖（不扣钻石/威望）",
+                        "error": "拍卖许可未开启"}
+            r = _la.run_live_step("auction_buy", root, manager, _ss,
+                                  confirm_spend=True, auction_whitelist=selected,
+                                  timeout_s=180)
+            r["message"] = (r.get("message") or "") + f"；已选商品 {len(selected)} 项"
+            return r
+        if action == "send_once":
+            hcfg = cfg.get("hub_send_cfg") or {}
+            if not hcfg.get("enabled", True):
+                return {"ok": False, "message": "更多设置→中枢设置：未启用「中枢送人头」，未执行",
+                        "error": "中枢送人头未启用", "unverified": True}
+            r = _la.run_live_step("divpvp", root, manager, _ss, timeout_s=180)
+            if hcfg.get("buy_relive"):
+                r["message"] = (r.get("message") or "") + "（购买复活属付费项，受安全边界门控不会自动购买）"
+            return r
+        if action == "world_boss_once":
+            missing = list(more_settings.UNCALIBRATED.get("hub_world_boss") or [])
+            if not ports:
+                return {"ok": False, "status": "no_windows", "blocked": True,
+                        "missing": missing, "unverified": True,
+                        "message": no_window_msg("执行神界大陆") + "；且神界大陆挑战未校准，缺：" + "；".join(missing),
+                        "error": "没有已打开的游戏窗口"}
+            return {"ok": False, "status": "blocked_uncalibrated", "blocked": True,
+                    "missing": missing, "unverified": True,
+                    "message": "未校准/未实机验证，不执行神界大陆：缺 " + "；".join(missing),
+                    "error": "未校准"}
+    if tab == "backpack" and action == "cleanup_now":
+        return _la.run_live_step("backpack_cleanup", root, manager, _ss, timeout_s=300)
+    if tab == "honor" and action == "exchange_now":
+        return _la.run_live_step("honor_exchange", root, manager, _ss, timeout_s=180)
+    if tab == "transfer":
+        if action == "refresh_accounts":
+            try:
+                accounts = manager.account_store.list_accounts()
+            except Exception as e:
+                return {"ok": False, "message": f"读取账号库失败：{e}", "error": str(e)}
+            if not accounts:
+                return {"ok": False, "status": "empty_accounts", "count": 0,
+                        "message": "账号库为空：请先在链接管理添加账号再刷新账号列表"}
+            enabled = sum(1 for a in accounts if a.get("enabled", True))
+            return {"ok": True, "count": len(accounts), "enabled": enabled,
+                    "online_ports": len(ports),
+                    "message": (f"已刷新账号列表：{len(accounts)} 个账号（启用 {enabled}），"
+                                f"当前在线游戏窗口 {len(ports)} 个（交易执行未校准/未实机验证）")}
+        if action in ("start", "refresh_categories"):
+            missing = list(more_settings.UNCALIBRATED.get("item_transfer") or [])
+            tcfg = cfg.get("item_transfer_cfg") or {}
+            if not tcfg.get("categories"):
+                missing.append("未勾选交易物品类别")
+            if not ports:
+                return {"ok": False, "status": "no_windows", "blocked": True, "missing": missing,
+                        "unverified": True,
+                        "message": no_window_msg("开始物品整理") + "；且交易协议未校准，缺：" + "；".join(missing),
+                        "error": "没有已打开的游戏窗口"}
+            return {"ok": False, "status": "blocked_uncalibrated", "blocked": True,
+                    "missing": missing, "unverified": True,
+                    "message": "未校准/未实机验证，不执行物品整理（交易界面/协议缺：" + "；".join(missing) + "）",
+                    "error": "未校准"}
+    if tab == "switch":
+        if action == "stop_switch":
+            stopped = []
+            with manager.lock:
+                jobs = [manager.jobs[jid] for jid in manager.order if jid in manager.jobs]
+            for j in jobs:
+                order = getattr(j, "order", []) or []
+                if "auto_switch_region" in order and j.status in ("queued", "running", "paused"):
+                    if j.stop():
+                        stopped.append(j.id)
+            if stopped:
+                return {"ok": True, "status": "stopped", "stopped_jobs": stopped,
+                        "message": f"已请求停止含自动换区的任务：{', '.join(stopped[:3])}（自动换区执行未实机验证）",
+                        "unverified": True}
+            return {"ok": False, "status": "idle",
+                    "message": "当前没有运行中的自动换区任务（自动换区执行层未校准/未实机验证，配置已保存）"}
+    if tab == "farm":
+        missing = list(more_settings.UNCALIBRATED.get("hub_boss_reward") or [])
+        if not ports:
+            return {"ok": False, "status": "no_windows", "blocked": True, "missing": missing,
+                    "unverified": True,
+                    "message": no_window_msg("执行中枢BOSS双倍领取") + "；且结算面板未校准，缺：" + "；".join(missing),
+                    "error": "没有已打开的游戏窗口"}
+        return {"ok": False, "status": "blocked_uncalibrated", "blocked": True,
+                "missing": missing, "unverified": True,
+                "message": "未校准/未实机验证，不执行中枢BOSS双倍领取：缺 " + "；".join(missing),
+                "error": "未校准"}
+    res = more_settings.safe_action(tab, action, payload, windows_open=len(ports))
+    res["unverified"] = True
+    return res
 
 
 # ────────────────────────── 授权状态 / 激活 ──────────────────────────
@@ -1730,8 +2049,22 @@ class GuiHandler(BaseHTTPRequestHandler):
                 cnt = 0
             self._json(200, _window_layout_response(cnt))
             return
+        if path == "/api/game-speed":
+            from .. import game_speed
+            from . import full_windows_api as _fwa
+            from . import live_actions as _la
+            try:
+                _lm, _ss, _ls = _fwa._svc(self)
+                ports = _la.collect_open_ports(self.manager, _ss)
+            except Exception:
+                ports = _la.collect_open_ports(self.manager, None)
+            self._json(200, {"ok": True, "speed": game_speed.load_speed(),
+                             "min": game_speed.MIN_SPEED, "max": game_speed.MAX_SPEED,
+                             "open_ports": ports, "total_open": len(ports),
+                             "unverified": True, "note": game_speed.UNVERIFIED_NOTE})
+            return
         if path == "/api/more-settings":
-            self._json(200, _more_settings_response())
+            self._json(200, _more_settings_response(self))
             return
         if path == "/api/spending-plan":
             from ..daily import spending
@@ -1754,9 +2087,11 @@ class GuiHandler(BaseHTTPRequestHandler):
                 tc = {"found": False, "error": mask_secrets(e), "mapped": [], "unmapped": [],
                       "order": [], "effective_order": []}
             auc_resp = _auction_permit_response()
+            from .. import game_speed as _gs_boot
             self._json(200, {
                 "ok": True,
                 "version": VERSION,
+                "game_speed": _gs_boot.load_speed(),
                 "links": links_info(self.manager.links_path),
                 "steps": catalog,
                 "optional_steps": optional,
@@ -2252,8 +2587,10 @@ class GuiHandler(BaseHTTPRequestHandler):
                               "target": _ad.get("target_big", 1)})
             except Exception:
                 pass
-            resp = _more_settings_response()
-            resp["message"] = "已保存更多设置（写入 config.json，下次运行生效；自动抽奖由独立抽奖引擎执行，其余未校准项不执行）"
+            _sync_scheduler_from_daily_settings(self.manager)
+            resp = _more_settings_response(self)
+            resp["message"] = ("已保存更多设置（写入 config.json 并同步窗口尺寸/定时时间；执行动作已接入真实执行层，"
+                               "无法实机验证的项目已标注「未实机验证」）")
             self._json(200, resp)
             return
         if path == "/api/more-settings/reset":
@@ -2267,46 +2604,73 @@ class GuiHandler(BaseHTTPRequestHandler):
             except (OSError, ValueError) as e:
                 self._json(500, {"ok": False, "error": f"恢复默认失败: {type(e).__name__}: {e}"})
                 return
-            resp = _more_settings_response()
+            _sync_scheduler_from_daily_settings(self.manager)
+            resp = _more_settings_response(self)
             resp["message"] = f"已恢复「{tab}」页默认值"
             self._json(200, resp)
             return
         if path == "/api/more-settings/action":
-            from ..daily import more_settings
             tab = str(body.get("tab") or "").strip()
             action = str(body.get("action") or "").strip()
-            if tab == "draw":
-                try:
-                    from . import full_windows_api as _fwa
-                    _lm, _ss, _ls = _fwa._svc(self)
-                    if action == "refresh_reward_pool":
-                        r = _ls.refresh_pool()
-                        res = {"ok": bool(r.get("ok")),
-                               "message": r.get("message") or (f"在线奖励池已刷新：{len(r.get('live_pool', {}).get('items') or [])} 个奖品" if r.get("ok") else "刷新奖励池失败"),
-                               "error": r.get("error") or ""}
-                    elif action == "one_key_config":
-                        r = _ls.one_key_config()
-                        res = {"ok": True, "message": "已按原版名额自动选满奖励池（S1/A2/B5）"}
-                    elif action == "start":
-                        ad = more_settings.load_settings().get("auto_draw_cfg") or {}
-                        over = {"accounts": ad.get("accounts", 10), "target": ad.get("target_big", 1),
-                                "tasks": {"enter": False, "draw": True, "gift": False, "qiehhao": False}}
-                        if not _ls.cfg.get("picks") or not any(_ls.cfg["picks"].values()):
-                            _ls.one_key_config()
-                        r = _ls.start(overrides=over)
-                        res = {"ok": True, "message": "自动抽奖已启动（真实执行引擎；未实机验证）"}
-                    elif action == "stop":
-                        r = _ls.stop()
-                        res = {"ok": True, "message": "已请求停止自动抽奖"}
-                    else:
-                        res = more_settings.safe_action(tab, action, body.get("payload"))
-                except Exception as e:
-                    res = {"ok": False, "error": f"{type(e).__name__}: {e}"}
-            else:
-                res = more_settings.safe_action(tab, action, body.get("payload"))
+            try:
+                res = _handle_more_settings_action(self, body)
+            except Exception as e:
+                res = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}"),
+                       "message": f"执行失败：{type(e).__name__}: {e}"}
             res["ok"] = bool(res.get("ok"))
             res["tab"] = tab
             res["action"] = action
+            self._json(200, res)
+            return
+        if path == "/api/game-speed":
+            from .. import game_speed
+            from . import full_windows_api as _fwa
+            from . import live_actions as _la
+            if not isinstance(body, dict) or "speed" not in body:
+                self._json(400, {"ok": False, "error": "缺少 speed（1~150，1=还原）"})
+                return
+            try:
+                _lm, _ss, _ls = _fwa._svc(self)
+            except Exception:
+                _ss = None
+            try:
+                res = _la.apply_speed(body.get("speed"), root=app_root(),
+                                      manager=self.manager, sync_service=_ss)
+                res["mode"] = "restore" if int(float(res.get("speed") or 1)) == 1 else "apply"
+                self._json(200, res)
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+            return
+        if path == "/api/windows/close-all":
+            from . import full_windows_api as _fwa
+            try:
+                _lm, _ss, _ls = _fwa._svc(self)
+            except Exception:
+                _ss = None
+            job_res = self.manager.close_all_game_windows()
+            sync_res = {"closed": 0, "errors": []}
+            if _ss is not None:
+                try:
+                    sr = _ss.close_all()
+                    if isinstance(sr, dict):
+                        sync_res = {"closed": int(sr.get("closed") or 0),
+                                    "errors": sr.get("errors") or [],
+                                    "kept": int(sr.get("kept") or 0)}
+                    else:
+                        sync_res = {"closed": int(sr or 0), "errors": [], "kept": 0}
+                except Exception as e:
+                    sync_res = {"closed": 0, "errors": [f"{type(e).__name__}: {e}"]}
+            closed = int(job_res.get("job_closed") or 0) + int(sync_res.get("closed") or 0)
+            if closed <= 0:
+                res = {"ok": False, "status": "no_windows", "closed": 0,
+                       "job": job_res, "sync": sync_res,
+                       "message": "当前没有可关闭的游戏窗口（任务窗口/批量打开窗口均未打开）"}
+            else:
+                res = {"ok": True, "status": "closed", "closed": closed,
+                       "job": job_res, "sync": sync_res,
+                       "message": (f"已请求关闭游戏窗口：任务 {job_res.get('job_closed', 0)} 个、"
+                                   f"批量窗口 {sync_res.get('closed', 0)} 个"
+                                   + ("（任务窗口将在步骤边界关闭）" if job_res.get("job_active") else ""))}
             self._json(200, res)
             return
         if path == "/api/window-layout":
@@ -2474,7 +2838,11 @@ class GuiHandler(BaseHTTPRequestHandler):
             account_switch = bool(body.get("account_switch", True))
             raw_account_ids = body.get("account_ids")
             group = body.get("group")
-            use_parallel = (raw_account_ids is not None) or bool(group) or bool(body.get("parallel"))
+            if mode == "dry_run" and not body.get("parallel") and not group and not raw_account_ids:
+                # 演练可不选账号：走通用 dry-run 计划（不打开游戏、不伪造账号数据）
+                use_parallel = False
+            else:
+                use_parallel = (raw_account_ids is not None) or bool(group) or bool(body.get("parallel"))
             if use_parallel and raw_account_ids is not None and not isinstance(raw_account_ids, list):
                 self._json(400, {"ok": False, "error": "account_ids 必须是账号 id 数组"})
                 return
@@ -2580,7 +2948,7 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/schedule":
             cur = self.manager.scheduler.get_config()
             merged = dict(cur)
-            for k in ("enabled", "times", "mode", "order", "headless", "channel",
+            for k in ("enabled", "times", "stop_time", "mode", "order", "headless", "channel",
                       "account_switch", "step_interval_s", "entry_retries", "entry_retry_delay_s"):
                 if k in body:
                     merged[k] = body[k]

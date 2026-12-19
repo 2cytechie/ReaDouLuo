@@ -488,6 +488,28 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
     except Exception as e:
         errors.append(f"more_settings.self_test 异常: {e}")
     try:
+        from .. import game_speed as _gs
+        gs_ok, gs_details = _gs.self_test()
+        if not gs_ok:
+            for d in gs_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"game_speed.self_test 失败: {d}")
+        else:
+            summary.append(f"主窗口倍速（保存/还原/页面计时器注入/无窗口不伪造）离线自检通过（{len(gs_details)} 项）")
+    except Exception as e:
+        errors.append(f"game_speed.self_test 异常: {e}")
+    try:
+        from ..gui import live_actions as _la_mod
+        la_ok, la_details = _la_mod.self_test()
+        if not la_ok:
+            for d in la_details:
+                if str(d).startswith("FAIL"):
+                    errors.append(f"live_actions.self_test 失败: {d}")
+        else:
+            summary.append(f"更多设置真实动作层（无窗口如实报错/不伪造在线数据）离线自检通过（{len(la_details)} 项）")
+    except Exception as e:
+        errors.append(f"live_actions.self_test 异常: {e}")
+    try:
         from . import daily_run as _dr_more
         more_ids = ["hub_boss_reward", "item_transfer", "hub_world_boss",
                     "auto_switch_region", "item_gift", "auto_draw"]

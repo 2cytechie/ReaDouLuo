@@ -636,6 +636,10 @@ class SyncService:
             self.save_cfg(cfg)
         else:
             self.cfg = cfg
+        explicit_empty = (account_ids is not None and not list(account_ids)
+                          and not (group and group != "all"))
+        if explicit_empty:
+            raise ValueError("未勾选任何账号：请先在账号列表勾选要打开的账号")
         try:
             accounts, disabled = self.account_store.resolve_for_run(
                 account_ids=account_ids if account_ids else None,
@@ -643,15 +647,32 @@ class SyncService:
                 only_enabled=False)
         except Exception as e:
             raise ValueError(str(e))
+        use_layout = bool(overrides.get("use_layout"))
+        if use_layout:
+            # 主窗口「批量打开勾选」：只打开启用账号，尺寸与平铺读取窗口布局/日常设置
+            accounts = [a for a in accounts if a.get("enabled", True)]
+            if not accounts:
+                raise ValueError("所选账号全部已停用，请先在账号管理启用账号")
         if not accounts:
             raise ValueError("没有选中可启动的账号（账号需已生成链接）")
-        if not accounts[0].get("link"):
-            raise ValueError("所选账号缺少链接")
+        missing_links = [str(a.get("alias") or a.get("id")) for a in accounts if not a.get("link")]
+        if missing_links:
+            raise ValueError("所选账号缺少链接（未登录链接）：" + "、".join(missing_links[:4]))
         try:
             wa = window_layout.detect_work_area()
         except Exception:
             wa = {"width": 1920, "height": 1080}
-        positions = compute_launch_positions(len(accounts), cfg["width"], cfg["height"], wa)
+        layout_used = None
+        if use_layout:
+            layout_cfg = window_layout.load_layout()
+            layout_used = layout_cfg
+            w, h = window_layout.effective_size(layout_cfg)
+            cfg["width"], cfg["height"] = w, h
+            entries = window_layout.layout_for_accounts(
+                len(accounts), layout_cfg, wa, keys=[a.get("id") for a in accounts])
+            positions = [(int(e["x"]), int(e["y"])) for e in entries]
+        else:
+            positions = compute_launch_positions(len(accounts), cfg["width"], cfg["height"], wa)
         launcher_exists = bool(cfg.get("launcher_path") and Path(cfg["launcher_path"]).is_file())
         mode, note = light_mode_decision(cfg, launcher_exists=launcher_exists,
                                          pywebview_ok=_pywebview_available())
@@ -684,8 +705,57 @@ class SyncService:
                 self.log(f"启动「{acc['alias']}」失败：{type(e).__name__}: {e}")
                 results.append({"account_id": acc["id"], "alias": acc["alias"], "ok": False,
                                 "error": f"{type(e).__name__}: {e}"})
-        return {"ok": any(r["ok"] for r in results), "mode": mode, "note": note,
+        ok_count = sum(1 for r in results if r.get("ok"))
+        err_count = len(results) - ok_count
+        message = (f"已打开 {ok_count}/{len(results)} 个勾选账号窗口（{cfg['width']}×{cfg['height']}，游戏内登录/进入状态未实机验证）"
+                   if ok_count else
+                   "批量打开失败：" + "；".join(r.get("error", "未知错误") for r in results[:3]))
+        return {"ok": ok_count > 0, "mode": mode, "note": note,
+                "message": message,
+                "layout": layout_used,
                 "results": results, "windows": self.refresh_windows()}
+
+    def apply_layout(self, cfg=None):
+        """把窗口尺寸/位置应用到同步器启动的已打开窗口（保留各自位置或重排）。"""
+        if not self.handles:
+            return {"ok": False, "applied": 0, "total_open": 0,
+                    "error": "当前没有由同步器/主窗口打开的游戏窗口"}
+        layout_cfg = window_layout.normalize_layout(cfg if cfg is not None else window_layout.load_layout())
+        try:
+            wa = window_layout.detect_work_area(layout_cfg)
+        except Exception:
+            wa = {"width": 1920, "height": 1080}
+        with self.lock:
+            items = list(self.handles.items())
+        w, h = window_layout.effective_size(layout_cfg)
+        results, applied, errors = [], 0, []
+        for aid, h in items:
+            m = h.get("metrics") or {}
+            meta = (self.launched.get(aid) or {})
+            pos = meta.get("pos") or [int(layout_cfg.get("margin", 16)), int(layout_cfg.get("margin", 16))]
+            x = m.get("x") if isinstance(m.get("x"), (int, float)) else pos[0]
+            y = m.get("y") if isinstance(m.get("y"), (int, float)) else pos[1]
+            try:
+                r = self._loop.submit(
+                    window_layout.apply_bounds_to_handle(
+                        h, x, y, w, h, log=lambda m: self.log(str(m))), timeout=25)
+                if r.get("ok"):
+                    applied += 1
+                    meta["size"] = [w, h]
+                    self.launched[aid] = meta
+                elif r.get("error"):
+                    errors.append(str(r.get("error")))
+                results.append({"account_id": aid, "ok": bool(r.get("ok")),
+                                "error": r.get("error", "")})
+            except Exception as e:
+                errors.append(f"{type(e).__name__}: {e}")
+                results.append({"account_id": aid, "ok": False, "error": str(e)})
+        ok = applied > 0
+        return {"ok": ok, "applied": applied, "total_open": len(items),
+                "windows": results, "errors": errors[:5],
+                "message": (f"已把 {w}×{h} 应用到 {applied}/{len(items)} 个已打开窗口（保留原位置；未实机验证）"
+                            if ok else
+                            "应用窗口大小失败：" + ("；".join(errors[:2]) or "窗口无响应或已关闭"))}
 
     def close_all(self):
         closed = 0

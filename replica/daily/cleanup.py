@@ -31,8 +31,22 @@ def is_blocked_name(s):
     return any(w in t for w in ("充值", "付费", "购买", "复活", "拍卖", "商城", "支付"))
 
 
+def effective_cleanup_config():
+    """清理配置：优先 config.json，缺失时回退「更多设置」默认/已保存值（不生成假数据）。"""
+    cfg = dict(load_config() or {})
+    try:
+        from . import more_settings as _ms
+        ms = _ms.load_settings()
+        for k in ("backpack_cleanup_checked", "wishbox_select", "material_gift_choice"):
+            if not cfg.get(k) and ms.get(k):
+                cfg[k] = ms.get(k)
+    except Exception:
+        pass
+    return cfg
+
+
 def read_cleanup_labels():
-    cfg = load_config() or {}
+    cfg = effective_cleanup_config()
     labels = cfg.get("backpack_cleanup_checked") or []
     return [str(x).strip() for x in labels if str(x).strip()]
 
@@ -826,7 +840,14 @@ def _vis_texts(vis, limit=14):
 
 # ────────────────────────── 1) 魂环强化一次 ──────────────────────────
 
-async def ring_enhance_once(page, ts, out_dir, log=print, dry_run=False):
+async def ring_enhance_once(page, ts, out_dir, log=print, dry_run=False, one_click=None):
+    """魂环强化：更多设置「只强化一次」True=强化1次；False=循环强化到顶（材料/满级拦截）。"""
+    if one_click is None:
+        try:
+            from . import more_settings as _ms
+            one_click = bool(_ms.load_settings().get("ring_enhance_once", False))
+        except Exception:
+            one_click = False
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     result = {"step": "ring_enhance", "ok": False, "status": "init", "reason": ""}
@@ -928,6 +949,24 @@ async def ring_enhance_once(page, ts, out_dir, log=print, dry_run=False):
     else:
         result.update(status="unverified", reason="属性或消耗变化未达预期")
     await close_all(page, log=log)
+    if result.get("ok") and result.get("status") == "executed" and not one_click and not dry_run:
+        rounds = [{"from": before.get("ageLimit"), "to": after.get("ageLimit")}]
+        total, stop_reason = 1, "强化次数上限 50"
+        for i in range(2, 51):
+            r2 = await ring_enhance_once(
+                page, ts, out_dir / f"round_{i}", log=log, dry_run=False, one_click=True)
+            if r2.get("ok") and r2.get("status") == "executed":
+                total += 1
+                rounds.append({"from": ((r2.get("before") or {}).get("ageLimit")),
+                               "to": ((r2.get("after") or {}).get("ageLimit"))})
+                continue
+            stop_reason = r2.get("status") or "stop"
+            break
+        result["rounds"] = rounds
+        result["clicks_total"] = total
+        result["stop_reason"] = stop_reason
+        result["reason"] = (f"循环强化 {total} 次（更多设置 只强化一次={one_click}），"
+                            f"停止原因={stop_reason}；每次均校验钻石/金币未变化")
     return result
 
 
@@ -1463,7 +1502,7 @@ async def _use_item(page, label, spec, out_dir, log=print, dry_run=False):
             log("[cleanup:use] 界面无变化，停止重复点击")
             break
         prev_state = cur_state
-        cfg = load_config() or {}
+        cfg = effective_cleanup_config()
         choice = cfg.get("material_gift_choice")
         # 选择类弹窗：尝试按配置选择（如 魔晶）
         if choice and any(choice in (t or "") for t in texts):
