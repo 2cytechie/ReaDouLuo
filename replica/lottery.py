@@ -7,6 +7,14 @@
 - 任务2 大活动抽奖 / 任务1 进入游戏（复用 window_sync 启动层）/ 任务3 赠送物品（guard GIFT 协议）/
   任务4 切号循环（按分组批量开窗→跑任务→关窗→下一组，无限循环直到停止）
 - 未实机验证的部分（活动面板/协议/赠送/切号）在状态与日志中如实标注，失败不伪造结果
+- 实机只读校准（2026-12-20，pid=7 唐门18709服）：
+  · `GIFT_JS_SCAN_ALL` 只读扫描成功：ok=1、me.vip=4、list 66 条（含 key/kind/itemId/onlyId/
+    name/num/bagType/where/star/quality/cost 字段）；
+  · 抽奖入口 `MYTH_JS_OPEN_PANEL` 返回 {ok:0, err:"活动面板未打开"}；`MYTH_JS_POOL` 返回 ok=1
+    但 `_seaTreasureInfo` 为 null（err1: Cannot read properties of null (reading 'score')）、
+    panelOpen=false；手动调 `SeaTreasureModel.ins.openSeaTreasureMainPanel()` 未打开面板
+    （当前活动未开启/入口不可用）；`com.game.seaTreasure` 有 model/handler/SeaTreasureProtocol，
+    无 SeaTreasureControl；提交自选/十连/赠送提交协议仍未实机验证（本轮不提交）
 """
 from __future__ import annotations
 

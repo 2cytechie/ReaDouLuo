@@ -260,9 +260,11 @@ def apply_speed(speed, root=None, manager=None, sync_service=None):
                 "applied": 0, "total_open": total, "unverified": True,
                 "message": f"倍速 {val:g}x 已保存，但应用到游戏窗口失败：{errs}（未实机验证）",
                 "error": errs, "results": res.get("results")}
-    msg = (f"已把 {val:g}x 倍速应用到 {applied}/{total} 个已打开游戏窗口（未实机验证）"
+    msg = (f"已把 {val:g}x 倍速应用到 {applied}/{total} 个已打开游戏窗口"
+           "（页面计时器/时钟与 Laya.timer 5x 已实机验证；HUD 文本/业务逻辑未实机验证）"
            if applied == total else
-           f"已把 {val:g}x 倍速应用到 {applied}/{total} 个窗口，其余失败（未实机验证）")
+           f"已把 {val:g}x 倍速应用到 {applied}/{total} 个窗口，其余失败"
+           "（页面计时器/时钟与 Laya.timer 5x 已实机验证；HUD 文本/业务逻辑未实机验证）")
     return {"ok": applied == total, "status": "success" if applied == total else "partial",
             "saved": True, "speed": val, "applied": applied, "total_open": total,
             "unverified": True, "message": msg,

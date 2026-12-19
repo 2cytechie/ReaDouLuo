@@ -9,6 +9,9 @@
 - Windows 125%/150% 缩放：启动参数强制 DPR=1，并按实测 innerWidth/innerHeight 与
   outer-inner 外框差做 CDP 二次校正，保证内容区接近设定尺寸、截图保持 273×519 像素；
 - 无头模式不涉及布局。
+- 实机校准（2026-12-20，当前 Chromium/CDP 游戏页）：`set_window_bounds_for_page` 将窗口从
+  273×519 应用到 400×700 实际生效（inner/outer/canvas 均变为 400×700，单轮完成），再还原到
+  273×519 成功；无边框 headless 下 outer==inner，Windows 标题栏/边框校正仍仅离线单测。
 """
 from __future__ import annotations
 
