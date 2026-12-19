@@ -30,7 +30,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.14 - 首次初始化（需联网）"
+call :say " 小瑞日常 绿色便携版 v1.17 - 首次初始化（cryptography 支持离线，其余需联网）"
 call :say " 将安装 Python 依赖与浏览器，仅首次需要联网"
 call :say " 目录：%ROOT%"
 call :say " 若路径含中文/空格或启动异常，建议解压到 D:\ReaDouLuo 后重试"
@@ -62,9 +62,12 @@ call :say "  pip 就绪：%PIP_VER%"
 call :say "[3/5] 安装 Python 依赖（优先离线 wheel，其次清华源→阿里云→官方源）..."
 call :pip_install_deps
 if errorlevel 1 goto :fail_pip
+call :say "  校验授权验签依赖 cryptography ..."
+"%PY%" -c "import cryptography; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey; print('cryptography', cryptography.__version__)" >>"%LOG%" 2>&1
+if errorlevel 1 goto :fail_crypto_import
 "%PY%" -c "import cv2, numpy, playwright, cryptography" >>"%LOG%" 2>&1
 if errorlevel 1 goto :fail_deps_import
-call :say "  依赖安装完成"
+call :say "  依赖安装完成（cryptography 授权验签可用）"
 
 call :say "[4/5] 检查/安装 Chromium 浏览器（国内镜像→官方源→系统 Chrome）..."
 call :pw_install
@@ -72,7 +75,7 @@ if errorlevel 1 goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v1.14 %DATE% %TIME%
+> "%MARK%" echo green ready v1.17 %DATE% %TIME%
 call :say "初始化完成，正在打开小瑞日常独立应用窗口 ..."
 goto :launch
 
@@ -130,11 +133,20 @@ if errorlevel 1 exit /b 1
 exit /b 0
 
 :pip_install_deps
-if not exist "wheels\opencv_python-*.whl" goto :pip_online
-call :say "  检测到离线 wheel，优先离线安装 ..."
+if not exist "wheels\opencv_python-*.whl" goto :pip_crypto_offline
+call :say "  检测到完整离线 wheel，优先离线安装 ..."
 "%PY%" -m pip install --no-index --find-links "wheels" --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt >>"%LOG%" 2>&1
 if not errorlevel 1 exit /b 0
-call :log "离线 wheel 安装失败，改走在线镜像"
+call :log "完整离线 wheel 安装失败，继续尝试 cryptography 离线兜底后改走在线镜像"
+:pip_crypto_offline
+if not exist "wheels\cryptography-*.whl" goto :pip_online
+call :say "  检测到授权 cryptography 离线 wheel，优先离线安装 ..."
+"%PY%" -m pip install --no-index --find-links "wheels" --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 cryptography >>"%LOG%" 2>&1
+if errorlevel 1 goto :pip_crypto_failed
+call :say "  cryptography 离线安装完成"
+goto :pip_online
+:pip_crypto_failed
+call :log "cryptography 离线 wheel 安装失败，改走在线镜像"
 :pip_online
 "%PY%" -m pip install -i "%PIP_MIRROR_1%" --trusted-host "%PIP_HOST_1%" --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt >>"%LOG%" 2>&1
 if not errorlevel 1 exit /b 0
@@ -217,8 +229,15 @@ echo.
 pause
 exit /b 1
 
+:fail_crypto_import
+call :say "[失败] 授权验签依赖 cryptography 安装后仍无法导入"
+call :say "手动方案：重跑本脚本自动走离线 wheel/在线镜像安装；或手动执行：python\python.exe -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple cryptography"
+echo.
+pause
+exit /b 1
+
 :fail_deps_import
-call :say "[失败] 依赖安装后 import 校验失败（cv2/numpy/playwright 可能被杀毒软件拦截）"
+call :say "[失败] 依赖安装后 import 校验失败（cv2/numpy/playwright/cryptography 可能被杀毒软件拦截）"
 call :say "手动方案：把目录加入杀软信任后重跑，或运行 诊断.bat 查看详情。"
 echo.
 pause

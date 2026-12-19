@@ -93,3 +93,10 @@ desktop.ini
 schedule.json
 
 .attachments/
+
+# ── 发行包产物（留在工作区，不进 git）──
+ReaDouLuo-green-v*.zip
+ReaDouLuo-green-v*.zip.sha256
+ReaDouLuo-green-v*.sha256
+小瑞日常-*-setup.exe
+小瑞日常-*-setup.exe.sha256

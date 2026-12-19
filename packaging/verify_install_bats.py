@@ -12,7 +12,7 @@
 Windows 实机行为仍需在 Windows 上验证。
 """
 from __future__ import annotations
-import argparse, base64, json, os, re, shutil, subprocess, sys, tempfile, zipfile
+import argparse, base64, io, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,7 @@ BATS = {
     "诊断.bat": ROOT / "诊断.bat",
     "packaging/绿色启动.bat": ROOT / "packaging" / "绿色启动.bat",
     "packaging/build_green_portable.bat": ROOT / "packaging" / "build_green_portable.bat",
+    "packaging/build_installer.bat": ROOT / "packaging" / "build_installer.bat",
     "启动控制台.bat": ROOT / "启动控制台.bat",
     "run.bat": ROOT / "run.bat",
 }
@@ -204,6 +205,11 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
+        ("绿色版版本 v1.17", "v1.17"),
+        ("授权离线 wheel", "wheels\\cryptography-*.whl"),
+        ("cryptography 离线安装兜底", 'pip install --no-index --find-links "wheels"'),
+        ("cryptography 启动前 import 校验", "from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey"),
+        ("完整依赖含 cryptography import", "import cv2, numpy, playwright, cryptography"),
         ("日志", "绿色启动.log"), ("英文路径建议", "英文"),
     ]:
         if s not in text:
@@ -223,7 +229,7 @@ def verify_green(text, builder_text):
     if not all(vals[i] < vals[i + 1] for i in range(len(vals) - 1)):
         errs.append("绿色启动.bat 分支顺序异常: " + str(order))
     # 绿色启动.bat 失败分支均有 pause + exit /b 1
-    for lab in ("fail_nopy", "fail_py_broken", "fail_pth", "fail_pip_bootstrap", "fail_pip", "fail_deps_import", "fail_pw"):
+    for lab in ("fail_nopy", "fail_py_broken", "fail_pth", "fail_pip_bootstrap", "fail_pip", "fail_crypto_import", "fail_deps_import", "fail_pw"):
         p0 = label_pos(text, lab)
         if p0 >= 10**8:
             errs.append(f"绿色启动.bat 缺少失败分支 :{lab}")
@@ -244,11 +250,25 @@ def verify_green(text, builder_text):
         ("排除签发工具目录", "\"%STAGE%\\tools\""),
         ("清理私钥", "*.pem"),
         ("清理台账", "license_ledger"),
+        ("版本 1.17", "APP_VER=1.17"),
+        ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
+        ("下载 cryptography wheel", "cryptography>=41.0"),
+        ("win_amd64 授权 wheel", "cryptography-*-win_amd64.whl"),
+        ("生成 sha256", "Get-FileHash"),
+        ("写入 .sha256", ".sha256"),
+        ("清理 links.example.txt", "links.example.txt"),
+        ("复制启动控制台", "启动控制台.bat"),
     ]:
         if s not in builder_text:
             errs.append(f"build_green_portable.bat 缺少 {label}: {s}")
     if "get-pip.py" in builder_text.lower():
         errs.append("build_green_portable.bat 仍引用旧 get-pip.py")
+    if re.search(r"copy\s+/y[^\r\n]*links\.example\.txt", builder_text, re.I):
+        errs.append("build_green_portable.bat 不应复制 links.example.txt（发行包禁止携带链接示例/链接文件）")
+    p_off = idx(text, ":pip_crypto_offline")
+    p_m1 = idx(text, '-i "%PIP_MIRROR_1%"')
+    if not (p_off < p_m1):
+        errs.append("绿色启动.bat 应先尝试 cryptography 离线 wheel，再走在线镜像")
     # 绿色版显式校验 pip 已预装可用：检查 pip 版本后不需要旧 get-pip
     return errs
 
@@ -314,6 +334,8 @@ def verify_green_package(zip_path: Path):
             "replica/gui/server.py", "客户端/config.json", "客户端/pic/签到.bmp",
             "replica/licensing/verify.py", "replica/licensing/license_store.py",
             "replica/data/revocation.bin",
+            "packaging/installer.iss", "packaging/build_installer.bat", "packaging/安装包制作说明.md",
+            "启动控制台.bat",
         ]
         checks = res["checks"]
         checks["required_files"] = all(n in nameset for n in req)
@@ -324,6 +346,33 @@ def verify_green_package(zip_path: Path):
         checks["pip_wheel_bundled"] = bool(wheels)
         if not wheels:
             errs.append("缺少 wheels/pip-*.whl 兜底")
+        crypto_wheels = [n for n in names if re.match(r"^wheels/cryptography-.*win_amd64\.whl$", n)]
+        checks["cryptography_wheel_bundled"] = bool(crypto_wheels)
+        if not crypto_wheels:
+            errs.append("缺少 windows 平台 wheels/cryptography-*-win_amd64.whl 离线兜底")
+        else:
+            try:
+                with zipfile.ZipFile(io.BytesIO(z.read(crypto_wheels[0]))) as cw:
+                    cnames = set(cw.namelist())
+                ok_cw = ("cryptography/__init__.py" in cnames
+                         and any(n.endswith(".pyd") for n in cnames)
+                         and any("hazmat" in n for n in cnames))
+                checks["cryptography_wheel_valid"] = ok_cw
+                if not ok_cw:
+                    errs.append("随包 cryptography wheel 内容异常（缺 __init__.py / .pyd / hazmat）")
+            except Exception as e:
+                checks["cryptography_wheel_valid"] = False
+                errs.append(f"随包 cryptography wheel 无法读取: {e}")
+        srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
+        mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
+        res["version"] = mv.group(1) if mv else ""
+        checks["version_1_17"] = (res["version"] == "1.17")
+        if not checks["version_1_17"]:
+            errs.append(f"包内 server.py VERSION 不是 1.17: {res.get('version')}")
+        idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
+        checks["title_1_17"] = ("小瑞日常 v1.17" in idx_html)
+        if not checks["title_1_17"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.17")
         pics = [n for n in names if n.startswith("客户端/pic/") and not n.endswith("/")]
         res["pic_count"] = len(pics)
         checks["pic_93"] = len(pics) >= 93
@@ -344,6 +393,8 @@ def verify_green_package(zip_path: Path):
             if low.startswith("tools/") or "/tools/" in low or low.startswith("tests/") or "/tests/" in low:
                 bad.append(n)
             if base.endswith(".pem") or base.endswith(".pem.enc") or base.startswith("license_ledger") or "licensegen" in base:
+                bad.append(n)
+            if (low.endswith(".zip") and not low.startswith("python/")) or low.endswith(".sha256") or low.endswith(".log"):
                 bad.append(n)
         checks["no_forbidden"] = not bad
         if bad:
