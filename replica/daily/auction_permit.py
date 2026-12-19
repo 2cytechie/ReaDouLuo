@@ -10,8 +10,9 @@
   是否允许重复抢同一件、单场最大出价次数（0=不限）、
   提前量 start_early_ms 默认 1000ms（计划发送时刻 20:30:59 = 正式 20:31:00 - 提前 1000ms）、
   调用频率 4~16ms 每轮随机；
-- 安全：未开启拍卖许可不执行；威望不足即停；不超过单价/单日/单场上限；不竞拍未勾选道具；
-  真实购买按钮/协议坐标未校准前只读探测并标记 `skipped_ui_uncalibrated`，不盲点。
+- 安全：默认关闭；必须确认风险（risk_ack）+ 设置威望预算上限（daily_budget>0）+ 勾选真实道具档位才启用；
+  未开启拍卖许可不执行；发送前读取当前威望，威望不足/超预算即停；不竞拍未勾选道具；
+  仅走页面内 AuctionProtocol 路径（协议路径尚未实机验证），不点击界面坐标，不生成假数据。
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ PERMIT_OFF_TEXT = "需开启拍卖许可"
 OVER_BUDGET_TEXT = "预算超限"
 REAL_DATA_MISSING_TEXT = "未接入真实拍卖数据"
 REAL_DATA_PRESENT_TEXT = "已接入真实拍卖数据"
+PROTOCOL_UNVERIFIED_TEXT = "协议路径尚未实机验证"
 CURRENCY = "prestige"
 CURRENCY_LABEL = "威望"
 AUCTION_WEEKDAYS = (1, 3, 5)  # 周二、周四、周六（Monday=0）
@@ -151,9 +153,13 @@ def _norm_items(raw_items, default_unit=0):
             tid = f"{base_tid}_{n}"
             n += 1
         seen_tids.add(tid)
+        resource_id = _as_int(it.get("resource_id", it.get("rid", 0)), 0)
+        server_id = str(it.get("server_id", it.get("serverId", "")) or "").strip()
         out.append({
             "tier_id": tid,
             "item_id": item_id,
+            "resource_id": resource_id,
+            "server_id": server_id,
             "name": name or item_id,
             "category": category,
             "enabled": bool(enabled),
@@ -352,23 +358,13 @@ def reset_all(path=None, now=None):
 # ────────────────────────── 明晚活动校准配置（未校准项如实标注） ──────────────────────────
 
 DEFAULT_CALIBRATION = {
-    "calibrated": False,
     "items_catalog": [],          # 真实道具清单快照（只读探测写入）
     "items_refreshed_at": "",
     "prestige_field": "",         # 实际威望字段路径（运行时探测确认后写入）
     "prestige_balance_sample": None,
     "goods_sample": [],           # 真实商品样例（只读探测）
-    "auction_panel_open": {"x": 0, "y": 0, "note": "更多设置 → 中枢拍卖 面板入口"},
-    "goods_list": {"x": 0, "y": 0, "row_height": 0, "columns": 1,
-                   "note": "商品行区域/行高（商品行坐标用于定位逐个道具）"},
-    "protect_countdown": {"x": 0, "y": 0, "note": "保护期倒计时坐标（保护期结束前 1 秒尝试）"},
-    "buyout_button": {"x": 0, "y": 0, "note": "一口价按钮坐标"},
-    "confirm_button": {"x": 0, "y": 0, "note": "确认弹窗按钮坐标"},
-    "refresh_button": {"x": 0, "y": 0, "note": "刷新商品表按钮坐标"},
-    "calibrated_fields": [],
-    "uncalibrated_fields": ["items_catalog", "auction_panel_open", "goods_list", "protect_countdown",
-                            "buyout_button", "confirm_button", "refresh_button"],
-    "note": "商品行/保护期倒计时/一口价/确认弹窗坐标与道具清单需在拍卖活动开启后实机只读探测并校准；未校准前不盲点购买",
+    "uncalibrated_fields": ["items_catalog", "prestige_field"],
+    "note": "仅记录真实只读探测的商品/道具清单与威望字段；协议路径不需要界面坐标，不点击界面坐标；协议路径尚未实机验证",
 }
 
 
@@ -379,15 +375,11 @@ def load_calibration(path=None):
         data = json.loads(p.read_text(encoding="utf-8"))
         if isinstance(data, dict) and isinstance(data.get(CALIBRATION_KEY), dict):
             raw = data[CALIBRATION_KEY]
-            for k in ("calibrated", "items_catalog", "items_refreshed_at", "prestige_field",
-                      "prestige_balance_sample", "goods_sample", "calibrated_fields",
+            for k in ("items_catalog", "items_refreshed_at", "prestige_field",
+                      "prestige_balance_sample", "goods_sample",
                       "uncalibrated_fields", "note"):
                 if k in raw:
                     d[k] = raw[k]
-            for k in ("auction_panel_open", "goods_list", "protect_countdown", "buyout_button",
-                      "confirm_button", "refresh_button"):
-                if isinstance(raw.get(k), dict):
-                    d[k] = {**d[k], **raw[k]}
     except (OSError, ValueError):
         pass
     return d
@@ -421,20 +413,13 @@ def save_calibration(cal, path=None):
 
 
 def calibration_status(cal=None):
-    """返回 (可真实点按?, 未校准字段列表)。"""
+    """返回 (真实只读探测字段是否齐全?, 缺失字段列表)。协议路径不依赖任何界面坐标。"""
     c = cal if isinstance(cal, dict) else load_calibration()
     missing = []
-    if not c.get("calibrated"):
-        missing.append("总校准开关 calibrated")
     if not c.get("items_catalog"):
         missing.append("真实道具清单 items_catalog")
     if not c.get("prestige_field"):
         missing.append("威望字段 prestige_field")
-    for key, label in (("buyout_button", "一口价按钮坐标"), ("confirm_button", "确认弹窗按钮坐标"),
-                       ("goods_list", "商品行位置"), ("protect_countdown", "保护期倒计时坐标")):
-        v = c.get(key) or {}
-        if not (isinstance(v, dict) and (int(v.get("x") or 0) > 0 or int(v.get("width") or 0) > 0)):
-            missing.append(label)
     return (len(missing) == 0), missing
 
 
@@ -511,18 +496,19 @@ def real_data_status(cal=None, catalog=None):
 def limits_status(cfg):
     """返回 (configured_ok, missing_fields)。
 
-    - 至少勾选一个道具档位；
-    - 单日最大威望（日预算闸）必须 >0；
+    安全边界：必须勾选道具、先确认风险提示（risk_ack）、并设置威望预算上限（daily_budget>0）。
     - 单件最高威望默认 0=不限（每档可单独设置，0 表示继承全局；全局 0 则不限）；
     - 最多件数/单场最大出价次数 0=不限（>0 时强制校验）。
     """
     c = normalize_config(cfg)
     missing = []
+    if not c.get("risk_ack"):
+        missing.append("确认风险提示（risk_ack）")
     has_items = bool(c["whitelist"]) or any(it["enabled"] for it in c["items"])
     if not has_items:
         missing.append("勾选道具档位（道具清单/白名单）")
     if (c.get("daily_budget") or 0) <= 0:
-        missing.append("单日最大威望（日预算闸）")
+        missing.append("单日最大威望（日预算闸/威望预算上限）")
     return (len(missing) == 0), missing
 
 
@@ -536,7 +522,10 @@ def effective_item_rules(cfg):
             tier_id = it.get("tier_id") or f"t{idx + 1}"
             unit = it.get("max_unit_price") or global_unit
             rules.append({"key": tier_id, "tier_id": tier_id, "name": it["name"],
-                          "item_id": it["item_id"], "category": it["category"],
+                          "item_id": it["item_id"],
+                          "resource_id": it.get("resource_id", 0) or 0,
+                          "server_id": it.get("server_id", "") or "",
+                          "category": it["category"],
                           "enabled": bool(it["enabled"]), "priority": it["priority"] or idx + 1,
                           "max_unit_price": unit, "unlimited": unit <= 0})
     else:
@@ -836,6 +825,8 @@ def plan_summary(cfg, now=None):
         "permit_text": "已开启（受威望上限约束）" if c.get("enabled") else PERMIT_OFF_TEXT,
         "gate_text": (PERMIT_OFF_TEXT if not c.get("enabled") else
                       (f"需配置：{'、'.join(missing)}" if not ok_cfg else "可启用（受威望/日预算约束）")),
+        "protocol_verified": False,
+        "protocol_note": PROTOCOL_UNVERIFIED_TEXT,
         "limits": {"max_unit_price": c["max_unit_price"], "daily_budget": c["daily_budget"],
                    "max_items": c["max_items"], "max_bids_per_session": c["max_bids_per_session"],
                    "allow_repeat_item": c["allow_repeat_item"], "bid_interval_ms": c["bid_interval_ms"],
@@ -1250,6 +1241,12 @@ def self_test():
     })
     okc, missing = limits_status(cfg)
     check(okc and not missing, "拍卖许可上限配置完整（道具/单件最高威望/单日最大威望/最多件数/单场最大出价次数）")
+    ok_noack, miss_noack = limits_status(dict(cfg, risk_ack=False))
+    check((not ok_noack) and any("风险" in m for m in miss_noack),
+          "安全边界：未确认风险提示（risk_ack=false）时 limits_status 不完整")
+    ok_nobudget, miss_nobudget = limits_status(dict(cfg, risk_ack=True, daily_budget=0))
+    check((not ok_nobudget) and any("威望" in m or "预算" in m for m in miss_nobudget),
+          "安全边界：未设置威望预算上限（daily_budget=0）时 limits_status 不完整")
     a1 = evaluate_spend(cfg, unit_price=150, balance=1000, item_name="金龙百锻礼包", item_id="1001")
     check(a1["ok"] and a1["total"] == 150 and a1["currency"] == "prestige"
           and a1["currency_label"] == "威望", "勾选道具、单价≤每件最高威望、余额足够 → 放行（币种：威望）")
@@ -1385,20 +1382,18 @@ def self_test():
         check(reset["enabled"] is False and reset["max_unit_price"] == 0
               and reset["items"] == [] and ledger_summary(reset, now=today_str())["total_prestige"] == 230,
               "恢复默认（全关）清空上限/道具与总开关、保留拍卖账本")
-        # 校准时未校准项如实标注（按钮/列表/道具清单/威望字段未齐前禁止真实点按）
+        # 真实只读探测字段未齐时如实标注；无任何坐标点击校准项
         cal = load_calibration(path=fp)
         okc, missc = calibration_status(cal)
-        check(not okc and "总校准开关 calibrated" in missc and "威望字段 prestige_field" in missc
-              and "一口价按钮坐标" in missc and "确认弹窗按钮坐标" in missc,
-              "默认校准状态：未校准并逐项标注（道具清单/威望字段/一口价/确认按钮/列表位置）")
-        cal2 = save_calibration({"calibrated": True, "items_catalog": [{"name": "x"}],
-                                 "prestige_field": "UserObj.ins._playerInfo._weiwang",
-                                 "goods_list": {"x": 10, "y": 20, "row_height": 30},
-                                 "protect_countdown": {"x": 40, "y": 60},
-                                 "buyout_button": {"x": 100, "y": 200},
-                                 "confirm_button": {"x": 120, "y": 300}}, path=fp)
+        check(not okc and "真实道具清单 items_catalog" in missc and "威望字段 prestige_field" in missc
+              and not any("坐标" in str(m) for m in missc)
+              and not any(k in cal for k in ("buyout_button", "confirm_button", "protect_countdown",
+                                             "goods_list", "auction_panel_open", "refresh_button")),
+              "默认探测字段状态：仅标注真实道具清单/威望字段，已移除坐标点击校准项")
+        cal2 = save_calibration({"items_catalog": [{"name": "x"}],
+                                 "prestige_field": "UserObj.ins._playerInfo._weiwang"}, path=fp)
         okc2, missc2 = calibration_status(cal2)
-        check(okc2 and not missc2, "校准字段齐全后 calibration_status 通过（可进入真实点按路径）")
+        check(okc2 and not missc2, "真实只读字段齐全后 calibration_status 通过（协议路径无需坐标校准）")
     # 同名不同价多档 + 单件上限不限 + 日预算闸
     tiers_cfg = normalize_config({
         "enabled": True, "risk_ack": True, "max_unit_price": 0,

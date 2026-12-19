@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小瑞日常 v1.27</title>
+  <title>小瑞日常 v1.28</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-view="overview" class="slim-ui ref-ui">
@@ -625,13 +625,14 @@
         <div id="aucDataBanner" class="warn-banner auc-data-banner">未接入真实拍卖数据</div>
         <label class="opt spend-master">
           <input type="checkbox" id="aucEnabled">
-          <span>允许在威望上限内竞拍（拍卖许可总开关）</span>
+          <span>允许在威望预算上限内按页面内 AuctionProtocol 发一口价（拍卖许可总开关，默认关闭）</span>
         </label>
+        <div id="aucProtocolNote" class="warn-banner" role="note"><strong>协议路径尚未实机验证</strong>：按原版《小璃日常》页面内调用 <code>cm_showCrossAuctionGoods()</code> + <code>cm_openCrossAuctionPanel(true)</code>，一口价 <code>cm_buyOutCrossAuction(goodsId, type)</code>（不传价格），不点击界面坐标；读取真实商品 <code>m_auctionGoods</code>/<code>m_nextAuctionGoods</code> 与 <code>AuctionCfgObj</code> 价格，发送前读取当前威望（<code>auctionType=2</code> 的 <code>SCORE_ITEM_ID</code>），超预算立即停止；不声称已成交、不生成假商品/假记录。</div>
         <div id="aucPhase" class="auc-phase meta"></div>
-        <p class="hint">原版 v2.7.0 规格默认：提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms，提前量可调）、调用频率 <strong>4~16ms 每轮随机</strong>、单件上限默认<strong>不限</strong>（0=不限）；保留单日最大威望（日预算闸，开启需 &gt;0）。每周二、四、六 20:31 开拍，20:30:30 预热；道具档位需由真实只读探测清单添加或手工填写，每档独立勾选与上限。未接入真实拍卖数据或未校准按钮/确认框前不动作、只读待命，不生成模拟商品/价格/记录/成交结果，不盲点购买。</p>
+        <p class="hint">默认关闭；必须先在下方确认风险提示、设置<strong>威望预算上限（单日最大威望 &gt; 0）</strong>并勾选道具档位后才能启用。未接入真实拍卖数据时不动作、不生成任何商品、价格、倒计时、竞拍记录或成交结果，也不假装执行出价或一口价。提前 <strong>1000ms</strong>（计划发送 <strong>20:30:59</strong> = 正式 20:31:00 - 1000ms）、页面内 <strong>4~16ms 每轮随机</strong>节拍、对勾选且 <code>bindEndType==0</code> 的商品每轮同步发一口价。每周二、四、六 20:31 开拍，20:30:30 预热；支持同名不同价多档（每档独立勾选与上限）。<strong>协议路径尚未实机验证</strong>，界面只记录发送次数与回包观测，不声称成交。</p>
         <div class="auc-grid">
           <label class="opt">单件最高威望（0=不限）<input type="number" id="aucMaxUnit" min="0" step="1" value="0"></label>
-          <label class="opt">单日最大威望（日预算闸，开启需&gt;0）<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
+          <label class="opt">威望预算上限（单日最大威望，开启必须&gt;0）<input type="number" id="aucDailyBudget" min="0" step="1" value="0"></label>
           <label class="opt">最多件数（0=不限）<input type="number" id="aucMaxItems" min="0" step="1" value="0"></label>
           <label class="opt">单场最大出价次数（0=不限）<input type="number" id="aucMaxBids" min="0" max="500" step="1" value="0"></label>
           <label class="opt">提前量(ms，默认 1000)<input type="number" id="aucStartEarly" min="0" max="10000" step="100" value="1000"></label>
@@ -662,7 +663,7 @@
           <button id="btnResetAuctionPermit" class="btn btn-sm">恢复默认（全关）</button>
           <span id="aucSaved" class="save-state"></span>
         </div>
-        <p class="hint">安全边界：未开启拍卖许可不执行；威望不足即停；不超过单价/单日最大威望/最多件数/单场出价次数；不竞拍未勾选道具；每次出价记录时间、道具、价格、威望余额。</p>
+        <p class="hint">安全边界：默认关闭；必须界面上确认风险并设置威望预算上限才启用；未开启拍卖许可不执行；发送前读取当前威望，无法读取/非威望场/余额不足/超预算立即停；不超过单价/单日最大威望/最多件数/单场次数；不发送未勾选道具；只记录发送次数与回包观测，<strong>协议路径尚未实机验证，不声称成交</strong>。</p>
       </section>
         </div>
         <div class="sp-panel hidden" data-sp-panel="diamond">
@@ -776,11 +777,11 @@
       <div class="card-head">
         <div>
           <h2>拍卖控制台</h2>
-          <span id="aucConsoleMeta" class="meta">6 个窗口 × 1 个任务 · 2×3 默认平铺 · 提前挂机待命到点发送</span>
+          <span id="aucConsoleMeta" class="meta">6 个窗口 × 1 个任务 · 2×3 默认平铺 · 页面内 AuctionProtocol 发送 · 协议路径尚未实机验证</span>
         </div>
         <div class="card-tools wrap">
           <span id="aucConsolePill" class="badge badge-muted">空闲</span>
-          <span id="aucConsoleModeBadge" class="badge badge-muted">未接入真实拍卖数据</span>
+          <span id="aucConsoleModeBadge" class="badge badge-muted">未接入真实拍卖数据 · 协议路径尚未实机验证</span>
           <span id="aucConsoleCores" class="badge badge-muted">物理核 -</span>
         </div>
       </div>
@@ -789,7 +790,7 @@
         <div class="par-selection">
           <label class="opt">运行模式
             <select id="aucConsoleMode">
-              <option value="real">真实模式（仅使用真实账号与真实接口；无真实数据不动作，未校准不盲点）</option>
+              <option value="real">真实模式（使用启用账号，页面内协议路径；无真实数据不动作，协议路径尚未实机验证）</option>
             </select>
           </label>
           <span id="aucConsoleRec" class="meta">推荐并发：-</span>
@@ -807,10 +808,10 @@
         <div><span class="k">计划发送</span><span id="aucConsolePlanSend">-</span></div>
         <div><span class="k">正式开拍</span><span id="aucConsoleFormal">-</span></div>
         <div><span class="k">默认布局</span><span id="aucConsoleLayout">-</span></div>
-        <div><span class="k">真实界面校准</span><span id="aucConsoleCal">-</span></div>
+        <div><span class="k">协议路径验证</span><span id="aucConsoleCal">协议路径尚未实机验证</span></div>
         <div class="wide"><span class="k">道具档位</span><span id="aucConsoleTiers">-</span></div>
       </div>
-      <p class="hint">每窗口独立状态：等待中 / 预热中 / 倒计时 / 发送中 / 已停止 / 未校准只读 / 已完成；逐窗记录发送次数、成交件数、轮次、最近结果与每档位统计，日志输出「发送 N 次、成交 N 件、共 N 轮」。已移除本地演示/模拟模式：未接入真实拍卖数据时不生成任何商品、价格、倒计时、竞拍记录或成交结果，也不假装执行出价或一口价；真实界面（商品行、保护期倒计时、一口价、确认弹窗坐标）尚未实机校准前保持只读待命、不盲点购买。</p>
+      <p class="hint">每窗口/账号各自独立执行：页面内调 <code>AuctionProtocol</code> 打开面板（<code>cm_showCrossAuctionGoods()</code> + <code>cm_openCrossAuctionPanel(true)</code>），读真实商品 <code>m_auctionGoods</code> 与 <code>AuctionCfgObj</code> 价格（<code>startPrice/finalPrice/increase</code>），按 <code>bindEndType==0</code> 过滤，每周二/四/六 20:30:59 启动，页面内 4~16ms 随机节拍同步发一口价 <code>cm_buyOutCrossAuction(goodsId, type)</code>（不传价格）；发送前读取当前威望（<code>auctionType=2</code> 的 <code>SCORE_ITEM_ID</code>），超预算立即停。逐窗记录<strong>发送次数、回包观测、轮次</strong>，不点击界面坐标；<strong>协议路径尚未实机验证，不声称成交、不生成假商品/假记录</strong>；未接入真实拍卖数据时不动作；已移除旧模拟模式与坐标点击路径。</p>
     </div>
     <div class="auc-console-grid">
       <div class="card auc-console-windows-panel">
@@ -819,7 +820,7 @@
           <span id="aucConsoleWindowsMeta" class="meta">—</span>
         </div>
         <div id="aucConsoleWindows" class="auc-console-windows">
-          <p class="hint">未接入真实拍卖数据：不生成模拟窗口、商品、价格、倒计时、出价或成交结果。接入真实数据并完成实机校准后，再按真实启用账号进行预热/倒计时/发送。</p>
+          <p class="hint">未接入真实拍卖数据：不生成模拟窗口、商品、价格、倒计时、出价或成交结果。接入真实数据后再按真实启用账号进行预热/倒计时/发送；页面内协议路径尚未实机验证，不点击界面坐标、不声称成交。</p>
         </div>
       </div>
       <aside class="card auc-console-log-card">
@@ -892,12 +893,13 @@
       <span class="badge badge-bad">高风险</span>
     </div>
     <div class="modal-body">
-      <p>开启后，脚本将在你设置的<strong>威望上限</strong>内，对勾选道具执行「一口价」竞拍（消耗游戏内<strong>威望</strong>，<strong>不消耗钻石</strong>）：</p>
+      <p>开启后，脚本将在你设置的<strong>威望预算上限</strong>内，通过<strong>游戏页面内 AuctionProtocol</strong> 对勾选商品执行「一口价」发送（消耗游戏内<strong>威望</strong>，<strong>不消耗钻石</strong>；不再点击界面坐标）：</p>
       <ul class="risk-list">
-        <li>单日最大威望（日预算闸）强制校验；单件上限默认不限（0=不限，每档可单独设置上限）；最多件数/单场最大出价次数 0=不限；超限/威望不足立即停止；</li>
-        <li>同一件最多 5 人抢，一口价后约 5 秒随机选一人发放，未中签仍会记录出价；支持同名不同价多档（每档独立勾选/上限）；</li>
-        <li>未勾选档位绝不竞拍；商品行/保护期倒计时/一口价/确认弹窗坐标尚未实机校准前只读探测，不盲点购买；</li>
-        <li>开放时间：每周二、四、六 20:31（20:30:30 预热；默认计划发送 20:30:59，提前 1000ms 可调），请确认当前账号与区服可参与。</li>
+        <li><strong>协议路径尚未实机验证</strong>：按原版页面内调用链实现，但尚未在真实拍卖场验证回包/扣费/结果，不声称已成交；</li>
+        <li>必须设置<strong>威望预算上限（单日最大威望 &gt; 0）</strong>才允许启用；单件上限默认不限（0=不限，每档可单独设置）；超预算/当前威望不足/读取威望失败立即停止；</li>
+        <li>发送前读取当前威望（<code>auctionType=2</code> 的 <code>SCORE_ITEM_ID</code>）；对勾选且 <code>bindEndType==0</code> 的商品同步发一口价 <code>cm_buyOutCrossAuction(goodsId, type)</code>（协议不传价格）；</li>
+        <li>开放时间：每周二、四、六 20:30:59 启动（正式 20:31:00，提前 1000ms），页面内 4~16ms 随机节拍；不发送未勾选商品；不生成假商品/假记录；</li>
+        <li>仅用于你本人有权控制的账号；游戏自动化通常违反用户协议，风险自担。</li>
       </ul>
       <p>可随时点击「恢复默认（全关）」关闭拍卖许可。</p>
     </div>

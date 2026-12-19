@@ -2065,7 +2065,7 @@
       const det = document.createElement("div");
       det.className = "meta";
       const detail = (aucPlan.detail || []).join("；");
-      det.textContent = `${detail}；预计最大总价：${aucPlan.max_spend_text || "需先配置上限"}（币种：威望，不动钻石；未校准按钮/弹窗时不盲点）`;
+      det.textContent = `${detail}；预计最大总价：${aucPlan.max_spend_text || "需先配置上限"}（币种：威望，不动钻石；协议路径尚未实机验证）`;
       row.appendChild(det);
       list.appendChild(row);
     }
@@ -2568,6 +2568,8 @@
         items.push({
           tier_id: String(it.tier_id || it.tier || ""),
           item_id: String(it.item_id || it.itemId || ""),
+          resource_id: Number(it.resource_id || it.rid || 0) || 0,
+          server_id: String(it.server_id || it.serverId || ""),
           name: String(it.name || it.item_name || ""),
           category: String(it.category || "未分类"),
           enabled: it.enabled !== false,
@@ -2672,12 +2674,14 @@
     const items = (state.auctionItemsDraft || []).map((it, idx) => ({
       tier_id: String(it.tier_id || ""),
       item_id: String(it.item_id || ""),
+      resource_id: Math.max(0, parseInt(it.resource_id || 0, 10) || 0),
+      server_id: String(it.server_id || "").trim(),
       name: String(it.name || "").trim(),
       category: String(it.category || "未分类").trim() || "未分类",
       enabled: !!it.enabled,
       max_unit_price: Math.max(0, parseInt(it.max_unit_price || 0, 10) || 0),
       priority: Math.max(0, parseInt(it.priority || 0, 10) || (idx + 1)),
-    })).filter((it) => it.name || it.item_id);
+    })).filter((it) => it.name || it.item_id || it.resource_id);
     const bminRaw = Math.round(numVal("aucIntervalMin", 4));
     const bmaxRaw = Math.round(numVal("aucIntervalMax", 16));
     let bmin = Math.max(4, Math.min(16, bminRaw || 4));
@@ -2725,14 +2729,13 @@
     }
     if (cal.items_refreshed_at) bits.push(`最近读取道具清单：${cal.items_refreshed_at}（${(cal.items_catalog || []).length} 件）`);
     if (cal.prestige_field) bits.push(`威望字段：${cal.prestige_field}${cal.prestige_balance_sample !== null && cal.prestige_balance_sample !== undefined ? "（样例余额 " + cal.prestige_balance_sample + "）" : ""}`);
-    else bits.push("威望字段：尚未实机探测确认（运行时只读探测后写入）");
+    else bits.push("威望字段：尚未实机探测确认（拍卖开启后按 auctionType=2 的 SCORE_ITEM_ID 只读探测）");
     const goods = rd.goods || [];
     if (goods.length) {
       const g = goods[0];
-      bits.push(`真实商品样例：${g.name || g.item_id || g.goods_id}${g.unit_price !== null && g.unit_price !== undefined ? " 价格 " + g.unit_price : " 价格未读取"}${g.bindEndType !== null && g.bindEndType !== undefined ? "（bindEndType=" + g.bindEndType + "）" : ""}`);
+      bits.push(`真实商品样例：${g.name || g.item_id || g.goods_id} 一口价 ${g.finalPrice ?? g.unit_price ?? "未读取"} / 起拍 ${g.startPrice ?? "-"} / 加价 ${g.increase ?? "-"}${g.bindEndType !== null && g.bindEndType !== undefined ? "（bindEndType=" + g.bindEndType + "）" : ""}`);
     }
-    if (cal.calibrated) bits.push("按钮/列表校准：已完成");
-    else bits.push(`未校准项：${(cal.missing || []).join("、") || "需在拍卖开启后实机探测"}（未校准前只读探测，不盲点购买）`);
+    bits.push("协议路径尚未实机验证（页面内 AuctionProtocol 调用，不点击界面坐标、不声称成交）");
     el.textContent = bits.join("；");
   }
 
@@ -2750,13 +2753,13 @@
     }
     const counts = led.counts || {};
     const lines = [];
-    lines.push(`${led.date || "今日"}：出价 ${counts.bids || 0} 次 / 共 ${led.total_prestige || 0} 威望；抢到 ${counts.wins || 0} 件，未中 ${counts.losses || 0} 次，待结算 ${counts.bids ? Math.max(0, (counts.bids || 0) - (counts.wins || 0) - (counts.losses || 0)) : 0}`);
+    lines.push(`${led.date || "今日"}：协议发送 ${counts.bids || 0} 次 / 估算 ${led.total_prestige || 0} 威望；协议路径尚未实机验证，不声称成交（pending 表示未确认结果）`);
     const stats = led.item_stats_list || [];
     for (const s of stats.slice(0, 6)) {
-      lines.push(`· ${s.item}：出价 ${s.bids} 次，中签 ${s.won}，未中 ${s.lost}，共 ${s.total_prestige} 威望`);
+      lines.push(`· ${s.item}：发送 ${s.bids} 次，已确认中签 ${s.won}，已确认未中 ${s.lost}，估算 ${s.total_prestige} 威望`);
     }
-    for (const e of entries.slice(-4)) {
-      lines.push(`· ${e.ts || ""} ${e.item || ""} 单价 ${e.unit_price} 威望 余额 ${e.balance_before ?? "-"}→${e.balance_after ?? "-"} 结果 ${e.outcome || "pending"}`);
+    for (const e of (led.entries || []).slice(-4)) {
+      lines.push(`· ${e.ts || ""} ${e.item || ""} ${e.unit_price ? "单价 " + e.unit_price + " 威望 " : ""}余额 ${e.balance_before ?? "-"}→${e.balance_after ?? "-"} 结果 ${e.outcome || "pending"}${e.verified === false ? "（协议路径尚未实机验证）" : ""}`);
     }
     box.textContent = lines.join("\n");
   }
@@ -2768,7 +2771,7 @@
     const on = !!cfg.enabled;
     const pill = $("aucPermitPill");
     if (pill) { pill.textContent = on ? "已开启" : "未开启"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
-    $("aucMeta").textContent = on ? "独立许可已开启 · 受威望上限约束（不动钻石）" : "独立许可 · 消耗游戏内「威望」，不动钻石 · 总开关默认关闭";
+    $("aucMeta").textContent = on ? "独立许可已开启 · 受威望预算上限约束（不动钻石）· 协议路径尚未实机验证" : "独立许可 · 消耗游戏内「威望」，不动钻石 · 总开关默认关闭 · 协议路径尚未实机验证";
     const banner = $("aucDataBanner");
     if (banner) {
       const rd = auctionRealData();
@@ -2794,6 +2797,23 @@
     const cfg = collectAuctionPermitConfig();
     if (opts.enabled !== undefined) cfg.enabled = !!opts.enabled;
     if (opts.risk_ack) cfg.risk_ack = true;
+    if (cfg.enabled && !cfg.risk_ack) {
+      toast("开启拍卖许可需先确认风险提示（协议路径尚未实机验证）", "error", 5000);
+      renderAuctionPermitCard();
+      return null;
+    }
+    if (cfg.enabled && !(Number(cfg.daily_budget) > 0)) {
+      toast("开启拍卖许可必须设置威望预算上限（单日最大威望 > 0）", "error", 5000);
+      renderAuctionPermitCard();
+      return null;
+    }
+    const hasEnabledTier = (cfg.items || []).some((it) => it.enabled && (it.name || it.item_id || it.resource_id)) ||
+      (cfg.whitelist || []).length > 0;
+    if (cfg.enabled && !hasEnabledTier) {
+      toast("开启拍卖许可必须至少勾选一个真实道具档位", "error", 5000);
+      renderAuctionPermitCard();
+      return null;
+    }
     try {
       const data = await api("/api/auction-permit", {
         method: "POST", body: JSON.stringify({ config: cfg, risk_ack: !!opts.risk_ack }),
@@ -2815,7 +2835,8 @@
       if (!opts.silent) {
         const saved = $("aucSaved");
         if (saved) saved.textContent = "已保存并生效";
-        toast(cfg.enabled ? "已保存拍卖许可（受威望上限约束）" : "已保存拍卖许可（总开关关闭）", "ok");
+        toast(cfg.enabled ? "已保存拍卖许可（受威望预算上限约束；协议路径尚未实机验证，不声称成交）"
+                          : "已保存拍卖许可（总开关关闭）", "ok", 4200);
       }
       return data;
     } catch (e) {
@@ -2855,11 +2876,14 @@
       const have = new Set(draft.map((x) => String(x.name || "") + "|" + String(x.item_id || "")));
       for (const g of catalog) {
         const name = String(g.name || g.item_name || "");
-        const iid = String(g.item_id || g.itemId || g.goods_id || "");
-        if (!name && !iid) continue;
-        const sig = name + "|" + iid;
+        const iid = String(g.item_id || g.itemId || "");
+        const rid = Number(g.resource_id || g.rid || 0) || 0;
+        const sid = String(g.server_id || cal.server_id || (data.catalog || {}).serverId || "").trim();
+        if (!name && !iid && !rid) continue;
+        const sig = name + "|" + iid + "|" + rid + "|" + sid;
         if (have.has(sig)) continue;
-        draft.push({ tier_id: "", item_id: iid, name: name || iid, category: String(g.category || "未分类"),
+        draft.push({ tier_id: "", item_id: iid, resource_id: rid, server_id: sid,
+          name: name || iid || ("rid" + rid), category: String(g.category || "未分类"),
           enabled: false, max_unit_price: Number((data.config || {}).max_unit_price || 0) || 0,
           priority: draft.length + 1 });
         have.add(sig); added++;
@@ -2911,16 +2935,11 @@
     const box = $("aucConsoleWindows");
     if (!box) return;
     const wins = (data && data.windows) || [];
-    const anyEstimated = wins.some((w) => w.deal_estimated);
     const meta = $("aucConsoleWindowsMeta");
     if (meta) {
       const sendSum = wins.reduce((a, w) => a + (w.send_count || 0), 0);
-      const dealSum = wins.reduce((a, w) => a + (w.deal_count || 0), 0);
-      if (wins.length) {
-        meta.textContent = `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · ${anyEstimated ? "成交合计（含估算）" : "成交合计"} ${dealSum} 件`;
-      } else {
-        meta.textContent = "未接入真实拍卖数据";
-      }
+      const respSum = wins.reduce((a, w) => a + (w.response_count || 0), 0);
+      meta.textContent = wins.length ? `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · 回包观测合计 ${respSum} 次（协议路径尚未实机验证，不声称成交）` : "未接入真实拍卖数据";
     }
     if (!wins.length) {
       box.textContent = "";
@@ -2928,8 +2947,8 @@
       p.className = "hint";
       const rd = (data && data.real_data) || {};
       p.textContent = rd.available
-        ? "已接入真实拍卖数据：点击「一键预热全部」后，仅使用真实启用账号按 2×3 平铺只读预热，并记录来自真实接口的数据；未校准不盲点。"
-        : "未接入真实拍卖数据：不生成模拟窗口、商品、价格、倒计时、出价或成交结果；接入真实数据并完成实机校准后才可操作。";
+        ? "已接入真实拍卖数据：点击「一键预热全部」后，仅使用真实启用账号按 2×3 平铺只读预热，并记录来自真实接口的数据；协议路径尚未实机验证，不声称成交。"
+        : "未接入真实拍卖数据：不生成模拟窗口、商品、价格、倒计时、出价或成交结果；接入真实数据后才可操作（协议路径尚未实机验证）。";
       box.appendChild(p);
       return;
     }
@@ -2958,10 +2977,11 @@
       const cd = document.createElement("div");
       cd.className = "auc-window-countdown";
       const remain = (w.seconds_to_send !== undefined && w.seconds_to_send !== null) ? Number(w.seconds_to_send) : null;
-      if (w.status === "sending") cd.textContent = `高频发送中 · 最近间隔 ${w.last_interval_ms ?? "-"}ms`;
-      else if (w.status === "done") cd.textContent = "本轮发送完成";
-      else if (w.status === "stopped") cd.textContent = "已停止（保留统计）";
-      else if (w.status === "uncalibrated") cd.textContent = "未校准 · 只读待命（不盲点）";
+      if (w.status === "sending") cd.textContent = `页面内协议发送中（4~16ms 随机节拍，发送前读威望；协议路径尚未实机验证）`;
+      else if (w.status === "done") cd.textContent = "本轮协议发送完成（不声称成交）";
+      else if (w.status === "stopped") cd.textContent = "已停止（保留发送次数与回包观测统计）";
+      else if (w.status === "blocked") cd.textContent = `已阻塞：${w.last_result || w.error || "协议调用前门禁未通过"}`;
+      else if (w.status === "uncalibrated") cd.textContent = "协议路径尚未实机验证 · 待命";
       else if (remain !== null) cd.textContent = `倒计时 ${w.countdown_text || "--:--"}（${remain.toFixed(1)}s）→ 计划发送 ${w.plan_send_at_text || "-"}`;
       else cd.textContent = `计划发送 ${w.plan_send_at_text || "-"}`;
       card.appendChild(cd);
@@ -2974,10 +2994,8 @@
         const vv = document.createElement("strong"); vv.textContent = String(v);
         d.append(kk, vv); return d;
       };
-      const dealLabel = w.deal_estimated ? "成交件数（估算）" : "成交件数";
-      stats.append(mkStat("发送次数", w.send_count ?? 0), mkStat(dealLabel, w.deal_count ?? 0),
-                   mkStat("轮次", w.rounds ?? 0),
-                   mkStat("商品/余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
+      stats.append(mkStat("发送次数", w.send_count ?? 0), mkStat("回包观测", w.response_count ?? 0),
+                   mkStat("轮次", w.rounds ?? 0), mkStat("真实商品/威望余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
       card.appendChild(stats);
 
       const last = document.createElement("div");
@@ -2995,7 +3013,7 @@
         nm.textContent = `${t.name || ""} @${t.max_unit_price || "不限"}`;
         const val = document.createElement("span");
         val.className = "meta";
-        val.textContent = `发送 ${t.send_count || 0} / 成交 ${t.deal_count || 0} · ${t.last_result || ""}`;
+        val.textContent = `发送 ${t.send_count || 0} 次${t.rid ? " (rid " + t.rid + ")" : ""} · ${t.last_result || ""}`;
         row.append(nm, val);
         tiers.appendChild(row);
       }
@@ -3038,13 +3056,13 @@
       pill.className = "badge " + (ph === "sending" ? "badge-run" : (ph === "done" ? "badge-ok" :
         ((ph === "preheating" || ph === "countdown") ? "badge-warn" : (ph === "error" ? "badge-bad" : "badge-muted"))));
     }
-    const mode = data.mode || "real";
-    if ($("aucConsoleMode")) $("aucConsoleMode").value = "real";
+    const mode = "real";
+    if ($("aucConsoleMode")) $("aucConsoleMode").value = mode;
     const realData = data.real_data || {};
     if ($("aucConsoleModeBadge")) {
       $("aucConsoleModeBadge").textContent = realData.available
-        ? "真实模式（未校准不盲点）"
-        : "未接入真实拍卖数据";
+        ? "真实模式 · 协议路径尚未实机验证"
+        : "未接入真实拍卖数据 · 协议路径尚未实机验证";
       $("aucConsoleModeBadge").className = "badge " + (realData.available ? "badge-warn" : "badge-muted");
     }
     const dataBanner = $("aucConsoleDataBanner");
@@ -3071,9 +3089,7 @@
     }
     const calEl = $("aucConsoleCal");
     if (calEl) {
-      const cal = data.calibration || {};
-      if (cal.calibrated) calEl.textContent = "已校准（可真实点按）";
-      else calEl.textContent = `未校准（缺少：${(cal.missing || []).join("、") || "商品行/保护期倒计时/一口价/确认弹窗"}）— 只读待命，不盲点`;
+      calEl.textContent = "协议路径尚未实机验证（页面内 AuctionProtocol 调用，不点击界面坐标；不声称成交）";
     }
     const tiersEl = $("aucConsoleTiers");
     if (tiersEl) {
@@ -3086,17 +3102,15 @@
     if (warn) {
       const msgs = [];
       if (!realData.available) {
-        msgs.push("未接入真实拍卖数据：需先在拍卖开放时间运行只读探测/完成实机校准；当前不会生成模拟商品、倒计时、出价或成交结果。");
+        msgs.push("未接入真实拍卖数据：不生成商品、价格、倒计时、竞拍记录或成交结果，也不动作。");
       }
-      if (data.calibration && !data.calibration.calibrated) {
-        msgs.push("真实界面未校准（商品行/保护期倒计时/一口价/确认弹窗坐标待活动开启后实测），到点后保持只读待命、不会盲点购买。");
-      }
+      msgs.push("协议路径尚未实机验证：通过页面内 AuctionProtocol 调用，不点击界面坐标；发送前读取当前威望，超预算立即停；不声称成交。");
       if (data.accounts_total === 0) {
-        msgs.push("账号库当前没有启用账号，请先到「账号管理」添加并启用。");
+        msgs.push("真实模式：账号库当前没有启用账号，请先到「账号管理」添加并启用。");
       }
       if ((data.errors || []).length) msgs.push("异常：" + data.errors.join("；"));
       warn.textContent = msgs.join(" ");
-      warn.classList.toggle("hidden", !msgs.length);
+      warn.classList.remove("hidden");
     }
     const canAct = !!realData.available;
     if ($("btnAucConsolePreheat")) {
@@ -3168,7 +3182,7 @@
         return res;
       }
       if (action === "preheat") toast("已开始真实模式预热（仅使用真实账号与真实接口；无真实数据不会动作）", "ok", 4200);
-      else if (action === "start") toast(res && res.already_sending ? "当前已在发送中" : "已开始（仅真实数据/已校准后可动作）", "ok", 3500);
+      else if (action === "start") toast(res && res.already_sending ? "当前已在发送中" : "已开始（仅真实数据可动作；协议路径尚未实机验证）", "ok", 3500);
       else if (action === "stop-all") toast("已请求全部停止", "ok", 3000);
       else if (action === "reset") toast("已重置拍卖控制台", "ok", 3000);
       if (res && res.ok !== false) ensureAucConsolePolling();
@@ -4664,7 +4678,7 @@
     });
     const p = document.createElement("p");
     p.className = "ref-note";
-    p.textContent = "勾选状态与任务步骤配置同步（来源：任务步骤状态）；拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未校准前仅只读待命，不盲点。";
+    p.textContent = "勾选状态与任务步骤配置同步（来源：任务步骤状态）；拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；协议路径尚未实机验证，仅记录发送次数与回包观测。";
     box.appendChild(p);
   }
 
@@ -4732,7 +4746,7 @@
         <button type="button" class="ref-btn ref-btn-sm" id="hubRunOnce">立即执行一次</button>
       </div>` : "";
     const note = realGoods.length
-      ? `<div>列表来自游戏真实接口只读探测结果，每个价格档位独立一项；勾选后按最快速抢一口价。未校准提醒：商品行 / 保护期倒计时 / 一口价 / 确认弹窗坐标仍需活动开启后实测，未校准前保持只读待命、不盲点；保留单日预算闸与单件上限约束。</div>`
+      ? `<div>列表来自游戏真实接口只读探测结果，每个价格档位独立一项；勾选后通过页面内 AuctionProtocol 发送一口价，发送前读取当前威望、超预算立即停。协议路径尚未实机验证，不点击界面坐标、不声称成交；保留单日预算上限与单件上限约束。</div>`
       : `<div class="hub-ref-data-banner warn-banner auc-data-banner">未接入真实拍卖数据</div>
          <div>当前没有来自游戏真实接口的商品/价格/记录；不生成任何示例商品、价格、倒计时、竞拍记录或成交结果，也不假装执行出价或一口价。请在拍卖开放时间运行只读探测以接入真实数据。</div>`;
     const html = `<div class="hub-ref-card" id="hubAuctionRef">
@@ -4827,7 +4841,7 @@
         toast("未接入真实拍卖数据：不假装执行出价或一口价", "error", 5000);
         return;
       }
-      toast("「立即执行一次」需拍卖许可开启且界面坐标校准完成后才执行；当前仅保存配置，不盲点", "ok", 5000);
+      toast("「立即执行一次」需开启拍卖许可且接入真实拍卖数据后通过协议路径执行；当前仅保存配置（协议路径尚未实机验证）", "ok", 5000);
     });
     function renderHUBRefresh() {
       const old = $("hubAuctionRef");
@@ -5458,7 +5472,7 @@
         else if (v === "settings") openSettingsModal(state.spActiveTab || "daily");
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小瑞日常 v" + (boot.version || "1.27");
+      document.title = "小瑞日常 v" + (boot.version || "1.28");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();

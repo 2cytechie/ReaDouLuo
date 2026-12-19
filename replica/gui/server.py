@@ -34,7 +34,7 @@ from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_l
 from . import app_shell
 from . import desktop
 
-VERSION = "1.27"
+VERSION = "1.28"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -1495,7 +1495,7 @@ def _spending_response():
 
 
 def _auction_permit_response():
-    from ..daily import auction_permit
+    from ..daily import auction_permit, auction_protocol
     cfg = auction_permit.load_permit()
     plan = auction_permit.plan_summary(cfg)
     cal = auction_permit.load_calibration()
@@ -1504,14 +1504,18 @@ def _auction_permit_response():
     real_data = auction_permit.real_data_status(cal, cache)
     return {"ok": True, "config": cfg, "plan": plan,
             "permit_text": plan.get("permit_text"),
+            "protocol_verified": False,
+            "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_NOTE,
             "ledger": plan.get("ledger"),
             "real_data": real_data,
             "calibration": {"calibrated": ok_cal, "missing": missing_cal,
+                            "protocol_verified": False,
+                            "protocol_note": auction_protocol.PROTOCOL_UNVERIFIED_TEXT,
                             "prestige_field": cal.get("prestige_field") or "",
                             "items_catalog": cal.get("items_catalog") or [],
                             "goods_sample": cal.get("goods_sample") or [],
                             "items_refreshed_at": cal.get("items_refreshed_at") or "",
-                            "note": cal.get("note") or ""},
+                            "note": cal.get("note") or auction_protocol.PROTOCOL_UNVERIFIED_NOTE},
             "catalog": cache}
 
 
@@ -2111,10 +2115,6 @@ class GuiHandler(BaseHTTPRequestHandler):
             risk_ack = bool(body.get("risk_ack") or incoming.get("risk_ack"))
             if risk_ack:
                 merged["risk_ack"] = True
-            if merged.get("enabled") and not was_enabled and not risk_ack:
-                self._json(400, {"ok": False,
-                                 "error": "首次开启拍卖许可需先确认中文风险提示（risk_ack=true）"})
-                return
             if isinstance(incoming.get("whitelist"), (list, str)):
                 merged["whitelist"] = auction_permit._norm_whitelist(incoming.get("whitelist"))
             if isinstance(incoming.get("items"), list):
@@ -2134,6 +2134,25 @@ class GuiHandler(BaseHTTPRequestHandler):
             if not merged.get("enabled"):
                 merged["risk_ack"] = False
             norm = auction_permit.normalize_config(merged)
+            if norm.get("enabled") and not was_enabled and not risk_ack:
+                self._json(400, {"ok": False,
+                                 "error": "首次开启拍卖许可需先确认中文风险提示（risk_ack=true）"})
+                return
+            if norm.get("enabled") and not norm.get("risk_ack"):
+                self._json(400, {"ok": False,
+                                 "error": "开启拍卖许可需先确认风险提示（risk_ack=true）"})
+                return
+            if norm.get("enabled") and auction_permit._as_int(norm.get("daily_budget"), 0) <= 0:
+                self._json(400, {"ok": False,
+                                 "error": "开启拍卖许可必须设置威望预算上限（单日最大威望 > 0）"})
+                return
+            if norm.get("enabled"):
+                has_items = bool(norm.get("whitelist")) or any(
+                    bool(it.get("enabled")) for it in (norm.get("items") or []))
+                if not has_items:
+                    self._json(400, {"ok": False,
+                                     "error": "开启拍卖许可必须至少勾选一个真实道具档位（items 至少一项 enabled=true）"})
+                    return
             try:
                 auction_permit.save_permit(norm)
             except OSError as e:
