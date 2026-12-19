@@ -280,8 +280,7 @@ def _check_payload_fields(payload) -> List[Tuple[Severity, str, str, str]]:
         issues.append((Severity.L2, "machine_fp_all_zero",
                        "授权码未绑定任何机器因子，无法使用。"))
     # 非零机器因子数量 < 2 视为无效（即使签发端误签发，客户端也拒绝）
-    tags_nonzero = sum(1 for i in range(0, 10, 3) for shift in (16, 0)
-                       if ((payload.machine_fp[i:i + 3] if False else None)) != 0) if False else sum(1 for tag in _unpack_tags(payload.machine_fp) if tag != 0)
+    tags_nonzero = sum(1 for tag in _unpack_tags(payload.machine_fp) if tag != 0)
     if tags_nonzero < 2:
         issues.append((Severity.L2, "machine_fp_sparse",
                        f"授权码仅绑定 {tags_nonzero} 个非零机器因子，不足以形成可靠绑定。"))

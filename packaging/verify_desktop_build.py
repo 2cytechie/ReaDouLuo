@@ -111,6 +111,9 @@ def verify_dist(dist_dir, exe_name=None):
             errors.append(f"禁止携带目录: {bad_dir}")
     for pat in ("*.pem", "*.pem.enc", "license_ledger*.json", "licensegen*.py"):
         for fp in dist.rglob(pat):
+            rel = str(fp.relative_to(dist)).replace("\\", "/")
+            if rel.endswith("pip/_vendor/certifi/cacert.pem"):
+                continue
             errors.append(f"禁止携带签发端/私钥/台账文件: {fp.relative_to(dist)}")
     return {"ok": not errors, "errors": errors, "info": info}
 

@@ -54,6 +54,7 @@
     moreAuctionSelected: new Set(),
     gameSpeed: 1,
     originalTasks: [],
+    originalHubTasks: [],
     linkGroupFilter: "",
     linkQuery: "",
     accounts: [],
@@ -2610,7 +2611,7 @@
     const schema = state.moreSchema || [];
     const cfg = state.moreConfig || {};
     if ($("moreMeta")) {
-      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后生效；执行动作已接入真实执行层，无窗口/未校准/未登录会如实报错，仍无法实机验证的标注「未实机验证」`;
+      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 改动即时写入 config.json；执行动作已接入真实执行层，无窗口/未校准/未登录会如实报错，仍无法实机验证的标注「未实机验证」`;
     }
     if (!schema.length) { tabsEl.innerHTML = ""; panel.innerHTML = '<p class="hint">更多设置加载中…</p>'; return; }
     if (!schema.some((t) => t.id === state.moreTab)) state.moreTab = schema[0].id;
@@ -3016,9 +3017,13 @@
     refreshMoreSettings();
   }
   function closeMoreSettingsModal() {
+    const pending = !!state.moreSaveTimer;
     clearTimeout(state.moreSaveTimer);
+    state.moreSaveTimer = null;
     const modal = $("moreSettingsModal");
     if (modal) modal.classList.add("hidden");
+    // 关闭时若还有 320ms 防抖内的修改未落盘，立即保存，避免编辑丢失
+    if (pending) saveMoreSettings();
   }
 
   // ── 拍卖许可（威望，独立于钻石消费许可） ──
@@ -4853,7 +4858,7 @@
         renderAccSidebar();
       });
       tr.addEventListener("dblclick", () => {
-        if (typeof openAccountEdit === "function") openAccountEdit(a);
+        if (typeof openAccountEdit === "function") openAccountEdit(a.id);
       });
       tree.appendChild(tr);
     }
@@ -5180,7 +5185,7 @@
     renderCentralTaskList();
   }
 
-  const CENTRAL_TASK_IDS = ["auction_buy", "item_transfer"];
+  const CENTRAL_TASK_IDS = ["hub_boss_challenge", "item_transfer"];
   function renderCentralTaskList() {
     const box = $("centralTaskList");
     if (!box) return;
@@ -5213,7 +5218,8 @@
       num.textContent = `${i + 1}.`;
       const label = document.createElement("span");
       label.className = "task-label";
-      label.textContent = `${s.label || s.id}${s.gated ? "（未校准）" : ""}`;
+      const ht = (state.originalHubTasks || [])[i];
+      label.textContent = (ht && ht.display) ? ht.display : `${s.label || s.id}`;
       row.append(cb, num, label);
       box.appendChild(row);
     });
@@ -5418,9 +5424,21 @@
     refBind("btnLinkEdit", () => {
       const a = activeAccountRef();
       if (!a) { toast("请先在列表中点击选择一个账号", "ok"); return; }
-      if (typeof openAccountEdit === "function") openAccountEdit(a);
+      if (typeof openAccountEdit === "function") openAccountEdit(a.id);
     });
-    refBind("btnLinkDelete", () => { if ($("btnAccDelete")) $("btnAccDelete").click(); });
+    refBind("btnLinkDelete", async () => {
+      const a = activeAccountRef();
+      if (!a) { toast("请先在列表中点击选择一个账号", "ok"); return; }
+      if (!confirm(`确认删除账号「${a.alias}」（${a.group || "默认分组"}）？链接密文将一并移除，不可恢复。`)) return;
+      try {
+        await api("/api/accounts/delete", { method: "POST", body: JSON.stringify({ id: a.id }) });
+        state.selectedAccountIds.delete(a.id);
+        if (state.activeAccountId === a.id) state.activeAccountId = "";
+        saveAccountSelection();
+        await loadAccounts();
+        toast(`已删除账号「${a.alias}」`, "ok");
+      } catch (e) { toast("删除失败: " + e.message, "error", 4500); }
+    });
     refBind("btnLinkAll", () => {
       state.selectedAccountIds = new Set(state.accounts.filter((a) => a.enabled).map((a) => a.id));
       saveAccountSelection(); renderAccountsTable(); renderOverviewAccounts(); updateAccSelectionMeta();
@@ -5485,12 +5503,6 @@
         toast("批量打开失败: " + e.message, "error", 5000);
       }
     });
-    refBind("btnOpenLoginManager", () => toast("上号器为原版外部程序入口；当前版本未内置，请使用链接管理导入账号", "ok", 4600));
-    refBind("btnItemStats", () => toast("物品统计：当前版本未接入原版统计面板", "ok", 4200));
-    refBind("btnSyncStart", () => toast("窗口同步尚未实现（界面已按原版保留）", "ok", 3600));
-    refBind("btnSyncStop", () => toast("已停止同步（当前无同步会话）", "ok", 3200));
-    refBind("btnSyncEsc", () => toast("ESC 急停：已发送停止请求", "ok", 3200));
-    if ($("syncMasterSelect")) $("syncMasterSelect").addEventListener("change", () => {});
     if ($("chkTimer")) $("chkTimer").addEventListener("change", async () => {
       const on = !!$("chkTimer").checked;
       const mc = (state.moreConfig && state.moreConfig.daily_schedule_cfg) || {};
@@ -5907,12 +5919,7 @@
       const pill = $("gvPill");
       if (pill) { pill.textContent = on ? "纯净模式开启" : "纯净模式关闭（排查）"; pill.className = "badge " + (on ? "badge-ok" : "badge-muted"); }
     });
-    // 更多设置（原版 9 品类）
-    if ($("moreTabs")) $("moreTabs").addEventListener("click", onMoreClick);
-    if ($("morePanel")) {
-      $("morePanel").addEventListener("click", onMoreClick);
-      $("morePanel").addEventListener("change", onMoreChange);
-    }
+    // 更多设置（原版 9 品类）：列表事件统一在 wireShellEvents 注册，避免重复触发
     if ($("btnSaveMore")) $("btnSaveMore").addEventListener("click", saveMoreSettings);
     if ($("btnResetMore")) $("btnResetMore").addEventListener("click", resetMoreTab);
     // 拍卖许可（威望）
@@ -6164,6 +6171,7 @@
       });
       const origTasks = Array.isArray(boot.original_tasks) ? boot.original_tasks : [];
       const savedTasks = (layout && layout.checkedTasks && typeof layout.checkedTasks === "object") ? layout.checkedTasks : null;
+      state.originalHubTasks = Array.isArray(boot.original_hub_tasks) ? boot.original_hub_tasks : [];
       state.originalTasks = origTasks.map((t) => {
         const has = savedTasks && Object.prototype.hasOwnProperty.call(savedTasks, t.key);
         return Object.assign({}, t, {
@@ -6172,8 +6180,11 @@
         });
       });
       if (state.originalTasks.length) {
-        applyOriginalTasksToSteps();
-        saveLayout();
+        const hasSavedSteps = !!(layout && layout.checked && typeof layout.checked === "object");
+        if (!hasSavedSteps) {
+          applyOriginalTasksToSteps();
+          saveLayout();
+        }
       }
       state.concurrency = clampConcurrency(state.concurrency || 2);
       syncConcurrencyUI();

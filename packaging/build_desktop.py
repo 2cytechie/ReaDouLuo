@@ -42,8 +42,10 @@ def _ensure_deps(skip_install=False):
     except Exception:
         has_webview = False
     if not has_webview:
-        if skip_install or not _pip_install(["pywebview>=5"], "pywebview"):
-            errs.append("缺少 pywebview，请执行：python -m pip install pywebview>=5")
+        if skip_install or not _pip_install(
+                ["pywebview==6.2", "pythonnet==3.0.5", "clr_loader==0.2.10"],
+                "pywebview（6.2 已知稳定组合）"):
+            errs.append("缺少 pywebview，请执行：python -m pip install -r requirements.txt")
     return errs
 
 

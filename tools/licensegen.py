@@ -109,8 +109,9 @@ def _read_private_key(priv_path: Path, password: bytes) -> Ed25519PrivateKey:
         raise
 
 
-def _write_encrypted_private_key(priv: Ed25519PrivateKey, priv_path: Path, password: bytes) -> None:
-    if priv_path.exists():
+def _write_encrypted_private_key(priv: Ed25519PrivateKey, priv_path: Path, password: bytes,
+                                 overwrite: bool = False) -> None:
+    if priv_path.exists() and not overwrite:
         raise SystemExit(f"[错误] 私钥文件已存在：{priv_path}。请删除或换路径后重试。", ExitCode.KEY)
     pem = priv.private_bytes(
         serialization.Encoding.PEM,
@@ -122,8 +123,9 @@ def _write_encrypted_private_key(priv: Ed25519PrivateKey, priv_path: Path, passw
     os.chmod(priv_path, 0o600)
 
 
-def _write_public_key(pub_pem: bytes, pub_path: Path, fingerprint: str) -> None:
-    if pub_path.exists():
+def _write_public_key(pub_pem: bytes, pub_path: Path, fingerprint: str,
+                      overwrite: bool = False) -> None:
+    if pub_path.exists() and not overwrite:
         raise SystemExit(f"[错误] 公钥文件已存在：{pub_path}。", ExitCode.KEY)
     pub_path.parent.mkdir(parents=True, exist_ok=True)
     pub_path.write_bytes(pub_pem)
@@ -244,17 +246,18 @@ def cmd_keygen(args) -> int:
     password2 = getpass.getpass("请再次输入：")
     if password != password2:
         raise SystemExit("[错误] 两次密码不匹配。", ExitCode.KEY)
-    _write_encrypted_private_key(priv, priv_path, password.encode("utf-8"))
+    _write_encrypted_private_key(priv, priv_path, password.encode("utf-8"),
+                                 overwrite=bool(args.force))
 
     pub_pem = pub.public_bytes(
         serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo,
     )
-    _write_public_key(pub_pem, pub_path, fingerprint)
+    _write_public_key(pub_pem, pub_path, fingerprint, overwrite=bool(args.force))
 
     print("\n=== 密钥生成成功 ===")
     print(f"私钥（加密）：{priv_path}")
     print(f"公钥：         {pub_path}")
-    print(f"kid：          {args.kid}")
+    print(f"kid：          {args.kid}（需手动与 trusted.py 内嵌 kid 保持一致）")
     print(f"指纹：         {fingerprint}")
     print(f"公钥 hex：     {pub_bytes.hex()}")
     print("\n⚠️  私钥文件与密码必须严格离线保管；公钥与指纹可公开。")

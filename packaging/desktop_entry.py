@@ -21,11 +21,12 @@ def _app_root():
 def _prepare_streams():
     root = _app_root()
     log_path = None
+    fh = None
     for base in (root / "open_verify", Path(os.environ.get("TEMP", "") or root)):
         try:
             base.mkdir(parents=True, exist_ok=True)
             log_path = base / "desktop_shell.log"
-            f = open(log_path, "a", encoding="utf-8", buffering=1)
+            fh = open(log_path, "a", encoding="utf-8", buffering=1)
             break
         except OSError:
             log_path = None
@@ -33,9 +34,14 @@ def _prepare_streams():
     if log_path is not None:
         os.environ.setdefault("REPLICA_SHELL_LOG", str(log_path))
         if sys.stdout is None:
-            sys.stdout = f
+            sys.stdout = fh
         if sys.stderr is None:
-            sys.stderr = f
+            sys.stderr = fh
+        if sys.stdout is not fh and sys.stderr is not fh:
+            try:
+                fh.close()
+            except Exception:
+                pass
     else:
         if sys.stdout is None:
             sys.stdout = open(os.devnull, "w", encoding="utf-8")

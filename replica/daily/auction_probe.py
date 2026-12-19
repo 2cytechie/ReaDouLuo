@@ -104,7 +104,7 @@ async def probe_auction(link, out_dir=None, headless=False, keep_open=False, cha
         log(f"[probe] 异常: {res['error']}")
         return res
     finally:
-        if handle is not None:
+        if handle is not None and not handle.get("keep_open_requested"):
             try:
                 await window_layout.close_browser_handle(handle)
             except Exception:

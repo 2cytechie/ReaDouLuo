@@ -16,7 +16,7 @@ async def capture(page):
     arr = np.frombuffer(png, np.uint8)
     img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if img is None:
-        return img
+        raise RuntimeError("截图 PNG 解码失败（未返回有效画面）")
     try:
         from .. import pure_view
         st = await pure_view.get_state(page)
@@ -43,6 +43,8 @@ def load_image(path):
 
 def save_image(path, img):
     """Unicode 安全写图（cv2.imwrite 在 Windows 对中文路径会静默失败）。"""
+    if img is None:
+        raise ValueError("保存图片失败：图像为空")
     ok, buf = cv2.imencode(".png", img)
     if not ok:
         raise IOError("cv2.imencode 失败")

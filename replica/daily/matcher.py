@@ -29,8 +29,10 @@ class TemplateSet:
         self._cache = {}
 
     def _path(self, name):
+        if not name:
+            return None
         for ext in ("", ".bmp", ".png"):
-            p = os.path.join(self.dir, name + ext)
+            p = os.path.join(self.dir, str(name) + ext)
             if os.path.exists(p):
                 return p
         return None
@@ -53,12 +55,18 @@ class TemplateSet:
 
     def names(self):
         out = []
-        for f in sorted(os.listdir(self.dir)):
+        try:
+            files = sorted(os.listdir(self.dir))
+        except OSError:
+            return out
+        for f in files:
             if f.lower().endswith((".bmp", ".png")):
                 out.append(os.path.splitext(f)[0])
         return out
 
     def find(self, screen_img, name, thresh=None, scales=(1.0,)):
+        if screen_img is None or not name:
+            return None
         if thresh is None:
             thresh = sim_threshold()
         tmpl = self.get(name)

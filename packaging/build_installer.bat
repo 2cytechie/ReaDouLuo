@@ -40,7 +40,7 @@ echo [3/3] 调用 Inno Setup 编译安装包 ...
 "%ISCC%" "%CD%\packaging\installer.iss"
 if errorlevel 1 goto :fail
 if not exist "%CD%\%OUT_NAME%" goto :fail
-powershell -NoProfile -Command "(Get-FileHash '%CD%\%OUT_NAME%' -Algorithm SHA256).Hash.ToLower() + '  %OUT_NAME%' | Set-Content -Path '%CD%\%OUT_NAME%.sha256' -Encoding ASCII"
+powershell -NoProfile -Command "$h=(Get-FileHash '%CD%\%OUT_NAME%' -Algorithm SHA256).Hash.ToLower(); [IO.File]::WriteAllText('%CD%\%OUT_NAME%.sha256', $h + '  %OUT_NAME%' + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))"
 echo [完成] 安装包：%CD%\%OUT_NAME%
 echo [完成] SHA256：%CD%\%OUT_NAME%.sha256
 pause

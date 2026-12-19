@@ -269,7 +269,17 @@ border-radius:0 0 10px 10px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,
                 raise ValueError("请至少勾选一个跟随窗口")
             self._last_log = []
             self.log(f"开始同步：主控端口 {self.master_port}，跟随窗口 {self.slave_ports}（未实机验证：需真实游戏窗口观察注入效果）")
-            self._loop.submit(self._attach_all(self.master_port, self.slave_ports, opts), timeout=30)
+            try:
+                self._loop.submit(self._attach_all(self.master_port, self.slave_ports, opts), timeout=30)
+            except Exception:
+                # 连接部分窗口后失败时回收 Playwright 驱动与已建立的 CDP 连接，避免进程/句柄泄漏
+                try:
+                    self._loop.submit(self._detach_all(), timeout=15)
+                except Exception:
+                    pass
+                self.master_port = None
+                self.slave_ports = []
+                raise
             self.running = True
             self._hook_available = False
             self._hook_stop.clear()
@@ -414,7 +424,8 @@ border-radius:0 0 10px 10px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,
                         info = ctypes.cast(lparam, ctypes.POINTER(KBD)).contents
                         vk = int(info.vkCode)
                         if vk == VK_ESCAPE and wparam in (WM_KEYDOWN, WM_SYSKEYDOWN):
-                            self.stop("ESC 急停")
+                            # 低层钩子回调中不能同步等待 CDP 断开，异步停止避免冻结系统键鼠输入
+                            threading.Thread(target=self.stop, args=("ESC 急停",), daemon=True).start()
                             return 1
                         if fg_matches_master() and wparam in (WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP):
                             up = wparam in (WM_KEYUP, WM_SYSKEYUP)
@@ -729,8 +740,8 @@ class SyncService:
             items = list(self.handles.items())
         w, h = window_layout.effective_size(layout_cfg)
         results, applied, errors = [], 0, []
-        for aid, h in items:
-            m = h.get("metrics") or {}
+        for aid, handle in items:
+            m = handle.get("metrics") or {}
             meta = (self.launched.get(aid) or {})
             pos = meta.get("pos") or [int(layout_cfg.get("margin", 16)), int(layout_cfg.get("margin", 16))]
             x = m.get("x") if isinstance(m.get("x"), (int, float)) else pos[0]
@@ -738,7 +749,7 @@ class SyncService:
             try:
                 r = self._loop.submit(
                     window_layout.apply_bounds_to_handle(
-                        h, x, y, w, h, log=lambda m: self.log(str(m))), timeout=25)
+                        handle, x, y, w, h, log=lambda m: self.log(str(m))), timeout=25)
                 if r.get("ok"):
                     applied += 1
                     meta["size"] = [w, h]
@@ -784,6 +795,17 @@ class SyncService:
             await window_layout.close_browser_handle(h)
         except Exception:
             pass
+        proc = h.get("proc")
+        if proc is not None:
+            try:
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=3)
+                    except Exception:
+                        proc.kill()
+            except Exception:
+                pass
         try:
             pw = h.get("_pw_keep")
             if pw is not None:

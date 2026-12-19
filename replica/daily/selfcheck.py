@@ -511,7 +511,7 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
         errors.append(f"live_actions.self_test 异常: {e}")
     try:
         from . import daily_run as _dr_more
-        more_ids = ["hub_boss_reward", "item_transfer", "hub_world_boss",
+        more_ids = ["hub_boss_challenge", "hub_boss_reward", "item_transfer", "hub_world_boss",
                     "auto_switch_region", "item_gift", "auto_draw"]
         ok_more_steps = (
             all(sid in _dr_more.STEP_DEFS and _dr_more.STEP_DEFS[sid].get("gated")
@@ -523,7 +523,7 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
         if not ok_more_steps:
             errors.append(f"更多设置可选步骤定义检查失败: {more_ids}")
         else:
-            summary.append("更多设置可选步骤定义通过（6 项 gated/未校准/不在默认序列）")
+            summary.append(f"更多设置可选步骤定义通过（{len(more_ids)} 项 gated/未校准/不在默认序列）")
     except Exception as e:
         errors.append(f"更多设置可选步骤定义检查异常: {e}")
     try:

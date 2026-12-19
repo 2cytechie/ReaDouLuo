@@ -4,6 +4,7 @@
 → 返回给调用方继续原步骤。本模块只处理重登录提示与入口恢复，不点击任何游戏内消费按钮。
 """
 import re
+from pathlib import Path
 
 from . import screen
 
@@ -103,8 +104,9 @@ async def recover_from_relogin(page, ts, relogin=None, log=print, out_dir=None,
 
     if out_dir is not None:
         try:
+            odir = Path(out_dir)
             im = await screen.capture(page)
-            screen.save_image(str(out_dir / "recovery_cuebox.png"), im)
+            screen.save_image(str(odir / "recovery_cuebox.png"), im)
         except Exception:
             pass
     await page.mouse.click(clicked[0], clicked[1])

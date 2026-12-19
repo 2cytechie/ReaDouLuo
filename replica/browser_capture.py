@@ -31,7 +31,13 @@ def _mask(v):
     if not v:
         return v
     v = str(v)
-    return v if len(v) <= 6 else f"{v[:2]}…{v[-2:]}(len={len(v)})"
+    return "***" if len(v) <= 6 else f"{v[:2]}…{v[-2:]}(len={len(v)})"
+
+
+def _mask_url(u):
+    s = str(u or "")
+    return re.sub(r'([?&](?:token|sign|access_token|auth|password|pwd)=)[^&#]*',
+                  r'\1***', s, flags=re.I)
 
 
 def _harvest(cap, text):
@@ -45,15 +51,17 @@ def _harvest(cap, text):
     try:
         q = parse_qs(urlparse(text).query)
         for k, vv in q.items():
-            if k in _NAMES and vv:
-                cap.setdefault(k, vv[0])
+            kl = k.lower()
+            if kl in _NAMES and vv:
+                cap.setdefault(kl, vv[0])
     except Exception:
         pass
     for k, v in re.findall(
             r'(u_token|g_token|access_token|token|time|sign|gid|pid)["\']?\s*[=:]\s*["\']?([A-Za-z0-9%+/=_\-]{2,})',
             text, re.I):
-        if k.lower() in _NAMES:
-            cap.setdefault(k, v)
+        kl = k.lower()
+        if kl in _NAMES:
+            cap.setdefault(kl, v)
 
 
 async def _snapshot(target, stage, extra=None):
@@ -180,12 +188,15 @@ async def capture(platform_key, account, password, gid=None, small_account=None,
     url = cfg["login_url"].format(gid=gid, ag=ag) if "{" in cfg["login_url"] else cfg["login_url"]
 
     cap = {}
-    diag = {"platform": platform_key, "login_url": url, "stages": [], "cookie_names": [], "localstorage_keys": [], "events": []} if debug else None
+    diag = {"platform": platform_key, "login_url": _mask_url(url), "stages": [], "cookie_names": [], "localstorage_keys": [], "events": []} if debug else None
     sel = cfg["selectors"]
 
     async def snap(target, stage):
         if diag is not None:
-            diag["stages"].append(await _snapshot(target, stage))
+            d = await _snapshot(target, stage)
+            if isinstance(d, dict) and d.get("url"):
+                d["url"] = _mask_url(d["url"])
+            diag["stages"].append(d)
 
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=headless)
@@ -213,9 +224,12 @@ async def capture(platform_key, account, password, gid=None, small_account=None,
             if diag is not None:
                 for fr in page.frames:
                     try:
-                        diag["stages"].append({"stage": "frame", "url": fr.url, **(await fr.evaluate(_SNAP_JS))})
+                        info = await fr.evaluate(_SNAP_JS)
+                        if isinstance(info, dict) and info.get("url"):
+                            info["url"] = _mask_url(info["url"])
+                        diag["stages"].append({"stage": "frame", "url": _mask_url(fr.url), **(info or {})})
                     except Exception as e:
-                        diag["stages"].append({"stage": "frame", "url": fr.url, "error": str(e)})
+                        diag["stages"].append({"stage": "frame", "url": _mask_url(fr.url), "error": str(e)})
 
             await _fill(page, sel, account, password, log)
             await _agree(page, sel, log)
@@ -231,7 +245,7 @@ async def capture(platform_key, account, password, gid=None, small_account=None,
 
             for c in await ctx.cookies():
                 if "token" in c["name"].lower():
-                    cap.setdefault(c["name"], c["value"])
+                    cap.setdefault(c["name"].lower(), c["value"])
                 if diag is not None:
                     diag["cookie_names"].append({"name": c["name"], "len": len(c["value"])})
 
@@ -246,9 +260,9 @@ async def capture(platform_key, account, password, gid=None, small_account=None,
                     pass
                 _harvest(cap, x.url)
                 if diag is not None:
-                    diag["stages"].append({"stage": "page_url", "url": x.url})
+                    diag["stages"].append({"stage": "page_url", "url": _mask_url(x.url)})
 
-            cap["_pages"] = [x.url for x in ctx.pages if not x.is_closed()]
+            cap["_pages"] = [_mask_url(x.url) for x in ctx.pages if not x.is_closed()]
         finally:
             await browser.close()
 
@@ -257,8 +271,8 @@ async def capture(platform_key, account, password, gid=None, small_account=None,
     out = {"token": token, "time": cap.get("time"), "sign": cap.get("sign"),
            "gid": gid, "pid": cap.get("pid"), "raw": cap}
     if diag is not None:
-        diag["captured"] = {"token": _mask(token), "time": cap.get("time"),
-                            "sign": cap.get("sign"), "gid": gid, "pid": cap.get("pid")}
+        diag["captured"] = {"token": _mask(token), "time": _mask(cap.get("time")),
+                            "sign": _mask(cap.get("sign")), "gid": gid, "pid": _mask(cap.get("pid"))}
         out["_diag"] = diag
     return out
 
@@ -277,13 +291,14 @@ async def capture_login(login_url, account, password, gid="", pid="",
     if selectors:
         sel.update(selectors)
     cap = {}
-    diag = {"login_url": _mask(login_url), "stages": [], "cookie_names": [],
+    diag = {"login_url": _mask_url(login_url), "stages": [], "cookie_names": [],
             "events": []} if debug else None
 
     async def snap(target, stage):
         if diag is not None:
             d = await _snapshot(target, stage)
-            d["url"] = _mask(d.get("url"))
+            if isinstance(d, dict) and d.get("url"):
+                d["url"] = _mask_url(d["url"])
             diag["stages"].append(d)
 
     launch_kwargs = {"headless": bool(headless)}
@@ -339,7 +354,7 @@ async def capture_login(login_url, account, password, gid="", pid="",
 
             for c in await ctx.cookies():
                 if "token" in c["name"].lower():
-                    cap.setdefault(c["name"], c["value"])
+                    cap.setdefault(c["name"].lower(), c["value"])
                 if diag is not None:
                     diag["cookie_names"].append({"name": c["name"], "len": len(c["value"])})
             for x in [pg for pg in ctx.pages if not pg.is_closed()]:
@@ -379,7 +394,7 @@ async def capture_login(login_url, account, password, gid="", pid="",
     out = {"token": token, "time": cap.get("time"), "sign": cap.get("sign"),
            "gid": gid, "pid": cap.get("pid") or pid, "raw": cap, "error": ""}
     if diag is not None:
-        diag["captured"] = {"token": _mask(token), "time": cap.get("time"),
-                            "sign": cap.get("sign"), "gid": gid, "pid": out.get("pid")}
+        diag["captured"] = {"token": _mask(token), "time": _mask(cap.get("time")),
+                            "sign": _mask(cap.get("sign")), "gid": gid, "pid": _mask(out.get("pid"))}
         out["_diag"] = diag
     return out

@@ -1,10 +1,57 @@
 """日常运行配置：从 config.json 读取可调参数（如模板匹配阈值 sim / task_checked）。"""
+import contextlib
 import json
 import os
 import sys
+import threading
+import time
 from functools import lru_cache
 
 DEFAULT_SIM = 0.85
+
+_FILE_LOCKS = {}
+_FILE_LOCKS_GUARD = threading.Lock()
+
+
+@contextlib.contextmanager
+def config_lock(path, timeout=5.0):
+    """config.json 跨线程/跨进程写锁：避免更多设置与消费账本/拍卖账本并发读改写互相覆盖。"""
+    key = os.path.abspath(str(path))
+    with _FILE_LOCKS_GUARD:
+        th = _FILE_LOCKS.setdefault(key, threading.RLock())
+    with th:
+        lockp = key + ".lock"
+        acquired = False
+        deadline = time.time() + timeout
+        while True:
+            try:
+                fd = os.open(lockp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                try:
+                    os.write(fd, str(os.getpid()).encode("ascii", "ignore"))
+                finally:
+                    os.close(fd)
+                acquired = True
+                break
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(lockp) > 15.0:
+                        os.unlink(lockp)
+                        continue
+                except OSError:
+                    pass
+                if time.time() >= deadline:
+                    break
+                time.sleep(0.05)
+            except OSError:
+                break
+        try:
+            yield
+        finally:
+            if acquired:
+                try:
+                    os.unlink(lockp)
+                except OSError:
+                    pass
 
 
 def candidate_roots():

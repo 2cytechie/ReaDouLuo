@@ -445,6 +445,12 @@ async def _wait_auction_window(page, ts, cfg, out_dir, log=print, now_fn=None, s
             if p2.get("action") != "wait_preheat":
                 plan = p2
                 break
+        if plan.get("action") == "wait_preheat":
+            plan = auction_permit.plan_timer(_dt.datetime.fromtimestamp(now()), cfg,
+                                             max_preheat_wait_s=max_wait)
+        if plan.get("action") == "wait_preheat":
+            return {"ok": False, "status": "skipped_out_of_window",
+                    "reason": "预热等待超时（本机时钟可能回拨），不进入抢购", "timer": plan}
         if plan.get("action") in ("skip_out_of_window", "missed"):
             return {"ok": False, "status": "skipped_out_of_window",
                     "reason": plan.get("reason") or "不在拍卖开放时间", "timer": plan}

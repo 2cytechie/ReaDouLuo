@@ -327,11 +327,14 @@ class SchedulerService:
             self._thread.start()
 
     def stop(self):
-        self._stop.set()
-        t = self._thread
+        with self._lock:
+            self._stop.set()
+            t = self._thread
         if t is not None and t.is_alive():
             t.join(timeout=2.0)
-        self._thread = None
+        with self._lock:
+            if self._thread is t and (t is None or not t.is_alive()):
+                self._thread = None
 
     def _loop(self):
         while not self._stop.wait(self.poll_interval):

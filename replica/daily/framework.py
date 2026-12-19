@@ -445,10 +445,12 @@ async def _drag_bar(page, x1, y1, x2, y2):
     """在底部页签栏内水平拖动（仅用于活动/武魂标签栏滚动，不点击页签本身）。"""
     await page.mouse.move(x1, y1)
     await page.mouse.down()
-    for i in range(1, 13):
-        await page.mouse.move(x1 + (x2 - x1) * i / 12, y1 + (y2 - y1) * i / 12)
-        await page.wait_for_timeout(22)
-    await page.mouse.up()
+    try:
+        for i in range(1, 13):
+            await page.mouse.move(x1 + (x2 - x1) * i / 12, y1 + (y2 - y1) * i / 12)
+            await page.wait_for_timeout(22)
+    finally:
+        await page.mouse.up()
     await page.wait_for_timeout(500)
 
 
@@ -551,6 +553,7 @@ async def claim_daytask_row(page, ts, title, out_dir=None, allowed_labels=("领�
         if log:
             log(f"[dry-run] 将点击 运行时行={title} 按钮={label} @({click_xy[0]},{click_xy[1]})")
         res["ok"] = True
+        _save_result()
         return res
     t0 = time.time()
     await page.mouse.click(click_xy[0], click_xy[1])

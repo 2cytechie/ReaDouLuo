@@ -13,6 +13,7 @@ SeasonShopModel.ins.m_coinItem / CrossServerTransactionControl.ins._$get_model()
 from __future__ import annotations
 
 import json
+import re
 import time
 import zipfile
 import xml.sax.saxutils as saxutils
@@ -177,8 +178,7 @@ def build_sheets(stats_list):
                 row.append(_item_str(info) if ok else "")
             rows.append(row)
         out.append({"title": title, "rows": rows, "freeze": "D2",
-                    "widths": {**_W_BASE, **{chr(65 + 12 + i) if i < 14 else "A": _W_ITEM
-                                            for i in range(0)}}})
+                    "widths": {**_W_BASE}})
         # 记录物品列宽索引
         out[-1]["item_start"] = 13  # M 列起
     # 区服总统计
@@ -271,15 +271,22 @@ def _write_xlsx_builtin(sheets, path):
             widths = dict(sh.get("widths") or {})
             for c in range(max(1, sh.get("item_start", 100)), max_cols + 1):
                 widths.setdefault(_col_letter(c), _W_ITEM)
-            cols_xml = "".join(f'<col min="{idx}" max="{idx}" width="{w}" customWidth="1"/>'
-                               for idx, (col, w) in enumerate(widths.items(), 1))
-            fr = sh.get("freeze") or ""
+            def _col_num(s):
+                n = 0
+                for ch in str(s).upper():
+                    if "A" <= ch <= "Z":
+                        n = n * 26 + (ord(ch) - 64)
+                return n
+
+            cols_xml = "".join(
+                f'<col min="{_col_num(col)}" max="{_col_num(col)}" width="{w}" customWidth="1"/>'
+                for col, w in sorted(widths.items(), key=lambda kv: _col_num(kv[0])) if _col_num(col))
+            fr = str(sh.get("freeze") or "")
             freeze_xml = ""
-            if len(fr) >= 2 and fr[-1].isdigit():
-                col = 0
-                for ch in fr[:-1]:
-                    col = col * 26 + (ord(ch) - 64)
-                ysplit = int(fr[-1]) - 1
+            _m = re.match(r"^([A-Z]+)(\d+)$", fr.upper())
+            if _m:
+                col = _col_num(_m.group(1))
+                ysplit = int(_m.group(2)) - 1
                 xsplit = col - 1
                 freeze_xml = (f'<pane xSplit="{xsplit}" ySplit="{ysplit}" '
                               f'topLeftCell="{fr}" activePane="bottomRight" state="frozen"/>')

@@ -5337,7 +5337,11 @@ async def money_tree_free_once(page, ts, out_dir, log=print, dry_run=False):
         return result
     xy = await cleanup._click_text(page, "免费", panel="X5_MoneyTree", log=log)
     if not xy:
-        xy = [137, 408]
+        result.update(ok=True, status="skipped_ui_changed",
+                      reason="面板存在免费文案但未定位到可点击的免费招财按钮（界面已变化），按安全策略不盲点")
+        await _close_all(page, log)
+        _write_json(out_dir, "result.json", result)
+        return result
     result["click"] = xy
     if dry_run:
         result.update(ok=True, status="dry_run", reason=f"已定位免费招财按钮@{xy}（未点击），当前次数={times_b}")
@@ -5501,8 +5505,13 @@ async def resource_recover_once(page, ts, out_dir, log=print, dry_run=False):
         panel_c = "X5_RecoverWin" if "X5_RecoverWin" in ps_mid else "X5_CueBox"
         cxy = await cleanup._click_text(page, "确定", panel=panel_c, log=log) or \
             await cleanup._click_text(page, "确认", panel=panel_c, log=log)
-        if not cxy and panel_c == "X5_RecoverWin":
-            cxy = [194, 296]
+        if not cxy:
+            log("[recover] 未定位到确认按钮，按安全策略不盲点（避免点到付费/钻石找回）")
+            await _close_all(page, log)
+            result.update(ok=True, status="skipped_ui_changed",
+                          reason="找回确认框未定位到确定按钮（界面已变化），按安全策略不盲点")
+            _write_json(out_dir, "result.json", result)
+            return result
         if cxy:
             log(f"[recover] click confirm 确定 @{cxy} dialog_cost={dialog_cost}")
             await page.mouse.click(cxy[0], cxy[1])

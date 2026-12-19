@@ -291,8 +291,9 @@ def handle_post(handler, path, body):
         if path == "/api/lottery/start":
             cfg = body.get("config") if isinstance(body.get("config"), dict) else \
                 {k: body.get(k) for k in ("tasks", "picks", "receiver_nick", "batch_windows",
-                                          "diamond_min", "stop_on_s", "accounts", "target",
-                                          "big_item", "gift_item", "gift_num", "gift_msg", "launch")
+                                          "diamond_min", "diamond_floor", "stop_on_s", "accounts",
+                                          "target", "target_big", "big_item", "gift_item",
+                                          "gift_num", "gift_msg", "launch", "browser_path", "ten")
                  if k in body}
             res = ls.start(overrides=cfg, account_ids=body.get("account_ids") or None,
                            group=body.get("group"))

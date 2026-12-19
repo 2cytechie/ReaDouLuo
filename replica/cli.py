@@ -17,7 +17,7 @@ import json
 import pathlib
 import sys
 
-from .links import build_link, LINK_TYPES, DEFAULT_TYPE
+from .links import build_link, LINK_TYPES, TYPE_ALIASES, DEFAULT_TYPE, resolve_type
 from .links_io import read_links
 from .licensing.policy import is_dev_mode, dev_mode_status, DEV_MODE_LABEL
 
@@ -452,7 +452,8 @@ def main(argv=None):
     ap.add_argument("password")
     ap.add_argument("--gid", default=None)
     ap.add_argument("--small", default=None)
-    ap.add_argument("--type", default=None, choices=list(LINK_TYPES))
+    ap.add_argument("--type", default=None,
+                    help="链接类型：z7xz/7tu7tu/50pk/yihao/xinwan/zhuzyou/xiaotonghua 或 type1..type7 / 1..7")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args(argv)

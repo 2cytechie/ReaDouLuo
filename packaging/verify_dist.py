@@ -129,7 +129,11 @@ def verify_dist(dist_dir, exe_name="ReaDouLuo.exe"):
             errors.append(f"分发包不应包含目录: {d}")
     for pat in FORBIDDEN_GLOBS:
         for fp in p["dist"].rglob(pat):
+            rel = str(fp.relative_to(p["dist"])).replace("\\", "/")
             if fp.name == "links.example.txt":
+                continue
+            # 保留 pip 内置 certifi CA 证书包（绿色包自带 pip，非签发端私钥）
+            if rel.endswith("pip/_vendor/certifi/cacert.pem"):
                 continue
             errors.append(f"分发包禁止包含文件: {fp.relative_to(p['dist'])}")
     # 浏览器分发模式
