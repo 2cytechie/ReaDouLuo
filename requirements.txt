@@ -8,4 +8,8 @@ numpy>=1.24
 cryptography>=41.0
 # 原生桌面窗口（Windows 使用 Edge WebView2 / WinForms 后端；缺失时回退无浏览器界面的独立窗口，不打开系统浏览器）
 # Windows 10/11 通常自带 WebView2 运行时；缺失请安装：https://developer.microsoft.com/microsoft-edge/webview2/
-pywebview>=5.0
+# v1.24：固定为已验证的 Windows 原生桌面窗口组合（避免最新 pywebview 6.2.1 /
+# pythonnet 3.2.1 / clr_loader 0.3.1 在部分 Windows 机器上启动异常/卡住）
+pywebview==6.2
+pythonnet==3.0.5; sys_platform == "win32"
+clr_loader==0.2.10; sys_platform == "win32"

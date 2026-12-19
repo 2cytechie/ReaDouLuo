@@ -43,7 +43,11 @@ _MACHINE_CODE_BYTES = 12   # 10 B tags + 2 B CRC
 # ---------------------------------------------------------------------------
 def _run(cmd) -> str:
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        kw = {"capture_output": True, "text": True, "timeout": 5}
+        if os.name == "nt":
+            # 避免 Windows 上采集机器码时反复弹出黑色 PowerShell 窗口/抢占焦点
+            kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        p = subprocess.run(cmd, **kw)
         if p.returncode != 0:
             return ""
         return p.stdout.strip()
@@ -249,7 +253,20 @@ class MachineIdentity:
         return sum(1 for t in self.tags.values() if t != 0)
 
 
+_IDENTITY_CACHE: Optional[MachineIdentity] = None
+
+
+def clear_machine_identity_cache() -> None:
+    """清空机器码缓存（测试/硬件变化时使用）。"""
+    global _IDENTITY_CACHE
+    _IDENTITY_CACHE = None
+
+
 def get_machine_identity() -> MachineIdentity:
+    # v1.24：进程内缓存一次采集结果，避免每次 /api/license/status /api/bootstrap 都重跑 PowerShell。
+    global _IDENTITY_CACHE
+    if _IDENTITY_CACHE is not None:
+        return _IDENTITY_CACHE
     factors = capture_factors()
     tags = {f: factor_tag(f, factors.get(f, "")) for f in MACHINE_FACTOR_ORDER}
     fp = pack_machine_fp(tags)
@@ -257,7 +274,8 @@ def get_machine_identity() -> MachineIdentity:
     raw = b32_encode(body)  # 10 B → 16 字符？10*8=80 bit → 16*5=80 bit → 16 字符
     # 12 B = 96 bit → 20 * 5 = 100 bit → 尾部 4 bit 零填充 → 20 字符 ✓
     code = MACHINE_CODE_PREFIX + "-".join(raw[i:i + 5] for i in range(0, len(raw), 5))
-    return MachineIdentity(factors=factors, tags=tags, fp=fp, code=code)
+    _IDENTITY_CACHE = MachineIdentity(factors=factors, tags=tags, fp=fp, code=code)
+    return _IDENTITY_CACHE
 
 
 def decode_machine_code(code: str) -> Tuple[bytes, Dict[str, int]]:

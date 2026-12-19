@@ -32,17 +32,19 @@ call :say "       强烈建议换到纯英文无空格路径（例如 D:\ReaDouL
 :path_done
 
 if not exist "%MARK%" goto :first_run
+findstr /c:"green ready v1.24" "%MARK%" >nul 2>nul
+if not "%ERRORLEVEL%"=="0" goto :reinit
 "%PY%" -c "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright" >nul 2>>"%LOG%"
 if not "%ERRORLEVEL%"=="0" goto :reinit
 goto :launch
 
 :reinit
-call :log "检测到就绪标记但依赖不可用，重新初始化"
+call :log "检测到旧版本或不可用的就绪标记，重新初始化"
 del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.23 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
+call :say " 小瑞日常 绿色便携版 v1.24 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
 call :say " 关键 wheel（cryptography/cffi/pycparser/proxy_tools）离线安装；playwright/opencv/numpy/pywebview 等大依赖首启联网下载（阿里云→清华→官方 PyPI）"
 call :say " Chromium 仅首次需联网（有系统 Chrome 可跳过）"
 call :say " 目录：%ROOT%"
@@ -84,8 +86,8 @@ call :say "  校验授权验签依赖 cryptography ..."
 if not "%ERRORLEVEL%"=="0" goto :fail_crypto_import
 "%PY%" -c "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright" >>"%LOG%" 2>&1
 if not "%ERRORLEVEL%"=="0" goto :fail_deps_import
-"%PY%" -c "import webview; print('pywebview ok')" >>"%LOG%" 2>&1
-if not "%ERRORLEVEL%"=="0" call :log "[提示] pywebview 导入失败，桌面壳将自动回退 app 窗口"
+"%PY%" -c "import webview, pythonnet, clr_loader; print('pywebview ok')" >>"%LOG%" 2>&1
+if not "%ERRORLEVEL%"=="0" call :log "[提示] pywebview/pythonnet/clr_loader 导入失败，桌面壳将自动回退 app 窗口"
 call :say "  依赖安装完成（关键 wheel 离线安装 + 大依赖镜像安装成功，cryptography 授权验签可用）"
 
 call :say "[4/5] 检查/安装 Chromium 浏览器（国内镜像→官方源→系统 Chrome）..."
@@ -94,16 +96,18 @@ if not "%ERRORLEVEL%"=="0" goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v1.23 %DATE% %TIME%
+> "%MARK%" echo green ready v1.24 %DATE% %TIME%
 call :say "初始化完成，正在打开小瑞日常独立应用窗口 ..."
 goto :launch
 
 :launch
 if exist "%CHROME_MARK%" set "REPLICA_DEFAULT_CHANNEL=chrome"
+set "REPLICA_SHELL_LOG=%~dp0绿色启动.log"
+set "PYTHONUNBUFFERED=1"
 if exist "小瑞日常.exe" goto :launch_exe
 if not exist "replica\gui\desktop.py" goto :launch_app
-call :say "未找到桌面版 exe，使用 Python 启动桌面壳（原生窗口优先，失败回退无浏览器界面的独立窗口，不打开系统浏览器）..."
-"%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --desktop %*
+call :say "未找到桌面版 exe，使用 Python 启动桌面壳（原生窗口优先，失败回退无浏览器界面的独立窗口，不打开系统浏览器；桌面壳日志写入 绿色启动.log）..."
+"%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --desktop %* 2>>"%LOG%"
 set "RC=%ERRORLEVEL%"
 goto :launch_check
 
@@ -114,17 +118,18 @@ exit /b 0
 
 :launch_app
 call :say "未找到桌面壳模块，回退独立 app 窗口 ..."
-"%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --app-shell %*
+"%PY%" -c "import sys, runpy; sys.path.insert(0, r'.'); runpy.run_module('replica.gui', run_name='__main__', alter_sys=True)" --app-shell %* 2>>"%LOG%"
 set "RC=%ERRORLEVEL%"
 goto :launch_check
 
 :launch_check
 if not "%RC%"=="0" goto :launch_fail
+call :log "桌面壳已退出（退出码 0）"
 exit /b 0
 
 :launch_fail
 echo.
-echo 控制台已退出，退出码 %RC%，详见 绿色启动.log
+echo 桌面壳已退出，退出码 %RC%，详见 绿色启动.log
 echo 可双击 诊断.bat 生成 诊断.txt 便于排查。
 call :log "控制台退出，退出码 %RC%"
 echo.
@@ -265,7 +270,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"No matching distribution found" /c:"Could not find a version" /c:"not a supported wheel" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中 wheel 缺失/平台不匹配/镜像无可用版本关键词"
-    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.23 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
+    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.24 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
   )
   findstr /i /c:"ReadTimeoutError" /c:"ConnectTimeoutError" /c:"NewConnectionError" /c:"Failed to establish a new connection" /c:"ProxyError" /c:"ConnectionError" /c:"Temporary failure in name resolution" /c:"Cannot connect to proxy" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
@@ -280,7 +285,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"FileNotFoundError" /c:"No such file or directory" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中文件缺失关键词（可能被杀软拦截或包不完整）"
-    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.23 包。"
+    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.24 包。"
   )
   findstr /i /c:"no such option" /c:"Usage:" /c:"usage:" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (

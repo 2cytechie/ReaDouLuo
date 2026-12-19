@@ -33,15 +33,13 @@ def dev_mode_status() -> dict:
     """开发模式状态 JSON（与 build_license_status 返回结构保持一致，不依赖 cryptography）。"""
     import time as _time
 
+    # v1.24：开发模式不需要机器码，也绝不在此采集机器码（Windows 采集会串行启动多条
+    # PowerShell，每条最长 5s，采集主板/CPU/卷序列号/MachineGuid；此前在
+    # /api/bootstrap、/api/license/status 与启动前都会被调用，导致桌面窗口打开前
+    # 长时间无响应，用户日志停在“启动桌面壳”之后）。需要激活/强制校验时由
+    # activate_license_code()/build_license_status() 按需采集（已加进程内缓存）。
     machine_code = ""
     machine_fp = ""
-    try:
-        from .machine import get_machine_identity
-        identity = get_machine_identity()
-        machine_code = identity.code
-        machine_fp = identity.fp.hex()
-    except Exception:
-        pass
 
     today = ""
     paths = {}

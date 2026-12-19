@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0.."
 set "PY_VER=3.12.10"
-set "APP_VER=1.23"
+set "APP_VER=1.24"
 set "EMBED_URL=https://www.python.org/ftp/python/%PY_VER%/python-%PY_VER%-embed-amd64.zip"
 set "EMBED_URL_CN=https://npmmirror.com/mirrors/python/%PY_VER%/python-%PY_VER%-embed-amd64.zip"
 set "PIP_MIRROR=https://pypi.tuna.tsinghua.edu.cn/simple"

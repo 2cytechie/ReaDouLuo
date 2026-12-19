@@ -232,7 +232,7 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.23", "v1.23"),
+        ("绿色版版本 v1.24", "v1.24"),
         ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
         ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
@@ -265,6 +265,11 @@ def verify_green(text, builder_text):
         ("取消关键词诊断2", "KeyboardInterrupt"),
         ("下载等待勿 Ctrl+C 提示", "不要按 Ctrl+C 或关闭窗口"),
         ("marker 校验增强 sync_api", "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright"),
+        ("marker 版本校验 v1.24", 'findstr /c:"green ready v1.24" "%MARK%"'),
+        ("桌面壳日志写入绿色启动.log", 'set "REPLICA_SHELL_LOG=%~dp0绿色启动.log"'),
+        ("桌面壳 stderr 落日志", '--desktop %* 2>>"%LOG%"'),
+        ("WebView 依赖导入校验", "import webview, pythonnet, clr_loader"),
+        ("退出码 0 也记日志", '桌面壳已退出（退出码 0）'),
     ]:
         if s not in text:
             errs.append(f"绿色启动.bat 缺少 {label}: {s}")
@@ -341,7 +346,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.23", "APP_VER=1.23"),
+        ("版本 1.24", "APP_VER=1.24"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -552,13 +557,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_23"] = (res["version"] == "1.23")
-        if not checks["version_1_23"]:
-            errs.append(f"包内 server.py VERSION 不是 1.23: {res.get('version')}")
+        checks["version_1_24"] = (res["version"] == "1.24")
+        if not checks["version_1_24"]:
+            errs.append(f"包内 server.py VERSION 不是 1.24: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_23"] = ("小瑞日常 v1.23" in idx_html)
-        if not checks["title_1_23"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.23")
+        checks["title_1_24"] = ("小瑞日常 v1.24" in idx_html)
+        if not checks["title_1_24"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.24")
         # v1.23：开发模式默认关闭授权校验，REA_DOULUO_LICENSE_ENFORCE=1 才恢复强制
         policy_src = z.read("replica/licensing/policy.py").decode("utf-8", "replace") if "replica/licensing/policy.py" in nameset else ""
         cli_src = z.read("replica/cli.py").decode("utf-8", "replace") if "replica/cli.py" in nameset else ""
@@ -574,6 +579,13 @@ def verify_green_package(zip_path: Path):
         checks["dev_mode_ui"] = ("开发模式，授权校验已关闭" in app_js and "查看授权（可选）" in app_js)
         if not checks["dev_mode_ui"]:
             errs.append("包内 app.js 缺少开发模式横幅「开发模式，授权校验已关闭」")
+        # v1.24：开发模式状态不得再采集机器码（避免 Windows 每次调用 PowerShell 阻塞启动）
+        checks["dev_mode_fast"] = ("get_machine_identity" not in policy_src and "from .machine import" not in policy_src and "开发模式不需要机器码" in policy_src)
+        if not checks["dev_mode_fast"]:
+            errs.append("包内 policy.dev_mode_status 仍调用 get_machine_identity（Windows 启动会卡在 PowerShell 机器码采集）")
+        checks["pywebview_stack_pinned"] = all(s in req_txt for s in ("pywebview==6.2", "pythonnet==3.0.5", "clr_loader==0.2.10"))
+        if not checks["pywebview_stack_pinned"]:
+            errs.append("requirements.txt 未固定已验证的 pywebview/pythonnet/clr_loader 版本")
         # 精简版文档不得继续宣称「全离线」安装全部依赖
         for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
             if dn in nameset:
