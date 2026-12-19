@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 # ---------------------------------------------------------------------------
 _KEY_SOURCES = [
     # 开发/测试密钥（签发端 licensegen 在 /tmp/licdev/ 里的私钥；沙箱重置后已重新生成，不进仓库）
-    (1, "ed25519", "798637b18c4da5b38207be50a4dd2489ea0e3d107af50173a1fa30e7e37db5c2",
+    (1, "ed25519", "b3dc6f8270eaa08b8740a12b2d3c47e62e7b9864cd123e779b03a85f18a18916",
      "active", "ReaDouLuo 开发测试密钥（dev）"),
 ]
 

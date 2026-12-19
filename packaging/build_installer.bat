@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0.."
-set "APP_VER=1.28"
+set "APP_VER=2.7.0"
 set "ZIP_NAME=ReaDouLuo-green-v%APP_VER%.zip"
 set "GREEN_DIR=dist\green"
 set "OUT_NAME=小瑞日常-%APP_VER%-setup.exe"
