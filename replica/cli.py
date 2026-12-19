@@ -19,6 +19,7 @@ import sys
 
 from .links import build_link, LINK_TYPES, DEFAULT_TYPE
 from .links_io import read_links
+from .licensing.policy import is_dev_mode, dev_mode_status, DEV_MODE_LABEL
 
 
 # ---------------------------------------------------------------------------
@@ -34,6 +35,8 @@ _CMD_REQUIRED_FLAGS = {
 
 def _safe_license_status():
     """启动校验：读取授权状态；缺依赖或异常时返回带中文说明的失败状态。"""
+    if is_dev_mode():
+        return dev_mode_status()
     try:
         from .licensing.license_store import build_license_status
         return build_license_status()
@@ -64,6 +67,9 @@ def _print_license_failure(st):
 
 def _check_license(required_flags=None, status=None):
     """启动/入口授权校验：未授权/过期/吊销/机器不匹配时中文提示并阻断；>15 天不打扰。"""
+    if is_dev_mode():
+        print("[授权] " + DEV_MODE_LABEL)
+        return True
     st = status if status is not None else _safe_license_status()
     if not st.get("ok"):
         _print_license_failure(st)
@@ -97,9 +103,6 @@ def _cmd_license(argv):
     args = ap.parse_args(argv)
 
     from .licensing.machine import get_machine_identity
-    from .licensing.license_store import (
-        activate_license_code, build_license_status, revocation_import_path,
-    )
     from .licensing.codec import date_for_epoch_day
 
     if args.act == "machine-code":
@@ -107,7 +110,11 @@ def _cmd_license(argv):
         return 0
 
     if args.act == "status":
-        st = build_license_status()
+        if is_dev_mode():
+            st = dev_mode_status()
+        else:
+            from .licensing.license_store import build_license_status
+            st = build_license_status()
         lic = st.get("license")
         print("=" * 60)
         print("  小瑞日常授权状态")
@@ -134,6 +141,7 @@ def _cmd_license(argv):
             print("[失败] 授权码为空，请粘贴完整的单行或多行授权码。")
             return 2
         print("正在校验授权码…")
+        from .licensing.license_store import activate_license_code
         result = activate_license_code(code)
         if result.ok:
             p = result.payload
@@ -165,6 +173,7 @@ def _cmd_license(argv):
         except Exception as e:
             print(f"[失败] 吊销列表无效：{e}")
             return 1
+        from .licensing.license_store import revocation_import_path
         dst = revocation_import_path()
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)

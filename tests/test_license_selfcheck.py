@@ -692,6 +692,27 @@ def _with_isolated_home(fn):
         shutil.rmtree(home, ignore_errors=True)
 
 
+def _with_license_enforce(value="1"):
+    """临时设置授权校验总开关（None 表示移除环境变量，回到默认开发模式）。"""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def cm():
+        old = os.environ.get("REA_DOULUO_LICENSE_ENFORCE")
+        if value is None:
+            os.environ.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+        else:
+            os.environ["REA_DOULUO_LICENSE_ENFORCE"] = str(value)
+        try:
+            yield
+        finally:
+            if old is None:
+                os.environ.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+            else:
+                os.environ["REA_DOULUO_LICENSE_ENFORCE"] = old
+    return cm()
+
+
 @test("21. 激活失败不覆盖旧授权 + 状态映射（未授权/有效/将到期）")
 def _():
     def run():
@@ -752,7 +773,8 @@ def _():
             assert_eq(st16["license"]["days_remaining"], 16)
         finally:
             shutil.rmtree(work)
-    _with_isolated_home(run)
+    with _with_license_enforce("1"):
+        _with_isolated_home(run)
 
 
 @test("22. 状态映射：过期 → expired / 码损坏 → corrupted")
@@ -794,6 +816,114 @@ def _():
             assert_eq(st3["status_label"], "码损坏")
         finally:
             shutil.rmtree(work)
+    with _with_license_enforce("1"):
+        _with_isolated_home(run)
+
+
+@test("23. 授权开关默认关闭（开发模式）：不拦截功能且状态明确")
+def _():
+    def run():
+        from replica.licensing.policy import is_dev_mode, DEV_MODE_LABEL
+        from replica.licensing.license_store import build_license_status
+        from replica import cli
+        from replica.gui import server as gui_server
+
+        old = os.environ.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+        try:
+            assert_(is_dev_mode(), "默认应为开发模式（授权校验关闭）")
+            for val in ("0", "false", "off", ""):
+                os.environ["REA_DOULUO_LICENSE_ENFORCE"] = val
+                assert_(is_dev_mode(), f"{val!r} 应视为关闭")
+
+            os.environ.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+            st = build_license_status()
+            assert_eq(st["ok"], True)
+            assert_eq(st["status"], "dev_mode")
+            assert_eq(st["status_label"], DEV_MODE_LABEL)
+            assert_eq(st["status_label"], "开发模式，授权校验已关闭")
+            assert_("激活入口保留但不强制" in st["message"])
+
+            # 无授权、无功能位也不拦截
+            assert_(cli._check_license(("login", "daily"), status=st) is True)
+
+            # GUI /api/license/status 同源状态
+            gst = gui_server._license_status_safe()
+            assert_eq(gst["ok"], True)
+            assert_eq(gst["status"], "dev_mode")
+            assert_eq(gst["status_label"], DEV_MODE_LABEL)
+
+            # CLI license status 正常退出并显示开发模式
+            env = os.environ.copy()
+            env.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+            r = subprocess.run([_PY, "-m", "replica.cli", "license", "status"],
+                               capture_output=True, text=True, env=env)
+            assert_eq(r.returncode, 0, f"stdout={r.stdout} stderr={r.stderr}")
+            assert_(DEV_MODE_LABEL in r.stdout, f"stdout={r.stdout!r}")
+
+            # 业务命令（以 daily --help 为例）在开发模式下不被授权拦截
+            r2 = subprocess.run([_PY, "-m", "replica.cli", "daily", "--help"],
+                                capture_output=True, text=True, env=env)
+            assert_eq(r2.returncode, 0, f"stdout={r2.stdout} stderr={r2.stderr}")
+            assert_("usage: daily" in (r2.stdout + r2.stderr))
+        finally:
+            if old is None:
+                os.environ.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+            else:
+                os.environ["REA_DOULUO_LICENSE_ENFORCE"] = old
+    _with_isolated_home(run)
+
+
+@test("24. 打开开关（REA_DOULUO_LICENSE_ENFORCE=1）：恢复原有授权拦截")
+def _():
+    def run():
+        from replica.licensing.policy import is_dev_mode, is_license_enforcement_enabled
+        from replica.licensing.license_store import build_license_status
+        from replica import cli
+        from replica.gui import server as gui_server
+
+        old = os.environ.get("REA_DOULUO_LICENSE_ENFORCE")
+        os.environ["REA_DOULUO_LICENSE_ENFORCE"] = "1"
+        try:
+            assert_(is_license_enforcement_enabled(), "=1 应启用授权校验")
+            assert_(not is_dev_mode())
+
+            st = build_license_status()
+            assert_eq(st["ok"], False)
+            assert_eq(st["status"], "unlicensed")
+            assert_eq(st["status_label"], "未授权")
+
+            # 未授权时业务入口被拦截
+            assert_(cli._check_license(("login",), status=st) is False)
+
+            # GUI 状态恢复原有未授权状态
+            gst = gui_server._license_status_safe()
+            assert_eq(gst["ok"], False)
+            assert_eq(gst["status"], "unlicensed")
+            assert_eq(gst["status_label"], "未授权")
+
+            env = os.environ.copy()
+            env["REA_DOULUO_LICENSE_ENFORCE"] = "1"
+            r = subprocess.run([_PY, "-m", "replica.cli", "license", "status"],
+                               capture_output=True, text=True, env=env)
+            assert_(r.returncode != 0, f"stdout={r.stdout} stderr={r.stderr}")
+            assert_("未授权" in r.stdout, f"stdout={r.stdout!r}")
+
+            # 激活入口保留：错误码仍走原有校验并失败
+            r2 = subprocess.run([_PY, "-m", "replica.cli", "license", "activate", "RDLC1-BAD"],
+                                capture_output=True, text=True, env=env)
+            assert_(r2.returncode != 0, f"stdout={r2.stdout} stderr={r2.stderr}")
+            assert_("失败" in r2.stdout, f"stdout={r2.stdout!r}")
+
+            # 业务命令仍被原有授权守卫拦截
+            r3 = subprocess.run([_PY, "-m", "replica.cli", "daily", "--help"],
+                                capture_output=True, text=True, env=env)
+            assert_(r3.returncode != 0, f"stdout={r3.stdout} stderr={r3.stderr}")
+            assert_("未授权" in r3.stdout, f"stdout={r3.stdout!r}")
+        finally:
+            if old is None:
+                os.environ.pop("REA_DOULUO_LICENSE_ENFORCE", None)
+            else:
+                os.environ["REA_DOULUO_LICENSE_ENFORCE"] = old
     _with_isolated_home(run)
 
 
