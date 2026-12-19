@@ -34,7 +34,7 @@ from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_l
 from . import app_shell
 from . import desktop
 
-VERSION = "2.9.1"
+VERSION = "2.10.0"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -2130,6 +2130,12 @@ class GuiHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 more_resp = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}"),
                              "config": {}, "schema": [], "tested": {}, "actions": {}}
+            try:
+                acc_stats = self.manager.account_store.stats()
+                acc_groups = self.manager.account_store.groups_summary()
+            except AccountStoreError as e:
+                self._json(400, {"ok": False, "error": str(e)})
+                return
             from .. import game_speed as _gs_boot
             self._json(200, {
                 "ok": True,
@@ -2146,10 +2152,7 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "original_tasks": original_tasks(),
                 "original_hub_tasks": list(_ms.ORIGINAL_HUB_TASKS),
                 "license": _license_status_safe(),
-                "accounts": {
-                    "stats": self.manager.account_store.stats(),
-                    "groups": self.manager.account_store.groups_summary(),
-                },
+                "accounts": {"stats": acc_stats, "groups": acc_groups},
                 "parallel": {
                     "default_concurrency": 2,
                     "max_concurrency": 6,
@@ -2234,7 +2237,10 @@ class GuiHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/groups":
             store = self.manager.account_store
-            self._json(200, {"ok": True, "groups": store.groups_summary(), "stats": store.stats()})
+            try:
+                self._json(200, {"ok": True, "groups": store.groups_summary(), "stats": store.stats()})
+            except AccountStoreError as e:
+                self._json(400, {"ok": False, "error": str(e)})
             return
         if path == "/api/accounts":
             store = self.manager.account_store

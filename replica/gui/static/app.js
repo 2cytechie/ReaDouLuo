@@ -6216,7 +6216,7 @@
         else if (v === "settings") openMoreSettingsModal();
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小璃日常 v" + (boot.version || "2.9.1");
+      document.title = "小璃日常 v" + (boot.version || "2.10.0");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();

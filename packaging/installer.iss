@@ -1,7 +1,7 @@
 ﻿; 小瑞日常 Windows 安装包脚本（Inno Setup 6）
-; 由 packaging\build_installer.bat 调用；消费仓库根目录的 ReaDouLuo-green-v2.9.1.zip 解压结果 dist\green
+; 由 packaging\build_installer.bat 调用；消费仓库根目录的 ReaDouLuo-green-v2.10.0.zip 解压结果 dist\green
 #define AppName "小瑞日常"
-#define AppVersion "2.9.1"
+#define AppVersion "2.10.0"
 #define AppPublisher "ReaDouLuo"
 #ifndef GreenDir
   #define GreenDir "..\dist\green"

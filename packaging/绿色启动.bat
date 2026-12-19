@@ -32,7 +32,7 @@ call :say "       强烈建议换到纯英文无空格路径（例如 D:\ReaDouL
 :path_done
 
 if not exist "%MARK%" goto :first_run
-findstr /c:"green ready v2.9.1" "%MARK%" >nul 2>nul
+findstr /c:"green ready v2.10.0" "%MARK%" >nul 2>nul
 if not "%ERRORLEVEL%"=="0" goto :reinit
 "%PY%" -c "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright" >nul 2>>"%LOG%"
 if not "%ERRORLEVEL%"=="0" goto :reinit
@@ -44,7 +44,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v2.9.1 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
+call :say " 小瑞日常 绿色便携版 v2.10.0 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
 call :say " 关键 wheel（cryptography/cffi/pycparser/proxy_tools）离线安装；playwright/opencv/numpy/pywebview 等大依赖首启联网下载（阿里云→清华→官方 PyPI）"
 call :say " Chromium 仅首次需联网（有系统 Chrome 可跳过）"
 call :say " 目录：%ROOT%"
@@ -96,7 +96,7 @@ if not "%ERRORLEVEL%"=="0" goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v2.9.1 %DATE% %TIME%
+> "%MARK%" echo green ready v2.10.0 %DATE% %TIME%
 call :say "初始化完成，正在打开小瑞日常独立应用窗口 ..."
 goto :launch
 
@@ -270,7 +270,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"No matching distribution found" /c:"Could not find a version" /c:"not a supported wheel" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中 wheel 缺失/平台不匹配/镜像无可用版本关键词"
-    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v2.9.1 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
+    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v2.10.0 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
   )
   findstr /i /c:"ReadTimeoutError" /c:"ConnectTimeoutError" /c:"NewConnectionError" /c:"Failed to establish a new connection" /c:"ProxyError" /c:"ConnectionError" /c:"Temporary failure in name resolution" /c:"Cannot connect to proxy" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
@@ -285,7 +285,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"FileNotFoundError" /c:"No such file or directory" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中文件缺失关键词（可能被杀软拦截或包不完整）"
-    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v2.9.1 包。"
+    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v2.10.0 包。"
   )
   findstr /i /c:"no such option" /c:"Usage:" /c:"usage:" "%PIP_LAST%" >nul 2>nul
   if "!ERRORLEVEL!"=="0" (
