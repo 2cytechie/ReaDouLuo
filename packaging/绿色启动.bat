@@ -32,8 +32,8 @@ call :say "       强烈建议换到纯英文无空格路径（例如 D:\ReaDouL
 :path_done
 
 if not exist "%MARK%" goto :first_run
-"%PY%" -c "import cv2, numpy, playwright, cryptography" >nul 2>>"%LOG%"
-if errorlevel 1 goto :reinit
+"%PY%" -c "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright" >nul 2>>"%LOG%"
+if not "%ERRORLEVEL%"=="0" goto :reinit
 goto :launch
 
 :reinit
@@ -42,7 +42,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.21 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
+call :say " 小瑞日常 绿色便携版 v1.22 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
 call :say " 关键 wheel（cryptography/cffi/pycparser/proxy_tools）离线安装；playwright/opencv/numpy/pywebview 等大依赖首启联网下载（阿里云→清华→官方 PyPI）"
 call :say " Chromium 仅首次需联网（有系统 Chrome 可跳过）"
 call :say " 目录：%ROOT%"
@@ -50,47 +50,51 @@ call :say " 若路径含中文/空格或启动异常，建议解压到 D:\ReaDou
 call :say "============================================"
 call :say "[1/5] 检查嵌入式 Python 与 site-packages ..."
 "%PY%" -c "import sys; print(sys.version)" >>"%LOG%" 2>&1
-if errorlevel 1 goto :fail_py_broken
+if not "%ERRORLEVEL%"=="0" goto :fail_py_broken
 if not exist "python\Lib\site-packages" mkdir "python\Lib\site-packages" >nul 2>>"%LOG%"
 call :ensure_pth
 call :check_site
-if not errorlevel 1 goto :site_ok
+if "%ERRORLEVEL%"=="0" goto :site_ok
 call :ensure_pth
 call :check_site
-if errorlevel 1 goto :fail_pth
+if not "%ERRORLEVEL%"=="0" goto :fail_pth
 :site_ok
 call :say "  嵌入式 Python 就绪"
 
 call :say "[2/5] 检查 pip ..."
 "%PY%" -m pip --version >>"%LOG%" 2>&1
-if not errorlevel 1 goto :pip_ready
+if "%ERRORLEVEL%"=="0" goto :pip_ready
 call :say "  包内 pip 未就绪，尝试用随包 pip wheel 离线引导 ..."
 if exist "bootstrap_pip.py" "%PY%" "bootstrap_pip.py" >>"%LOG%" 2>&1
 "%PY%" -m pip --version >>"%LOG%" 2>&1
-if errorlevel 1 goto :fail_pip_bootstrap
+if not "%ERRORLEVEL%"=="0" goto :fail_pip_bootstrap
 :pip_ready
 for /f "usebackq delims=" %%V in (`"%PY%" -m pip --version 2^>^&1`) do set "PIP_VER=%%V"
 call :say "  pip 就绪：%PIP_VER%"
 
 call :say "[3/5] 安装 Python 依赖（关键 wheel 离线 + 大依赖联网从阿里云→清华→官方 PyPI 安装）..."
 call :pip_install_deps
-if errorlevel 1 goto :fail_pip
+set "DEP_RC=%ERRORLEVEL%"
+if "%DEP_RC%"=="0" goto :deps_install_ok
+if "%DEP_RC%"=="2" goto :fail_pip_cancelled
+goto :fail_pip
+:deps_install_ok
 call :say "  校验授权验签依赖 cryptography ..."
 "%PY%" -c "import cryptography; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey; print('cryptography', cryptography.__version__)" >>"%LOG%" 2>&1
-if errorlevel 1 goto :fail_crypto_import
-"%PY%" -c "import cv2, numpy, playwright, cryptography" >>"%LOG%" 2>&1
-if errorlevel 1 goto :fail_deps_import
+if not "%ERRORLEVEL%"=="0" goto :fail_crypto_import
+"%PY%" -c "import cv2, numpy, playwright, cryptography; from playwright.sync_api import sync_playwright" >>"%LOG%" 2>&1
+if not "%ERRORLEVEL%"=="0" goto :fail_deps_import
 "%PY%" -c "import webview; print('pywebview ok')" >>"%LOG%" 2>&1
-if errorlevel 1 call :log "[提示] pywebview 导入失败，桌面壳将自动回退 app 窗口"
+if not "%ERRORLEVEL%"=="0" call :log "[提示] pywebview 导入失败，桌面壳将自动回退 app 窗口"
 call :say "  依赖安装完成（关键 wheel 离线安装 + 大依赖镜像安装成功，cryptography 授权验签可用）"
 
 call :say "[4/5] 检查/安装 Chromium 浏览器（国内镜像→官方源→系统 Chrome）..."
 call :pw_install
-if errorlevel 1 goto :fail_pw
+if not "%ERRORLEVEL%"=="0" goto :fail_pw
 call :say "  浏览器准备完成"
 
 call :say "[5/5] 写入就绪标记 ..."
-> "%MARK%" echo green ready v1.19 %DATE% %TIME%
+> "%MARK%" echo green ready v1.22 %DATE% %TIME%
 call :say "初始化完成，正在打开小瑞日常独立应用窗口 ..."
 goto :launch
 
@@ -144,7 +148,7 @@ exit /b 0
 
 :check_site
 "%PY%" -c "import sys; ok=any(p.rstrip('\\').lower().endswith('site-packages') for p in sys.path); sys.exit(0 if ok else 1)" >>"%LOG%" 2>&1
-if errorlevel 1 exit /b 1
+if not "%ERRORLEVEL%"=="0" exit /b 1
 exit /b 0
 
 :check_wheel_inventory
@@ -160,7 +164,7 @@ for /f %%C in ('dir /b "wheels\*.whl" 2^>nul ^| find /c /v ""') do (
 set "WHEEL_MISSING="
 for %%P in (pip cryptography cffi pycparser proxy_tools) do (
   dir /b "wheels\%%P-*.whl" >nul 2>nul
-  if errorlevel 1 set "WHEEL_MISSING=!WHEEL_MISSING! %%P"
+  if not "!ERRORLEVEL!"=="0" set "WHEEL_MISSING=!WHEEL_MISSING! %%P"
 )
 if defined WHEEL_MISSING (
   call :log "[wheel 清单] 缺少关键 wheel：!WHEEL_MISSING!（大依赖 playwright/opencv/numpy/pywebview 等仍会从镜像安装）"
@@ -175,26 +179,39 @@ call :check_wheel_inventory
 call :say "  [关键 wheel 离线] 尝试离线安装 cryptography/cffi/pycparser/proxy_tools ..."
 set "PIP_ATTEMPT_ARGS=install --no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"
 call :run_pip "关键 wheel 离线安装"
-if errorlevel 1 goto :pip_critical_failed
-call :say "  关键 wheel 离线安装完成（授权验签与 pywebview 代理依赖可用）"
-goto :pip_online
-:pip_critical_failed
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="0" goto :pip_critical_ok
+if "%RC%"=="130" goto :pip_cancelled
 call :say "  关键 wheel 离线安装未成功（请查看日志末尾的 pip 报错；若为缺 wheel/平台不匹配，在线镜像仍会尝试安装）..."
 call :log "[wheel 清单] 关键 wheel 离线安装失败，继续尝试在线镜像"
+goto :pip_online
+:pip_critical_ok
+call :say "  关键 wheel 离线安装完成（授权验签与 pywebview 代理依赖可用）"
 :pip_online
 call :say "  联网从镜像安装依赖（playwright/opencv/numpy/pywebview 等大件；顺序：阿里云→清华→官方 PyPI）..."
+call :say "  说明：需联网下载约 92MB，窗口可能暂时没有实时输出（pip 详细输出写入 绿色启动.log）；请耐心等待数分钟，不要按 Ctrl+C 或关闭窗口，否则安装会被中断。"
 set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "阿里云源安装"
-if not errorlevel 1 exit /b 0
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="0" exit /b 0
+if "%RC%"=="130" goto :pip_cancelled
 call :say "  阿里云源失败，尝试清华镜像 ..."
 set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "清华源安装"
-if not errorlevel 1 exit /b 0
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="0" exit /b 0
+if "%RC%"=="130" goto :pip_cancelled
 call :say "  清华源失败，尝试官方源 PyPI（pypi.org）..."
 set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "官方源安装"
-if not errorlevel 1 exit /b 0
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="0" exit /b 0
+if "%RC%"=="130" goto :pip_cancelled
 exit /b 1
+:pip_cancelled
+call :say "  [中止] 依赖安装被取消或异常中断（Ctrl+C/关闭窗口/进程崩溃）；不会写入就绪标记。"
+call :log "[pip] 依赖安装被中断，终止初始化，不写入就绪标记"
+exit /b 2
 
 :run_pip
 set "PIP_LABEL=%~1"
@@ -203,19 +220,23 @@ call :log "[pip] 命令：%PY% -m pip %PIP_ATTEMPT_ARGS%"
 "%PY%" -m pip %PIP_ATTEMPT_ARGS% > "%PIP_LAST%" 2>&1
 set "PIP_RC=%ERRORLEVEL%"
 type "%PIP_LAST%" >> "%LOG%" 2>&1
-if not "%PIP_RC%"=="0" (
-  call :log "[pip] 失败（退出码 %PIP_RC%）：%PIP_LABEL%"
-) else (
+if "%PIP_RC%"=="0" (
   call :log "[pip] 成功：%PIP_LABEL%"
+  exit /b 0
 )
-exit /b %PIP_RC%
+call :log "[pip] 失败（退出码 %PIP_RC%）：%PIP_LABEL%"
+if "!PIP_RC:~0,1!"=="-" (
+  call :log "[pip] 退出码为负（%PIP_RC%），通常是 Ctrl+C 取消、窗口被关闭或进程崩溃，不能视为成功"
+  exit /b 130
+)
+exit /b 1
 
 :print_last_error
 if not exist "%PIP_LAST%" exit /b 0
 echo.
 echo -------------------- 最后一次 pip 输出末尾（最多 20 行）--------------------
 powershell -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path -LiteralPath '%PIP_LAST%') { Get-Content -LiteralPath '%PIP_LAST%' -Tail 20 -Encoding UTF8 }" 2>nul
-if errorlevel 1 echo （读取末尾失败，请直接打开 绿色启动.log 查看）
+if not "%ERRORLEVEL%"=="0" echo （读取末尾失败，请直接打开 绿色启动.log 查看）
 echo ----------------------------------------------------------------------------
 exit /b 0
 
@@ -237,34 +258,39 @@ if exist "%DIAG_NET%" (
 )
 if exist "%PIP_LAST%" (
   findstr /i /c:"CERTIFICATE_VERIFY_FAILED" /c:"certificate verify failed" /c:"SSLError" /c:"SSL:" /c:"TLS" /c:"truststore" /c:"cacert.pem" "%PIP_LAST%" >nul 2>nul
-  if not errorlevel 1 (
+  if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中 SSL/证书错误关键词"
     call :say "  [诊断] SSL/证书校验失败：请校准系统时间、关闭代理/杀毒软件 HTTPS 扫描，或换网络后重试。"
   )
   findstr /i /c:"No matching distribution found" /c:"Could not find a version" /c:"not a supported wheel" "%PIP_LAST%" >nul 2>nul
-  if not errorlevel 1 (
+  if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中 wheel 缺失/平台不匹配/镜像无可用版本关键词"
-    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.21 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
+    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.22 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
   )
   findstr /i /c:"ReadTimeoutError" /c:"ConnectTimeoutError" /c:"NewConnectionError" /c:"Failed to establish a new connection" /c:"ProxyError" /c:"ConnectionError" /c:"Temporary failure in name resolution" /c:"Cannot connect to proxy" "%PIP_LAST%" >nul 2>nul
-  if not errorlevel 1 (
+  if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中网络连接/超时/代理错误关键词"
     call :say "  [诊断] 网络连接失败/超时：已依次尝试阿里云→清华→官方 PyPI；请检查网络、关闭/校准代理后重试（官方源需要可访问 pypi.org）。"
   )
   findstr /i /c:"Access is denied" /c:"Permission denied" /c:"WinError 5" /c:"[Errno 13]" "%PIP_LAST%" >nul 2>nul
-  if not errorlevel 1 (
+  if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中写入权限错误关键词"
     call :say "  [诊断] 写入权限被拒绝：请勿解压到 Program Files 等受保护目录，或把目录加入杀毒软件信任区。"
   )
   findstr /i /c:"FileNotFoundError" /c:"No such file or directory" "%PIP_LAST%" >nul 2>nul
-  if not errorlevel 1 (
+  if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中文件缺失关键词（可能被杀软拦截或包不完整）"
-    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.21 包。"
+    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.22 包。"
   )
   findstr /i /c:"no such option" /c:"Usage:" /c:"usage:" "%PIP_LAST%" >nul 2>nul
-  if not errorlevel 1 (
+  if "!ERRORLEVEL!"=="0" (
     call :log "[诊断] 命中 pip 命令行用法/选项错误关键词（脚本参数或 pip 版本不兼容）"
     call :say "  [诊断] pip 命令参数不被当前 pip 接受（Usage / no such option）：属于启动脚本或 pip 版本兼容问题，请把 绿色启动.log 发给客服/维护者，不要误判为网络或代理问题。"
+  )
+  findstr /i /c:"Operation cancelled by user" /c:"KeyboardInterrupt" "%PIP_LAST%" >nul 2>nul
+  if "!ERRORLEVEL!"=="0" (
+    call :log "[诊断] 命中安装被中断/取消关键词"
+    call :say "  [诊断] 上次安装被 Ctrl+C 或关闭窗口中断（未完成）：请重新双击 绿色启动.bat 继续；若下载过慢请换更快的网络/关闭代理，安装期间不要按 Ctrl+C。"
   )
 )
 if "%BAD_PATH%"=="1" (
@@ -277,19 +303,31 @@ exit /b 0
 set "PLAYWRIGHT_DOWNLOAD_HOST=%PW_MIRROR%"
 set "PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=120000"
 "%PY%" -m playwright install chromium >>"%LOG%" 2>&1
-if errorlevel 1 goto :pw_official
+set "PW_RC=%ERRORLEVEL%"
+if not "%PW_RC%"=="0" goto :pw_try_official
 call :pw_verify
-if not errorlevel 1 exit /b 0
-:pw_official
+set "PW_RC=%ERRORLEVEL%"
+if "%PW_RC%"=="0" exit /b 0
+:pw_try_official
+if "!PW_RC:~0,1!"=="-" (
+  call :log "[提示] Chromium 镜像下载被中断/异常退出（退出码 %PW_RC%），不再尝试官方源"
+  exit /b 1
+)
 call :say "  镜像下载/校验未通过，尝试官方源 ..."
 set "PLAYWRIGHT_DOWNLOAD_HOST="
 "%PY%" -m playwright install chromium >>"%LOG%" 2>&1
-if errorlevel 1 goto :pw_chrome_fallback
+set "PW_RC=%ERRORLEVEL%"
+if not "%PW_RC%"=="0" goto :pw_check_official_rc
 call :pw_verify
-if not errorlevel 1 exit /b 0
-:pw_chrome_fallback
+set "PW_RC=%ERRORLEVEL%"
+if "%PW_RC%"=="0" exit /b 0
+:pw_check_official_rc
+if "!PW_RC:~0,1!"=="-" (
+  call :log "[提示] Chromium 官方源下载被中断/异常退出（退出码 %PW_RC%），停止安装"
+  exit /b 1
+)
 call :check_chrome
-if errorlevel 1 exit /b 1
+if not "%ERRORLEVEL%"=="0" exit /b 1
 call :say "  未下载 Chromium，改用系统 Chrome：%CHROME_EXE%"
 call :log "写入系统 Chrome 标记，控制台默认浏览器通道=chrome"
 > "%CHROME_MARK%" echo chrome
@@ -298,7 +336,7 @@ exit /b 0
 
 :pw_verify
 "%PY%" -c "import os, sys; from playwright.sync_api import sync_playwright; p=sync_playwright().start(); e=p.chromium.executable_path; p.stop(); print('chromium:', e); sys.exit(0 if os.path.exists(e) else 1)" >>"%LOG%" 2>&1
-if errorlevel 1 exit /b 1
+if not "%ERRORLEVEL%"=="0" exit /b 1
 exit /b 0
 
 :check_chrome
@@ -337,7 +375,19 @@ echo.
 pause
 exit /b 1
 
+:fail_pip_cancelled
+if exist "%MARK%" del /f /q "%MARK%" >nul 2>&1
+call :say "[失败] Python 依赖安装被取消/中断（未完成，未写入就绪标记）"
+call :say "已装好的关键 wheel 会保留；请重新双击 绿色启动.bat 继续安装。"
+call :print_last_error
+call :say "若下载速度很慢，可关闭代理/更换网络后重试；安装期间请不要按 Ctrl+C 或关闭窗口。"
+call :say "请把 绿色启动.log 发给客服/维护者便于排查。"
+echo.
+pause
+exit /b 1
+
 :fail_pip
+if exist "%MARK%" del /f /q "%MARK%" >nul 2>&1
 call :say "[失败] Python 依赖安装失败"
 call :print_last_error
 call :diagnose_pip_failure
@@ -348,6 +398,7 @@ pause
 exit /b 1
 
 :fail_crypto_import
+if exist "%MARK%" del /f /q "%MARK%" >nul 2>&1
 call :say "[失败] 授权验签依赖 cryptography 安装后仍无法导入"
 call :print_last_error
 call :say "请把 绿色启动.log 发给客服/维护者；并确认杀毒软件未拦截 python\Lib\site-packages\cryptography。"
@@ -356,6 +407,7 @@ pause
 exit /b 1
 
 :fail_deps_import
+if exist "%MARK%" del /f /q "%MARK%" >nul 2>&1
 call :say "[失败] 依赖安装后 import 校验失败（cv2/numpy/playwright/cryptography 可能被杀毒软件拦截或安装不完整）"
 call :print_last_error
 call :say "请把 绿色启动.log 发给客服/维护者，并运行 诊断.bat 查看依赖版本与 wheel 清单。"
@@ -364,6 +416,7 @@ pause
 exit /b 1
 
 :fail_pw
+if exist "%MARK%" del /f /q "%MARK%" >nul 2>&1
 call :say "[失败] Chromium 下载失败且未检测到系统 Chrome"
 call :say "手动方案：安装 Google Chrome 后重跑本脚本（会自动改用系统 Chrome）；或手动执行：python\python.exe -m playwright install chromium"
 call :say "请把 绿色启动.log 发给客服/维护者便于排查。"

@@ -114,7 +114,7 @@ call :out "  wheel 文件清单："
 dir /b "wheels\*.whl" >>"%OUT%" 2>&1
 for %%P in (pip cryptography cffi pycparser proxy_tools) do call :check_wheel_pat %%P
 :wheels_done
-call :out "  说明：v1.21 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
+call :out "  说明：v1.22 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
 if exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：存在"
 if not exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  [警告] pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：缺失（pip 任何安装都会 FileNotFoundError）"
 if not exist "wheels" goto :offline_skip
