@@ -9,12 +9,12 @@ ReaDouLuo 桌面版（离线使用说明）
    首次可从 links.example.txt 复制改名；不要把 链接.txt 发给他人或提交到仓库。
 3. 模板路径：程序优先读取 exe 同级的 客户端\pic 与 客户端\config.json；
    若没有，则使用内置的 _internal\客户端。需要更新模板时，把 客户端 文件夹放到 exe 同级即可覆盖。
-4. 首次启动依赖安装（v1.25 精简版，需联网）：
+4. 首次启动依赖安装（v1.26 精简版，需联网）：
    - 绿色包只内置嵌入式 Python、pip 与关键小 wheel（pip/cryptography/cffi/pycparser/proxy_tools，约 5.9MB）；
    - playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首次启动需联网下载，按 阿里云镜像→清华镜像→官方 PyPI（pypi.org）顺序自动安装；
    - 关键 wheel（cryptography 等）优先离线安装，失败日志与最后一次 pip 错误末尾会显示在窗口并写入 绿色启动.log；可运行 诊断.bat 查看 wheel 清单、关键依赖离线解析与网络/代理诊断；
    - 安装完成并写入就绪标记后，之后启动不再重复下载依赖（Chromium 首次仍需下载约 150MB，本机有系统 Chrome 可自动改用）。
-4.1 授权（v1.25 开发模式）：
+4.1 授权（v1.26 开发模式）：
    - 默认不要求激活，启动与功能不拦截；主界面顶部显示「开发模式，授权校验已关闭」，「查看授权（可选）」仍可打开激活入口。
    - /api/license/status 返回 status=dev_mode、ok=true；CLI license status 正常退出并显示开发模式。
    - 如需恢复原有强制授权校验（未授权/过期/吊销/机器码不匹配拦截），请在启动前设置环境变量 REA_DOULUO_LICENSE_ENFORCE=1：

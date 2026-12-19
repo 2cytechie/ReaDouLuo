@@ -40,7 +40,7 @@ def _default_version():
         from .server import VERSION
         return str(VERSION)
     except Exception:
-        return "1.25"
+        return "1.26"
 
 
 def console_title(version=None):

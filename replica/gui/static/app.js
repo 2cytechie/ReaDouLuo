@@ -5396,7 +5396,7 @@
         else if (v === "settings") openSettingsModal(state.spActiveTab || "daily");
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小瑞日常 v" + (boot.version || "1.25");
+      document.title = "小瑞日常 v" + (boot.version || "1.26");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();
