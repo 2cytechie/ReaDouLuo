@@ -284,7 +284,7 @@ TABS = [
                  {"key": "item_transfer_cfg.enabled", "type": "bool", "label": "启用物品整理（默认关闭，未校准）"},
                  {"key": "item_transfer_cfg.target", "type": "text", "label": "目标账号（别名/备注，仅本机配置）"},
                  {"key": "item_transfer_cfg.categories", "type": "multi", "label": "交易物品类别（勾选要转移的）", "options": ITEM_TRANSFER_CATEGORIES},
-             ], "actions": [{"action": "refresh_accounts", "label": "刷新账号列表"},
+             ], "actions": [{"action": "refresh_accounts", "label": "刷新账号列表（未接入）"},
                              {"action": "start", "label": "开始整理（未校准）", "danger": True}],
              "note": "视频流程：刷新账号→选目标(c)→勾(cur)→选类别→开始整理；每个源账号依次发放给目标，目标同意后源锁物品，目标锁定，双方确认完成；VIP6 才能交易，同服/跨服均可。本项目仅保存配置与步骤入口（item_transfer，默认 gated/未校准），不自动交易。"},
         ],
@@ -318,7 +318,7 @@ TABS = [
             {"id": "hub_world", "title": "神界大陆（跨服BOSS）",
              "fields": [
                  {"key": "hub_world_boss_cfg.items", "type": "multi", "label": "勾选要挑战的跨服 BOSS", "options": HUB_WORLD_BOSS_OPTIONS},
-             ], "actions": [{"action": "refresh_goods", "label": "刷新商品表（中枢拍卖）"}],
+             ], "actions": [{"action": "refresh_goods", "label": "刷新商品表（中枢拍卖·未接入）"}],
              "note": "视频 f_048–f_057：左列 生命之树[10万年]、死亡之树[30万年]、毁灭之树[50万年]、极冰之树[100万年]、烈焰之树[300万年]、采集神界符文；右列 黑暗之树[20万年]、破炉之树[40万年]、邪恶之树[60万年]、空间之树[200万年]。流程：按勾选顺序只进「存活且无人争夺」的怪；进图若归属已是别人立即退出换下一个；BOSS 被击杀、疲劳用尽（每天05:00重置共2次）或全部不可打时结束并返回主城。新增可选步骤 hub_world_boss 默认 gated/未校准；中枢拍卖使用「拍卖许可（威望）」卡片（已实现，独立威望门禁）。"},
         ],
     },
@@ -354,7 +354,7 @@ TABS = [
                  {"key": "item_gift_cfg.num", "type": "number", "label": "赠送数量（默认 1）", "min": 1, "max": 9999},
                  {"key": "item_gift_cfg.msg", "type": "text", "label": "留言"},
                  {"key": "item_gift_cfg.selected", "type": "lines", "label": "要赠送的物品（每行一个；对应 背包/仓库/魂核 分类）"},
-             ], "actions": [{"action": "refresh_items", "label": "刷新物品"},
+             ], "actions": [{"action": "refresh_items", "label": "刷新物品（未接入）"},
                              {"action": "start", "label": "执行赠送（未校准）", "danger": True}],
              "note": "视频流程：1) 点「刷新物品」扫描所有窗口列出可赠送物品（背包/仓库/魂核）；2) 勾选物品填对方ID/区服/数量/留言；3) 在所有窗口找「对方区服」对应账号，用该账号加好友并赠送。新增可选步骤 item_gift 默认 gated/未校准，不自动赠送。"},
         ],
@@ -369,8 +369,8 @@ TABS = [
              "fields": [
                  {"key": "auto_draw_cfg.accounts", "type": "number", "label": "参与账号数（按钻石排序，原版 10）", "min": 1, "max": 200},
                  {"key": "auto_draw_cfg.target_big", "type": "number", "label": "每号目标大奖数（原版 1）", "min": 1, "max": 100},
-             ], "actions": [{"action": "refresh_reward_pool", "label": "刷新奖励池"},
-                             {"action": "one_key_config", "label": "一键配置"},
+             ], "actions": [{"action": "refresh_reward_pool", "label": "刷新奖励池（未接入）"},
+                             {"action": "one_key_config", "label": "一键配置（未接入）"},
                              {"action": "start", "label": "开始抽奖（未校准）", "danger": True},
                              {"action": "stop", "label": "停止"}],
              "note": "视频说明：按钻石余额挑选账号，自动提交自选奖励 + 十连抽奖；涉及钻石十连抽，需钻石消费许可与真实画面校准；新增可选步骤 auto_draw 默认 gated/未校准，不自动抽奖。"},
@@ -672,7 +672,7 @@ def safe_action(tab_id, action, payload=None, windows_open=0):
     if action in ("refresh_accounts", "refresh_items", "refresh_reward_pool",
                   "one_key_config", "refresh_goods", "refresh_catalog"):
         return {"ok": True, "status": "config_only", "blocked": False, "missing": [],
-                "message": "仅在控制台保存配置/生成计划：未连接真实游戏窗口，不修改游戏数据（相关执行能力未校准，默认不执行）"}
+                "message": "未接入真实游戏窗口：仅在控制台保存配置/生成计划，不读取也不修改游戏数据（相关执行能力未校准，默认不执行）"}
     if action in ("start", "execute_once"):
         missing = list(UNCALIBRATED.get({
             "transfer": "item_transfer", "gift": "item_gift", "draw": "auto_draw",

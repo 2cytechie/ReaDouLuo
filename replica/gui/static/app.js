@@ -1513,7 +1513,7 @@
     table.className = "acc-table history-table";
     const thead = document.createElement("thead");
     const trh = document.createElement("tr");
-    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "钻石消费", "导出"]) {
+    for (const h of ["时间", "来源", "模式", "结果", "步骤（成功/总）", "失败", "耗时", "钻石消费", "威望消费", "导出"]) {
       const th = document.createElement("th");
       th.textContent = h;
       trh.appendChild(th);
@@ -1533,6 +1533,9 @@
         (it.spend_total_diamonds || it.spend_count)
           ? `${it.spend_total_diamonds || 0} 钻 / ${it.spend_count || 0} 笔`
           : "0 钻",
+        (it.spend_total_prestige || it.prestige_count)
+          ? `${it.spend_total_prestige || 0} 威望 / ${it.prestige_count || 0} 笔`
+          : "0 威望",
       ];
       cells.forEach((c, idx) => {
         const td = document.createElement("td");
@@ -2836,7 +2839,7 @@
       renderAuctionLedger();
       if (added) toast(`已从运行时清单加入 ${added} 个道具（默认未勾选，请勾选并设置每件最高威望）`, "ok", 5000);
       else if (catalog.length) toast("运行时清单已是最新", "ok");
-      else toast("暂无运行时道具清单：需在拍卖开放时间运行只读探测（更多设置 → 刷新运行时清单/只读探测）", "error", 5500);
+      else toast("未接入真实商品表：暂无运行时探测快照，请在拍卖开放时间运行 python -m replica.daily.auction_probe 只读探测（或在拍卖控制台真实模式预热时读取）", "error", 6000);
     } catch (e) {
       toast("刷新运行时清单失败: " + e.message, "error", 5000);
     }
@@ -2878,11 +2881,19 @@
     const box = $("aucConsoleWindows");
     if (!box) return;
     const wins = (data && data.windows) || [];
+    const isDemo = !!data && data.mode === "demo";
+    const anyEstimated = wins.some((w) => w.deal_estimated);
     const meta = $("aucConsoleWindowsMeta");
     if (meta) {
       const sendSum = wins.reduce((a, w) => a + (w.send_count || 0), 0);
       const dealSum = wins.reduce((a, w) => a + (w.deal_count || 0), 0);
-      meta.textContent = wins.length ? `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · 成交合计 ${dealSum} 件` : "—";
+      if (wins.length) {
+        meta.textContent = isDemo
+          ? `${wins.length} 个窗口 · 模拟发送合计 ${sendSum} 次 · 模拟成交合计 ${dealSum} 件（本地模拟，非真实数据）`
+          : `${wins.length} 个窗口 · 发送合计 ${sendSum} 次 · ${anyEstimated ? "成交合计（含估算）" : "成交合计"} ${dealSum} 件`;
+      } else {
+        meta.textContent = "—";
+      }
     }
     if (!wins.length) {
       box.textContent = "";
@@ -2933,8 +2944,11 @@
         const vv = document.createElement("strong"); vv.textContent = String(v);
         d.append(kk, vv); return d;
       };
-      stats.append(mkStat("发送次数", w.send_count ?? 0), mkStat("成交件数", w.deal_count ?? 0),
-                   mkStat("轮次", w.rounds ?? 0), mkStat("商品/余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
+      const sendLabel = isDemo ? "模拟发送" : "发送次数";
+      const dealLabel = isDemo ? "模拟成交" : (w.deal_estimated ? "成交件数（估算）" : "成交件数");
+      stats.append(mkStat(sendLabel, w.send_count ?? 0), mkStat(dealLabel, w.deal_count ?? 0),
+                   mkStat("轮次", w.rounds ?? 0),
+                   mkStat(isDemo ? "模拟商品/余额" : "商品/余额", `${w.goods_count ?? 0} 件 / ${w.prestige ?? "-"}`));
       card.appendChild(stats);
 
       const last = document.createElement("div");
@@ -2998,7 +3012,7 @@
     const mode = data.mode || ($("aucConsoleMode") && $("aucConsoleMode").value) || "demo";
     if ($("aucConsoleMode") && data.session_id) $("aucConsoleMode").value = mode;
     if ($("aucConsoleModeBadge")) {
-      $("aucConsoleModeBadge").textContent = mode === "demo" ? "演示模式（不连接游戏）" : "真实模式（未校准不盲点）";
+      $("aucConsoleModeBadge").textContent = mode === "demo" ? "演示模式（本地模拟，不连接游戏）" : "真实模式（未校准不盲点）";
       $("aucConsoleModeBadge").className = "badge " + (mode === "demo" ? "badge-muted" : "badge-warn");
     }
     if ($("aucConsoleCores")) {
@@ -3032,6 +3046,9 @@
     const warn = $("aucConsoleWarn");
     if (warn) {
       const msgs = [];
+      if (mode === "demo") {
+        msgs.push("当前为演示模式：窗口数、商品、余额、发送次数与成交件数均为本地模拟数据，不代表真实拍卖结果，也不会连接游戏或扣除威望。");
+      }
       if (mode === "real" && data.calibration && !data.calibration.calibrated) {
         msgs.push("真实模式：真实界面未校准（商品行/保护期倒计时/一口价/确认弹窗坐标待活动开启后实测），到点后保持只读待命、不会盲点购买。");
       }
@@ -4553,20 +4570,78 @@
       num.textContent = `${i + 1}.`;
       const label = document.createElement("span");
       label.className = "task-label";
-      label.textContent = s.label || s.id;
+      label.textContent = `${s.label || s.id}${s.gated ? "（未校准）" : ""}`;
       row.append(cb, num, label);
       box.appendChild(row);
     });
+    renderCentralTaskList();
   }
 
-  const HUB_AUCTION_REF_ITEMS = [
-    ["金龙百锻礼包", 9000, "左"], ["龙鳞核心残片", 90000, "左"], ["战戟纹章残片", 21000, "左"],
-    ["龙翼之章残片", 7500, "左"], ["龙爪之章残片", 3500, "左"], ["古龙残魂", 5000, "左"],
-    ["神龙鳞片", 5000, "左"], ["山龙王头骨残骸", 90000, "左"],
-    ["时光宝箱", 5000, "右"], ["铠甲纹章残片", 30000, "右"], ["龙角之章残片", 8700, "右"],
-    ["龙鳞之章残片", 4000, "右"], ["龙尾之章残片", 3000, "右"], ["古龙残魂", 15000, "右"],
-    ["神龙鳞片", 15000, "右"],
-  ];
+  const CENTRAL_TASK_IDS = ["auction_buy", "item_transfer"];
+  function renderCentralTaskList() {
+    const box = $("centralTaskList");
+    if (!box) return;
+    const steps = state.steps || [];
+    const items = CENTRAL_TASK_IDS.map((id) => steps.find((s) => s.id === id)).filter(Boolean);
+    box.textContent = "";
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "ref-note";
+      p.textContent = "当前版本未提供中枢任务步骤。";
+      box.appendChild(p);
+      return;
+    }
+    items.forEach((s, i) => {
+      const row = document.createElement("label");
+      row.className = "task-row" + (s.checked ? "" : " off");
+      row.title = `${s.label || s.id}（${s.id}${s.gated ? " · 未校准/默认不执行" : ""}）`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!s.checked;
+      cb.addEventListener("change", () => {
+        s.checked = cb.checked;
+        saveLayout();
+        renderSteps();
+        renderStepsCount();
+        if (!state.job || !state.job.running) renderStatusPreview();
+      });
+      const num = document.createElement("span");
+      num.className = "task-num";
+      num.textContent = `${i + 1}.`;
+      const label = document.createElement("span");
+      label.className = "task-label";
+      label.textContent = `${s.label || s.id}${s.gated ? "（未校准）" : ""}`;
+      row.append(cb, num, label);
+      box.appendChild(row);
+    });
+    const p = document.createElement("p");
+    p.className = "ref-note";
+    p.textContent = "勾选状态与任务步骤配置同步（来源：任务步骤状态）；拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未校准前仅只读待命，不盲点。";
+    box.appendChild(p);
+  }
+
+  // 中枢拍卖商品表只来自真实只读探测快照（items_catalog / open_verify/auction_catalog.json）；
+  // 没有快照时明确提示「未接入」，不再展示写死的示例档位。
+  function hubAuctionRealItems() {
+    const cal = state.auctionCalibration || {};
+    const cat = state.auctionCatalog || {};
+    const out = [];
+    const seen = new Set();
+    const push = (g) => {
+      if (!g || typeof g !== "object") return;
+      const name = String(g.name || g.item_name || "").trim();
+      const iid = String(g.item_id ?? g.itemId ?? g.goods_id ?? g.goodsId ?? "");
+      const price = Number(g.price ?? g.unit_price ?? g.max_unit_price ?? 0) || 0;
+      if (!name && !iid) return;
+      const sig = `${name}|${iid}|${price}`;
+      if (seen.has(sig)) return;
+      seen.add(sig);
+      out.push({ name: name || iid, item_id: iid, price });
+    };
+    (cal.items_catalog || []).forEach(push);
+    (cat.goods_sample || []).forEach(push);
+    return out;
+  }
   function hubAuctionEnabledDraft() {
     if (state.hubAuctionEnable !== undefined && state.hubAuctionEnable !== null) return !!state.hubAuctionEnable;
     return !!(state.auctionPermit && state.auctionPermit.enabled);
@@ -4593,28 +4668,40 @@
   function renderHubAuctionRefBlock(panel) {
     if (!panel) return;
     const cfg = state.auctionPermit || {};
-    const plan = state.auctionPlan || {};
-    const sess = plan.session || {};
+    const cal = state.auctionCalibration || {};
     const freqMin = cfg.bid_interval_min_ms !== undefined ? cfg.bid_interval_min_ms : 4;
     const freqMax = cfg.bid_interval_max_ms !== undefined ? cfg.bid_interval_max_ms : 16;
     const enabled = hubAuctionEnabledDraft();
     const selectedCount = (state.auctionItemsDraft || []).filter((it) => it.enabled !== false).length;
-    const left = HUB_AUCTION_REF_ITEMS.filter((x) => x[2] === "左");
-    const right = HUB_AUCTION_REF_ITEMS.filter((x) => x[2] === "右");
-    const renderItem = (arr) => arr.map(([name, price]) => {
-      const on = hubItemChecked(name, price);
-      return `<label class="hub-item${on ? " checked" : ""}" data-hub-name="${escMore(name)}" data-hub-price="${price}">` +
+    const realItems = hubAuctionRealItems();
+    const half = Math.ceil(realItems.length / 2);
+    const left = realItems.slice(0, half);
+    const right = realItems.slice(half);
+    const renderItem = (arr) => arr.map((it) => {
+      const on = hubItemChecked(it.name, it.price);
+      const priceTxt = it.price > 0 ? `一口价 ${Number(it.price).toLocaleString("en-US")}` : "一口价 未读取";
+      return `<label class="hub-item${on ? " checked" : ""}" data-hub-name="${escMore(it.name)}" data-hub-price="${it.price}">` +
         `<input type="checkbox" ${on ? "checked" : ""}>` +
-        `<span class="hub-item-name">${escMore(name)}</span>` +
-        `<span class="hub-item-price">一口价 ${Number(price).toLocaleString("en-US")}</span>` +
-        `<span class="hub-item-sub">（下一场1件·12-19 20:30）</span></label>`;
+        `<span class="hub-item-name">${escMore(it.name)}</span>` +
+        `<span class="hub-item-price">${escMore(priceTxt)}</span>` +
+        `<span class="hub-item-sub">（运行时只读探测快照）</span></label>`;
     }).join("");
-    const serverLabel = sess.phase_text && sess.phase_text.includes("唐门") ? sess.phase_text : "唐门18709服";
+    const refreshedAt = cal.items_refreshed_at || "";
+    const sourceLabel = realItems.length
+      ? `运行时只读探测快照${refreshedAt ? "（" + refreshedAt + "）" : ""}`
+      : "未接入真实商品表";
+    const statusLine = realItems.length
+      ? `已读取运行时商品表 ${realItems.length} 档（来源：${escMore(sourceLabel)}；不生成示例或估算档位）`
+      : "未接入真实商品表（尚未在拍卖开放时执行只读探测；不展示示例或估算档位）";
+    const emptyItems = `<div class="hub-item-empty">未接入真实商品表：请在拍卖开放时间运行 <code>python -m replica.daily.auction_probe</code> 只读探测，或在拍卖控制台真实模式预热时读取；「刷新运行时商品表」只读取已保存的探测快照。</div>`;
+    const itemsHtml = realItems.length
+      ? `<div class="hub-items-cols"><div class="hub-col">${renderItem(left)}</div><div class="hub-col">${renderItem(right)}</div></div>`
+      : `<div class="hub-items-cols"><div class="hub-col hub-col-wide">${emptyItems}</div></div>`;
     const html = `<div class="hub-ref-card" id="hubAuctionRef">
       <div class="hub-ref-title">中枢拍卖（跨服一口价）</div>
       <label class="hub-ref-enable${enabled ? " on" : ""}"><input type="checkbox" id="hubAuctionEnable" ${enabled ? "checked" : ""}> 启用中枢拍卖</label>
       <div class="hub-ref-actions">
-        <button type="button" class="ref-btn ref-btn-sm" id="hubRefreshCatalog">刷新商品表</button>
+        <button type="button" class="ref-btn ref-btn-sm" id="hubRefreshCatalog">刷新运行时商品表</button>
       </div>
       <div class="hub-ref-freq">调用频率：
         <span class="hub-freq-box"><input type="number" id="hubFreqMin" min="1" max="2000" step="1" value="${escMore(freqMin)}"><span>ms</span><span class="hub-step" data-hub-step="min+" title="增加">+</span><span class="hub-step" data-hub-step="min-" title="减少">−</span></span>
@@ -4622,16 +4709,16 @@
         <span class="hub-freq-box"><input type="number" id="hubFreqMax" min="1" max="2000" step="1" value="${escMore(freqMax)}"><span>ms</span><span class="hub-step" data-hub-step="max+" title="增加">+</span><span class="hub-step" data-hub-step="max-" title="减少">−</span></span>
         <span class="hub-freq-hint">（每轮随机间隔）</span>
       </div>
-      <div class="hub-items-head" id="hubItemsHead">${escMore(serverLabel)} 商品列表（已勾选 ${selectedCount} 个）</div>
-      <div class="hub-items-cols"><div class="hub-col">${renderItem(left)}</div><div class="hub-col">${renderItem(right)}</div></div>
+      <div class="hub-items-head" id="hubItemsHead">运行时商品表（已勾选 ${selectedCount} 个）</div>
+      ${itemsHtml}
       <div class="hub-ref-btns">
-        <button type="button" class="ref-btn ref-btn-sm" id="hubSelectAll">全部全选</button>
-        <button type="button" class="ref-btn ref-btn-sm" id="hubSelectNone">全部全不选</button>
+        <button type="button" class="ref-btn ref-btn-sm" id="hubSelectAll"${realItems.length ? "" : " disabled"}>全部全选</button>
+        <button type="button" class="ref-btn ref-btn-sm" id="hubSelectNone"${realItems.length ? "" : " disabled"}>全部全不选</button>
         <button type="button" class="ref-btn ref-btn-sm" id="hubRunOnce">立即执行一次</button>
       </div>
-      <div class="hub-ref-status"><div id="hubRefStatus"><b>状态：</b>已载入 1 个服 / ${HUB_AUCTION_REF_ITEMS.length} 个档位 · ${escMore(serverLabel)}</div>
-        <div>列表 = 拍卖行当前在售商品，每个价格档位独立一项。勾选后按最快速抢一口价；扫描与下单在同一段脚本内完成，无中间往返。只买【竞拍中且未被买断】的货，跨服场消耗积分，请在游戏内确认余额充足。</div>
-        <div>未校准提醒：商品行 / 保护期倒计时 / 一口价 / 确认弹窗坐标仍需活动开启后实测，未校准前保持只读待命、不盲点；保留单日预算闸与单件上限约束。</div></div>
+      <div class="hub-ref-status"><div id="hubRefStatus"><b>状态：</b>${statusLine}</div>
+        <div>列表来自运行时只读探测快照（拍卖行商品表），不是固定示例；每个价格档位独立一项。勾选后按最快速抢一口价；扫描与下单在同一段脚本内完成，无中间往返。只买【竞拍中且未被买断】的货，跨服场消耗积分，请在游戏内确认余额充足。</div>
+        <div>未校准提醒：商品行 / 保护期倒计时 / 一口价 / 确认弹窗坐标仍需活动开启后实测，未校准前保持只读待命、不盲点；保留单日预算闸与单件上限约束。区服信息未接入，以当前游戏窗口实测为准。</div></div>
     </div>`;
     panel.insertAdjacentHTML("beforeend", html);
     const wrap = $("hubAuctionRef");
@@ -4639,7 +4726,7 @@
     const refreshHead = () => {
       const n = (state.auctionItemsDraft || []).filter((it) => it.enabled !== false).length;
       const h = $("hubItemsHead");
-      if (h) h.textContent = `${serverLabel} 商品列表（已勾选 ${n} 个）`;
+      if (h) h.textContent = `运行时商品表（已勾选 ${n} 个）`;
     };
     wrap.querySelectorAll(".hub-item input[type=checkbox]").forEach((cb) => {
       cb.addEventListener("change", () => {
@@ -4686,7 +4773,7 @@
       });
     });
     const setAll = (on) => {
-      HUB_AUCTION_REF_ITEMS.forEach(([name, price]) => toggleHubItem(name, price, on));
+      hubAuctionRealItems().forEach((it) => toggleHubItem(it.name, it.price, on));
       wrap.querySelectorAll(".hub-item").forEach((lab) => {
         const cb = lab.querySelector("input");
         if (cb) { cb.checked = on; lab.classList.toggle("checked", on); }
@@ -4758,8 +4845,16 @@
     });
     refBind("btnAccSideManage2", () => { window.location.href = "/api/accounts/export"; });
     refBind("btnRefreshWindowList", async () => {
-      await loadAccounts(); renderWindowList(state.job);
-      toast("窗口列表已刷新", "ok");
+      await loadAccounts();
+      try {
+        const latest = await api("/api/job/latest");
+        if (latest && latest.id && (!state.job || state.job.id !== latest.id)) {
+          await attachJob(latest.id, false);
+        }
+      } catch (e) { /* 保留当前任务状态 */ }
+      renderWindowList(state.job);
+      renderTaskSideList();
+      toast("已刷新本地窗口视图（账号库 + 最近任务状态）", "ok");
     });
     refBind("btnWinCloseAll", () => {
       if (state.job && state.job.running) jobAction("close_browser", "已请求关闭游戏窗口");
@@ -5111,7 +5206,7 @@
             priority: state.auctionItemsDraft.length + 1 });
         }
         renderAuctionItemsTable();
-        toast("已添加示例三档（神龙鳞片 5000 / 山龙王头骨残骸 90000 / 神龙鳞片 15000，同名两档独立）", "ok", 4200);
+        toast("已添加示例三档（神龙鳞片 5000 / 山龙王头骨残骸 90000 / 神龙鳞片 15000，仅供演示，不是真实在售商品表）", "ok", 4200);
       });
     }
     if ($("aucAuctionTime")) $("aucAuctionTime").addEventListener("input", updateAuctionPlanPreview);

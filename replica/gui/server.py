@@ -1421,6 +1421,28 @@ def scan_history(root, limit=50):
                 spend_total = int(summary.get("spend_total_diamonds") or 0)
             except (TypeError, ValueError):
                 spend_total = 0
+        prestige_entries = []
+        try:
+            ap = d / "auction_entries.json"
+            if ap.is_file():
+                arr = json.loads(ap.read_text(encoding="utf-8"))
+                if isinstance(arr, list):
+                    prestige_entries = [e for e in arr if isinstance(e, dict)]
+        except (OSError, ValueError):
+            prestige_entries = []
+        if not prestige_entries and isinstance(summary.get("prestige_entries"), list):
+            prestige_entries = [e for e in summary.get("prestige_entries") if isinstance(e, dict)]
+        prestige_total = 0
+        for e in prestige_entries:
+            try:
+                prestige_total += int(round(float(e.get("total") or 0)))
+            except (TypeError, ValueError):
+                pass
+        if not prestige_total:
+            try:
+                prestige_total = int(summary.get("spend_total_prestige") or 0)
+            except (TypeError, ValueError):
+                prestige_total = 0
         items.append({
             "key": d.name,
             "out_dir_rel": rel,
@@ -1447,7 +1469,8 @@ def scan_history(root, limit=50):
             "log_url": f"/api/history/{qkey}/log",
             "spend_total_diamonds": spend_total,
             "spend_count": len(spend_entries),
-            "spend_total_prestige": int(summary.get("spend_total_prestige") or 0),
+            "spend_total_prestige": prestige_total,
+            "prestige_count": len(prestige_entries),
         })
     items.sort(key=lambda x: (x["mtime"], x["key"]), reverse=True)
     return items[:max(1, int(limit))]

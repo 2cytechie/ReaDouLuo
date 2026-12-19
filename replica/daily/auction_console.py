@@ -244,6 +244,8 @@ class AuctionConsoleManager:
 
     def _log_locked(self, line, win=None):
         text = mask_secrets(str(line))
+        if self.mode == "demo" and not text.startswith("【演示】"):
+            text = "【演示】" + text
         t = round(time.time() - (self.started_ts or time.time()), 2) if self.started_ts else 0.0
         item = {"seq": self.next_seq, "t": t, "line": text,
                 "window_id": (win or {}).get("id", "") if isinstance(win, dict) else "",
@@ -454,7 +456,7 @@ class AuctionConsoleManager:
                     "status": "preheating", "status_text": WINDOW_STATUS_TEXT["preheating"],
                     "mode": mode, "preheat_done": False, "goods_count": 0, "prestige": None,
                     "prestige_before": None, "prestige_after": None,
-                    "send_count": 0, "deal_count": 0, "rounds": 0,
+                    "send_count": 0, "deal_count": 0, "deal_estimated": False, "rounds": 0,
                     "last_result": "预热中…", "last_interval_ms": None,
                     "seconds_to_send": max(0.0, plan_send_ts - now),
                     "countdown_text": _fmt_countdown(max(0.0, plan_send_ts - now)),
@@ -989,7 +991,8 @@ class AuctionConsoleManager:
                             drop = float(w["prestige"]) - float(bal_after)
                             if drop > 0:
                                 w["deal_count"] += 1
-                                w["last_result"] = f"轮{rnd} 余额减少 {drop:.0f} 威望（疑似成交 1 件，待核对）"
+                                w["deal_estimated"] = True
+                                w["last_result"] = f"轮{rnd} 余额减少 {drop:.0f} 威望（估算：疑似成交 1 件，待核对）"
                             w["prestige"] = bal_after
                             w["prestige_after"] = bal_after
                     except Exception:
