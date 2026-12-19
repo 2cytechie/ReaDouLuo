@@ -1669,3 +1669,346 @@ body.ref-ui .app.slim-app { height: 100vh; display: flex; flex-direction: column
 @media (max-width: 1180px) {
   .lic-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   原版《小璃日常》v2.7.0 主窗口重做（依据 ui_inventory.json design_tokens）
+   窗口底色 #F4F2F8 / 主色 #7C83FD / 卡片白 #FFFFFF + 边框 #ECEAF3 + 14px 圆角
+   ══════════════════════════════════════════════════════════════════ */
+body.ref-ui {
+  --accent: #7C83FD;
+  --accent-2: #6B72F9;
+  --accent-soft: #EDEEFE;
+  --accent-softer: #F3F2FD;
+  --accent-line: #E4E1F0;
+  --ref-purple: #7C83FD;
+  --ref-purple-hover: #6B72F9;
+  --ref-purple-pressed: #5A62E8;
+  --ref-purple-disabled: #B9BCF2;
+  --ref-green: #5EC28A;
+  --ref-red: #F08A8A;
+  --ref-bg: #F4F2F8;
+  --ref-card: #FFFFFF;
+  --ref-line: #ECEAF3;
+  --ref-line-soft: #F1F1FC;
+  --ref-ink: #2E2C45;
+  --ref-ink2: #3F3D56;
+  --ref-section: #4A4866;
+  --ref-muted: #9A9AB0;
+  background: #F4F2F8 !important;
+  color: #3F3D56;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+}
+body.ref-ui .app.slim-app { max-width: none; padding: 0; height: 100vh; background: #F4F2F8; }
+
+/* 顶部：标题 20px/700 #2E2C45 + 授权状态行 */
+body.ref-ui .ref-header {
+  padding: 14px 18px 8px 18px;
+  background: #F4F2F8;
+  border-bottom: none;
+}
+body.ref-ui .ref-title-row { height: 30px; align-items: center; }
+body.ref-ui .ref-brand { font-size: 20px; line-height: 30px; font-weight: 700; color: #2E2C45; letter-spacing: .2px; }
+body.ref-ui .ref-ver { font-size: 12px; font-weight: 500; color: #9A9AB0; margin-left: 4px; }
+body.ref-ui .ref-auth-row { display: flex; align-items: center; gap: 10px; height: 24px; margin-top: 2px; min-width: 0; }
+body.ref-ui .ref-auth-status { font-size: 12px; color: #4A4866; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ref-ui .ref-auth-status.ok { color: #3EA068; }
+body.ref-ui .ref-auth-status.bad { color: #E67878; }
+body.ref-ui .ref-auth-status.pending { color: #9A9AB0; }
+body.ref-ui .ref-link-btn { border: none; background: transparent; color: #8B8FF7; font-size: 12px; padding: 2px 4px; border-radius: 6px; cursor: pointer; }
+body.ref-ui .ref-link-btn:hover { background: #EDEEFE; color: #6B72F9; }
+body.ref-ui .link-current-main { background: #EDEEFE; color: #5A62E8; border-radius: 9px; padding: 1px 8px; }
+
+/* 三栏：1460 窗口下 490 / 549 / 373，6~8px 间距 */
+body.ref-ui .ref-workspace { gap: 8px; padding: 6px 14px 16px 18px; }
+body.ref-ui .ref-left { flex: 0 0 490px; width: 490px; gap: 10px; }
+body.ref-ui .ref-center { flex: 1 1 auto; min-width: 0; gap: 10px; }
+body.ref-ui .ref-right { flex: 0 0 373px; width: 373px; gap: 10px; }
+@media (max-width: 1400px) {
+  body.ref-ui .ref-left { flex: 0 0 430px; width: 430px; }
+  body.ref-ui .ref-right { flex: 0 0 340px; width: 340px; }
+}
+
+/* 卡片 */
+body.ref-ui .ref-card {
+  background: #FFFFFF;
+  border: 1px solid #ECEAF3;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(46, 44, 69, .035);
+  overflow: hidden;
+}
+body.ref-ui .ref-card-head {
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid #F1F1FC;
+  gap: 8px;
+}
+body.ref-ui .ref-card-title { font-size: 14px; font-weight: 600; color: #4A4866; letter-spacing: 0; }
+body.ref-ui .ref-chk { font-size: 12px; color: #3F3D56; gap: 6px; }
+body.ref-ui .ref-chk input, body.ref-ui input[type="checkbox"], body.ref-ui input[type="radio"] { accent-color: #7C83FD; }
+
+/* 按钮 / 输入框 / 下拉框：严格按原版 QSS */
+body.ref-ui .ref-btn,
+body.ref-ui .more-btn,
+body.ref-ui .btn,
+body.ref-ui .link-btn {
+  font-family: inherit;
+  border-radius: 8px;
+  border: 1px solid #E4E1F0;
+  background: #FFFFFF;
+  color: #4A4866;
+  font-size: 12px;
+  font-weight: 500;
+  height: 30px;
+  padding: 0 12px;
+  line-height: 28px;
+  cursor: pointer;
+  box-shadow: none;
+  white-space: nowrap;
+}
+body.ref-ui .ref-btn:hover,
+body.ref-ui .more-btn:hover,
+body.ref-ui .link-btn:hover { background: #F3F2FD; border-color: #C7CBFE; color: #4A4866; }
+body.ref-ui .ref-btn:active,
+body.ref-ui .more-btn:active { background: #EDEEFE; }
+body.ref-ui .ref-btn:disabled,
+body.ref-ui .more-btn:disabled { color: #BDBCCD; background: #F5F4FA; border-color: #ECEAF3; opacity: 1; cursor: not-allowed; }
+body.ref-ui .ref-btn-sm,
+body.ref-ui .more-mini-btn { height: 26px; line-height: 24px; padding: 0 9px; font-size: 11.5px; border-radius: 8px; }
+body.ref-ui .more-mini-btn {
+  border: 1px solid #E4E1F0; background: #FFFFFF; color: #4A4866; cursor: pointer; font-weight: 500;
+}
+body.ref-ui .more-mini-btn:hover { background: #F3F2FD; border-color: #C7CBFE; }
+body.ref-ui .ref-btn-green,
+body.ref-ui .more-btn-primary {
+  background: #7C83FD; border-color: #7C83FD; color: #FFFFFF; font-weight: 600;
+}
+body.ref-ui .ref-btn-green:hover { background: #6B72F9; border-color: #6B72F9; color: #FFFFFF; }
+body.ref-ui .ref-btn-green:active { background: #5A62E8; border-color: #5A62E8; }
+body.ref-ui .ref-btn-green:disabled { background: #B9BCF2; border-color: #B9BCF2; color: #FFFFFF; }
+body.ref-ui .ref-btn-red,
+body.ref-ui .more-btn-danger {
+  background: #F08A8A; border-color: #F08A8A; color: #FFFFFF; font-weight: 600;
+}
+body.ref-ui .ref-btn-red:hover { background: #E67878; border-color: #E67878; color: #FFFFFF; }
+body.ref-ui .ref-btn-red:disabled { background: #F5D5D5; border-color: #F5D5D5; color: #FFFFFF; }
+body.ref-ui .ref-select,
+body.ref-ui .ref-input,
+body.ref-ui .more-field input[type="text"],
+body.ref-ui .more-field input[type="number"],
+body.ref-ui .more-field input[type="time"],
+body.ref-ui .more-field select,
+body.ref-ui .more-field textarea,
+body.ref-ui .more-log,
+body.ref-ui .gift-filter {
+  background: #FAFAFE;
+  border: 1px solid #E4E1F0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #3F3D56;
+  font-size: 12px;
+  outline: none;
+  box-shadow: none;
+  min-height: 30px;
+}
+body.ref-ui .ref-select:focus,
+body.ref-ui .ref-input:focus,
+body.ref-ui .more-field input:focus,
+body.ref-ui .more-field select:focus,
+body.ref-ui .more-field textarea:focus { border-color: #8B8FF7; }
+body.ref-ui input::placeholder, body.ref-ui textarea::placeholder { color: #BDBCCD; }
+
+/* 左栏：内核 / 链接管理 / 窗口操作 */
+body.ref-ui .kernel-card { flex: none; padding: 12px 14px; }
+body.ref-ui .kernel-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.ref-ui .ref-kernel-label { font-size: 12px; color: #3F3D56; white-space: nowrap; }
+body.ref-ui .kernel-line .ref-select { flex: 1; min-width: 0; height: 32px; }
+body.ref-ui .kernel-line .ref-btn { height: 32px; line-height: 30px; }
+body.ref-ui .link-card { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0 10px; }
+body.ref-ui .link-current-line { padding: 10px 14px 4px; font-size: 12px; color: #9A9AB0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+body.ref-ui .link-group-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px 14px 8px; }
+body.ref-ui .link-group-actions .ref-btn { height: 30px; padding: 0 6px; }
+body.ref-ui .link-group-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; min-height: 24px; }
+body.ref-ui .link-group-list .empty-hint { font-size: 12px; color: #9A9AB0; padding: 2px 0; }
+body.ref-ui .link-group-item { border: 1px solid #E4E1F0; background: #FAFAFE; color: #4A4866; border-radius: 9px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+body.ref-ui .link-group-item:hover { border-color: #C7CBFE; background: #F3F2FD; }
+body.ref-ui .link-group-item.active { background: #E8E9FE; border-color: #B9BCF2; color: #5A62E8; font-weight: 600; }
+body.ref-ui .link-search { margin: 0 14px 8px; width: calc(100% - 28px); height: 32px; }
+body.ref-ui .link-table-wrap { flex: 1; min-height: 60px; border-top: 1px solid #F1F1FC; }
+body.ref-ui .link-table th { height: 30px; padding: 0 12px; background: #F3F2FD; color: #4A4866; font-size: 12px; border-bottom: 1px solid #ECEAF3; }
+body.ref-ui .link-table td { height: 30px; padding: 0 12px; border-bottom: 1px solid #F5F4FA; color: #3F3D56; }
+body.ref-ui .link-table tbody tr:hover td { background: #FAFAFE; }
+body.ref-ui .link-table tbody tr.is-active td { background: #E8E9FE; }
+body.ref-ui .link-table td.lt-link-cell { color: #6B6B85; }
+body.ref-ui .link-table .acc-pick-empty { height: 70px; color: #9A9AB0; text-align: center; }
+body.ref-ui .link-check-line { padding: 6px 14px 0; font-size: 12px; color: #9A9AB0; }
+body.ref-ui .link-check-meta { margin-left: 0; font-size: 12px; color: #9A9AB0; }
+body.ref-ui .link-toolbar-bottom { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+body.ref-ui .link-toolbar-bottom .ref-btn { height: 30px; line-height: 28px; padding: 0 10px; }
+body.ref-ui .win-ops-card { flex: none; padding-bottom: 4px; }
+body.ref-ui .win-ops-card .ref-card-head { border-bottom: 1px solid #F1F1FC; height: 38px; }
+body.ref-ui .win-ops-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px 14px 10px; }
+body.ref-ui .win-ops-grid .ref-btn { height: 34px; line-height: 32px; padding: 0 4px; font-size: 12px; }
+
+/* 中栏：窗口列表 / 同步器 / 定时 / 倍速 / 运行日志 */
+body.ref-ui .win-list-card { flex: 1 1 240px; min-height: 180px; display: flex; flex-direction: column; }
+body.ref-ui .win-table-wrap { padding: 0 12px 10px; }
+body.ref-ui .win-table th { height: 30px; background: #F3F2FD; color: #4A4866; font-size: 12px; border-bottom: 1px solid #ECEAF3; }
+body.ref-ui .win-table th + th { border-left: 1px solid #ECEAF3; }
+body.ref-ui .win-table td { height: 32px; border-bottom: 1px solid #F5F4FA; color: #3F3D56; }
+body.ref-ui .win-table tbody tr:hover td { background: #FAFAFE; }
+body.ref-ui .win-table td.wt-state.st-running { color: #5A62E8; }
+body.ref-ui .win-table td.wt-state.st-done { color: #3EA068; }
+body.ref-ui .win-table td.wt-state.st-failed { color: #E67878; }
+body.ref-ui .win-table td.wt-state.st-queued { color: #9A9AB0; }
+body.ref-ui .ref-row-card { flex: none; padding: 12px 14px; }
+body.ref-ui .ref-row-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.ref-ui .ctrl-label { font-size: 12px; color: #4A4866; font-weight: 600; white-space: nowrap; }
+body.ref-ui .ref-row-line .ref-select { height: 32px; min-width: 120px; flex: 0 1 220px; }
+body.ref-ui .ref-row-line .ref-btn { height: 32px; line-height: 30px; padding: 0 12px; }
+body.ref-ui .ref-speed-input { width: 84px; height: 32px; text-align: center; }
+body.ref-ui .log-dock { flex: 1 1 200px; min-height: 160px; display: flex; flex-direction: column; }
+body.ref-ui .log-dock-head { height: 38px; padding: 0 14px; border-bottom: 1px solid #F1F1FC; display: flex; align-items: center; gap: 8px; }
+body.ref-ui .log-view {
+  flex: 1; min-height: 0; margin: 10px 14px 14px; border-radius: 10px;
+  background: #1A1A2E !important; color: #CDD6F4 !important;
+  font-family: Consolas, "Cascadia Mono", "JetBrains Mono", monospace;
+  font-size: 12px; line-height: 18px; padding: 10px 12px; overflow: auto; white-space: pre-wrap;
+}
+body.ref-ui .log-view:empty::before { content: attr(data-placeholder); color: #6B6B85; }
+
+/* 右栏：43 项日常任务 + 中枢任务 + 更多设置 */
+body.ref-ui .tasks-card { flex: 1 1 auto; min-height: 160px; display: flex; flex-direction: column; padding: 10px 12px 6px; }
+body.ref-ui .tasks-heading { font-size: 13px; font-weight: 700; color: #4A4866; padding: 0 2px 8px; margin: 0; white-space: normal; }
+body.ref-ui .ref-card-title.tasks-heading { white-space: normal; }
+body.ref-ui .hub-tasks-card { flex: none; padding: 10px 12px 8px; max-height: 210px; overflow: auto; }
+body.ref-ui .hub-tasks-card .tasks-heading { padding-bottom: 6px; }
+body.ref-ui .task-side-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+body.ref-ui .task-row {
+  display: flex; align-items: flex-start; gap: 7px; padding: 3px 6px; border-radius: 6px;
+  font-size: 12px; line-height: 18px; color: #3F3D56; cursor: pointer;
+}
+body.ref-ui .task-row:hover { background: #F3F2FD; }
+body.ref-ui .task-row.off { opacity: 1; color: #6B6B85; }
+body.ref-ui .task-row input { margin: 2px 0 0; width: 14px; height: 14px; flex: none; }
+body.ref-ui .task-label { min-width: 0; overflow-wrap: anywhere; }
+body.ref-ui .task-side-actions { flex: none; display: flex; gap: 8px; padding: 8px 2px 2px; }
+body.ref-ui .task-side-actions .ref-btn { height: 30px; line-height: 28px; padding: 0 12px; }
+body.ref-ui .central-task-list .ref-note, body.ref-ui .ref-note { font-size: 12px; line-height: 18px; color: #9A9AB0; margin: 8px 2px 0; white-space: normal; }
+body.ref-ui .tasks-foot { flex: none; }
+body.ref-ui .tasks-more-btn { width: 100%; height: 36px; line-height: 34px; background: #7C83FD; border-color: #7C83FD; color: #FFFFFF; font-weight: 600; font-size: 12.5px; }
+body.ref-ui .tasks-more-btn:hover { background: #6B72F9; border-color: #6B72F9; color: #FFFFFF; }
+
+/* 弹窗通用：原版 920×720「更多设置」 */
+body.ref-ui .more-settings-modal { background: rgba(46, 44, 69, .35); z-index: 95; }
+body.ref-ui .more-settings-dialog {
+  width: 920px; max-width: calc(100vw - 40px); height: 720px; max-height: calc(100vh - 40px);
+  background: #FFFFFF; border: 1px solid #ECEAF3; border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(46, 44, 69, .28);
+  display: flex; flex-direction: column; overflow: hidden; padding: 0;
+}
+body.ref-ui .more-settings-head {
+  flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px;
+  border-bottom: 1px solid #F1F1FC;
+}
+body.ref-ui .more-settings-title { font-size: 16px; font-weight: 700; color: #2E2C45; }
+body.ref-ui .more-saved-state { font-size: 12px; color: #5EC28A; }
+body.ref-ui .icon-btn { width: 28px; height: 28px; border: none; border-radius: 8px; background: transparent; color: #9A9AB0; font-size: 18px; line-height: 28px; cursor: pointer; }
+body.ref-ui .icon-btn:hover { background: #F3F2FD; color: #2E2C45; }
+body.ref-ui .more-settings-modal .more-tabs {
+  flex: none; display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; overflow-y: hidden;
+  margin: 0; padding: 10px 16px 8px; background: #F3F2FD; border: none; border-bottom: 1px solid #ECEAF3; border-radius: 0;
+}
+body.ref-ui .more-settings-modal .more-tab {
+  border: none; background: transparent; color: #6B6B85; padding: 7px 12px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+body.ref-ui .more-settings-modal .more-tab:hover { color: #4A4866; background: #FFFFFF; }
+body.ref-ui .more-settings-modal .more-tab.active { color: #FFFFFF; background: #7C83FD; }
+body.ref-ui .more-settings-modal .more-panel {
+  flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px;
+}
+body.ref-ui .more-settings-modal .more-section {
+  border: 1px solid #ECEAF3; border-radius: 12px; padding: 12px 14px; background: #FFFFFF;
+}
+body.ref-ui .more-settings-modal .more-sec-head { margin-bottom: 10px; }
+body.ref-ui .more-settings-modal .more-sec-head h3 { font-size: 14px; font-weight: 600; color: #4A4866; margin: 0; }
+body.ref-ui .more-settings-modal .more-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+body.ref-ui .more-settings-modal .more-field { font-size: 12px; color: #3F3D56; gap: 5px; }
+body.ref-ui .more-settings-modal .more-field.more-bool { color: #3F3D56; font-size: 12px; line-height: 18px; align-items: flex-start; }
+body.ref-ui .more-settings-modal .more-bool input { margin-top: 2px; }
+body.ref-ui .more-field.more-inline { flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
+body.ref-ui .more-field.more-inline > input,
+body.ref-ui .more-field.more-inline > select { width: auto; min-width: 90px; max-width: 220px; }
+body.ref-ui .more-field.more-inline input[type="number"] { width: 86px; }
+body.ref-ui .more-field.more-inline input[type="time"] { width: 120px; }
+body.ref-ui .more-unit, body.ref-ui .more-trailing { font-size: 12px; color: #6B6B85; }
+body.ref-ui .more-field.more-radio-group { flex-direction: column; gap: 6px; grid-column: 1 / -1; }
+body.ref-ui .more-radio { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: #3F3D56; line-height: 18px; }
+body.ref-ui .more-field.more-lines textarea { width: 100%; min-height: 76px; resize: vertical; }
+body.ref-ui .more-field.more-multi, body.ref-ui .more-field.more-season-items, body.ref-ui .more-field.more-backpack,
+body.ref-ui .more-field.more-gift-tree, body.ref-ui .more-field.more-honor, body.ref-ui .more-field.more-gift-summary { grid-column: 1 / -1; }
+body.ref-ui .more-multi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; color: #4A4866; }
+body.ref-ui .more-multi-tools, body.ref-ui .more-group-tools { display: inline-flex; gap: 6px; }
+body.ref-ui .more-multi-grid { display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 8px 10px; border: 1px solid #ECEAF3; border-radius: 10px; background: #FBFBFE; max-height: 190px; overflow: auto; }
+body.ref-ui .more-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #3F3D56; padding: 2px 6px; border-radius: 6px; background: transparent; border: none; white-space: nowrap; cursor: pointer; }
+body.ref-ui .more-opt:hover { background: #F3F2FD; }
+body.ref-ui .more-opt input { margin: 0; width: 14px; height: 14px; }
+body.ref-ui .more-group-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 2px; }
+body.ref-ui .more-group-head:not(:first-child) { margin-top: 10px; }
+body.ref-ui .more-group-label { font-size: 12px; font-weight: 600; color: #4A4866; }
+body.ref-ui .season-block + .season-block { margin-top: 10px; }
+body.ref-ui .season-sep { font-size: 12px; font-weight: 600; color: #8B8FF7; text-align: center; margin: 4px 0 6px; letter-spacing: .5px; }
+body.ref-ui .more-note { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: #9A9AB0; white-space: pre-wrap; }
+body.ref-ui .more-section-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+body.ref-ui .more-details { margin: 8px 0; border: 1px solid #ECEAF3; border-radius: 10px; background: #FAFAFE; padding: 6px 10px; }
+body.ref-ui .more-details summary { cursor: pointer; font-size: 12px; color: #5A62E8; font-weight: 600; outline: none; }
+body.ref-ui .more-box-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding-top: 8px; }
+body.ref-ui .more-box-row { justify-content: space-between; font-size: 12px; color: #3F3D56; }
+body.ref-ui .more-box-row select { flex: 1; max-width: 180px; }
+body.ref-ui .more-backpack-foot { margin-top: 8px; }
+body.ref-ui .more-honor-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px; border: 1px solid #ECEAF3; border-radius: 10px; overflow: hidden; background: #FBFBFE; }
+body.ref-ui .more-honor-title { font-size: 13px; font-weight: 600; color: #4A4866; margin-bottom: 6px; }
+body.ref-ui .more-honor-list { max-height: 300px; overflow: auto; border-right: 1px solid #ECEAF3; padding: 4px; background: #FAFAFE; }
+body.ref-ui .honor-wuhun { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: none; background: transparent; color: #3F3D56; font-size: 12px; padding: 5px 8px; border-radius: 6px; cursor: pointer; text-align: left; }
+body.ref-ui .honor-wuhun:hover { background: #F3F2FD; }
+body.ref-ui .honor-wuhun.active { background: #E8E9FE; color: #5A62E8; font-weight: 600; }
+body.ref-ui .honor-cnt { font-size: 11px; color: #8B8FF7; }
+body.ref-ui .more-honor-skills { padding: 10px 12px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 10px; max-height: 300px; overflow: auto; }
+body.ref-ui .honor-skill { white-space: normal; }
+body.ref-ui .gift-filter { width: 100%; margin-bottom: 8px; }
+body.ref-ui .gift-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+body.ref-ui .gift-tree { max-height: 230px; overflow: auto; border: 1px solid #ECEAF3; border-radius: 10px; background: #FBFBFE; padding: 6px 10px; }
+body.ref-ui .gift-chain + .gift-chain { border-top: 1px solid #F1F1FC; margin-top: 6px; padding-top: 6px; }
+body.ref-ui .gift-chain-name { font-size: 12px; font-weight: 600; color: #4A4866; margin-bottom: 2px; }
+body.ref-ui .gift-tiers { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+body.ref-ui .gift-price { color: #5A62E8; font-size: 11.5px; }
+body.ref-ui .gift-lv { color: #9A9AB0; font-size: 11px; }
+body.ref-ui .gift-summary-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+body.ref-ui .gift-summary-tab { border: 1px solid #E4E1F0; background: #FAFAFE; color: #4A4866; border-radius: 8px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+body.ref-ui .gift-summary-tab.active { background: #EDEEFE; border-color: #C7CBFE; color: #5A62E8; font-weight: 600; }
+body.ref-ui .gift-summary-body { min-height: 90px; border: 1px solid #ECEAF3; border-radius: 10px; background: #FBFBFE; padding: 10px 12px; color: #9A9AB0; font-size: 12px; line-height: 18px; }
+body.ref-ui .more-log { width: 100%; min-height: 110px; background: #1A1A2E; color: #CDD6F4; border-radius: 10px; font-family: Consolas, monospace; font-size: 12px; line-height: 18px; padding: 10px 12px; grid-column: 1 / -1; }
+body.ref-ui .more-account-picker { grid-column: 1 / -1; align-items: flex-start; gap: 8px; }
+body.ref-ui .transfer-acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+body.ref-ui .transfer-col { border: 1px solid #ECEAF3; border-radius: 10px; background: #FBFBFE; padding: 8px; max-height: 180px; overflow: auto; }
+body.ref-ui .transfer-col-head { font-size: 12px; font-weight: 600; color: #4A4866; margin-bottom: 4px; }
+body.ref-ui .more-auction-status { font-size: 12px; font-weight: 600; color: #4A4866; margin-bottom: 6px; }
+body.ref-ui .more-auction-listbox { min-height: 80px; border: 1px solid #ECEAF3; border-radius: 10px; background: #FBFBFE; display: grid; place-items: center; color: #9A9AB0; font-size: 12px; margin-bottom: 8px; }
+body.ref-ui .more-auction-desc { font-size: 12px; line-height: 18px; color: #9A9AB0; white-space: pre-wrap; }
+body.ref-ui .more-action-status { flex: none; margin: 0 18px; padding: 8px 10px; border-radius: 8px; background: #F3F2FD; color: #4A4866; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; display: none; }
+body.ref-ui .more-action-status.show { display: block; }
+body.ref-ui .more-source { flex: none; margin: 6px 18px 0; font-size: 11px; color: #BDBCCD; }
+body.ref-ui .more-settings-foot { flex: none; padding: 10px 18px 14px; }
+body.ref-ui .more-close-btn {
+  width: 100%; height: 36px; border: none; border-radius: 10px; background: #7C83FD; color: #FFFFFF;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+body.ref-ui .more-close-btn:hover { background: #6B72F9; }
+body.ref-ui .more-close-btn:active { background: #5A62E8; }
+@media (max-width: 900px) {
+  body.ref-ui .more-settings-dialog { width: calc(100vw - 24px); height: calc(100vh - 24px); }
+  body.ref-ui .more-settings-modal .more-fields { grid-template-columns: minmax(0, 1fr); }
+  body.ref-ui .more-honor-wrap { grid-template-columns: minmax(0, 1fr); }
+}

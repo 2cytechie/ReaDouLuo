@@ -34,7 +34,7 @@ from ..status_text import (JOB_STATUS_TEXT, MODE_TEXT, STATUS_TEXT, job_status_l
 from . import app_shell
 from . import desktop
 
-VERSION = "1.28"
+VERSION = "2.7.0"
 MAX_BODY = 1024 * 1024
 MAX_LOGS = 12000
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
@@ -1561,12 +1561,14 @@ def _more_settings_response():
         "uncalibrated": sc["uncalibrated"],
         "guard_boot_present": sc["guard_boot_present"],
         "guard_boot_note": sc["guard_boot_note"],
+        "dialog_title": sc["dialog_title"],
+        "dialog_size": sc["dialog_size"],
         "config": cfg,
         "meta": {
             "tabs": len(sc["tabs"]),
             "config_file": p.name,
             "currency_note": more_settings.CURRENCY_NOTE,
-            "source": "原版操作视频 62.97s（1fps 抽帧 f_001–f_063，关键菜单加密查看）",
+            "source": "xiaoli-full-inventory/ui_inventory.json 原版运行实例控件树（REPORT.md §6 / GAP.md §3）",
         },
     }
 
@@ -1739,7 +1741,8 @@ class GuiHandler(BaseHTTPRequestHandler):
         if path == "/api/bootstrap":
             catalog, optional = steps_catalog()
             from ..daily.daily_run import DEFAULT_SEQUENCE
-            from ..daily.task_config import resolve_task_config
+            from ..daily.task_config import original_tasks, resolve_task_config
+            from ..daily import more_settings as _ms
             latest = self.manager.latest()
             try:
                 tc = resolve_task_config()
@@ -1758,6 +1761,8 @@ class GuiHandler(BaseHTTPRequestHandler):
                 "job_status_text": JOB_STATUS_TEXT,
                 "mode_text": MODE_TEXT,
                 "task_config": tc,
+                "original_tasks": original_tasks(),
+                "original_hub_tasks": list(_ms.ORIGINAL_HUB_TASKS),
                 "license": _license_status_safe(),
                 "accounts": {
                     "stats": self.manager.account_store.stats(),
@@ -2047,6 +2052,16 @@ class GuiHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
                 return
             self._json(200, res)
+            return
+        if path == "/api/license/logout":
+            try:
+                from ..licensing.license_store import clear_license
+                clear_license()
+                status = _license_status_safe()
+            except Exception as e:
+                self._json(500, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+                return
+            self._json(200, {"ok": True, "message": "已退出授权（已清除本机授权文件）", "license": status})
             return
         if path == "/api/spending-config":
             from ..daily import spending

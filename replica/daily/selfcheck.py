@@ -425,7 +425,7 @@ def run_selfcheck(pic_dir=None, window=None, verbose=False):
                 if str(d).startswith("FAIL"):
                     errors.append(f"app_shell.self_test 失败: {d}")
         else:
-            summary.append(f"桌面 app 独立窗口（--app / 1280×800 / 记住位置）离线自检通过（{len(as_details)} 项）")
+            summary.append(f"桌面 app 独立窗口（--app / 1460×820（最小 1360×740）/ 记住位置）离线自检通过（{len(as_details)} 项）")
             if verbose:
                 for d in as_details:
                     summary.append("  app_shell: " + d)
