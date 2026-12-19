@@ -696,10 +696,11 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
     result["prestige_probe"] = probe
     result["goods_sample"] = (cat.get("goods") or [])[:5]
     plan = _auction_plan(cat.get("goods") or [], cfg, balance=balance, now=now)
-    max_spend = auction_permit.plan_summary(cfg, now=now)["max_spend_prestige"]
-    if not cat.get("goods"):
-        plan["note"] = "未读到实时拍卖商品列表（可能未在拍卖开放时间/面板未打开）；以下按配置上限估算，实际运行前需以游戏内列表为准"
-        plan["estimated_total_prestige"] = int(max_spend or 0)
+    no_real_data = not cat.get("goods")
+    if no_real_data:
+        plan["note"] = ("未接入真实拍卖数据：未读到实时拍卖商品列表"
+                        "（未生成或估算任何商品、价格、记录或成交结果）")
+        plan["estimated_total_prestige"] = 0
     result["plan"] = plan
     result["bids"] = plan["candidates"]
     _write_json(out_dir, "plan.json", plan)
@@ -715,6 +716,11 @@ async def auction_buy_once(page, ts, out_dir, log=print, dry_run=False, confirme
     if balance is None:
         plan["note"] = ((plan.get("note") or "") +
                         "；未找到威望字段/余额（只读探测结果见 prestige_probe），无法校验余额，不执行出价").strip("；")
+    if no_real_data:
+        result.update(ok=True, status="no_real_auction_data",
+                      reason="未接入真实拍卖数据：未读到实时拍卖商品列表，不生成商品/价格/记录，不假装执行出价或一口价")
+        _write_json(out_dir, "result.json", result)
+        return result
     if dry_run:
         result.update(ok=True, status="dry_run",
                       reason=(f"dry-run 计划（威望）：候选 {len(plan['candidates'])} 件，"

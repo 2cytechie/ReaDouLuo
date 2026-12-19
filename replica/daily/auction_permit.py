@@ -27,6 +27,8 @@ CONFIG_KEY = "auction_permit_cfg"
 CALIBRATION_KEY = "auction_calibration_cfg"
 PERMIT_OFF_TEXT = "需开启拍卖许可"
 OVER_BUDGET_TEXT = "预算超限"
+REAL_DATA_MISSING_TEXT = "未接入真实拍卖数据"
+REAL_DATA_PRESENT_TEXT = "已接入真实拍卖数据"
 CURRENCY = "prestige"
 CURRENCY_LABEL = "威望"
 AUCTION_WEEKDAYS = (1, 3, 5)  # 周二、周四、周六（Monday=0）
@@ -434,6 +436,76 @@ def calibration_status(cal=None):
         if not (isinstance(v, dict) and (int(v.get("x") or 0) > 0 or int(v.get("width") or 0) > 0)):
             missing.append(label)
     return (len(missing) == 0), missing
+
+
+def load_catalog_cache(root=None):
+    """读取只读探测落盘的真实拍卖商品缓存（open_verify/auction_catalog.json）。"""
+    try:
+        p = (Path(root) if root else Path(".")) / "open_verify" / "auction_catalog.json"
+        if p.is_file():
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def _norm_real_goods(raw):
+    out = []
+    if not isinstance(raw, list):
+        return out
+    for g in raw:
+        if not isinstance(g, dict):
+            continue
+        name = str(g.get("name") or g.get("item_name") or g.get("itemName") or "").strip()
+        iid = str(g.get("item_id") or g.get("itemId") or g.get("goods_id") or g.get("goodsId") or "").strip()
+        if not name and not iid:
+            continue
+        price = g.get("unit_price", g.get("unitPrice", g.get("price")))
+        try:
+            price = float(price) if price is not None else None
+        except (TypeError, ValueError):
+            price = None
+        out.append({
+            "name": name or iid,
+            "item_id": str(g.get("item_id") or g.get("itemId") or "").strip(),
+            "goods_id": str(g.get("goods_id") or g.get("goodsId") or "").strip(),
+            "unit_price": price,
+            "bindEndType": g.get("bindEndType"),
+            "leftMs": g.get("leftMs"),
+            "category": str(g.get("category") or "").strip(),
+        })
+    return out
+
+
+def real_data_status(cal=None, catalog=None):
+    """判定是否接入来自游戏真实接口/只读探测的拍卖数据；绝不回退到本地示例数据。"""
+    c = cal if isinstance(cal, dict) else load_calibration()
+    cache = catalog if isinstance(catalog, dict) else {}
+    goods, source = [], ""
+    for label, raw in (
+        ("calibration.items_catalog", c.get("items_catalog")),
+        ("calibration.goods_sample", c.get("goods_sample")),
+        ("catalog.goods_sample", cache.get("goods_sample")),
+        ("catalog.goods", cache.get("goods")),
+    ):
+        cand = _norm_real_goods(raw)
+        if cand:
+            goods, source = cand, label
+            break
+    available = bool(goods)
+    return {
+        "available": available,
+        "text": REAL_DATA_PRESENT_TEXT if available else REAL_DATA_MISSING_TEXT,
+        "missing_text": "" if available else REAL_DATA_MISSING_TEXT,
+        "goods_count": len(goods),
+        "goods": goods[:200],
+        "source": source,
+        "refreshed_at": str(c.get("items_refreshed_at") or cache.get("time") or ""),
+        "note": ("商品/价格来自真实只读探测结果" if available
+                 else "未读取到来自游戏真实接口的商品/价格/记录；不生成示例商品、价格、倒计时、竞拍记录或成交结果"),
+    }
 
 
 def limits_status(cfg):
@@ -1374,6 +1446,17 @@ def self_test():
     tb = select_bid_candidates(tgoods, budget_cfg, balance=10 ** 7)
     check(tb["planned_items"] == 1 and tb["candidates"][0]["unit_price"] == 4000,
           "日预算闸：预算 5000 时只允许 4000 档，后续因预算不足停止（不触碰 12000/80000）")
+    # 真实数据判定：无真实探测结果时明确「未接入真实拍卖数据」，不造示例数据
+    rd0 = real_data_status(DEFAULT_CALIBRATION, {})
+    check(rd0["available"] is False and rd0["text"] == "未接入真实拍卖数据"
+          and rd0["goods"] == [] and rd0["goods_count"] == 0,
+          "真实数据判定：无真实探测结果 → 未接入真实拍卖数据、商品列表为空")
+    rd1 = real_data_status({"items_catalog": [{"name": "真实商品", "price": 123, "item_id": "i1"}],
+                            "items_refreshed_at": "2026-12-22 20:30:00"}, {})
+    check(rd1["available"] is True and rd1["text"] == "已接入真实拍卖数据"
+          and rd1["goods_count"] == 1 and rd1["goods"][0]["unit_price"] == 123.0
+          and rd1["goods"][0]["item_id"] == "i1",
+          "真实数据判定：存在只读探测商品清单时才显示真实数据，并保留真实价格/ID")
     return (not any(str(x).startswith("FAIL") for x in details)), details
 
 
