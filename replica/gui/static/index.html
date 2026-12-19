@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小瑞日常 v1.23</title>
+  <title>小璃日常 v2.7.0</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-view="overview" class="slim-ui ref-ui">
 <div class="app slim-app">
   <header class="ref-header">
     <div class="ref-title-row">
-      <div class="ref-brand">小瑞日常 <span id="versionTag" class="ref-ver">v-</span></div>
-      <div class="ref-sub"><span class="ref-sub-mark">●</span> 本地运行 · 仅限本人有权控制的账号 <span id="connBadge" class="tb-conn">连接中</span></div>
-      <span class="tb-spacer"></span>
-      <button type="button" id="licenseBadge" class="ref-license-badge neutral" title="点击打开 设置 → 授权">授权检查中</button>
+      <div class="ref-brand">小璃日常 <span id="versionTag" class="ref-ver">v2.7.0</span></div>
     </div>
-    <div class="ref-kernel-row">
-      <span class="ref-kernel-label">运行内核：</span>
-      <span id="kernelDisplay" class="ref-kernel-box">自动（内置 Chromium / 系统 Chrome）</span>
-      <button id="btnKernelDetect" class="ref-btn ref-btn-sm" type="button">检测内核</button>
+    <div class="ref-auth-row">
+      <span id="authStatus" class="ref-auth-status">授权检查中…</span>
+      <span id="connBadge" class="d-none">连接中</span>
+      <button type="button" id="licenseBadge" class="d-none">授权检查中</button>
       <span class="tb-spacer"></span>
-      <span id="jobPill" class="ref-status-pill">空闲</span>
-      <span id="jobElapsed" class="ref-muted">0.0s</span>
+      <button type="button" id="btnOpenLicense" class="ref-link-btn d-none">登录/验证</button>
+      <button type="button" id="btnLogout" class="ref-link-btn d-none">退出</button>
+      <button type="button" id="btnOpenAdvanced" class="ref-link-btn" title="自研扩展：窗口与画面（纯净模式）/ 拍卖许可（威望）/ 钻石许可 / 授权">高级设置</button>
+      <span id="jobPill" class="d-none">空闲</span>
+      <span id="jobElapsed" class="d-none">0.0s</span>
       <span id="liveState" class="d-none">等待运行</span>
       <span id="liveStep" class="d-none"></span>
       <span id="jobId" class="d-none">-</span>
@@ -35,72 +35,79 @@
 
   <div class="slim-workspace ref-workspace" id="slimWorkspace">
     <aside id="accSidebar" class="ref-col ref-left">
+      <section class="ref-card kernel-card">
+        <div class="kernel-line">
+          <span class="ref-kernel-label">浏览器内核（Chrome/Edge）：</span>
+          <select id="refKernelSelect" class="ref-select">
+            <option value="">自动检测（优先系统 Chrome/Edge）</option>
+            <option value="chrome">系统 Chrome</option>
+            <option value="edge">系统 Edge</option>
+            <option value="chromium">内置 Chromium</option>
+          </select>
+          <button id="btnKernelDetect" class="ref-btn ref-btn-sm" type="button">检测浏览器</button>
+        </div>
+        <span id="kernelDisplay" class="d-none">自动（内置 Chromium / 系统 Chrome）</span>
+      </section>
+
       <section class="ref-card link-card">
         <div class="ref-card-head">
           <span class="ref-card-title">链接管理</span>
-          <span id="accSideCount" class="ref-pill">0/0</span>
-          <span class="tb-spacer"></span>
-          <button type="button" id="btnAccSidebarCollapse" class="ref-mini-btn" title="折叠链接管理">«</button>
+          <span id="accSideCount" class="d-none">0/0</span>
         </div>
-        <div class="link-summary">
-          <div class="link-card-box">
-            <div class="link-current">
-              <span id="linkCurrentMain" class="link-current-main">-</span>
-              <span id="linkCurrentSub" class="link-current-sub">-</span>
-            </div>
-            <div class="link-stats">
-              <div><b id="linkStatTotal">0</b><span>账号</span></div>
-              <div><b id="linkStatEnabled">0</b><span>启用</span></div>
-              <div><b id="linkStatSelected">0</b><span>已选</span></div>
-            </div>
-          </div>
-          <div class="link-side-actions">
-            <button id="btnLinkAddGroup" class="ref-btn ref-btn-sm" type="button">新建分组</button>
-            <button id="btnLinkGroups" class="ref-btn ref-btn-sm" type="button">管理分组</button>
-            <button id="btnLinkRefresh" class="ref-btn ref-btn-sm" type="button">刷新</button>
-          </div>
+        <div class="link-current-line"><span>当前: </span><span id="linkCurrentMain" class="link-current-main">—</span><span id="linkCurrentSub" class="d-none"></span></div>
+        <div class="link-group-actions">
+          <button id="btnLinkAddGroup" class="ref-btn ref-btn-sm" type="button">新建分组</button>
+          <button id="btnLinkRenameGroup" class="ref-btn ref-btn-sm" type="button">重命名</button>
+          <button id="btnLinkDeleteGroup" class="ref-btn ref-btn-sm" type="button">删除分组</button>
+          <button id="btnLinkRefresh" class="ref-btn ref-btn-sm" type="button">刷新</button>
         </div>
-        <div class="ref-divider"></div>
-        <div class="link-toolbar">
-          <button id="btnLinkAdd" class="ref-btn ref-btn-sm" type="button">添加链接</button>
+        <div id="linkGroupList" class="link-group-list"><div class="empty-hint">还没有分组，点「新建分组」</div></div>
+        <input id="linkSearchInput" class="ref-input link-search" type="search" placeholder="搜索名称/链接...">
+        <div class="link-table-wrap">
+          <table class="link-table">
+            <thead><tr><th class="lt-name">名称</th><th>链接</th></tr></thead>
+            <tbody id="accSideTree"><tr><td colspan="2" class="acc-pick-empty">还没有链接</td></tr></tbody>
+          </table>
+        </div>
+        <div class="link-check-line"><span id="linkCheckMeta" class="link-check-meta">勾选 0/0</span></div>
+        <div class="link-toolbar link-toolbar-bottom">
+          <button id="btnLinkAdd" class="ref-btn ref-btn-sm" type="button">+添加链接</button>
           <button id="btnLinkBatch" class="ref-btn ref-btn-sm" type="button">批量导入</button>
           <button id="btnLinkEdit" class="ref-btn ref-btn-sm" type="button">编辑</button>
           <button id="btnLinkDelete" class="ref-btn ref-btn-sm" type="button">删除链接</button>
           <button id="btnLinkAll" class="ref-btn ref-btn-sm" type="button">全选</button>
           <button id="btnLinkNone" class="ref-btn ref-btn-sm" type="button">取消</button>
-          <span id="linkCheckMeta" class="link-check-meta">勾选 0 / 0</span>
         </div>
-        <div class="link-table-wrap">
-          <table class="link-table">
-            <thead><tr><th class="lt-name">名称</th><th>链接</th></tr></thead>
-            <tbody id="accSideTree"><tr><td colspan="2" class="acc-pick-empty">加载账号中...</td></tr></tbody>
-          </table>
-        </div>
-        <div class="link-foot">
-          <button type="button" class="link-btn" id="btnAccSideManage">管理账号</button>
-          <button type="button" class="link-btn" id="btnAccSideManage2">导出账号</button>
-          <span class="tb-spacer"></span>
-          <span class="ref-muted">仅显示脱敏链接</span>
-        </div>
+        <span id="linkStatTotal" class="d-none">0</span>
+        <span id="linkStatEnabled" class="d-none">0</span>
+        <span id="linkStatSelected" class="d-none">0</span>
+        <button id="btnLinkGroups" class="d-none" type="button">管理分组</button>
+        <button type="button" class="d-none" id="btnAccSideManage">管理账号</button>
+        <button type="button" class="d-none" id="btnAccSideManage2">导出账号</button>
       </section>
+
       <section class="ref-card win-ops-card">
         <div class="ref-card-head"><span class="ref-card-title">窗口操作</span></div>
         <div class="win-ops-grid">
+          <button id="btnBatchOpen" class="ref-btn" type="button">批量打开勾选</button>
           <button id="btnWinCloseAll" class="ref-btn" type="button">批量关闭窗口</button>
-          <button id="btnWinLayoutQuick" class="ref-btn" type="button">窗口布局</button>
-          <button id="btnWinPureQuick" class="ref-btn" type="button">纯净画面</button>
-          <button id="btnWinHistoryQuick" class="ref-btn" type="button">运行历史</button>
+          <button id="btnOpenLoginManager" class="ref-btn" type="button">打开上号器</button>
+          <button id="btnItemStats" class="ref-btn" type="button">物品统计</button>
         </div>
+        <button id="btnWinLayoutQuick" class="d-none" type="button">窗口布局</button>
+        <button id="btnWinPureQuick" class="d-none" type="button">纯净画面</button>
+        <button id="btnWinHistoryQuick" class="d-none" type="button">运行历史</button>
       </section>
     </aside>
     <button type="button" id="btnAccSidebarExpand" class="acc-sidebar-expand hidden" title="展开链接管理">»</button>
+    <button type="button" id="btnAccSidebarCollapse" class="d-none" title="折叠链接管理">«</button>
 
     <main class="ref-col ref-center">
       <section class="ref-card win-list-card">
         <div class="ref-card-head">
           <span class="ref-card-title">窗口列表</span>
           <span class="tb-spacer"></span>
-          <label class="ref-chk"><input type="checkbox" id="chkKeepTitle" checked disabled> 不更改标题名</label>
+          <label class="ref-chk"><input type="checkbox" id="chkKeepTitle"> 不更改标题名</label>
           <button id="btnRefreshWindowList" class="ref-btn ref-btn-sm" type="button">刷新窗口列表</button>
         </div>
         <div class="win-table-wrap">
@@ -111,69 +118,84 @@
         </div>
       </section>
 
-      <section class="ref-card run-ctrl-card">
-        <div class="ctrl-row">
-          <span class="ctrl-label">运行控制</span>
-          <button id="btnRealRun" class="ref-btn ref-btn-green" type="button">开始运行</button>
-          <button id="btnStop" class="ref-btn ref-btn-red" type="button" disabled>停止</button>
-          <button id="btnPause" class="ref-btn" type="button" disabled>暂停</button>
-          <button id="btnResume" class="ref-btn" type="button" disabled>继续</button>
-          <button id="btnCloseBrowser" class="ref-btn ref-btn-red-soft" type="button" disabled>关闭游戏窗口</button>
+      <section class="ref-card ref-row-card sync-card">
+        <div class="ref-row-line">
+          <span class="ctrl-label">同步器:</span>
+          <select id="syncMasterSelect" class="ref-select"><option value="">主控</option></select>
           <span class="tb-spacer"></span>
-          <button id="btnDryRun" class="ref-btn" type="button" title="按已勾选步骤演练一遍（不操作游戏）">演练</button>
-        </div>
-        <div class="ctrl-row ctrl-row-2">
-          <span class="ctrl-label">当前任务</span>
-          <span class="ref-muted">步骤：</span><span id="ctrlCurrentStep" class="ref-ctrl-step">空闲</span>
-          <span class="tb-spacer"></span>
-          <span class="ref-muted">账号：</span><span id="ctrlCurrentAccount" class="ref-ctrl-step">-</span>
+          <button id="btnSyncStart" class="ref-btn ref-btn-sm" type="button">开始同步</button>
+          <button id="btnSyncStop" class="ref-btn ref-btn-sm" type="button">停止</button>
+          <button id="btnSyncEsc" class="ref-btn ref-btn-sm" type="button">ESC急停</button>
         </div>
       </section>
 
-      <div class="progress-strip">
-        <span class="ctrl-label">任务进度</span>
-        <div class="ref-progress"><div id="progressBar" class="progress-bar"></div></div>
-        <span id="ctrlProgressText" class="ref-muted">0%</span>
-      </div>
+      <section class="ref-card ref-row-card timer-card">
+        <div class="ref-row-line">
+          <label class="ref-chk"><input type="checkbox" id="chkTimer"> 定时</label>
+          <span id="timerStatus" class="ref-muted">未启用</span>
+          <span class="tb-spacer"></span>
+          <button id="btnRealRun" class="ref-btn ref-btn-green" type="button">启动脚本</button>
+          <button id="btnStop" class="ref-btn ref-btn-red" type="button" disabled>停止脚本</button>
+        </div>
+        <button id="btnPause" class="d-none" type="button">暂停</button>
+        <button id="btnResume" class="d-none" type="button">继续</button>
+        <button id="btnCloseBrowser" class="d-none" type="button">关闭游戏窗口</button>
+        <button id="btnDryRun" class="d-none" type="button">演练</button>
+      </section>
+
+      <section class="ref-card ref-row-card speed-card">
+        <div class="ref-row-line">
+          <span class="ctrl-label">倍速</span>
+          <input id="speedInput" class="ref-input ref-speed-input" type="number" min="1" max="150" step="0.5" value="1">
+          <span>x</span>
+          <span class="tb-spacer"></span>
+          <button id="btnSpeedApply" class="ref-btn ref-btn-sm" type="button">应用</button>
+          <button id="btnSpeedRestore" class="ref-btn ref-btn-sm" type="button">还原</button>
+        </div>
+      </section>
+
+      <span id="ctrlCurrentStep" class="d-none">空闲</span>
+      <span id="ctrlCurrentAccount" class="d-none">-</span>
+      <div class="d-none"><div id="progressBar" class="progress-bar"></div><span id="ctrlProgressText">0%</span></div>
 
       <section class="ref-card log-dock" id="logDock">
         <div class="log-dock-head">
           <span class="ref-card-title">运行日志</span>
           <span class="tb-spacer"></span>
-          <label class="ld-opt"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
-          <a id="btnDownloadLog" class="ld-link disabled-link" aria-disabled="true">下载</a>
+          <label class="ld-opt d-none"><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+          <a id="btnDownloadLog" class="ld-link disabled-link d-none" aria-disabled="true">下载</a>
           <span id="logDockMeta" class="d-none">0 行</span>
           <button id="btnClearLogView" class="ref-btn ref-btn-sm" type="button">清空</button>
         </div>
-        <div id="logView" class="log-view compact-log" aria-live="polite"></div>
+        <div id="logView" class="log-view compact-log" aria-live="polite" data-placeholder="日志将显示在这里..."></div>
       </section>
     </main>
 
     <aside class="ref-col ref-right">
       <section class="ref-card tasks-card">
-        <div class="tasks-scroll">
-          <div class="ref-card-title tasks-heading">日常任务（按顺序执行勾选项）</div>
-          <div id="taskSideList" class="task-side-list"></div>
-          <div class="task-side-actions">
-            <button id="btnTaskAll" class="ref-btn ref-btn-sm" type="button">全选</button>
-            <button id="btnTaskNone" class="ref-btn ref-btn-sm" type="button">全不选</button>
-          </div>
-          <div class="ref-card-title tasks-heading central-heading">中枢任务（按顺序执行勾选项）</div>
-          <div id="centralTaskList" class="central-task-list">
-            <label class="task-row"><input type="checkbox" checked disabled> <span class="task-label">1. 中枢拍卖</span></label>
-            <label class="task-row"><input type="checkbox" disabled> <span class="task-label">2. 物品整理（集中到一个账号）</span></label>
-            <p class="ref-note">拍卖档位与计划发送时刻在「更多设置 → 中枢设置」配置；未校准前仅只读待命，不盲点。</p>
-          </div>
-        </div>
-        <div class="tasks-foot">
-          <button id="btnMoreSettings" class="ref-btn tasks-more-btn" type="button">更多设置（魂兽森林 / 背包清理）</button>
-          <div class="tasks-links">
-            <button id="btnOpenAuction" class="link-btn" type="button">拍卖控制台</button>
-            <button id="btnLogDockHistory" class="link-btn" type="button">历史与截图</button>
-            <button id="btnLogDir" class="link-btn" type="button">日志目录</button>
-          </div>
+        <div class="ref-card-title tasks-heading">日常任务（按顺序执行勾选项）</div>
+        <div id="taskSideList" class="task-side-list"></div>
+        <div class="task-side-actions">
+          <button id="btnTaskAll" class="ref-btn ref-btn-sm" type="button">全选</button>
+          <button id="btnTaskNone" class="ref-btn ref-btn-sm" type="button">全不选</button>
         </div>
       </section>
+      <section class="ref-card hub-tasks-card">
+        <div class="ref-card-title tasks-heading">中枢任务（按顺序执行勾选项）</div>
+        <div id="centralTaskList" class="central-task-list">
+          <label class="task-row"><input type="checkbox"> <span class="task-label">1. 挑战中枢boss</span></label>
+          <label class="task-row"><input type="checkbox"> <span class="task-label">2. 物品整理(集中到一个账号)</span></label>
+          <p class="ref-note">1. 自动挑战中枢boss并领取宝箱奖励，需手动打开中枢界面；2. 将一个账号的斗铠/秘法/圣物/龙丹/源晶/本源/权柄/神器/机甲/模组/宝具/辉石/真髓/纹石/至宝/宝玉/龙骸/魂印 交易到目标账号，需VIP6。</p>
+        </div>
+      </section>
+      <div class="tasks-foot">
+        <button id="btnMoreSettings" class="ref-btn tasks-more-btn" type="button">更多设置（魂兽森林 / 背包清理）</button>
+        <div class="tasks-links d-none">
+          <button id="btnOpenAuction" class="link-btn" type="button">拍卖控制台</button>
+          <button id="btnLogDockHistory" class="link-btn" type="button">历史与截图</button>
+          <button id="btnLogDir" class="link-btn" type="button">日志目录</button>
+        </div>
+      </div>
     </aside>
   </div>
 
@@ -471,59 +493,29 @@
         </div>
         <p id="safetyNote" class="hint">钻石/付费操作由「钻石许可」独立总闸控制（默认关闭、开启需确认风险与逐项上限）；其余固定禁用，日志中的令牌/签名已脱敏。</p>
       </section>
-          <p class="hint">钻石消费许可与拍卖许可已收进「更多设置」弹窗底部标签。</p>
+          <p class="hint">钻石消费许可（自费扩展）与拍卖许可（威望）已收进「高级设置」弹窗。</p>
         </div>
       </div>
     </aside>
   </div>
 
-  <!-- 更多设置弹窗：12 个标签 -->
+  <!-- 高级设置弹窗（自研扩展：窗口与画面 / 拍卖许可 / 钻石许可 / 授权） -->
   <div id="settingsModal" class="modal settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="settings-dialog">
       <div class="settings-head">
-        <span class="sd-title" id="settingsModalTitle">更多设置</span>
+        <span class="sd-title" id="settingsModalTitle">高级设置（自研扩展）</span>
         <span id="spFooterHint" class="ld-meta">保存后下次运行生效</span>
         <span class="tb-spacer"></span>
         <button type="button" class="icon-btn" id="btnCloseSettings" title="关闭">×</button>
       </div>
       <div id="settingsTabs" class="settings-tabs" role="tablist">
-        <button type="button" class="sp-tab active" data-sp-tab="daily">日常设置</button>
-        <button type="button" class="sp-tab" data-sp-tab="farm">刷怪设置</button>
-        <button type="button" class="sp-tab" data-sp-tab="backpack">背包清理</button>
-        <button type="button" class="sp-tab" data-sp-tab="transfer">物品整理</button>
-        <button type="button" class="sp-tab" data-sp-tab="honor">荣誉兑换</button>
-        <button type="button" class="sp-tab" data-sp-tab="hub">中枢设置</button>
-        <button type="button" class="sp-tab" data-sp-tab="switch">自动换区</button>
-        <button type="button" class="sp-tab" data-sp-tab="gift">物品赠送</button>
-        <button type="button" class="sp-tab" data-sp-tab="draw">自动抽奖</button>
-        <button type="button" class="sp-tab" data-sp-tab="window">窗口与画面</button>
-        <button type="button" class="sp-tab" data-sp-tab="auction">拍卖许可</button>
+        <button type="button" class="sp-tab active" data-sp-tab="window">窗口与画面（纯净模式）</button>
+        <button type="button" class="sp-tab" data-sp-tab="auction">拍卖许可（威望）</button>
         <button type="button" class="sp-tab" data-sp-tab="diamond">钻石许可</button>
         <button type="button" class="sp-tab" data-sp-tab="license">授权</button>
       </div>
       <div class="settings-body">
-        <div class="sp-panel" data-sp-panel="more">
-          <section class="card more-settings-card" id="moreSettingsCard">
-        <div class="card-head">
-          <div>
-            <h2>更多设置（原版 9 品类）</h2>
-            <span id="moreMeta" class="meta">日常设置 / 刷怪设置 / 背包清理 / 物品整理 / 荣誉兑换 / 中枢设置 / 自动换区 / 物品赠送 / 自动抽奖</span>
-          </div>
-          <span id="morePill" class="badge badge-ok">9 品类</span>
-        </div>
-        <p class="hint">对照原版操作视频逐帧还原的「更多」9 个品类与设置项；保存后下次运行生效。已实机验证的步骤沿用既有自动化流程；未校准品类只保存配置/输出计划并标注「未校准」，不会自动交易、赠送或抽奖。</p>
-        <div id="moreTabs" class="more-tabs" role="tablist"></div>
-        <div id="morePanel" class="more-panel"></div>
-        <div class="btn-row more-actions">
-          <button id="btnSaveMore" class="btn btn-primary btn-sm">保存当前页</button>
-          <button id="btnResetMore" class="btn btn-sm">恢复本页默认</button>
-          <span id="moreSaved" class="save-state"></span>
-        </div>
-        <div id="moreActionStatus" class="more-action-status meta"></div>
-        <p id="moreSource" class="meta more-source"></p>
-      </section>
-        </div>
-        <div class="sp-panel hidden" data-sp-panel="window">
+        <div class="sp-panel" data-sp-panel="window">
           <div class="sp-section sp-run-opts">
             <div class="sp-sec-title">运行参数</div>
             <div class="opts">
@@ -679,7 +671,7 @@
           <input type="checkbox" id="spendEnabled">
           <span>允许在配置上限内消费钻石（总开关）</span>
         </label>
-        <p class="hint">仅包含真正消耗钻石的项目（购买挑战次数/付费复活/购买疲劳/付费祈愿）。关闭时只读/跳过；开启后按项目上限执行，超限立即停止并写「预算超限」。<strong>中枢拍卖消耗游戏内「威望」而非钻石，已移至「更多设置 → 拍卖许可（威望）」。</strong></p>
+        <p class="hint">仅包含真正消耗钻石的项目（购买挑战次数/付费复活/购买疲劳/付费祈愿）。关闭时只读/跳过；开启后按项目上限执行，超限立即停止并写「预算超限」。<strong>中枢拍卖消耗游戏内「威望」而非钻石，已移至「高级设置 → 拍卖许可（威望）」。</strong></p>
         <div class="spend-grid">
           <div class="spend-block">
             <div class="subhead">购买挑战次数</div>
@@ -761,6 +753,29 @@
       </div>
     </div>
   </div>
+
+  <!-- 原版「更多设置」弹窗：9 个标签，标题/文案/尺寸 920×720 对照 ui_inventory.json -->
+  <div id="moreSettingsModal" class="modal more-settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="moreDialogTitle">
+    <div class="more-settings-dialog">
+      <div class="more-settings-head">
+        <span class="more-settings-title" id="moreDialogTitle">更多设置（日常设置 / 中枢设置 / 背包清理）</span>
+        <span class="tb-spacer"></span>
+        <span id="moreSaved" class="more-saved-state"></span>
+        <button type="button" class="icon-btn" id="btnCloseMoreSettings" title="关闭">×</button>
+      </div>
+      <div id="moreTabs" class="more-tabs" role="tablist"></div>
+      <div id="morePanel" class="more-panel"></div>
+      <div id="moreActionStatus" class="more-action-status"></div>
+      <p id="moreSource" class="more-source"></p>
+      <div class="more-settings-foot">
+        <button type="button" id="btnMoreCloseFoot" class="more-close-btn">关闭</button>
+      </div>
+    </div>
+  </div>
+  <span id="moreMeta" class="d-none"></span>
+  <span id="morePill" class="d-none"></span>
+  <button id="btnSaveMore" class="d-none" type="button">保存当前页</button>
+  <button id="btnResetMore" class="d-none" type="button">恢复本页默认</button>
 
   <!-- 拍卖控制台独立小窗 -->
   <div id="auctionConsoleModal" class="modal auc-console-modal hidden" role="dialog" aria-modal="true" aria-labelledby="aucConsoleModalTitle">

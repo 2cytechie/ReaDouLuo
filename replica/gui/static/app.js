@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const LAYOUT_KEY = "replica_gui_layout_v1";
+  const LAYOUT_KEY = "replica_gui_layout_v2";
   const OPTS_KEY = "replica_gui_opts_v1";
   const ACC_SEL_KEY = "replica_gui_account_sel_v1";
 
@@ -43,6 +43,12 @@
     moreUncalibrated: {},
     moreMeta: {},
     moreTab: "daily",
+    moreHonorSelected: "修罗神",
+    moreTransferAccounts: false,
+    moreSaveTimer: null,
+    originalTasks: [],
+    linkGroupFilter: "",
+    linkQuery: "",
     accounts: [],
     groups: [],
     accountStats: { total: 0, enabled: 0, disabled: 0, groups: 0 },
@@ -220,9 +226,12 @@
     try {
       const checked = {};
       for (const s of state.steps) checked[s.id] = !!s.checked;
+      const checkedTasks = {};
+      for (const t of (state.originalTasks || [])) checkedTasks[t.key] = !!t.checked;
       localStorage.setItem(LAYOUT_KEY, JSON.stringify({
         order: state.steps.map((s) => s.id),
         checked,
+        checkedTasks,
       }));
     } catch (e) { /* ignore */ }
   }
@@ -1315,6 +1324,12 @@
     if (document.activeElement !== $("schedMode")) {
       $("schedMode").value = cfg.mode === "dry_run" ? "dry_run" : "real";
     }
+    if ($("chkTimer")) $("chkTimer").checked = !!cfg.enabled;
+    if ($("timerStatus")) {
+      $("timerStatus").textContent = cfg.enabled
+        ? ("已启用（" + ((cfg.times || []).join(" / ") || "未设置时间") + "）")
+        : "未启用";
+    }
     const badge = $("schedMeta");
     badge.textContent = cfg.enabled ? "已开启" : "已关闭";
     badge.className = "meta";
@@ -2299,73 +2314,206 @@
     if (!Array.isArray(arr)) return false;
     return arr.some((x) => String(x) === String(v));
   }
+  function moreFieldWrap(f, inner) {
+    const cls = `more-field more-field-${f.type || "text"}`;
+    return `<div class="${cls}">${inner}</div>`;
+  }
+  function morePickedLabel(f, val) {
+    const v = moreGet(state.moreConfig || {}, f.path || "");
+    return Array.isArray(v) && v.length ? v.join("、") : "未选择";
+  }
   function renderMoreField(f, cfg, tabId) {
     if (f.type === "reference") {
       return `<div class="more-field"><div class="more-ref"><b>${escMore(f.label)}</b>${escMore(f.text || "")}</div></div>`;
     }
-    const path = f.key;
-    const val = moreGet(cfg, path);
+    const path = f.key || "";
+    const val = path ? moreGet(cfg, path) : undefined;
     const pid = escMore(path);
+    const pre = f.label ? escMore(f.label) : "";
+    const suf = f.suffix ? `<span class="more-unit">${escMore(f.suffix)}</span>` : "";
+    const trail = f.trailing ? `<span class="more-trailing">${escMore(f.trailing)}</span>` : "";
     if (f.type === "bool") {
-      return `<label class="more-field more-bool"><input type="checkbox" data-more-path="${pid}" data-more-type="bool" ${val ? "checked" : ""}> ${escMore(f.label)}</label>`;
+      return `<label class="more-field more-bool"><input type="checkbox" data-more-path="${pid}" data-more-type="bool" ${val ? "checked" : ""}> <span>${pre}</span></label>`;
     }
     if (f.type === "number") {
-      return `<label class="more-field">${escMore(f.label)}<input type="number" data-more-path="${pid}" data-more-type="number" min="${f.min !== undefined ? f.min : 0}" max="${f.max !== undefined ? f.max : 999999}" step="1" value="${escMore(val === undefined || val === null ? "" : val)}"></label>`;
+      return `<label class="more-field more-inline">${pre}<input type="number" data-more-path="${pid}" data-more-type="number" min="${f.min !== undefined ? f.min : 0}" max="${f.max !== undefined ? f.max : 999999}" step="1" value="${escMore(val === undefined || val === null ? "" : val)}">${suf}${trail}</label>`;
     }
-    if (f.type === "text" || f.type === "time") {
-      return `<label class="more-field">${escMore(f.label)}<input type="${f.type === "time" ? "time" : "text"}" data-more-path="${pid}" data-more-type="text" value="${escMore(val || "")}"></label>`;
+    if (f.type === "text" || f.type === "time" || f.type === "text_int") {
+      const it = f.type === "time" ? "time" : "text";
+      const dt = f.type === "text_int" ? "text_int" : "text";
+      return `<label class="more-field more-inline">${pre}<input type="${it}" ${f.type === "text_int" ? 'inputmode="numeric"' : ""} data-more-path="${pid}" data-more-type="${dt}" value="${escMore(val === undefined || val === null ? "" : val)}">${suf}${trail}</label>`;
     }
     if (f.type === "select") {
       const opts = (f.options || []).map((o) => {
         const ov = String(moreOptValue(o));
         return `<option value="${escMore(ov)}" ${String(val) === ov ? "selected" : ""}>${escMore(moreOptLabel(o))}</option>`;
       }).join("");
-      return `<label class="more-field">${escMore(f.label)}<select data-more-path="${pid}" data-more-type="text">${opts}</select></label>`;
+      return `<label class="more-field more-inline">${pre}<select data-more-path="${pid}" data-more-type="text">${opts || '<option value="">（暂无选项）</option>'}</select>${suf}${trail}</label>`;
+    }
+    if (f.type === "select_bool") {
+      const opts = (f.options || []).map((o) => {
+        const ov = String(moreOptValue(o));
+        return `<option value="${ov}" ${String(!!val) === ov ? "selected" : ""}>${escMore(moreOptLabel(o))}</option>`;
+      }).join("");
+      return `<label class="more-field more-inline">${pre}<select data-more-path="${pid}" data-more-type="select_bool">${opts}</select>${suf}${trail}</label>`;
+    }
+    if (f.type === "radio") {
+      const items = (f.options || []).map((o) => {
+        const ov = moreOptValue(o);
+        const raw = escMore(JSON.stringify(ov));
+        const on = String(val) === String(ov);
+        return `<label class="more-radio"><input type="radio" name="more_${pid || tabId}" data-more-path="${pid}" data-more-type="radio" data-more-value="${raw}" ${on ? "checked" : ""}> <span>${escMore(moreOptLabel(o))}</span></label>`;
+      }).join("");
+      return `<div class="more-field more-radio-group">${items}</div>`;
     }
     if (f.type === "lines") {
       const txt = Array.isArray(val) ? val.join("\n") : String(val || "");
-      return `<label class="more-field" style="grid-column:1/-1">${escMore(f.label)}<textarea rows="2" data-more-path="${pid}" data-more-type="lines" placeholder="每行一项">${escMore(txt)}</textarea></label>`;
+      return `<label class="more-field more-lines" style="grid-column:1/-1">${pre}<textarea rows="3" data-more-path="${pid}" data-more-type="lines" placeholder="${escMore(f.placeholder || "每行一项")}">${escMore(txt)}</textarea></label>`;
     }
     if (f.type === "multi") {
       const arr = Array.isArray(val) ? val : [];
-      let html = `<div class="more-field more-multi"><div class="more-multi-head"><span>${escMore(f.label)}（已选 ${arr.length}/${(f.options || []).length}）</span>`;
-      html += `<span class="more-multi-tools"><button type="button" class="btn btn-sm" data-more-multi="all" data-more-path="${pid}">全选</button><button type="button" class="btn btn-sm" data-more-multi="none" data-more-path="${pid}">全不选</button></span></div><div class="more-multi-grid">`;
+      const options = f.options || [];
+      let html = `<div class="more-field more-multi"><div class="more-multi-head"><span>${pre}（已选 ${arr.length}/${options.length}）</span>`;
+      html += `<span class="more-multi-tools"><button type="button" class="more-mini-btn" data-more-multi="all" data-more-path="${pid}">全选</button><button type="button" class="more-mini-btn" data-more-multi="none" data-more-path="${pid}">全不选</button></span></div>`;
       let lastGroup = "";
-      for (const o of (f.options || [])) {
+      let gridOpen = false;
+      for (const o of options) {
         const ov = moreOptValue(o);
         const group = (o && typeof o === "object" && o.group) ? o.group : "";
-        if (group && group !== lastGroup) {
-          html += `<div class="more-group-label">${escMore(group)}</div>`;
+        if (group !== lastGroup && group) {
+          if (gridOpen) { html += "</div>"; gridOpen = false; }
+          html += `<div class="more-group-head"><span class="more-group-label">${escMore(group)}</span>`;
+          if (f.group_tools) {
+            const gRaw = escMore(group);
+            html += `<span class="more-group-tools"><button type="button" class="more-mini-btn" data-more-group="all" data-more-group-val="${gRaw}" data-more-path="${pid}">全选</button><button type="button" class="more-mini-btn" data-more-group="none" data-more-group-val="${gRaw}" data-more-path="${pid}">全不选</button></span>`;
+          }
+          html += `</div><div class="more-multi-grid">`;
+          gridOpen = true;
           lastGroup = group;
+        } else if (!gridOpen) {
+          html += `<div class="more-multi-grid">`;
+          gridOpen = true;
         }
         const checked = moreValHas(arr, ov);
         const raw = escMore(JSON.stringify(ov));
-        html += `<label class="more-opt"><input type="checkbox" data-more-path="${pid}" data-more-type="multi" data-more-value="${raw}" ${checked ? "checked" : ""}> ${escMore(moreOptLabel(o))}</label>`;
+        html += `<label class="more-opt"><input type="checkbox" data-more-path="${pid}" data-more-type="multi" data-more-value="${raw}" ${checked ? "checked" : ""}> <span>${escMore(moreOptLabel(o))}</span></label>`;
       }
-      html += "</div></div>";
+      if (gridOpen) html += "</div>";
+      html += "</div>";
+      return html;
+    }
+    if (f.type === "season_items") {
+      const arr = Array.isArray(val) ? val : [];
+      const opts = f.options || [];
+      const total = opts.reduce((n, s) => n + ((s.items || []).length), 0);
+      let html = `<div class="more-field more-season-items"><div class="more-multi-head"><span>${pre}（已选 ${arr.length}/${total}）</span><span class="more-multi-tools"><button type="button" class="more-mini-btn" data-more-multi="all" data-more-path="${pid}">全选</button><button type="button" class="more-mini-btn" data-more-multi="none" data-more-path="${pid}">全不选</button></span></div>`;
+      for (const sec of opts) {
+        const items = sec.items || [];
+        html += `<div class="season-block"><div class="season-sep">━━━━━━ ${escMore(sec.season)} ━━━━━━</div><div class="more-multi-grid season-grid">`;
+        for (const it of items) {
+          const on = moreValHas(arr, it);
+          const raw = escMore(JSON.stringify(it));
+          html += `<label class="more-opt"><input type="checkbox" data-more-path="${pid}" data-more-type="multi" data-more-value="${raw}" ${on ? "checked" : ""}> <span>${escMore(it)}</span></label>`;
+        }
+        html += "</div></div>";
+      }
+      html += "</div>";
+      return html;
+    }
+    if (f.type === "backpack") {
+      const arr = Array.isArray(cfg.backpack_cleanup_checked) ? cfg.backpack_cleanup_checked : [];
+      const options = f.options || [];
+      const wish = cfg.wishbox_select || {};
+      const mkOpt = (it) => `<label class="more-opt"><input type="checkbox" data-more-path="backpack_cleanup_checked" data-more-type="multi" data-more-value="${escMore(JSON.stringify(it))}" ${arr.includes(it) ? "checked" : ""}> <span>${escMore(it)}</span></label>`;
+      let html = `<div class="more-field more-backpack"><div class="more-multi-grid">`;
+      html += options.slice(0, 8).map(mkOpt).join("");
+      html += `</div><details class="more-details"><summary>▸ 兽魂档位设置（点击展开）</summary><div class="more-box-grid">`;
+      for (const bl of (f.box_levels || [])) {
+        const cur = wish[bl.item_id];
+        const allowed = (f.box_options || []).slice(0, bl.allowed_count || (f.box_options || []).length);
+        const opts = allowed.map((name, idx) => {
+          const val = 501 + idx;
+          return `<option value="${val}" ${Number(cur) === val ? "selected" : ""}>${escMore(name)}</option>`;
+        }).join("");
+        html += `<label class="more-inline more-box-row"><span>${escMore(bl.label)}</span><select data-more-path="wishbox_select.${escMore(bl.item_id)}" data-more-type="number">${opts}</select></label>`;
+      }
+      html += `</div></details>`;
+      html += `<div class="more-multi-grid">${options.slice(8, 9).map(mkOpt).join("")}</div>`;
+      html += `<details class="more-details"><summary>▸ 开出物选择（点击展开）</summary><div class="more-box-grid"><label class="more-inline more-box-row"><span>材料礼包开出物</span><select data-more-path="${escMore(f.out_key || "material_gift_choice")}" data-more-type="text">${(f.out_options || []).map((n) => `<option value="${escMore(n)}" ${cfg[f.out_key || "material_gift_choice"] === n ? "selected" : ""}>${escMore(n)}</option>`).join("")}</select></label></div></details>`;
+      html += `<div class="more-multi-grid">${options.slice(9).map(mkOpt).join("")}</div>`;
+      html += `<div class="more-multi-head more-backpack-foot"><span>已选 ${arr.length}/${options.length}</span><span class="more-multi-tools"><button type="button" class="more-mini-btn" data-more-multi="all" data-more-path="backpack_cleanup_checked">全选</button><button type="button" class="more-mini-btn" data-more-multi="none" data-more-path="backpack_cleanup_checked">全不选</button></span></div></div>`;
       return html;
     }
     if (f.type === "honor") {
       const cur = (val && typeof val === "object") ? val : {};
-      let html = `<div class="more-field more-multi"><div class="more-multi-head"><span>${escMore(f.label)}（每个武魂最多 3 个，本日限购 1 次）</span></div><div class="more-honor">`;
-      for (const g of (f.options || [])) {
+      const groups = f.options || [];
+      if (!groups.some((g) => g.name === state.moreHonorSelected)) state.moreHonorSelected = groups.length ? groups[0].name : "";
+      let list = "";
+      for (const g of groups) {
         const picked = Array.isArray(cur[g.name]) ? cur[g.name] : [];
-        html += `<div class="more-honor-box"><h4><span>${escMore(g.name)}</span><span class="meta">${g.calibrated ? ("已选 " + picked.length + "/3") : "待校准"}</span></h4>`;
-        if (!g.skills || !g.skills.length) {
-          html += `<div class="more-honor-warn">视频 f_043–f_047 仅见该武魂名称与选中态，技能书清单待实机校准。</div>`;
-        } else {
-          html += `<div class="more-honor-skills">`;
-          for (const s of g.skills) {
-            const on = picked.includes(s.name);
-            const disabled = (!on && picked.length >= 3) ? "disabled" : "";
-            html += `<label class="more-opt"><input type="checkbox" data-more-type="honor" data-more-honor="${escMore(g.name)}" data-more-skill="${escMore(s.name)}" ${on ? "checked" : ""} ${disabled}> ${escMore(s.name)} <span class="meta">${escMore(s.price)}荣誉币</span></label>`;
-          }
-          html += "</div>";
-        }
-        html += "</div>";
+        const on = g.name === state.moreHonorSelected;
+        list += `<button type="button" class="honor-wuhun${on ? " active" : ""}" data-more-honor-pick="${escMore(g.name)}"><span>${escMore(g.name)}</span><span class="honor-cnt">${picked.length ? "已选 " + picked.length + "/3" : ""}</span></button>`;
       }
-      html += "</div></div>";
-      return html;
+      const selGroup = groups.find((g) => g.name === state.moreHonorSelected) || groups[0];
+      let skills = "";
+      if (selGroup) {
+        const picked = Array.isArray(cur[selGroup.name]) ? cur[selGroup.name] : [];
+        for (const sk of (selGroup.skills || [])) {
+          const on = picked.includes(sk.name);
+          const disabled = (!on && picked.length >= 3) ? "disabled" : "";
+          skills += `<label class="more-opt honor-skill"><input type="checkbox" data-more-type="honor" data-more-honor="${escMore(selGroup.name)}" data-more-skill="${escMore(sk.name)}" ${on ? "checked" : ""} ${disabled}> <span>${escMore(sk.name)}（${escMore(sk.price)}荣誉币）</span></label>`;
+        }
+      }
+      return `<div class="more-field more-honor"><div class="more-honor-title">${escMore(selGroup ? selGroup.name : "")} <span class="meta">已选 ${selGroup ? ((cur[selGroup.name] || []).length) : 0}/3</span></div><div class="more-honor-wrap"><div class="more-honor-list">${list}</div><div class="more-honor-skills">${skills || '<span class="meta">（无技能书数据）</span>'}</div></div></div>`;
+    }
+    if (f.type === "gift_tree") {
+      const picks = Array.isArray(val) ? val : [];
+      const groups = f.options || [];
+      let rows = "";
+      for (const grp of groups) {
+        const tiers = grp.tiers || [];
+        rows += `<div class="gift-chain"><div class="gift-chain-name">◆ ${escMore(tiers[0] ? tiers[0].name.replace(/[ⅠⅡⅢⅣ]+$/, "") : "礼包")}</div><div class="gift-tiers">`;
+        for (const t of tiers) {
+          const on = picks.includes(t.name);
+          const price = t.price > 0 ? `${t.price} 钻` : (t.gold > 0 ? `${t.gold} 金币` : "免费");
+          rows += `<label class="more-opt gift-tier" data-gift-name="${escMore(t.name)}"><input type="checkbox" data-more-path="${pid}" data-more-type="multi" data-more-value="${escMore(JSON.stringify(t.name))}" ${on ? "checked" : ""}> <span>${escMore(t.name)}</span> <span class="gift-price">${escMore(price)}</span> <span class="gift-lv">开放等级：—</span></label>`;
+        }
+        rows += "</div></div>";
+      }
+      return `<div class="more-field more-gift-tree"><input type="search" id="giftTreeFilter" class="ref-input gift-filter" placeholder="${escMore(f.filter_placeholder || "过滤礼包")}" data-more-filter="gift"><div class="gift-actions"><button type="button" class="more-mini-btn" data-more-gift="free">全选金币/免费</button><button type="button" class="more-mini-btn" data-more-gift="none">全不选</button><span class="meta">已选 ${picks.length} 项</span></div><div class="gift-tree">${rows}</div></div>`;
+    }
+    if (f.type === "gift_items") {
+      const selected = Array.isArray(cfg.item_gift_cfg && cfg.item_gift_cfg.selected) ? cfg.item_gift_cfg.selected : [];
+      const opts = selected.length ? selected.map((x) => `<option value="${escMore(x)}" selected>${escMore(x)}</option>`).join("") : '<option value="">（点「刷新物品」加载可赠送物品）</option>';
+      return `<div class="more-field more-inline more-gift-items"><label>物品：<select data-more-path="${pid}" data-more-type="gift_select">${opts}</select></label>${selected.length ? "" : ""}</div>`;
+    }
+    if (f.type === "gift_selected") {
+      const selected = Array.isArray(cfg.item_gift_cfg && cfg.item_gift_cfg.selected) ? cfg.item_gift_cfg.selected : [];
+      return `<div class="more-field more-gift-selected"><span>${escMore(f.label)}</span><span class="more-gift-picked">${selected.length ? escMore(selected.join("、")) : "未选择"}</span></div>`;
+    }
+    if (f.type === "gift_summary") {
+      const tabs = f.tabs || ["背包 / 仓库", "魂核"];
+      return `<div class="more-field more-gift-summary"><div class="gift-summary-tabs">${tabs.map((t, i) => `<button type="button" class="gift-summary-tab${i === 0 ? " active" : ""}" data-more-summary-tab="${i}">${escMore(t)}</button>`).join("")}</div><div class="gift-summary-body" data-more-summary-body="0">（暂无数据 — 点上方「刷新物品」扫描所有窗口）</div><div class="gift-summary-body hidden" data-more-summary-body="1">（暂无数据 — 点上方「刷新物品」扫描所有窗口）</div></div>`;
+    }
+    if (f.type === "log_view") {
+      return `<textarea class="more-log" readonly placeholder=""></textarea>`;
+    }
+    if (f.type === "account_picker") {
+      const tr = cfg.item_transfer_cfg || {};
+      let accHtml = "";
+      if (state.moreTransferAccounts) {
+        const accs = state.accounts || [];
+        if (!accs.length) accHtml = '<div class="meta">账号库为空，请先在主窗口添加链接。</div>';
+        else {
+          accHtml = `<div class="transfer-acc-grid"><div class="transfer-col"><div class="transfer-col-head">目标账号（○单选）</div>${accs.map((a) => `<label class="more-opt"><input type="radio" name="moreTransferTarget" data-more-type="transfer_target" data-more-value="${escMore(a.alias || a.id)}" ${String(tr.target || "") === String(a.alias || a.id) ? "checked" : ""}> <span>${escMore(a.alias || a.id)}</span></label>`).join("")}</div><div class="transfer-col"><div class="transfer-col-head">源账号（✓多选）</div>${accs.map((a) => `<label class="more-opt"><input type="checkbox" data-more-type="transfer_source" data-more-value="${escMore(a.alias || a.id)}" ${Array.isArray(tr.sources) && tr.sources.includes(a.alias || a.id) ? "checked" : ""}> <span>${escMore(a.alias || a.id)}</span></label>`).join("")}</div></div>`;
+        }
+      } else {
+        accHtml = '<div class="meta">（点击上方「刷新账号列表」加载账号）</div>';
+      }
+      return `<div class="more-field more-account-picker"><button type="button" class="more-btn" data-more-action="refresh_accounts">${escMore(f.action_label || "刷新账号列表")}</button><div id="moreTransferAccounts">${accHtml}</div></div>`;
+    }
+    if (f.type === "auction_list") {
+      return `<div class="more-field more-auction-list"><div class="more-auction-status">${escMore(f.status || "状态：等待操作")}</div><div class="more-auction-listbox">${escMore(f.empty || "")}</div><div class="more-auction-desc">${escMore(f.desc || "")}</div></div>`;
     }
     return "";
   }
@@ -2373,11 +2521,9 @@
     const tabsEl = $("moreTabs"); const panel = $("morePanel");
     if (!tabsEl || !panel) return;
     const schema = state.moreSchema || [];
-    const data = state.moreData || {};
     const cfg = state.moreConfig || {};
-    const meta = state.moreMeta || {};
     if ($("moreMeta")) {
-      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 保存后下次运行生效（未校准项不执行）`;
+      $("moreMeta").textContent = `共 ${schema.length} 个分类 · 改动即时保存（未校准项不执行）`;
     }
     if (!schema.length) { tabsEl.innerHTML = ""; panel.innerHTML = '<p class="hint">更多设置加载中…</p>'; return; }
     if (!schema.some((t) => t.id === state.moreTab)) state.moreTab = schema[0].id;
@@ -2386,13 +2532,12 @@
     panel.innerHTML = (tab.sections || []).map((sec) => {
       const fields = (sec.fields || []).map((f) => renderMoreField(f, cfg, tab.id)).join("");
       const actions = (sec.actions || []).length
-        ? `<div class="more-section-actions">${sec.actions.map((a) => `<button type="button" class="btn btn-sm${a.danger ? " btn-danger" : ""}" data-more-action="${escMore(a.action)}">${escMore(a.label)}</button>`).join("")}</div>` : "";
-      const note = sec.note ? `<p class="more-note">${escMore(sec.note)}</p>` : "";
-      return `<div class="more-section" data-more-section="${escMore(sec.id || "")}"><div class="more-sec-head"><h3>${escMore(sec.title || "")}</h3></div><div class="more-fields">${fields}</div>${actions}${note}</div>`;
+        ? `<div class="more-section-actions">${sec.actions.map((a) => `<button type="button" class="more-btn${a.danger ? " more-btn-danger" : ""}" data-more-action="${escMore(a.action)}">${escMore(a.label)}</button>`).join("")}</div>` : "";
+      const notes = (sec.notes && sec.notes.length) ? sec.notes.map((n) => `<p class="more-note">${escMore(n)}</p>`).join("") : (sec.note ? `<p class="more-note">${escMore(sec.note)}</p>` : "");
+      return `<div class="more-section" data-more-section="${escMore(sec.id || "")}"><div class="more-sec-head"><h3>${escMore(sec.title || "")}</h3></div><div class="more-fields">${fields}</div>${actions}${notes}</div>`;
     }).join("");
-    if (tab.id === "hub") renderHubAuctionRefBlock(panel);
     if ($("moreSource")) {
-      $("moreSource").textContent = `来源帧：${tab.source_frames || ""} · ${tab.summary || ""} · 对照依据：docs/13 §3/§4（工作区无 _guard_boot.py，按 docs/13 §4 静态摘要对照）`;
+      $("moreSource").textContent = `来源：xiaoli-full-inventory/ui_inventory.json 原版运行实例控件树 · ${tab.summary || ""}`;
     }
     if ($("morePill")) $("morePill").textContent = `${schema.length} 品类`;
   }
@@ -2403,6 +2548,7 @@
     state.moreConfig = moreClone(data.config || {});
     state.moreUncalibrated = data.uncalibrated || {};
     state.moreMeta = data.meta || {};
+    if (data.dialog_title && $("moreDialogTitle")) $("moreDialogTitle").textContent = data.dialog_title;
     if (!state.moreTab || !state.moreSchema.some((t) => t.id === state.moreTab)) {
       state.moreTab = state.moreSchema.length ? state.moreSchema[0].id : "daily";
     }
@@ -2423,6 +2569,22 @@
     }
     return null;
   }
+  function queueMoreSave() {
+    const saved = $("moreSaved");
+    if (saved) saved.textContent = "保存中…";
+    clearTimeout(state.moreSaveTimer);
+    state.moreSaveTimer = setTimeout(async () => {
+      try {
+        const data = await api("/api/more-settings", { method: "POST", body: JSON.stringify({ config: state.moreConfig }) });
+        if (state.boot) state.boot.more_settings = data;
+        if ($("moreSaved")) $("moreSaved").textContent = "已自动保存";
+        renderSteps();
+      } catch (e) {
+        if ($("moreSaved")) $("moreSaved").textContent = "保存失败";
+        toast("保存更多设置失败: " + e.message, "error", 5000);
+      }
+    }, 320);
+  }
   function onMoreChange(e) {
     const el = e.target;
     if (!el || !el.dataset) return;
@@ -2431,20 +2593,42 @@
     const draft = state.moreConfig || (state.moreConfig = {});
     if (type === "bool") {
       moreSet(draft, el.dataset.morePath, !!el.checked);
+      queueMoreSave();
       return;
     }
     if (type === "number") {
       const n = el.value === "" ? 0 : Number(el.value);
       moreSet(draft, el.dataset.morePath, Number.isFinite(n) ? n : 0);
+      queueMoreSave();
+      return;
+    }
+    if (type === "text_int") {
+      const n = parseInt(el.value, 10);
+      moreSet(draft, el.dataset.morePath, Number.isFinite(n) ? n : 0);
+      queueMoreSave();
       return;
     }
     if (type === "text") {
       moreSet(draft, el.dataset.morePath, el.value);
+      queueMoreSave();
+      return;
+    }
+    if (type === "select_bool") {
+      moreSet(draft, el.dataset.morePath, el.value === "true");
+      queueMoreSave();
+      return;
+    }
+    if (type === "radio") {
+      let v;
+      try { v = JSON.parse(el.dataset.moreValue); } catch (err) { v = el.dataset.moreValue; }
+      moreSet(draft, el.dataset.morePath, v);
+      queueMoreSave();
       return;
     }
     if (type === "lines") {
       const arr = String(el.value || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       moreSet(draft, el.dataset.morePath, arr);
+      queueMoreSave();
       return;
     }
     if (type === "multi") {
@@ -2460,6 +2644,7 @@
       }
       moreSet(draft, path, arr);
       renderMoreSettingsCard();
+      queueMoreSave();
       return;
     }
     if (type === "honor") {
@@ -2476,10 +2661,61 @@
       if (arr.length) cur[wuhun] = arr; else delete cur[wuhun];
       moreSet(draft, "honor_exchange_cfg", cur);
       renderMoreSettingsCard();
+      queueMoreSave();
+      return;
+    }
+    if (type === "gift_select") {
+      const val = el.value;
+      moreSet(draft, el.dataset.morePath, val ? [val] : []);
+      renderMoreSettingsCard();
+      queueMoreSave();
+      return;
+    }
+    if (type === "transfer_target") {
+      const cfgT = draft.item_transfer_cfg || (draft.item_transfer_cfg = {});
+      cfgT.target = el.dataset.moreValue || "";
+      queueMoreSave();
+      return;
+    }
+    if (type === "transfer_source") {
+      const cfgT = draft.item_transfer_cfg || (draft.item_transfer_cfg = {});
+      let arr = Array.isArray(cfgT.sources) ? cfgT.sources.slice() : [];
+      const v = el.dataset.moreValue || "";
+      if (el.checked) { if (!arr.includes(v)) arr.push(v); }
+      else arr = arr.filter((x) => x !== v);
+      cfgT.sources = arr;
+      queueMoreSave();
+      return;
     }
   }
+  function onMoreInput(e) {
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.moreFilter) return;
+    const q = String(el.value || "").trim().toLowerCase();
+    const isGift = el.dataset.moreFilter === "gift";
+    document.querySelectorAll(isGift ? ".gift-tier" : ".task-row").forEach((row) => {
+      const txt = String(row.dataset.giftName || row.textContent || "").toLowerCase();
+      row.classList.toggle("hidden", !!q && !txt.includes(q));
+    });
+  }
+  function moreActionOptions(path) {
+    const tab = (state.moreSchema || []).find((t) => t.id === state.moreTab);
+    for (const sec of ((tab && tab.sections) || [])) {
+      for (const f of (sec.fields || [])) {
+        const p = f.path || f.key;
+        if (p === path) {
+          if (f.type === "season_items") return (f.options || []).flatMap((s) => s.items || []);
+          return f.options || [];
+        }
+      }
+    }
+    if (path === "backpack_cleanup_checked") return [];
+    return [];
+  }
   async function onMoreClick(e) {
-    const tabBtn = e.target.closest ? e.target.closest("[data-more-tab]") : null;
+    const target = e.target.closest ? e.target : null;
+    if (!target) return;
+    const tabBtn = target.closest("[data-more-tab]");
     if (tabBtn) {
       state.moreTab = tabBtn.dataset.moreTab;
       if ($("moreSaved")) $("moreSaved").textContent = "";
@@ -2487,20 +2723,94 @@
       renderMoreSettingsCard();
       return;
     }
-    const multiBtn = e.target.closest ? e.target.closest("[data-more-multi]") : null;
+    const honorPick = target.closest("[data-more-honor-pick]");
+    if (honorPick) {
+      state.moreHonorSelected = honorPick.dataset.moreHonorPick;
+      renderMoreSettingsCard();
+      return;
+    }
+    const summaryTab = target.closest("[data-more-summary-tab]");
+    if (summaryTab) {
+      const idx = summaryTab.dataset.moreSummaryTab || "0";
+      document.querySelectorAll(".gift-summary-tab").forEach((b) => b.classList.toggle("active", b === summaryTab));
+      document.querySelectorAll("[data-more-summary-body]").forEach((b) => b.classList.toggle("hidden", b.dataset.moreSummaryBody !== idx));
+      return;
+    }
+    const giftBtn = target.closest("[data-more-gift]");
+    if (giftBtn) {
+      const draft = state.moreConfig || (state.moreConfig = {});
+      const cfgG = draft.gift_buy_cfg || (draft.gift_buy_cfg = {});
+      if (giftBtn.dataset.moreGift === "none") cfgG.picks = [];
+      else {
+        const field = moreSchemaField("gift_buy_cfg.picks");
+        const names = [];
+        for (const grp of ((field && field.options) || [])) {
+          for (const t of (grp.tiers || [])) {
+            if (Number(t.price) <= 0) names.push(t.name);
+          }
+        }
+        const uniq = [];
+        for (const n of names) if (!uniq.includes(n)) uniq.push(n);
+        cfgG.picks = uniq;
+      }
+      renderMoreSettingsCard();
+      queueMoreSave();
+      return;
+    }
+    const multiBtn = target.closest("[data-more-multi]");
     if (multiBtn) {
       const path = multiBtn.dataset.morePath;
       const mode = multiBtn.dataset.moreMulti;
       const field = moreSchemaField(path);
       const draft = state.moreConfig || (state.moreConfig = {});
-      const vals = (mode === "all") ? ((field && field.options) || []).map(moreOptValue) : [];
+      const options = path === "backpack_cleanup_checked"
+        ? ((field && field.options) || [])
+        : moreActionOptions(path);
+      const vals = mode === "all" ? options.map(moreOptValue) : [];
       moreSet(draft, path, vals);
       renderMoreSettingsCard();
+      queueMoreSave();
       return;
     }
-    const actBtn = e.target.closest ? e.target.closest("[data-more-action]") : null;
+    const groupBtn = target.closest("[data-more-group]");
+    if (groupBtn) {
+      const path = groupBtn.dataset.morePath;
+      const group = groupBtn.dataset.moreGroupVal;
+      const mode = groupBtn.dataset.moreGroup;
+      const field = moreSchemaField(path);
+      const draft = state.moreConfig || (state.moreConfig = {});
+      const opts = ((field && field.options) || []).filter((o) => (o && o.group) === group).map(moreOptValue);
+      let arr = moreGet(draft, path);
+      arr = Array.isArray(arr) ? arr.slice() : [];
+      for (const v of opts) {
+        const has = moreValHas(arr, v);
+        if (mode === "all" && !has) arr.push(v);
+        if (mode === "none" && has) arr = arr.filter((x) => String(x) !== String(v));
+      }
+      moreSet(draft, path, arr);
+      renderMoreSettingsCard();
+      queueMoreSave();
+      return;
+    }
+    const actBtn = target.closest("[data-more-action]");
     if (actBtn) {
-      await runMoreAction(actBtn.dataset.moreAction, actBtn);
+      const action = actBtn.dataset.moreAction;
+      if (action === "apply_window_size") {
+        queueMoreSave();
+        toast("窗口大小设置已保存（下次运行生效）", "ok");
+        return;
+      }
+      if (action === "refresh_accounts") {
+        state.moreTransferAccounts = true;
+        renderMoreSettingsCard();
+        try { await loadAccounts(); renderMoreSettingsCard(); } catch (err) { /* ignore */ }
+        return;
+      }
+      if (action === "auction_all" || action === "auction_none") {
+        toast("暂无在售商品 — 请先启动游戏窗口并点「刷新商品表」", "ok", 4200);
+        return;
+      }
+      await runMoreAction(action, actBtn);
     }
   }
   async function runMoreAction(action, btn) {
@@ -2524,12 +2834,11 @@
     }
   }
   async function saveMoreSettings() {
+    clearTimeout(state.moreSaveTimer);
     try {
       const data = await api("/api/more-settings", { method: "POST", body: JSON.stringify({ config: state.moreConfig }) });
       loadMoreSettings(data);
-      const saved = $("moreSaved");
-      if (saved) saved.textContent = "已保存当前页（写入 config.json），下次运行生效；未校准项不执行";
-      toast("更多设置已保存，下次运行生效", "ok");
+      if ($("moreSaved")) $("moreSaved").textContent = "已保存（写入 config.json），下次运行生效";
       if (state.boot) state.boot.more_settings = data;
       renderSteps();
     } catch (e) {
@@ -2542,13 +2851,25 @@
     try {
       const data = await api("/api/more-settings/reset", { method: "POST", body: JSON.stringify({ tab: tab }) });
       loadMoreSettings(data);
-      const saved = $("moreSaved");
-      if (saved) saved.textContent = "已恢复本页默认值";
+      if ($("moreSaved")) $("moreSaved").textContent = "已恢复本页默认值";
       toast("已恢复当前页默认值", "ok");
       if (state.boot) state.boot.more_settings = data;
     } catch (e) {
       toast("恢复默认失败: " + e.message, "error", 5000);
     }
+  }
+  function openMoreSettingsModal() {
+    const modal = $("moreSettingsModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    if ($("settingsModal")) $("settingsModal").classList.add("hidden");
+    if ($("drawerOverlay")) $("drawerOverlay").classList.add("hidden");
+    refreshMoreSettings();
+  }
+  function closeMoreSettingsModal() {
+    clearTimeout(state.moreSaveTimer);
+    const modal = $("moreSettingsModal");
+    if (modal) modal.classList.add("hidden");
   }
 
   // ── 拍卖许可（威望，独立于钻石消费许可） ──
@@ -3707,7 +4028,7 @@
     const slot = $("licenseBanner");
     if (!slot) return;
     const st = state.license;
-    if (!st || st.status === "valid") {
+    if (!st || st.status === "valid" || st.status === "dev_mode") {
       slot.className = "license-banner hidden";
       slot.innerHTML = "";
       return;
@@ -3807,10 +4128,46 @@
     }
   }
 
+  function renderAuthStatus() {
+    const el = $("authStatus");
+    if (!el) return;
+    const st = state.license;
+    let text = "授权检查中…";
+    let cls = "pending";
+    let authorized = false;
+    if (st) {
+      if (st.status === "dev_mode") {
+        text = "✔ 已授权  开发模式（授权校验已关闭）";
+        cls = "ok";
+        authorized = true;
+      } else if (st.ok && st.license && (st.status === "valid" || st.status === "expiring")) {
+        const lic = st.license;
+        const days = (lic.days_remaining === null || lic.days_remaining === undefined) ? "?" : lic.days_remaining;
+        text = `✔ 已授权  剩余 ${days} 天 0 小时（到期 ${lic.expiry_date || "—"}）`;
+        cls = "ok";
+        authorized = true;
+      } else if (st.status === "valid") {
+        text = "✔ 已授权";
+        cls = "ok";
+        authorized = true;
+      } else {
+        text = "⚠ " + (st.status_label || "未登录");
+        cls = "bad";
+      }
+    }
+    el.textContent = text;
+    el.className = "ref-auth-status " + cls;
+    for (const id of ["btnOpenLicense", "btnLogout"]) {
+      const b = $(id);
+      if (b) b.classList.toggle("d-none", authorized);
+    }
+  }
+
   function renderLicenseUI() {
     renderLicenseBadge();
     renderLicenseBanner();
     renderLicenseDetails();
+    renderAuthStatus();
   }
 
   function updateLicCodeCount() {
@@ -3940,7 +4297,7 @@
   }
 
   function setSpTab(tab) {
-    if (!SHELL_SP_LABELS[tab]) tab = "daily";
+    if (!["window", "auction", "diamond", "license"].includes(tab)) tab = "window";
     state.spActiveTab = tab;
     if ($("spFooterHint")) $("spFooterHint").textContent = tab === "license" ? "激活后立即生效，无需刷新" : "保存后下次运行生效";
     document.querySelectorAll("#settingsTabs .sp-tab").forEach((b) => {
@@ -3948,26 +4305,10 @@
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    const isMore = SHELL_MORE_TABS.includes(tab);
     document.querySelectorAll(".settings-body .sp-panel").forEach((p) => {
-      const key = p.dataset.spPanel;
-      const show = isMore ? key === "more" : key === tab;
-      p.classList.toggle("hidden", !show);
+      p.classList.toggle("hidden", p.dataset.spPanel !== tab);
     });
-    if (isMore) {
-      const applyMoreTab = () => {
-        const btn = document.querySelector(`#moreTabs [data-more-tab="${tab}"]`);
-        if (btn) {
-          if (!btn.classList.contains("active")) btn.click();
-          else renderMoreSettingsCard();
-        } else {
-          renderMoreSettingsCard();
-        }
-      };
-      if (!(state.moreSchema || []).length) refreshMoreSettings().then(applyMoreTab);
-      else applyMoreTab();
-      setSpStatus("保存后下次运行生效（未校准项仅保存配置/计划，不执行）");
-    } else if (tab === "window") {
+    if (tab === "window") {
       renderWindowLayoutCard();
       renderGameViewCard();
       refreshWindowLayoutPreview();
@@ -4008,12 +4349,13 @@
     const modal = $("settingsModal");
     if (!modal) return;
     modal.classList.remove("hidden");
+    if ($("moreSettingsModal")) $("moreSettingsModal").classList.add("hidden");
     closeDrawer();
-    setSpTab(tab || state.spActiveTab || "daily");
+    setSpTab(tab || state.spActiveTab || "window");
     // 打开时后台刷新配置/拍卖/窗口预览，保持与服务器一致
     reloadSettingsFromServer().then(() => {
       if (modal.classList.contains("hidden")) return;
-      setSpTab(state.spActiveTab || tab || "daily");
+      setSpTab(state.spActiveTab || tab || "window");
     });
   }
 
@@ -4038,12 +4380,8 @@
   }
 
   async function saveSpTab() {
-    const tab = state.spActiveTab || "daily";
-    if (SHELL_MORE_TABS.includes(tab)) {
-      await saveMoreSettings();
-      if (tab === "hub") await saveHubAuctionDraft();
-      setSpStatus(`已保存「${SHELL_SP_LABELS[tab]}」；下次运行生效`, "sp-ok");
-    } else if (tab === "window") {
+    const tab = state.spActiveTab || "window";
+    if (tab === "window") {
       await saveWindowLayout();
       await saveGameView();
       saveOpts();
@@ -4186,6 +4524,20 @@
     return sel[0] || list[0];
   }
 
+  function renderLinkGroups() {
+    const box = $("linkGroupList");
+    if (!box) return;
+    const groups = state.groups || [];
+    if (!groups.length || (groups.length === 1 && groups[0].name === "默认分组" && !(state.accounts || []).length)) {
+      box.innerHTML = '<div class="empty-hint">还没有分组，点「新建分组」</div>';
+      return;
+    }
+    box.innerHTML = groups.map((g) => {
+      const on = state.linkGroupFilter && state.linkGroupFilter === g.name;
+      return `<button type="button" class="link-group-item${on ? " active" : ""}" data-link-group="${escMore(g.name)}">${escMore(g.name)} <span class="meta">${g.total || 0}</span></button>`;
+    }).join("");
+  }
+
   function renderAccSidebar() {
     const tree = $("accSideTree");
     if (!tree) return;
@@ -4204,18 +4556,35 @@
       $("linkCurrentSub").textContent = active ? (active.link_masked || "已脱敏保存") : "在下方列表勾选账号";
       $("linkCurrentSub").title = active ? (active.link_masked || "") : "";
     }
+    renderLinkGroups();
     tree.textContent = "";
     if (!total) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
       td.colSpan = 2;
       td.className = "acc-pick-empty";
-      td.textContent = "账号列表为空：点上方「添加链接 / 批量导入」添加";
+      td.textContent = "还没有链接";
       tr.appendChild(td);
       tree.appendChild(tr);
       return;
     }
-    for (const a of state.accounts) {
+    const q = String(state.linkQuery || "").trim().toLowerCase();
+    const visible = state.accounts.filter((a) => {
+      if (state.linkGroupFilter && (a.group || "默认分组") !== state.linkGroupFilter) return false;
+      if (!q) return true;
+      return `${a.alias || ""} ${a.link_masked || ""} ${a.group || ""}`.toLowerCase().includes(q);
+    });
+    if (!visible.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 2;
+      td.className = "acc-pick-empty";
+      td.textContent = "没有匹配的链接";
+      tr.appendChild(td);
+      tree.appendChild(tr);
+      return;
+    }
+    for (const a of visible) {
       const tr = document.createElement("tr");
       const selected = state.selectedAccountIds.has(a.id) && !!a.enabled;
       if (active && active.id === a.id) tr.classList.add("is-active");
@@ -4440,10 +4809,14 @@
 
   function updateKernelDisplay() {
     const el = $("kernelDisplay");
-    if (!el) return;
+    const refSel = $("refKernelSelect");
     const sel = $("optChannel");
-    const label = sel && sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : "";
-    const val = sel ? (sel.value || "") : "";
+    if (refSel && sel && document.activeElement !== refSel) refSel.value = sel.value || "";
+    if (sel && refSel && document.activeElement === refSel) sel.value = refSel.value || "";
+    if (!el) return;
+    const src = refSel || sel;
+    const label = src && src.options && src.selectedIndex >= 0 ? src.options[src.selectedIndex].textContent : "";
+    const val = src ? (src.value || "") : "";
     el.textContent = label || (val ? val : "自动（内置 Chromium / 系统 Chrome）");
   }
 
@@ -4473,6 +4846,13 @@
   function renderWindowList(job) {
     const body = $("winTableBody");
     if (!body) return;
+    const syncSel = $("syncMasterSelect");
+    if (syncSel) {
+      const prev = syncSel.value;
+      const accs = (state.accounts || []).filter((a) => a.enabled);
+      syncSel.innerHTML = '<option value="">主控</option>' + accs.map((a) => `<option value="${escMore(a.id)}">${escMore(a.alias)}</option>`).join("");
+      if (prev && accs.some((a) => a.id === prev)) syncSel.value = prev;
+    }
     const jobAccs = (job && Array.isArray(job.accounts)) ? job.accounts : [];
     const selected = state.accounts.filter((a) => state.selectedAccountIds.has(a.id) && a.enabled);
     const rows = [];
@@ -4529,34 +4909,45 @@
     });
   }
 
+  function applyOriginalTasksToSteps() {
+    if (!state.steps || !state.steps.length) return;
+    for (const st of state.steps) st.checked = false;
+    for (const t of (state.originalTasks || [])) {
+      if (!t.checked) continue;
+      for (const sid of (t.steps || [])) {
+        const hit = state.steps.find((x) => x.id === sid);
+        if (hit) hit.checked = true;
+      }
+    }
+  }
+
   function renderTaskSideList() {
     const box = $("taskSideList");
     if (!box) return;
-    const steps = state.steps || [];
     box.textContent = "";
-    steps.forEach((s, i) => {
+    const tasks = state.originalTasks || [];
+    for (const t of tasks) {
       const row = document.createElement("label");
-      row.className = "task-row" + (s.checked ? "" : " off");
-      row.title = `${i + 1}. ${s.label || s.id}（${s.id}）`;
+      row.className = "task-row" + (t.checked ? "" : " off");
+      row.title = `${t.display}（${t.key}）`;
       const cb = document.createElement("input");
       cb.type = "checkbox";
-      cb.checked = !!s.checked;
+      cb.checked = !!t.checked;
       cb.addEventListener("change", () => {
-        s.checked = cb.checked;
+        t.checked = cb.checked;
+        row.classList.toggle("off", !cb.checked);
+        applyOriginalTasksToSteps();
         saveLayout();
         renderSteps();
         renderStepsCount();
         if (!state.job || !state.job.running) renderStatusPreview();
       });
-      const num = document.createElement("span");
-      num.className = "task-num";
-      num.textContent = `${i + 1}.`;
       const label = document.createElement("span");
       label.className = "task-label";
-      label.textContent = s.label || s.id;
-      row.append(cb, num, label);
+      label.textContent = t.display;
+      row.append(cb, label);
       box.appendChild(row);
-    });
+    }
   }
 
   const HUB_AUCTION_REF_ITEMS = [
@@ -4751,6 +5142,89 @@
     });
     refBind("btnLinkAddGroup", () => openGroupModal());
     refBind("btnLinkGroups", () => openGroupModal());
+    refBind("btnLinkRenameGroup", async () => {
+      const g = state.linkGroupFilter || (activeAccountRef() || {}).group || "";
+      if (!g || g === "默认分组") { toast("请先在分组列表中点击选择一个非默认分组", "ok"); return; }
+      const v = prompt(`将分组「${g}」重命名为：`, g);
+      if (!v || !v.trim() || v.trim() === g) return;
+      try {
+        await api("/api/groups", { method: "POST", body: JSON.stringify({ action: "rename", name: g, new_name: v.trim() }) });
+        state.linkGroupFilter = v.trim();
+        await loadAccounts();
+        toast("分组已重命名", "ok");
+      } catch (e) { toast("重命名失败: " + e.message, "error", 4500); }
+    });
+    refBind("btnLinkDeleteGroup", async () => {
+      const g = state.linkGroupFilter || (activeAccountRef() || {}).group || "";
+      if (!g || g === "默认分组") { toast("请先在分组列表中点击选择一个非默认分组", "ok"); return; }
+      if (!confirm(`删除分组「${g}」？组内账号将移回默认分组。`)) return;
+      try {
+        const r = await api("/api/groups", { method: "POST", body: JSON.stringify({ action: "delete", name: g }) });
+        state.linkGroupFilter = "";
+        await loadAccounts();
+        toast(r.message || "分组已删除", "ok");
+      } catch (e) { toast("删除分组失败: " + e.message, "error", 4500); }
+    });
+    if ($("linkGroupList")) $("linkGroupList").addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-link-group]") : null;
+      if (!b) return;
+      const name = b.dataset.linkGroup || "";
+      state.linkGroupFilter = state.linkGroupFilter === name ? "" : name;
+      renderAccSidebar();
+    });
+    if ($("linkSearchInput")) $("linkSearchInput").addEventListener("input", () => {
+      state.linkQuery = $("linkSearchInput").value || "";
+      renderAccSidebar();
+    });
+    refBind("btnBatchOpen", () => {
+      const sel = selectedAccounts().filter((a) => a.enabled);
+      if (!sel.length) { toast("请先在链接管理列表中勾选要打开的账号", "ok"); return; }
+      toast(`已勾选 ${sel.length} 个账号：批量打开仅打开独立游戏窗口（当前版本请在列表逐项/启动脚本时打开）`, "ok", 4600);
+    });
+    refBind("btnOpenLoginManager", () => toast("上号器为原版外部程序入口；当前版本未内置，请使用链接管理导入账号", "ok", 4600));
+    refBind("btnItemStats", () => toast("物品统计：当前版本未接入原版统计面板", "ok", 4200));
+    refBind("btnSyncStart", () => toast("窗口同步尚未实现（界面已按原版保留）", "ok", 3600));
+    refBind("btnSyncStop", () => toast("已停止同步（当前无同步会话）", "ok", 3200));
+    refBind("btnSyncEsc", () => toast("ESC 急停：已发送停止请求", "ok", 3200));
+    if ($("syncMasterSelect")) $("syncMasterSelect").addEventListener("change", () => {});
+    if ($("chkTimer")) $("chkTimer").addEventListener("change", async () => {
+      const on = !!$("chkTimer").checked;
+      const mc = (state.moreConfig && state.moreConfig.daily_schedule_cfg) || {};
+      const times = [mc.auto_start || "08:00", mc.auto_stop || "23:00"];
+      try {
+        const st = await api("/api/schedule", {
+          method: "POST",
+          body: JSON.stringify({
+            enabled: on,
+            times: times,
+            mode: "real",
+            order: selectedIds(),
+            headless: !showWindowChecked(),
+            channel: (($("optChannel") && $("optChannel").value) || ""),
+          }),
+        });
+        renderSchedule(st);
+        toast(on ? ("定时已启用：" + times.join(" / ")) : "定时已关闭", "ok");
+      } catch (e) {
+        if ($("chkTimer")) $("chkTimer").checked = !on;
+        toast("定时设置失败: " + e.message, "error", 4500);
+      }
+    });
+    refBind("btnSpeedApply", () => {
+      const inp = $("speedInput");
+      let v = Number(inp && inp.value);
+      if (!Number.isFinite(v) || v < 1 || v > 150) { v = 1; if (inp) inp.value = "1"; }
+      toast(`倍速已设为 ${v}x（界面占位；当前版本未接入执行倍速）`, "ok", 3600);
+    });
+    refBind("btnSpeedRestore", () => {
+      if ($("speedInput")) $("speedInput").value = "1";
+      toast("倍速已还原为 1x", "ok");
+    });
+    if ($("refKernelSelect")) $("refKernelSelect").addEventListener("change", () => {
+      updateKernelDisplay();
+      saveOpts();
+      toast("浏览器内核已切换（下次运行生效）", "ok");
+    });
     refBind("btnLinkRefresh", async () => {
       await loadAccounts();
       refreshTaskPanel(); updateKernelDisplay();
@@ -4769,13 +5243,15 @@
     refBind("btnWinPureQuick", () => openSettingsModal("window"));
     refBind("btnWinHistoryQuick", () => openDrawer("history"));
     refBind("btnTaskAll", () => {
+      state.originalTasks.forEach((t) => { t.checked = true; });
       state.steps.forEach((s) => { s.checked = true; });
-      saveLayout(); renderSteps(); renderStepsCount();
+      saveLayout(); renderTaskSideList(); renderSteps(); renderStepsCount();
       if (!state.job || !state.job.running) renderStatusPreview();
     });
     refBind("btnTaskNone", () => {
+      state.originalTasks.forEach((t) => { t.checked = false; });
       state.steps.forEach((s) => { s.checked = false; });
-      saveLayout(); renderSteps(); renderStepsCount();
+      saveLayout(); renderTaskSideList(); renderSteps(); renderStepsCount();
       if (!state.job || !state.job.running) renderStatusPreview();
     });
     refBind("btnKernelDetect", async () => {
@@ -4795,7 +5271,7 @@
           else if (b.default_channel === "chrome") sel.value = "chrome";
         }
         updateKernelDisplay();
-        toast("内核检测完成：" + ($("kernelDisplay") ? $("kernelDisplay").textContent : "自动"), "ok");
+        toast("内核检测完成：" + ($("refKernelSelect") && $("refKernelSelect").selectedIndex >= 0 ? $("refKernelSelect").options[$("refKernelSelect").selectedIndex].textContent : "自动"), "ok");
       } catch (e) { toast("内核检测失败: " + e.message, "error", 4500); }
     });
     if ($("optChannel")) $("optChannel").addEventListener("change", updateKernelDisplay);
@@ -4838,7 +5314,30 @@
       state.selectedAccountIds.clear();
       saveAccountSelection(); renderAccountsTable(); renderOverviewAccounts(); updateAccSelectionMeta();
     });
-    if ($("btnMoreSettings")) $("btnMoreSettings").addEventListener("click", () => openSettingsModal(state.spActiveTab || "daily"));
+    if ($("btnMoreSettings")) $("btnMoreSettings").addEventListener("click", openMoreSettingsModal);
+    if ($("btnOpenAdvanced")) $("btnOpenAdvanced").addEventListener("click", () => openSettingsModal("window"));
+    if ($("btnOpenLicense")) $("btnOpenLicense").addEventListener("click", () => openSettingsModal("license"));
+    if ($("btnLogout")) $("btnLogout").addEventListener("click", async () => {
+      if (!confirm("退出当前授权并清除本机授权文件？")) return;
+      try {
+        const res = await api("/api/license/logout", { method: "POST", body: "{}" });
+        if (res.license) state.license = res.license;
+        renderLicenseUI();
+        toast(res.message || "已退出授权", "ok");
+      } catch (e) { toast("退出失败: " + e.message, "error", 4500); }
+    });
+    // 更多设置弹窗（原版 9 标签）
+    if ($("moreTabs")) $("moreTabs").addEventListener("click", onMoreClick);
+    if ($("morePanel")) {
+      $("morePanel").addEventListener("click", onMoreClick);
+      $("morePanel").addEventListener("change", onMoreChange);
+      $("morePanel").addEventListener("input", onMoreInput);
+    }
+    if ($("btnCloseMoreSettings")) $("btnCloseMoreSettings").addEventListener("click", closeMoreSettingsModal);
+    if ($("btnMoreCloseFoot")) $("btnMoreCloseFoot").addEventListener("click", closeMoreSettingsModal);
+    if ($("moreSettingsModal")) $("moreSettingsModal").addEventListener("click", (e) => {
+      if (e.target === $("moreSettingsModal")) closeMoreSettingsModal();
+    });
     if ($("btnOpenAuction")) $("btnOpenAuction").addEventListener("click", openAuctionModal);
     if ($("btnLogDockHistory")) $("btnLogDockHistory").addEventListener("click", () => openDrawer("history"));
     if ($("btnLogDir")) $("btnLogDir").addEventListener("click", () => {
@@ -4904,7 +5403,8 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if ($("settingsModal") && !$("settingsModal").classList.contains("hidden")) closeSettingsModal(true);
+      if ($("moreSettingsModal") && !$("moreSettingsModal").classList.contains("hidden")) closeMoreSettingsModal();
+      else if ($("settingsModal") && !$("settingsModal").classList.contains("hidden")) closeSettingsModal(true);
       else if ($("auctionConsoleModal") && !$("auctionConsoleModal").classList.contains("hidden")) closeAuctionModal();
       else if ($("drawerOverlay") && !$("drawerOverlay").classList.contains("hidden")) closeDrawer();
     });
@@ -5271,6 +5771,7 @@
       if (boot.default_channel === "chrome" && !(savedOpts && savedOpts.channel !== undefined)) {
         sel.value = "chrome";
       }
+      if ($("refKernelSelect")) $("refKernelSelect").value = sel.value || "";
       updateKernelDisplay();
 
       state.spending = boot.spending_config || null;
@@ -5312,6 +5813,19 @@
         const checked = has ? !!checkedMap[s.id] : (!!s.in_default_sequence && !s.optional);
         return Object.assign({}, s, { checked });
       });
+      const origTasks = Array.isArray(boot.original_tasks) ? boot.original_tasks : [];
+      const savedTasks = (layout && layout.checkedTasks && typeof layout.checkedTasks === "object") ? layout.checkedTasks : null;
+      state.originalTasks = origTasks.map((t) => {
+        const has = savedTasks && Object.prototype.hasOwnProperty.call(savedTasks, t.key);
+        return Object.assign({}, t, {
+          steps: Array.isArray(t.steps) ? t.steps.slice() : [],
+          checked: has ? !!savedTasks[t.key] : !!t.default_checked,
+        });
+      });
+      if (state.originalTasks.length) {
+        applyOriginalTasksToSteps();
+        saveLayout();
+      }
       state.concurrency = clampConcurrency(state.concurrency || 2);
       syncConcurrencyUI();
       $("parShowWindow").checked = $("optShowWindow").checked;
@@ -5332,16 +5846,16 @@
         else if (v === "parallel") openDrawer("parallel");
         else if (v === "history") openDrawer("history");
         else if (v === "auction") openAuctionModal();
-        else if (v === "settings") openSettingsModal(state.spActiveTab || "daily");
+        else if (v === "settings") openMoreSettingsModal();
         else { closeDrawer(); closeSettingsModal(false); closeAuctionModal(); window.scrollTo(0, 0); }
       };
-      document.title = "小瑞日常 v" + (boot.version || "1.23");
+      document.title = "小璃日常 v" + (boot.version || "2.7.0");
       window.onGuiViewChange = (v) => {
         if (v === "accounts") loadAccounts();
         else if (v === "auction") loadAuctionConsole();
       };
       const hash = String(window.__slimHash || location.hash || "");
-      if (hash === "#settings") openSettingsModal("daily");
+      if (hash === "#settings") openMoreSettingsModal();
       else if (hash === "#license") openSettingsModal("license");
       else if (hash === "#auction") openAuctionModal();
       else if (hash === "#accounts") openDrawer("accounts");

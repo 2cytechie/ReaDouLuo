@@ -1,9 +1,9 @@
 """桌面应用外壳：用 Chromium/系统 Chrome 的 --app 模式打开独立控制台窗口。
 
-目标（v1.13）：
+目标：
 - 控制台不再作为普通浏览器标签打开，而是独立 app 窗口（无地址栏/标签栏/工具栏）；
-- 标题由页面 <title> 决定：中性名称「小瑞日常 v…」；
-- 默认窗口 1280×800，记住上次位置/尺寸（open_verify/console_window.json，由页面心跳回传）；
+- 标题由页面 <title> 决定：原版名称「小璃日常 v2.7.0」；
+- 默认窗口 1460×820（最小 1360×740），记住上次位置/尺寸（open_verify/console_window.json，由页面心跳回传）；
 - 浏览器可执行文件解析顺序：环境变量 REPLICA_CONSOLE_APP_EXE → 系统 Chrome（标记/通道）→
   Playwright 内置 Chromium → 系统 Chromium/Chrome/Edge；
 - 本模块仅使用标准库 + 可选调用 playwright 取可执行文件路径，不依赖网络；
@@ -20,10 +20,10 @@ import tempfile
 import time
 from pathlib import Path
 
-APP_TITLE_PREFIX = "小瑞日常"
-DEFAULT_WIDTH = 1280
-DEFAULT_HEIGHT = 800
-MIN_WIDTH, MIN_HEIGHT = 900, 600
+APP_TITLE_PREFIX = "小璃日常"
+DEFAULT_WIDTH = 1460
+DEFAULT_HEIGHT = 820
+MIN_WIDTH, MIN_HEIGHT = 1360, 740
 MAX_WIDTH, MAX_HEIGHT = 3200, 2400
 GEOMETRY_REL = ("open_verify", "console_window.json")
 APP_BASE_ARGS = [
@@ -38,7 +38,7 @@ APP_BASE_ARGS = [
 
 
 def normalize_geometry(raw=None):
-    """规范化窗口位置/尺寸：默认 1280×800；非法值回退/夹紧。"""
+    """规范化窗口位置/尺寸：默认 1460×820（最小 1360×740）；非法值回退/夹紧。"""
     d = {"x": 80, "y": 60, "width": DEFAULT_WIDTH, "height": DEFAULT_HEIGHT}
     if not isinstance(raw, dict):
         return d
@@ -63,7 +63,7 @@ def normalize_geometry(raw=None):
 
 
 def default_centered_geometry(area=None):
-    """默认 1280×800，按屏幕可用区居中（无法获取屏幕时用 (80,60)）。"""
+    """默认 1460×820，按屏幕可用区居中（无法获取屏幕时用 (80,60)）。"""
     base = {"width": DEFAULT_WIDTH, "height": DEFAULT_HEIGHT}
     if isinstance(area, dict):
         try:
@@ -293,7 +293,7 @@ def launch_console_app(url, root, channel=None, log=None, exe=None, extra_args=N
 
 
 def self_test():
-    """离线自检：默认 1280×800、位置记忆/夹紧、app 参数（--app/--window-size/--window-position/独立 profile）。"""
+    """离线自检：默认 1460×820（最小 1360×740）、位置记忆/夹紧、app 参数（--app/--window-size/--window-position/独立 profile）。"""
     import tempfile
     details, ok = [], True
 
@@ -306,37 +306,38 @@ def self_test():
             details.append("FAIL " + msg)
 
     g0 = normalize_geometry({})
-    check(g0["width"] == 1280 and g0["height"] == 800 and DEFAULT_WIDTH == 1280 and DEFAULT_HEIGHT == 800,
-          "控制台 app 窗口默认尺寸 1280×800")
+    check(g0["width"] == 1460 and g0["height"] == 820 and DEFAULT_WIDTH == 1460 and DEFAULT_HEIGHT == 820
+          and MIN_WIDTH == 1360 and MIN_HEIGHT == 740,
+          "控制台 app 窗口默认尺寸 1460×820（最小 1360×740）")
     gc = default_centered_geometry({"x": 0, "y": 0, "width": 1920, "height": 1040})
-    check(gc["width"] == 1280 and gc["height"] == 800 and gc["x"] == 320 and gc["y"] == 120,
-          "默认按屏幕可用区居中（1920×1040 → (320,120)）")
-    clamp = clamp_geometry({"x": 5000, "y": 5000, "width": 1280, "height": 800},
+    check(gc["width"] == 1460 and gc["height"] == 820 and gc["x"] == 230 and gc["y"] == 110,
+          "默认按屏幕可用区居中（1920×1040 → (230,110)）")
+    clamp = clamp_geometry({"x": 5000, "y": 5000, "width": 1460, "height": 820},
                            {"x": 0, "y": 0, "width": 1366, "height": 768})
     check(0 <= clamp["x"] <= 1366 and 0 <= clamp["y"] <= 768
-          and clamp["width"] <= 1366 and clamp["height"] <= 768,
+          and clamp["width"] == 1366 and clamp["height"] == 768,
           "记住的位置越界时会夹回屏幕可用区")
     with tempfile.TemporaryDirectory() as td:
         check(load_window_geometry(td) == {}, "首次启动无位置记录时使用默认几何")
-        saved = save_window_geometry(td, {"x": 210, "y": 140, "width": 1280, "height": 800})
+        saved = save_window_geometry(td, {"x": 210, "y": 140, "width": 1460, "height": 820})
         loaded = load_window_geometry(td)
         check(saved["x"] == 210 and loaded["x"] == 210 and loaded["y"] == 140
-              and loaded["width"] == 1280 and loaded["height"] == 800,
+              and loaded["width"] == 1460 and loaded["height"] == 820,
               "上次窗口位置/尺寸保存到 open_verify/console_window.json 并重新读取一致")
     args = build_console_app_args("/opt/chrome", app_url_with_flag("http://127.0.0.1:8760/"),
-                                  {"x": 100, "y": 50, "width": 1280, "height": 800},
+                                  {"x": 100, "y": 50, "width": 1460, "height": 820},
                                   profile_dir="/tmp/prof")
     joined = " ".join(args)
     check("--app=http://127.0.0.1:8760/?app=1" in joined
-          and "--window-size=1280,800" in args and "--window-position=100,50" in args
+          and "--window-size=1460,820" in args and "--window-position=100,50" in args
           and "--user-data-dir=/tmp/prof" in args
           and "--no-first-run" in args and "--no-default-browser-check" in args
           and any(a.startswith("--app=") for a in args),
-          "app 参数：--app=<地址>（无地址栏/标签栏/工具栏）+ 1280×800 + 位置 + 独立 profile")
+          "app 参数：--app=<地址>（无地址栏/标签栏/工具栏）+ 1460×820 + 位置 + 独立 profile")
     check(app_url_with_flag("http://127.0.0.1:8760/") == "http://127.0.0.1:8760/?app=1"
           and app_url_with_flag("http://127.0.0.1:8760/") == app_url_with_flag("http://127.0.0.1:8760/?app=1")
-          and APP_TITLE_PREFIX == "小瑞日常",
-          "app 窗口地址带 app=1 标记且不重复追加；中性标题前缀「小瑞日常」")
+          and APP_TITLE_PREFIX == "小璃日常",
+          "app 窗口地址带 app=1 标记且不重复追加；标题前缀「小璃日常」")
     return (not any(str(x).startswith("FAIL") for x in details)), details
 
 

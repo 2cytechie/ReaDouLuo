@@ -552,13 +552,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_23"] = (res["version"] == "1.23")
+        checks["version_1_23"] = (res["version"] == "2.7.0")
         if not checks["version_1_23"]:
-            errs.append(f"包内 server.py VERSION 不是 1.23: {res.get('version')}")
+            errs.append(f"包内 server.py VERSION 不是 2.7.0: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_23"] = ("小瑞日常 v1.23" in idx_html)
+        checks["title_1_23"] = ("小璃日常 v2.7.0" in idx_html)
         if not checks["title_1_23"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.23")
+            errs.append("包内 index.html 标题不是 小璃日常 v2.7.0")
         # v1.23：开发模式默认关闭授权校验，REA_DOULUO_LICENSE_ENFORCE=1 才恢复强制
         policy_src = z.read("replica/licensing/policy.py").decode("utf-8", "replace") if "replica/licensing/policy.py" in nameset else ""
         cli_src = z.read("replica/cli.py").decode("utf-8", "replace") if "replica/cli.py" in nameset else ""

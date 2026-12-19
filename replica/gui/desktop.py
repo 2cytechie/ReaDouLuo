@@ -6,8 +6,8 @@
   3. 两者都不可用：不再打开系统浏览器，记录中文原因并给出明确提示，由调用方停止服务并失败退出。
 
 窗口属性：
-  - 标题「小瑞日常 v…」（页面 <title> 同步）；
-  - 默认 1280×800，按屏幕可用区居中；记住上次位置/尺寸（open_verify/console_window.json，
+  - 标题「小璃日常 v…」（页面 <title> 同步）；
+  - 默认 1460×820（最小 1360×740），按屏幕可用区居中；记住上次位置/尺寸（open_verify/console_window.json，
     与 app_shell 共用格式）；可最小化/最大化/缩放；
   - 关闭窗口后 webview.start() 返回，由 server.main 停止本地服务。
 
@@ -40,7 +40,7 @@ def _default_version():
         from .server import VERSION
         return str(VERSION)
     except Exception:
-        return "1.23"
+        return "2.7.0"
 
 
 def console_title(version=None):
@@ -175,7 +175,7 @@ def check_native_ready(webview_mod=None, platform=None, webview2_installed=None)
 
 
 def build_window_kwargs(url, root, version=None, geometry=None, area=None):
-    """构造 pywebview.create_window 参数：标题/URL/默认 1280×800/位置/可缩放。"""
+    """构造 pywebview.create_window 参数：标题/URL/默认 1460×820/位置/可缩放。"""
     target = app_shell.app_url_with_flag(url)
     saved = geometry if geometry is not None else app_shell.load_window_geometry(root)
     if saved:
@@ -515,10 +515,10 @@ def self_test():
         area = {"x": 0, "y": 0, "width": 1920, "height": 1040}
         kw, geo = build_window_kwargs("http://127.0.0.1:8760/", root, version="9.9",
                                       area=area)
-        check(kw["title"] == "小瑞日常 v9.9" and kw["url"] == "http://127.0.0.1:8760/?app=1"
-              and kw["width"] == 1280 and kw["height"] == 800 and kw["resizable"] is True
-              and kw["x"] == 320 and kw["y"] == 120 and kw["min_size"][0] >= 800,
-              "原生窗口参数：标题「小瑞日常 v…」、app=1、默认 1280×800 居中、可缩放/最小化最大化")
+        check(kw["title"] == "小璃日常 v9.9" and kw["url"] == "http://127.0.0.1:8760/?app=1"
+              and kw["width"] == 1460 and kw["height"] == 820 and kw["resizable"] is True
+              and kw["x"] == 230 and kw["y"] == 110 and kw["min_size"] == (1360, 740),
+              "原生窗口参数：标题「小璃日常 v…」、app=1、默认 1460×820 居中（最小 1360×740）、可缩放/最小化最大化")
         # 原生窗口+位置持久化+关闭回调
         fw = _FakeWebview()
         closed = {"n": 0}
@@ -527,21 +527,21 @@ def self_test():
                                 on_close=lambda: closed.__setitem__("n", closed["n"] + 1),
                                 webview_mod=fw, area=area)
         check(res.get("ok") and res.get("mode") == "desktop" and fw.start_calls == 1
-              and fw.created.title == "小瑞日常 v9.9" and closed["n"] == 1
+              and fw.created.title == "小璃日常 v9.9" and closed["n"] == 1
               and any("原生桌面窗口" in x for x in logs),
               "pywebview 创建原生窗口并阻塞运行，关闭后回调停服务一次")
         # 模拟移动窗口后保存/下次恢复
         win = fw.created
-        win.x, win.y, win.width, win.height = 210, 140, 1320, 820
+        win.x, win.y, win.width, win.height = 210, 140, 1460, 820
         win.events.moved.fire()
         saved = app_shell.load_window_geometry(root)
-        check(saved.get("x") == 210 and saved.get("y") == 140 and saved.get("width") == 1320
+        check(saved.get("x") == 210 and saved.get("y") == 140 and saved.get("width") == 1460
               and saved.get("height") == 820,
               "原生窗口移动/关闭时保存位置尺寸到 open_verify/console_window.json")
         fw2 = _FakeWebview()
         run_native_window("http://127.0.0.1:8760/", root, version="9.9",
                           webview_mod=fw2, area={"x": 0, "y": 0, "width": 2560, "height": 1440})
-        check(fw2.created.x == 210 and fw2.created.y == 140 and fw2.created.width == 1320
+        check(fw2.created.x == 210 and fw2.created.y == 140 and fw2.created.width == 1460
               and fw2.created.height == 820,
               "下次启动读取上次位置尺寸（记住位置）")
         # 回退链：原生不可用 → app
@@ -651,8 +651,8 @@ def self_test():
               and normalize_shell_mode("app") == "app"
               and normalize_shell_mode("browser") == "auto"
               and "browser" not in SHELL_MODES
-              and console_title("1.2") == "小瑞日常 v1.2",
-              "窗口模式规范化（无浏览器回退模式）与中性标题「小瑞日常 v…」")
+              and console_title("1.2") == "小璃日常 v1.2",
+              "窗口模式规范化（无浏览器回退模式）与标题「小璃日常 v…」")
     # 打包配置与 server 集成文本检查
     pok, pdet = verify_packaging_files()
     for d in pdet:

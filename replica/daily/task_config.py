@@ -16,6 +16,7 @@ from . import config as cfg_mod
 from ..status_text import status_label
 from . import combat_plan
 from .daily_run import DEFAULT_SEQUENCE, STEP_DEFS
+from . import original_data as _od
 
 # config.json 实际出现的 43 项 task_checked（顺序与配置文件一致）
 CANONICAL_TASK_CHECKED = [
@@ -95,6 +96,25 @@ UNMAPPED_REASONS = {
         "status": "not_implemented_exe_dependent",
     },
 }
+
+# 原版运行实例右侧任务清单：43 项（42 个编号 + 无编号「自动换区」），
+# 默认勾选态按原版：1~33 勾选，34~38 不勾选，39~42 勾选，自动换区不勾选。
+# 来源：xiaoli-full-inventory/ui_inventory.json → data_dictionaries.DAILY_TASKS_final
+ORIGINAL_TASKS = [
+    {
+        "key": t["key"],
+        "display": t["display"],
+        "default_checked": bool(t["default_checked"]),
+        "steps": list(TASK_STEP_MAP.get(t["key"], [])),
+    }
+    for t in _od.ORIGINAL_DAILY_TASKS
+]
+
+
+def original_tasks():
+    """返回原版 43 项右侧任务清单（含默认勾选态与映射步骤，供前端渲染/执行同步）。"""
+    return [dict(t, steps=list(t["steps"])) for t in ORIGINAL_TASKS]
+
 
 # 已映射但需提示的步骤（例如 gated 探测/可选步骤）
 MAPPED_NOTES = {
@@ -262,6 +282,23 @@ def self_test():
         else:
             ok = False
             details.append("FAIL: " + msg)
+
+    # 0) 原版右侧 43 项清单：显示文本、默认勾选态与来源
+    check(len(ORIGINAL_TASKS) == 43
+          and [t["key"] for t in ORIGINAL_TASKS] == CANONICAL_TASK_CHECKED,
+          "原版 43 项任务与 config task_checked 基准清单顺序一致")
+    check(ORIGINAL_TASKS[0]["display"] == "1. 进入游戏"
+          and ORIGINAL_TASKS[32]["display"].startswith("33.")
+          and ORIGINAL_TASKS[33]["display"].startswith("34.")
+          and ORIGINAL_TASKS[41]["display"].startswith("42.")
+          and ORIGINAL_TASKS[42]["display"] == "自动换区"
+          and not ORIGINAL_TASKS[42]["display"].startswith("43."),
+          "原版任务清单为 42 个编号项 + 无编号「自动换区」")
+    check(all(t["default_checked"] for t in ORIGINAL_TASKS[:33])
+          and not any(t["default_checked"] for t in ORIGINAL_TASKS[33:38])
+          and all(t["default_checked"] for t in ORIGINAL_TASKS[38:42])
+          and not ORIGINAL_TASKS[42]["default_checked"],
+          "原版默认勾选态：1~33 勾选、34~38 不勾、39~42 勾选、自动换区不勾")
 
     # 1) 43 项全覆盖：每项要么映射到有效步骤，要么在 UNMAPPED_REASONS 中写明原因
     check(len(CANONICAL_TASK_CHECKED) == 43 and len(set(CANONICAL_TASK_CHECKED)) == 43,
