@@ -216,15 +216,15 @@ def verify_green(text, builder_text):
         ("阿里云镜像地址", "PIP_MIRROR_1=https://mirrors.aliyun.com/pypi/simple/"),
         ("清华镜像地址", "PIP_MIRROR_2=https://pypi.tuna.tsinghua.edu.cn/simple"),
         ("官方 PyPI 地址", "PIP_OFFICIAL=https://pypi.org/simple"),
-        ("关键 wheel 离线安装参数", "--no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"),
+        ("关键 wheel 离线安装参数", "install --no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"),
         ("关键 wheel 离线安装调用", 'call :run_pip "关键 wheel 离线安装"'),
         ("阿里云源调用", 'call :run_pip "阿里云源安装"'),
         ("清华源调用", 'call :run_pip "清华源安装"'),
         ("官方源调用", 'call :run_pip "官方源安装"'),
         ("镜像1", "PIP_MIRROR_1"), ("镜像2", "PIP_MIRROR_2"),
-        ("阿里云安装参数", 'set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
-        ("清华安装参数", 'set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
-        ("官方源回退", 'set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
+        ("阿里云安装参数", 'set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
+        ("清华安装参数", 'set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
+        ("官方源回退", 'set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
         ("Chromium 镜像", "PLAYWRIGHT_DOWNLOAD_HOST"), ("npmmirror", "https://npmmirror.com/mirrors/playwright"),
         ("Chromium 可执行校验", "p.chromium.executable_path"),
         ("系统 Chrome 回退", "Google\\Chrome\\Application\\chrome.exe"),
@@ -232,7 +232,7 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.20", "v1.20"),
+        ("绿色版版本 v1.21", "v1.21"),
         ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
         ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
@@ -286,6 +286,17 @@ def verify_green(text, builder_text):
     p_off_arg = idx(text, '-i %PIP_OFFICIAL%')
     if not (p_crit < p_ali_arg < p_ali < p_ts_arg < p_ts < p_off_arg < p_off):
         errs.append("绿色启动.bat pip 顺序异常（应为 关键 wheel 离线→阿里云→清华→官方 PyPI）")
+    # v1.20 回归：PIP_ATTEMPT_ARGS 漏写 install 子命令导致 `-m pip --find-links ...` 报 no such option
+    attempt_assigns = re.findall(r'set "PIP_ATTEMPT_ARGS=([^"]*)"', text)
+    if not attempt_assigns:
+        errs.append("绿色启动.bat 未找到 PIP_ATTEMPT_ARGS 赋值")
+    for val in attempt_assigns:
+        if val and not val.lower().startswith("install "):
+            errs.append(f"绿色启动.bat PIP_ATTEMPT_ARGS 缺少 install 子命令: {val[:80]}")
+    if '-m pip %PIP_ATTEMPT_ARGS%' not in text:
+        errs.append("绿色启动.bat 未通过 `-m pip %PIP_ATTEMPT_ARGS%` 执行安装")
+    if "no such option" not in text or "pip 命令参数不被当前 pip 接受" not in text:
+        errs.append("绿色启动.bat 缺少 pip 命令行用法/选项错误（no such option）诊断提示")
     # 绿色启动.bat 失败分支均有 pause + exit /b 1
     for lab in ("fail_nopy", "fail_py_broken", "fail_pth", "fail_pip_bootstrap", "fail_pip", "fail_crypto_import", "fail_deps_import", "fail_pw"):
         p0 = label_pos(text, lab)
@@ -310,7 +321,7 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.20", "APP_VER=1.20"),
+        ("版本 1.21", "APP_VER=1.21"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
@@ -520,13 +531,13 @@ def verify_green_package(zip_path: Path):
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_20"] = (res["version"] == "1.20")
-        if not checks["version_1_20"]:
-            errs.append(f"包内 server.py VERSION 不是 1.20: {res.get('version')}")
+        checks["version_1_21"] = (res["version"] == "1.21")
+        if not checks["version_1_21"]:
+            errs.append(f"包内 server.py VERSION 不是 1.21: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_20"] = ("小瑞日常 v1.20" in idx_html)
-        if not checks["title_1_20"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.20")
+        checks["title_1_21"] = ("小瑞日常 v1.21" in idx_html)
+        if not checks["title_1_21"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.21")
         # 精简版文档不得继续宣称「全离线」安装全部依赖
         for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
             if dn in nameset:

@@ -42,7 +42,7 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.20 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
+call :say " 小瑞日常 绿色便携版 v1.21 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
 call :say " 关键 wheel（cryptography/cffi/pycparser/proxy_tools）离线安装；playwright/opencv/numpy/pywebview 等大依赖首启联网下载（阿里云→清华→官方 PyPI）"
 call :say " Chromium 仅首次需联网（有系统 Chrome 可跳过）"
 call :say " 目录：%ROOT%"
@@ -173,25 +173,25 @@ exit /b 0
 :pip_install_deps
 call :check_wheel_inventory
 call :say "  [关键 wheel 离线] 尝试离线安装 cryptography/cffi/pycparser/proxy_tools ..."
-set "PIP_ATTEMPT_ARGS=--no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"
+set "PIP_ATTEMPT_ARGS=install --no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"
 call :run_pip "关键 wheel 离线安装"
 if errorlevel 1 goto :pip_critical_failed
 call :say "  关键 wheel 离线安装完成（授权验签与 pywebview 代理依赖可用）"
 goto :pip_online
 :pip_critical_failed
-call :say "  关键 wheel 离线安装未成功（可能缺失或平台不匹配），稍后在线镜像仍会尝试安装 ..."
+call :say "  关键 wheel 离线安装未成功（请查看日志末尾的 pip 报错；若为缺 wheel/平台不匹配，在线镜像仍会尝试安装）..."
 call :log "[wheel 清单] 关键 wheel 离线安装失败，继续尝试在线镜像"
 :pip_online
 call :say "  联网从镜像安装依赖（playwright/opencv/numpy/pywebview 等大件；顺序：阿里云→清华→官方 PyPI）..."
-set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
+set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "阿里云源安装"
 if not errorlevel 1 exit /b 0
 call :say "  阿里云源失败，尝试清华镜像 ..."
-set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
+set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "清华源安装"
 if not errorlevel 1 exit /b 0
 call :say "  清华源失败，尝试官方源 PyPI（pypi.org）..."
-set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
+set "PIP_ATTEMPT_ARGS=install --find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "官方源安装"
 if not errorlevel 1 exit /b 0
 exit /b 1
@@ -244,7 +244,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"No matching distribution found" /c:"Could not find a version" /c:"not a supported wheel" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
     call :log "[诊断] 命中 wheel 缺失/平台不匹配/镜像无可用版本关键词"
-    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.20 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
+    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.21 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
   )
   findstr /i /c:"ReadTimeoutError" /c:"ConnectTimeoutError" /c:"NewConnectionError" /c:"Failed to establish a new connection" /c:"ProxyError" /c:"ConnectionError" /c:"Temporary failure in name resolution" /c:"Cannot connect to proxy" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
@@ -259,7 +259,12 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"FileNotFoundError" /c:"No such file or directory" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
     call :log "[诊断] 命中文件缺失关键词（可能被杀软拦截或包不完整）"
-    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.20 包。"
+    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.21 包。"
+  )
+  findstr /i /c:"no such option" /c:"Usage:" /c:"usage:" "%PIP_LAST%" >nul 2>nul
+  if not errorlevel 1 (
+    call :log "[诊断] 命中 pip 命令行用法/选项错误关键词（脚本参数或 pip 版本不兼容）"
+    call :say "  [诊断] pip 命令参数不被当前 pip 接受（Usage / no such option）：属于启动脚本或 pip 版本兼容问题，请把 绿色启动.log 发给客服/维护者，不要误判为网络或代理问题。"
   )
 )
 if "%BAD_PATH%"=="1" (

@@ -9,7 +9,7 @@ ReaDouLuo 桌面版（离线使用说明）
    首次可从 links.example.txt 复制改名；不要把 链接.txt 发给他人或提交到仓库。
 3. 模板路径：程序优先读取 exe 同级的 客户端\pic 与 客户端\config.json；
    若没有，则使用内置的 _internal\客户端。需要更新模板时，把 客户端 文件夹放到 exe 同级即可覆盖。
-4. 首次启动依赖安装（v1.20 精简版，需联网）：
+4. 首次启动依赖安装（v1.21 精简版，需联网）：
    - 绿色包只内置嵌入式 Python、pip 与关键小 wheel（pip/cryptography/cffi/pycparser/proxy_tools，约 5.9MB）；
    - playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首次启动需联网下载，按 阿里云镜像→清华镜像→官方 PyPI（pypi.org）顺序自动安装；
    - 关键 wheel（cryptography 等）优先离线安装，失败日志与最后一次 pip 错误末尾会显示在窗口并写入 绿色启动.log；可运行 诊断.bat 查看 wheel 清单、关键依赖离线解析与网络/代理诊断；
