@@ -28,6 +28,7 @@ _SECRET_RE = re.compile(r"((?:token|access_token|sign|auth|password|pwd)=)[^&\s\
 DEFAULT_CONFIG = {
     "enabled": False,
     "times": list(DEFAULT_TIMES),
+    "stop_time": "",
     "mode": "real",
     "order": None,
     "headless": False,
@@ -93,6 +94,14 @@ def validate_schedule(data):
     if out["enabled"] and not times:
         raise ValueError("开启定时运行时至少需要一个时间点（如 08:00）")
     out["times"] = times if times else list(DEFAULT_TIMES)
+    stop_raw = str(data.get("stop_time") or "").strip()
+    if stop_raw:
+        stop_ts = normalize_times(stop_raw)
+        if len(stop_ts) > 1:
+            raise ValueError("stop_time 只能填一个时间点（HH:MM）")
+        out["stop_time"] = stop_ts[0]
+    else:
+        out["stop_time"] = ""
     mode = data.get("mode", base["mode"])
     if mode not in ("real", "dry_run"):
         raise ValueError("mode 必须是 real 或 dry_run")
@@ -286,10 +295,12 @@ class SchedulerService:
     可用 now_fn 注入时间、手动调用 tick() 做离线验证（不依赖真实时钟/线程）。
     """
 
-    def __init__(self, config_path, trigger, log_dir=None, poll_interval=5.0, now_fn=None):
+    def __init__(self, config_path, trigger, log_dir=None, poll_interval=5.0, now_fn=None,
+                 stop_trigger=None):
         self.config_path = Path(config_path)
         self.log_dir = Path(log_dir) if log_dir else self.config_path.parent
         self.trigger = trigger
+        self.stop_trigger = stop_trigger
         self.poll_interval = max(0.2, float(poll_interval))
         self._now = now_fn or datetime.now
         self._lock = threading.RLock()
@@ -297,11 +308,15 @@ class SchedulerService:
         self._thread = None
         self.config = load_schedule(self.config_path)
         self.last_slot = None
+        self.last_stop_slot = None
         self.last_triggered_at = None
+        self.last_stopped_at = None
         self.last_job_id = None
         self.last_result = None
+        self.last_stop_result = None
         self.last_error = ""
         self.trigger_count = 0
+        self.stop_count = 0
 
     def start(self):
         with self._lock:
@@ -336,9 +351,11 @@ class SchedulerService:
             cfg = save_schedule(self.config_path, data)
             self.config = cfg
             self.last_slot = None if not cfg["enabled"] else self.last_slot
+            self.last_stop_slot = None if not cfg["enabled"] else self.last_stop_slot
         append_scheduler_log(
             self.log_dir,
             f"[schedule] 配置已更新 enabled={cfg['enabled']} times={','.join(cfg['times'])} "
+            f"stop_time={cfg.get('stop_time') or '-'} "
             f"mode={cfg['mode']} step_interval_s={cfg['step_interval_s']:g} "
             f"entry_retries={cfg['entry_retries']} entry_retry_delay_s={cfg['entry_retry_delay_s']:g}",
         )
@@ -346,36 +363,74 @@ class SchedulerService:
 
     def tick(self, now=None):
         now = now or self._now()
+        start_slot = stop_slot = None
         with self._lock:
             cfg = copy.deepcopy(self.config)
             if not cfg["enabled"]:
                 return None
-            slot = due_slot(cfg["times"], now, self.last_slot)
-            if not slot:
-                return None
-            self.last_slot = slot
-        append_scheduler_log(self.log_dir, f"[schedule] 到达定时时间 {slot}，触发 {cfg['mode']} 运行")
+            start_slot = due_slot(cfg["times"], now, self.last_slot)
+            if start_slot:
+                self.last_slot = start_slot
+            stop_time = cfg.get("stop_time") or ""
+            if stop_time:
+                stop_slot = due_slot([stop_time], now, self.last_stop_slot)
+                if stop_slot:
+                    self.last_stop_slot = stop_slot
+        result = None
+        if stop_slot:
+            append_scheduler_log(self.log_dir, f"[schedule] 到达定时停止时间 {stop_slot}，触发停止")
+            stop_result = None
+            if self.stop_trigger is not None:
+                try:
+                    stop_result = self.stop_trigger(cfg, stop_slot)
+                except Exception as e:
+                    stop_result = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
+            else:
+                stop_result = {"ok": False, "error": "未配置停止回调"}
+            if not isinstance(stop_result, dict):
+                stop_result = {"ok": bool(stop_result)}
+            with self._lock:
+                self.stop_count += 1
+                self.last_stopped_at = now.strftime("%Y-%m-%d %H:%M:%S")
+                self.last_stop_result = stop_result
+                if not stop_result.get("ok"):
+                    self.last_error = mask_secrets(stop_result.get("error") or stop_result.get("reason") or "停止失败")
+            append_scheduler_log(
+                self.log_dir,
+                f"[schedule] 停止结果 ok={bool(stop_result.get('ok'))} "
+                f"note={stop_result.get('error') or stop_result.get('reason') or stop_result.get('note') or ''}",
+            )
+            result = dict(stop_result)
+            result.setdefault("stop_slot", stop_slot)
+        if not start_slot:
+            return result
+        append_scheduler_log(self.log_dir, f"[schedule] 到达定时时间 {start_slot}，触发 {cfg['mode']} 运行")
         try:
-            result = self.trigger(cfg, slot)
+            start_result = self.trigger(cfg, start_slot)
         except Exception as e:
-            result = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
-        if not isinstance(result, dict):
-            result = {"ok": bool(result)}
+            start_result = {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")}
+        if not isinstance(start_result, dict):
+            start_result = {"ok": bool(start_result)}
         with self._lock:
             self.trigger_count += 1
             self.last_triggered_at = now.strftime("%Y-%m-%d %H:%M:%S")
-            self.last_result = result
-            if result.get("ok"):
-                self.last_job_id = result.get("job_id") or self.last_job_id
+            self.last_result = start_result
+            if start_result.get("ok"):
+                self.last_job_id = start_result.get("job_id") or self.last_job_id
                 self.last_error = ""
             else:
-                self.last_error = mask_secrets(result.get("error") or result.get("reason") or "触发失败")
+                self.last_error = mask_secrets(start_result.get("error") or start_result.get("reason") or "触发失败")
         append_scheduler_log(
             self.log_dir,
-            f"[schedule] 触发结果 ok={bool(result.get('ok'))} job_id={result.get('job_id') or '-'} "
-            f"note={result.get('error') or result.get('reason') or ''}",
+            f"[schedule] 触发结果 ok={bool(start_result.get('ok'))} job_id={start_result.get('job_id') or '-'} "
+            f"note={start_result.get('error') or start_result.get('reason') or ''}",
         )
-        return result
+        if stop_slot and not start_result.get("ok") and result is not None and "stop_slot" in result:
+            merged = dict(start_result)
+            merged["stop_slot"] = stop_slot
+            merged["stop_result"] = result
+            return merged
+        return start_result
 
     def status(self, now=None):
         now = now or self._now()
@@ -385,13 +440,20 @@ class SchedulerService:
                 "config": cfg,
                 "running": bool(self._thread and self._thread.is_alive()),
                 "enabled": cfg["enabled"],
+                "stop_time": cfg.get("stop_time") or "",
                 "next_runs": next_runs(cfg["times"], now=now, count=5) if cfg["enabled"] else [],
+                "next_stop_runs": (next_runs([cfg["stop_time"]], now=now, count=3)
+                                   if (cfg["enabled"] and cfg.get("stop_time")) else []),
                 "last_slot": self.last_slot,
+                "last_stop_slot": self.last_stop_slot,
                 "last_triggered_at": self.last_triggered_at,
+                "last_stopped_at": self.last_stopped_at,
                 "last_job_id": self.last_job_id,
                 "last_result": copy.deepcopy(self.last_result),
+                "last_stop_result": copy.deepcopy(self.last_stop_result),
                 "last_error": self.last_error,
                 "trigger_count": self.trigger_count,
+                "stop_count": self.stop_count,
                 "config_path": str(self.config_path),
                 "log_path": str(scheduler_log_path(self.log_dir)),
                 "log_tail": read_log_tail(self.log_dir, 20),
@@ -416,6 +478,7 @@ def main(argv=None):
     p_set.add_argument("--enable", dest="enabled", action="store_true", default=None)
     p_set.add_argument("--disable", dest="enabled", action="store_false")
     p_set.add_argument("--times", default=None, help="逗号分隔的每日时间，如 08:00,20:30")
+    p_set.add_argument("--stop-time", default=None, help="每日自动停止时间 HH:MM（留空清除）")
     p_set.add_argument("--mode", choices=["real", "dry_run"], default=None)
     p_set.add_argument("--step-interval", type=float, default=None)
     p_set.add_argument("--entry-retries", type=int, default=None)
@@ -440,6 +503,8 @@ def main(argv=None):
             "config_path": str(cfg_path),
             "config": cfg,
             "next_runs": next_runs(cfg["times"], now=now, count=5) if cfg["enabled"] else [],
+            "next_stop_runs": (next_runs([cfg["stop_time"]], now=now, count=3)
+                               if (cfg["enabled"] and cfg.get("stop_time")) else []),
             "log_tail": read_log_tail(cfg_path.parent, 20),
         })
         return 0
@@ -457,6 +522,8 @@ def main(argv=None):
                 updates[key] = val
         if a.times is not None:
             updates["times"] = a.times
+        if a.stop_time is not None:
+            updates["stop_time"] = a.stop_time
         cfg.update(updates)
         try:
             saved = save_schedule(cfg_path, cfg)
@@ -631,6 +698,26 @@ def self_test():
         rr = svc2.tick(datetime(2026, 12, 18, 9, 0, 0))
         check(rr and rr.get("ok") is False and "boom" in (rr.get("error") or ""),
               "触发异常被捕获并记录")
+        # 定时停止：stop_time 到点触发 stop_trigger 且同分钟只触发一次
+        stops = []
+        svc3 = SchedulerService(
+            Path(td) / "s3.json", lambda c, s: {"ok": True}, log_dir=td, poll_interval=60,
+            stop_trigger=lambda c, s: (stops.append(s) or {"ok": True, "note": "定时停止"}))
+        vstop = validate_schedule({"enabled": True, "times": ["08:00"], "stop_time": "23:00"})
+        check(vstop["stop_time"] == "23:00", "stop_time 校验保留 HH:MM")
+        svc3.set_config({"enabled": True, "times": ["08:00"], "stop_time": "23:00"})
+        rs1 = svc3.tick(datetime(2026, 12, 18, 23, 0, 10))
+        rs2 = svc3.tick(datetime(2026, 12, 18, 23, 0, 40))
+        st3 = svc3.status(now=datetime(2026, 12, 18, 23, 1, 0))
+        check(rs1 and rs1.get("ok") and len(stops) == 1 and rs2 is None
+              and st3["stop_count"] == 1 and st3["last_stop_slot"] == "2026-12-18 23:00"
+              and st3["config"]["stop_time"] == "23:00",
+              "定时停止到点触发一次、同分钟去重并写入状态")
+        try:
+            validate_schedule({"enabled": True, "times": ["08:00"], "stop_time": "23:00,00:00"})
+            check(False, "多个 stop_time 应报错")
+        except ValueError:
+            check(True, "stop_time 只允许单个时间点")
 
     # 8) 日志脱敏
     with tempfile.TemporaryDirectory() as td:

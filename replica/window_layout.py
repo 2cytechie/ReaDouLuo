@@ -156,7 +156,26 @@ def load_layout(path=None):
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
         if isinstance(data, dict):
-            raw = data.get(CONFIG_KEY) or {}
+            raw = dict(data.get(CONFIG_KEY) or {}) if isinstance(data.get(CONFIG_KEY), dict) else {}
+            # 「更多设置→日常设置→窗口大小」为窗口尺寸权威配置：存在时覆盖布局里的宽/高
+            if any(k in data for k in ("win_fixed", "win_w", "win_h")):
+                fixed = data.get("win_fixed", True)
+                if isinstance(fixed, str):
+                    fixed = fixed.strip().lower() in ("1", "true", "yes", "on", "是")
+                try:
+                    w = int(float(data.get("win_w", BASE_WIDTH)))
+                except (TypeError, ValueError):
+                    w = BASE_WIDTH
+                try:
+                    h = int(float(data.get("win_h", BASE_HEIGHT)))
+                except (TypeError, ValueError):
+                    h = BASE_HEIGHT
+                raw["scale"] = 1.0
+                if fixed:
+                    raw["width"], raw["height"] = BASE_WIDTH, BASE_HEIGHT
+                else:
+                    raw["width"] = max(MIN_WIDTH, min(MAX_WIDTH, w))
+                    raw["height"] = max(MIN_HEIGHT, min(MAX_HEIGHT, h))
     except (OSError, ValueError):
         raw = {}
     return normalize_layout(raw)
@@ -484,7 +503,27 @@ def layout_for_accounts(count, cfg, screen=None, keys=None, saved=None, force_gr
 
 # ────────────────────────── app 窗口启动与 CDP 控制 ──────────────────────────
 
+def _port_free(port):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.bind(("127.0.0.1", int(port)))
+        return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
 def _free_port():
+    """优先分配 9222~9460 内的 CDP 端口，保证 cdp.scan_game_pages 能发现游戏窗口。"""
+    try:
+        from . import cdp as _cdp
+        lo, hi = int(_cdp.PORT_MIN), int(_cdp.PORT_MAX)
+    except Exception:
+        lo, hi = 9222, 9460
+    for port in range(lo, hi + 1):
+        if _port_free(port):
+            return port
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]

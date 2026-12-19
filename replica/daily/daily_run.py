@@ -1207,7 +1207,23 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["entry"] = step_entry
     executors["clear_popups"] = step_clear_popups
     executors["daily_login"] = make_row("每日登录")
-    executors["hunshou"] = make_row("魂兽森林")
+    async def step_hunshou(sid):
+        r = await make_row("魂兽森林")(sid)
+        try:
+            from . import more_settings as _ms
+            cfg = _ms.load_settings()
+            years = cfg.get("soul_beast_years_checked") or []
+            times = cfg.get("soul_beast_times")
+            r = dict(r)
+            r["config"] = {"soul_beast_years_checked": years, "soul_beast_times": times}
+            note = (f"（更多设置：魂兽年份 {len(years)} 项、次数 {times}；"
+                    "当前步骤执行层仅做每日必做行领取，未校准魂兽挑战选年/次数界面，未实机验证）")
+            r["reason"] = (r.get("reason") or "") + note
+        except Exception:
+            pass
+        return r
+
+    executors["hunshou"] = step_hunshou
 
     async def step_texun(sid):
         """特训：优先领取每日必做行；无领取按钮时进入活动福利→特训→仅点「免费特训」1 次。"""
@@ -1260,7 +1276,21 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
                 "reason": f"已点击免费特训（次数 {times_b}->{times_a}，可能为次数文案未刷新或任务已完成）"}
 
     executors["texun"] = step_texun
-    executors["worldboss"] = make_row("世界首领")
+    async def step_worldboss(sid):
+        r = await make_row("世界首领")(sid)
+        try:
+            from . import more_settings as _ms
+            wb = _ms.load_settings().get("worldboss_cfg") or {}
+            r = dict(r)
+            r["config"] = {"worldboss_cfg": wb}
+            r["reason"] = (r.get("reason") or "") + (
+                f"（更多设置：世界首领勾选 {len(wb.get('ids') or wb.get('bosses') or [])} 项；"
+                "当前步骤执行层仅做每日必做行领取，未校准首领选择界面，未实机验证）")
+        except Exception:
+            pass
+        return r
+
+    executors["worldboss"] = step_worldboss
 
     async def step_sign(sid):
         d = _step_dir(out_dir, sid)
@@ -1269,12 +1299,21 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
         nav = await framework.open_sign_view(page, ts, log=log)
         if not nav.get("ok"):
             return {"ok": False, "status": "failed", "reason": f"打开活动福利/签到页失败: {nav.get('reason')}"}
+        from . import more_settings as _ms
+        scfg = _ms.load_settings()
+        if scfg.get("sign_allow_add") or scfg.get("sign_add_all"):
+            log("[sign] 更多设置已勾选断签钻石补签：补签属于钻石消费，受消费许可门控，本步骤只执行正常签到不花钻石")
         r = await framework.claim_sign(page, ts, out_dir=d, policy=policy, dry_run=False, log=log)
         if r.get("aborted", "").find("已签到") >= 0:
             await _shot(page, d, "00_already_signed.png", log)
-            return {"ok": True, "status": "already_done", "reason": r.get("aborted"), "detail": r}
+            return {"ok": True, "status": "already_done", "reason": r.get("aborted"), "detail": r,
+                    "config": {"sign_allow_add": bool(scfg.get("sign_allow_add")),
+                               "sign_add_all": bool(scfg.get("sign_add_all"))}}
         return {"ok": bool(r.get("ok")), "status": "success" if r.get("ok") else "failed",
-                "reason": (r.get("verify") or {}).get("reason") or r.get("aborted", ""), "detail": r}
+                "reason": (r.get("verify") or {}).get("reason") or r.get("aborted", ""), "detail": r,
+                "config": {"sign_allow_add": bool(scfg.get("sign_allow_add")),
+                           "sign_add_all": bool(scfg.get("sign_add_all")),
+                           "diamond_supplement_skipped": bool(scfg.get("sign_allow_add"))}}
 
     executors["sign"] = step_sign
 
@@ -1575,12 +1614,17 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["hunyin_decompose"] = step_hunyin_decompose
 
     async def step_ring_enhance(sid):
-        from . import cleanup
+        from . import cleanup, more_settings as _ms
         d = _step_dir(out_dir, sid)
         if not await _ensure_main(page, ts, log):
             return {"ok": False, "status": "failed", "reason": "回主界面失败"}
-        r = await cleanup.ring_enhance_once(page, ts, d, log=log, dry_run=False)
-        return _map_cleanup(r)
+        one_click = bool(_ms.load_settings().get("ring_enhance_once", False))
+        log(f"[enhance] 更多设置→强化：魂环强化只强化一次={one_click}")
+        r = await cleanup.ring_enhance_once(page, ts, d, log=log, dry_run=False,
+                                            one_click=one_click)
+        out = _map_cleanup(r)
+        out["config"] = {"ring_enhance_once": one_click}
+        return out
 
     executors["ring_enhance"] = step_ring_enhance
 
@@ -1692,8 +1736,13 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["role_up"] = step_role_up
 
     async def step_equip_enhance(sid):
-        from . import growth
-        return await _run_growth(sid, growth.equip_enhance_once)
+        from . import growth, more_settings as _ms
+        one_click = bool(_ms.load_settings().get("equip_enhance_once", False))
+        log(f"[enhance] 更多设置→强化：装备强化只强化一次={one_click}")
+        max_steps = 1 if one_click else 20
+        return await _run_growth(
+            sid, lambda page, ts, d, log=None, dry_run=False: growth.equip_enhance_once(
+                page, ts, d, log=log, dry_run=dry_run, max_steps=max_steps))
 
     executors["equip_enhance"] = step_equip_enhance
 
@@ -1738,8 +1787,18 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["soulpray"] = step_soulpray
 
     async def step_soultrial(sid):
-        from . import growth
-        return await _run_growth(sid, growth.soultrial_once)
+        from . import growth, more_settings as _ms
+        imm = bool(_ms.load_settings().get("soultrial_exit_immediately", False))
+        async def _st(page, ts, d, log=None, dry_run=False):
+            r = await growth.soultrial_once(page, ts, d, log=log, dry_run=dry_run)
+            if isinstance(r, dict):
+                r = dict(r)
+                r["config"] = {"soultrial_exit_immediately": imm}
+                if imm:
+                    r["reason"] = (r.get("reason") or "") + (
+                        "；更多设置已勾选「打一场返回」，但神魂试炼立即退出流程尚未实机验证，本次按默认完成/超时流程执行")
+            return r
+        return await _run_growth(sid, _st)
 
     executors["soultrial"] = step_soultrial
 
@@ -1750,26 +1809,67 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["kfboss"] = step_kfboss
 
     async def step_divpvp(sid):
-        from . import growth
-        return await _run_growth(sid, growth.divpvp_readonly_once)
+        from . import growth, more_settings as _ms
+        hcfg = _ms.load_settings().get("hub_send_cfg") or {}
+        if not hcfg.get("enabled", True):
+            return {"ok": True, "status": "skipped_config",
+                    "reason": "更多设置→中枢设置：未启用「中枢送人头」，已跳过"}
+        async def _div(page, ts, d, log=None, dry_run=False):
+            r = await growth.divpvp_readonly_once(page, ts, d, log=log, dry_run=dry_run)
+            note = []
+            if hcfg.get("buy_relive") or int(hcfg.get("relive_count") or 0) > 0:
+                note.append(f"购买复活配置={hcfg.get('relive_count')}次，但购买复活属付费项，受安全边界门控不自动购买")
+            note.append(f"优先城池等级={hcfg.get('city_level')}")
+            if isinstance(r, dict):
+                r = dict(r)
+                r["config"] = {"hub_send_cfg": hcfg,
+                               "paid_relive_blocked": bool(hcfg.get("buy_relive"))}
+                base = r.get("reason") or ""
+                r["reason"] = (base + "；" if base else "") + "；".join(note) + "（中枢送人头参战/购买协议未实机验证）"
+            return r
+        return await _run_growth(sid, _div)
 
     executors["divpvp"] = step_divpvp
 
     async def step_honor_exchange(sid):
-        from . import growth
+        from . import growth, more_settings as _ms
+        picks = _ms.load_settings().get("honor_exchange_cfg") or {}
+        log(f"[honor] 更多设置→荣誉兑换：已勾选武魂 {len(picks)} 个，"
+            f"技能书 {sum(len(v) for v in picks.values())} 项")
         return await _run_growth(sid, growth.honor_exchange_once)
 
     executors["honor_exchange"] = step_honor_exchange
 
     async def step_allowance_subsidy(sid):
-        from . import growth
-        return await _run_growth(sid, growth.allowance_subsidy_once)
+        from . import growth, more_settings as _ms
+        cfg = (_ms.load_settings().get("subsidy_cfg") or {})
+        async def _sub(page, ts, d, log=None, dry_run=False):
+            r = await growth.allowance_subsidy_once(page, ts, d, log=log, dry_run=dry_run)
+            if isinstance(r, dict):
+                r = dict(r)
+                r["config"] = cfg
+                if cfg.get("buy_week") or cfg.get("buy_month"):
+                    r["reason"] = (r.get("reason") or "") + (
+                        "；更多设置勾选了购买周卡/月卡：购买属付费项，受消费许可门控不自动购买，本步骤只领取免费奖励（未实机验证）")
+            return r
+        return await _run_growth(sid, _sub)
 
     executors["allowance_subsidy"] = step_allowance_subsidy
 
     async def step_daily_gift(sid):
-        from . import growth
-        return await _run_growth(sid, growth.daily_gift_readonly_once)
+        from . import growth, more_settings as _ms
+        cfg = (_ms.load_settings().get("gift_buy_cfg") or {})
+        async def _gift(page, ts, d, log=None, dry_run=False):
+            r = await growth.daily_gift_readonly_once(page, ts, d, log=log, dry_run=dry_run)
+            if isinstance(r, dict):
+                r = dict(r)
+                r["config"] = cfg
+                picks = cfg.get("picks") or cfg.get("items") or []
+                r["reason"] = (r.get("reason") or "") + (
+                    f"；更多设置：每日礼包勾选 {len(picks)} 项、自动购买数量={cfg.get('auto_count')}；"
+                    "购买属付费项，仅做只读评估不自动扣费（未实机验证）")
+            return r
+        return await _run_growth(sid, _gift)
 
     executors["daily_gift"] = step_daily_gift
 
@@ -1786,8 +1886,12 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     executors["arena"] = step_arena
 
     async def step_killcity(sid):
-        from . import battle_extra
-        return await _run_growth(sid, battle_extra.killcity_once)
+        from . import battle_extra, more_settings as _ms
+        exit_imm = bool(_ms.load_settings().get("kill_exit_immediately", False))
+        log(f"[killcity] 更多设置→战斗设置：打一场返回={exit_imm}")
+        return await _run_growth(
+            sid, lambda page, ts, d, log=None, dry_run=False: battle_extra.killcity_once(
+                page, ts, d, log=log, dry_run=dry_run, exit_immediately=exit_imm))
 
     executors["killcity"] = step_killcity
 
@@ -1878,8 +1982,14 @@ def _make_executors(page, ts, out_dir, log, policy, unlock_gated=False, entry_st
     # ── 原版「更多设置」可选步骤：未校准统一安全跳过（不点击/不交易/不抽奖） ──
     async def step_more_uncalibrated(sid):
         from . import more_settings as _ms
+        if sid in ("item_gift", "auto_draw"):
+            target = "自动抽奖窗口/更多设置→自动抽奖" if sid == "auto_draw" else "礼物协议/更多设置→物品赠送"
+            return {"id": sid, "step": sid, "label": STEP_DEFS[sid]["label"], "ok": True,
+                    "status": "skipped_use_dedicated_window",
+                    "reason": f"{sid} 已接入现有执行层（{target}），请在该入口执行；不在此重复执行（未实机验证）",
+                    "elapsed_s": 0.0}
         missing = _ms.UNCALIBRATED.get(sid, [])
-        reason = "未校准，不执行" + ("：" + "；".join(missing) if missing else "")
+        reason = "未校准/未实机验证，不执行" + ("：" + "；".join(missing) if missing else "")
         return {"id": sid, "step": sid, "label": STEP_DEFS[sid]["label"], "ok": True,
                 "status": "skipped_uncalibrated", "reason": reason, "elapsed_s": 0.0}
 
@@ -2065,8 +2175,20 @@ async def _run_daily_session(link, out_dir=None, *, headless=True, dry_run=False
                                        if pure_on else "关闭（用于排查；网页外壳保持可见）"))
         except Exception as e:
             _log(f"[view] 纯净模式注入失败（继续运行）: {type(e).__name__}: {e}")
+        # 主窗口「倍速」：读取已保存倍速并在页面脚本前注入（1=不加速）
+        try:
+            from .. import game_speed as _gs
+            _spd = _gs.load_speed()
+            if _spd != 1:
+                gsr = await _gs.install_on_page(page, _spd)
+                _log(f"[speed] 倍速 {_spd:g}x 注入：" + ("成功" if gsr.get("applied") else f"未应用（{gsr.get('error') or '未知'}）")
+                     + "（页面计时器/时钟注入，未实机验证）")
+            view_state_speed = {"saved": _spd, "installed": _spd != 1}
+        except Exception as e:
+            _log(f"[speed] 倍速注入失败（继续运行）: {type(e).__name__}: {e}")
         view_state = {"pure_requested": bool(pure_on), "pure_active": bool(pure_on),
-                      "black_self_heal": False, "heal_reason": ""}
+                      "black_self_heal": False, "heal_reason": "",
+                      "speed": locals().get("view_state_speed")}
         self_heal_checked = [False]
         if pause_gate is not None:
             await pause_gate()

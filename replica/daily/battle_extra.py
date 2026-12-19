@@ -1238,7 +1238,8 @@ async def arena_once(page, ts, out_dir, log=print, dry_run=False, max_rounds=4,
 # ────────────────────────── 2/3) 杀戮之都 / 学院试炼（2 倍挑战/扫荡→等结算） ──────────────────────────
 
 async def _copy_trial_once(page, ts, out_dir, log=print, *, kind, title, panel_name,
-                           action_label, max_wait_s=240, now=None, dry_run=False):
+                           action_label, max_wait_s=240, now=None, dry_run=False,
+                           exit_immediately=False):
     result = {"step": kind, "ok": False, "status": "init", "reason": "", "dry_run": bool(dry_run)}
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     win = check_time_window(title, now)
@@ -1310,6 +1311,17 @@ async def _copy_trial_once(page, ts, out_dir, log=print, *, kind, title, panel_n
         result["clicked"] = list(bxy)
         log(f"[{kind}] click {action_label} @{bxy} expected_consume={gate.get('expected')}")
         await page.mouse.click(bxy[0], bxy[1])
+        if exit_immediately:
+            await page.wait_for_timeout(1200)
+            exited = await _safe_exit_copy(page, log)
+            result["config"] = {"exit_immediately": True}
+            result["exit_copy"] = exited
+            await _shot(page, out_dir, "exit_immediately.png")
+            await _close_all(page, log)
+            result.update(ok=True, status="exited_early",
+                          reason=(f"已按更多设置→战斗设置「立即退出副本」点击 {action_label} 后调用安全退出"
+                                  f"（exitCopy={exited}），未等待结算/未校验奖励，未实机验证"))
+            return _ret(result, out_dir)
         wait_res = await _wait_copy_settlement(page, ts, out_dir, log, max_wait_s=max_wait_s, kind=kind)
         result["settlement"] = {k: v for k, v in wait_res.items()
                                 if k in ("status", "panel", "elapsed_s", "reason")}
@@ -1365,12 +1377,20 @@ async def _copy_trial_once(page, ts, out_dir, log=print, *, kind, title, panel_n
         return _ret(result, out_dir)
 
 
-async def killcity_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=420, now=None):
+async def killcity_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=420, now=None,
+                        exit_immediately=None):
     """杀戮之都（20:00-21:00）：每日必做前往→X5_CopyKillCityPanel→2倍挑战→等结算面板→确认→校验次数/资源。"""
+    if exit_immediately is None:
+        try:
+            from . import more_settings as _ms
+            exit_immediately = bool(_ms.load_settings().get("kill_exit_immediately", False))
+        except Exception:
+            exit_immediately = False
     return await _copy_trial_once(
         page, ts, out_dir, log, kind="killcity", title="杀戮之都",
         panel_name="X5_CopyKillCityPanel", action_label="2倍挑战",
-        max_wait_s=max_wait_s, now=now, dry_run=dry_run)
+        max_wait_s=max_wait_s, now=now, dry_run=dry_run,
+        exit_immediately=bool(exit_immediately))
 
 
 async def college_trial_once(page, ts, out_dir, log=print, dry_run=False, max_wait_s=120, now=None):

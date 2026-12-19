@@ -30,7 +30,8 @@ def _svc(handler):
 
 
 def _err(handler, e, code=500):
-    handler._json(code, {"ok": False, "error": mask_secrets(f"{type(e).__name__}: {e}")})
+    msg = str(e) if isinstance(e, ValueError) else f"{type(e).__name__}: {e}"
+    handler._json(code, {"ok": False, "error": mask_secrets(msg)})
 
 
 def handle_get(handler, path, qs):
@@ -217,8 +218,9 @@ def handle_post(handler, path, body):
             handler._json(200, {"ok": True, "config": cfg, "state": ss.state()})
             return True
         if path == "/api/sync/launch":
-            res = ss.launch_accounts(account_ids=body.get("account_ids") or None,
-                                     group=body.get("group"), overrides=body)
+            res = ss.launch_accounts(
+                account_ids=body.get("account_ids") if "account_ids" in body else None,
+                group=body.get("group"), overrides=body)
             handler._json(200, {**res, "state": ss.state()})
             return True
         if path == "/api/sync/close_all":

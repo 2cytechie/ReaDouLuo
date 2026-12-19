@@ -211,14 +211,14 @@ def _build_tabs():
                      {"key": "win_w", "type": "number", "label": "宽", "suffix": " px", "min": 1, "max": 10000},
                      {"key": "win_h", "type": "number", "label": "高", "suffix": " px", "min": 1, "max": 10000},
                  ],
-                 "actions": [{"action": "apply_window_size", "label": "应用"}],
-                 "note": "固定 273×519 + 软件渲染 + DPI=1.0 = 不同电脑渲染完全一致"},
-                {"id": "schedule", "title": "定时启动/停止脚本",
+                 "actions": [{"action": "apply_window_size", "label": "应用", "unverified": True}],
+                 "note": "固定 273×519 + 软件渲染 + DPI=1.0 = 不同电脑渲染完全一致；点「应用」会把尺寸写入窗口布局并实时调整已打开窗口（未实机验证，无窗口时会明确提示仅保存）"},
+                {"id": "schedule", "title": "定时启动/停止脚本", "unverified": True,
                  "fields": [
                      {"key": "daily_schedule_cfg.auto_start", "type": "time", "label": "每天自动启动"},
                      {"key": "daily_schedule_cfg.auto_stop", "type": "time", "label": "每天自动停止"},
                  ],
-                 "note": "勾选窗口列表底部「定时」才生效；电脑不能锁屏/睡眠，否则定时器不会触发。"},
+                 "note": "勾选主窗口「定时启动/停止」后生效：auto_start 触发启动，auto_stop 触发自动停止；电脑不能锁屏/睡眠，否则定时器不会触发。"},
                 {"id": "enter", "title": "进入游戏等待时长",
                  "fields": [
                      {"key": "enter_game_wait", "type": "number", "label": "进入游戏完成后等待",
@@ -231,7 +231,7 @@ def _build_tabs():
                       "suffix": " 个", "trailing": "窗口（分组不够从下一组补）", "min": 1, "max": 1000},
                  ],
                  "note": "默认30：分组1只有10个链接时，自动从分组2补20个凑够30个一起跑。改动即时生效。"},
-                {"id": "soulbeast", "title": "魂兽森林设置 · 勾选要挑战的年份/神境",
+                {"id": "soulbeast", "title": "魂兽森林设置 · 勾选要挑战的年份/神境", "unverified": True,
                  "fields": [
                      {"key": "soul_beast_years_checked", "type": "multi", "label": "",
                       "options": SOUL_BEAST_YEARS},
@@ -240,19 +240,19 @@ def _build_tabs():
                  ],
                  "notes": ["次（默认12；打满设定次数或今日免费次数用完即停）",
                            "按勾选顺序从上到下依次尝试年份/神境，找不到自动滚动或切换下一个；神境需对应神器激活（天使之剑/罗刹之杖/海神之冠）且500级"]},
-                {"id": "worldboss", "title": "世界首领设置 · 勾选要挑战的怪物（只打无归属的怪）",
+                {"id": "worldboss", "title": "世界首领设置 · 勾选要挑战的怪物（只打无归属的怪）", "unverified": True,
                  "fields": [
                      {"key": "worldboss_cfg.ids", "type": "multi", "label": "",
                       "options": WORLD_BOSS_OPTIONS, "group_tools": True, "global_tools": True},
                  ],
                  "note": "按勾选顺序依次挑战：只进【存活且无人争夺】的怪；进图后若发现归属已是别人，立即退出换下一只；BOSS被击杀、疲劳用尽(每天05:00重置共2次)或勾选的怪全部不可打时结束并自动返回主城。"},
-                {"id": "soulroad", "title": "斗罗之路设置",
+                {"id": "soulroad", "title": "斗罗之路设置", "unverified": True,
                  "fields": [
                      {"key": "soul_road_guarantee_one", "type": "bool",
                       "label": "斗罗之路普通保底打一关（全通关的号也打一次）"},
                  ],
                  "note": "默认关闭：普通全通关直接跳过；勾上后全通关也打一关已通关的关卡。困难关卡不受此开关影响（已通关始终跳过）。改动即时生效。"},
-                {"id": "roleup", "title": "角色升级设置 · 勾选要升级的角色",
+                {"id": "roleup", "title": "角色升级设置 · 勾选要升级的角色", "unverified": True,
                  "fields": [
                      {"key": "role_up_selection", "type": "multi", "label": "",
                       "options": [{"value": i, "label": f"角色{i + 1}"} for i in range(5)]},
@@ -261,7 +261,7 @@ def _build_tabs():
                  ],
                  "notes": ["0 = 升满（把经验池用完为止）",
                            "升级次数在勾选的角色之间平均分配（角色1~5 对应经验池面板从上往下5个升级位）；升满模式会一直升级直到经验不足或全部满级"]},
-                {"id": "dailygift", "title": "每日礼包购买设置",
+                {"id": "dailygift", "title": "每日礼包购买设置", "unverified": True,
                  "fields": [
                      {"key": "gift_buy_cfg.mode", "type": "radio", "label": "",
                       "options": [
@@ -278,14 +278,14 @@ def _build_tabs():
                       "label": "勾选模式允许购买钻石价档位（默认关闭；勾选后才会买钻石价的链/档位，会花钻石！自动模式始终不买钻石礼包）"},
                  ],
                  "note": "默认与原来一致：自动买前2个非钻石礼包（金币+免费）。礼包配置固定列出全部种类；商店每天5点随机刷新，勾了但当天没刷出的礼包执行时自动跳过；◆=含钻石价档位。威望▪秘法宝箱等链式礼包：勾Ⅲ会自动按 Ⅰ→Ⅱ→Ⅲ 顺序逐档购买（买完前一档服务器才出下一档）。今日已购自动跳过，改动即时生效。"},
-                {"id": "subsidy", "title": "魂师补贴购买设置",
+                {"id": "subsidy", "title": "魂师补贴购买设置", "unverified": True,
                  "fields": [
                      {"key": "subsidy_cfg.buy_week", "type": "bool",
                       "label": "购买 18元 超值周卡（7天特权：跳过战斗；每日可领钻石等奖励）"},
                      {"key": "subsidy_cfg.buy_month", "type": "bool",
                       "label": "购买 45元 至尊月卡（30天特权：聊天框/特训/杀戮之都等 100%加成；每日可领）"},
                  ]},
-                {"id": "sign", "title": "签到设置",
+                {"id": "sign", "title": "签到设置", "unverified": True,
                  "fields": [
                      {"key": "sign_allow_add", "type": "bool",
                       "label": "断签时花钻石自动补签（默认关闭，不花钻石）"},
@@ -293,19 +293,19 @@ def _build_tabs():
                       "label": "一次把可补的格位全部补完（关闭则每天只补1条）"},
                  ],
                  "note": "仅功能6「签到」生效，与特训/摇钱树无关。改动即时生效。"},
-                {"id": "killcity", "title": "杀戮之都设置",
+                {"id": "killcity", "title": "杀戮之都设置", "unverified": True,
                  "fields": [
                      {"key": "kill_exit_immediately", "type": "bool",
                       "label": "进入后立即退出（默认不勾选=打完才回城）"},
                  ],
                  "note": "仅任务「杀戮之都」协议模式生效：勾选后每轮进图落地即退出，快速消耗今日次数；不勾选则等待挑战打完（结算面板自动确认/死亡自动复活）后才回城。改动即时生效。"},
-                {"id": "soultrial", "title": "神魂试炼",
+                {"id": "soultrial", "title": "神魂试炼", "unverified": True,
                  "fields": [
                      {"key": "soultrial_exit_immediately", "type": "bool",
                       "label": "进入后立即退出（刷次数）"},
                  ],
                  "note": "固定选左图。勾选「进入后立即退出」则进图后马上回城刷次数；不勾选则一直打到本场结束（波次打满或停止推进）再退出。按今日剩余次数自动跑满。"},
-                {"id": "enhance", "title": "强化设置",
+                {"id": "enhance", "title": "强化设置", "unverified": True,
                  "fields": [
                      {"key": "ring_enhance_once", "type": "bool",
                       "label": "魂环强化只强化一次（默认不勾选=一直强化到顶）"},
@@ -320,12 +320,13 @@ def _build_tabs():
             "summary": "中枢BOSS奖励设置：13 赛季 268 项按赛季勾选双倍领取物品",
             "sections": [
                 {"id": "hubboss", "title": "中枢BOSS奖励设置 · 勾选双倍领取的物品（按赛季）",
+                 "unverified": True,
                  "extra_keys": ["hub_boss_double_seasons"],
                  "fields": [
                      {"key": "hub_boss_double_items", "type": "season_items", "label": "",
                       "options": HUB_BOSS_SEASON_ITEMS},
                  ],
-                 "note": "打完中枢BOSS后结算时：掉落物品命中勾选项 → 花50赛季币双倍领取；未命中 → 单倍免费领取。\n百锻石/金龙之魄/材料宝箱等通用物品跨赛季共用同一勾选（勾一处全赛季生效）。改动即时生效。"},
+                 "note": "打完中枢BOSS后结算时：掉落物品命中勾选项 → 花50赛季币双倍领取；未命中 → 单倍免费领取。\n百锻石/金龙之魄/材料宝箱等通用物品跨赛季共用同一勾选（勾一处全赛季生效）。改动即时生效。\n执行层当前无已校准的中枢BOSS结算面板/协议，步骤执行时如实跳过并提示原因（未实机验证）。"},
             ],
         },
         {
@@ -343,7 +344,10 @@ def _build_tabs():
                       "out_options": ["魔晶", "御之星尘"],
                       "out_key": "material_gift_choice",
                       "box_key": "wishbox_select"},
-                 ]},
+                 ],
+                 "actions": [{"action": "cleanup_now", "label": "立即清理已打开窗口", "danger": True,
+                              "unverified": True}],
+                 "note": "配置项由 daily_run 的 backpack_cleanup 步骤真实读取（背包清理/开箱选择）；点「立即清理已打开窗口」会在当前已打开且已登录的游戏窗口执行一次背包清理（未实机验证，无窗口时明确报错）。"},
             ],
         },
         {
@@ -353,13 +357,14 @@ def _build_tabs():
                 {"id": "transfer", "title": "物品整理 · 将多个账号的中枢养成物品交易到一个目标账号（需 VIP6）",
                  "fields": [
                      {"key": "item_transfer_cfg", "type": "account_picker", "label": "",
-                      "action_label": "刷新账号列表（未接入）"},
+                      "action_label": "刷新账号列表"},
                      {"key": "item_transfer_cfg.categories", "type": "multi",
                       "label": "交易物品类别（勾选要转移的）", "options": ITEM_TRANSFER_CATEGORIES},
                      {"key": "", "type": "log_view", "label": ""},
                  ],
-                 "actions": [{"action": "start", "label": "▶ 开始整理", "danger": True}],
-                 "note": "流程：刷新账号 → 选目标(○) + 勾源(✓) → 选类别 → 开始整理。\n每个源账号依次发邀请给目标，目标同意后源锁物品、目标锁空，双方确认完成。\nVIP6 才能交易；同服/跨服均可。改动类别即时保存。"},
+                 "actions": [{"action": "start", "label": "▶ 开始整理", "danger": True,
+                              "unverified": True}],
+                 "note": "流程：刷新账号 → 选目标(○) + 勾源(✓) → 选类别 → 开始整理。\n每个源账号依次发邀请给目标，目标同意后源锁物品、目标锁空，双方确认完成。\nVIP6 才能交易；同服/跨服均可。改动类别即时保存。\n「刷新账号列表」读取真实账号库；交易界面/协议未校准，点开始会如实报错（未实机验证）。"},
             ],
         },
         {
@@ -371,7 +376,10 @@ def _build_tabs():
                      {"key": "honor_exchange_cfg", "type": "honor", "label": "",
                       "options": HONOR_WUHUN},
                  ],
-                 "notes": ["商城→荣誉兑换页：每个武魂最多勾选3个专属技能书（全部为本日限购1次，荣誉币500/800/1200）。任务执行时只购买当前登录角色所属武魂下的勾选项，其他武魂的勾选仅作配置保留（换号/换角色通用）。通用商品（深海沉银/易魂魔石/百炼神核）不买。改动自动保存。"]},
+                 "actions": [{"action": "exchange_now", "label": "立即兑换已打开窗口", "danger": True,
+                              "unverified": True}],
+                 "notes": ["商城→荣誉兑换页：每个武魂最多勾选3个专属技能书（全部为本日限购1次，荣誉币500/800/1200）。任务执行时只购买当前登录角色所属武魂下的勾选项，其他武魂的勾选仅作配置保留（换号/换角色通用）。通用商品（深海沉银/易魂魔石/百炼神核）不买。改动自动保存。",
+                           "荣誉兑换执行器已读取本页勾选（按「武魂+技能」组合匹配，不盲目买其他商品）；点「立即兑换已打开窗口」会对真实游戏窗口执行一次（未实机验证，无窗口/未登录会明确报错）。"]},
             ],
         },
         {
@@ -379,6 +387,7 @@ def _build_tabs():
             "summary": "中枢送人头（神界中枢）/ 神界大陆（跨服BOSS）/ 中枢拍卖（跨服一口价）",
             "sections": [
                 {"id": "hub_send", "title": "中枢送人头（神界中枢）",
+                 "unverified": True,
                  "fields": [
                      {"key": "hub_send_cfg.enabled", "type": "bool", "label": "启用中枢送人头"},
                      {"key": "hub_send_cfg.buy_relive", "type": "bool", "label": "开始时购买复活"},
@@ -387,14 +396,19 @@ def _build_tabs():
                      {"key": "hub_send_cfg.city_level", "type": "select", "label": "优先城池：",
                       "options": city_opts},
                  ],
-                 "note": "先打开游戏里的「神界中枢战场」界面再启动。选城优先级：有号角 → 有交战 → 按等级。购买次数按设置强制执行，不看每日上限。"},
+                 "actions": [{"action": "send_once", "label": "执行一次中枢送人头", "danger": True,
+                              "unverified": True}],
+                 "note": "先打开游戏里的「神界中枢战场」界面再启动。选城优先级：有号角 → 有交战 → 按等级。购买复活属付费项，受安全边界门控不会自动购买。中枢送人头参战/购买协议未实机验证；无窗口/未登录会明确报错。"},
                 {"id": "hub_world", "title": "神界大陆（跨服BOSS）",
+                 "unverified": True,
                  "fields": [
                      {"key": "hub_world_boss_cfg.items", "type": "multi", "label": "",
                       "options": HUB_WORLD_BOSS_OPTIONS, "global_tools": True},
                  ],
-                 "note": "按勾选顺序依次挑战：只进【存活且无人争夺】的怪；进图后若归属已是别人，立即退出换下一个；BOSS被击杀、疲劳用尽（每天05:00重置共2次）或全部不可打时结束并返回主城。"},
-                {"id": "hub_auction", "title": "中枢拍卖（跨服一口价）",
+                 "actions": [{"action": "world_boss_once", "label": "执行一次神界大陆", "danger": True,
+                              "unverified": True}],
+                 "note": "按勾选顺序依次挑战：只进【存活且无人争夺】的怪；进图后若归属已是别人，立即退出换下一个；BOSS被击杀、疲劳用尽（每天05:00重置共2次）或全部不可打时结束并返回主城。\n神界大陆跨服BOSS入口/归属判断/挑战协议未校准，点击执行会如实报错（未实机验证）。"},
+                {"id": "hub_auction", "title": "中枢拍卖（跨服一口价）", "unverified": True,
                  "fields": [
                      {"key": "hub_auction_cfg.enabled", "type": "bool", "label": "启用中枢拍卖"},
                      {"key": "hub_auction_cfg.freq_min", "type": "number", "label": "调用频率：",
@@ -406,10 +420,13 @@ def _build_tabs():
                       "empty": "（暂无在售商品 — 点上方「刷新商品表」拉取，需先启动游戏窗口）",
                       "desc": "列表 = 拍卖行当前在售商品，每个价格档位独立一项。选中后按最快速度抢一口价：扫描与下单在同一段注入脚本内完成，无中间往返。只买【竞拍中且未被买断】的货。跨服场消耗积分，请在游戏内确认余额充足。"},
                  ],
-                 "actions": [{"action": "refresh_goods", "label": "刷新商品表（中枢拍卖·未接入）"},
+                 "actions": [{"action": "refresh_goods", "label": "刷新商品表（中枢拍卖）",
+                              "unverified": True},
                              {"action": "auction_all", "label": "全部全选"},
                              {"action": "auction_none", "label": "全部全不选"},
-                             {"action": "execute_once", "label": "立即执行一次"}]},
+                             {"action": "execute_once", "label": "立即执行一次",
+                              "danger": True, "unverified": True}],
+                 "note": "「刷新商品表」连接当前已打开的真实游戏窗口做只读探测并列出在售商品；勾选后「立即执行一次」走现有拍卖执行层（受拍卖许可/消费许可门控，未实机验证；无窗口/未登录会明确报错）。"},
             ],
         },
         {
@@ -417,6 +434,7 @@ def _build_tabs():
             "summary": "自动换区（作为最后一个任务）：关闭窗口→用原链接重开→拉区服表→选下一区服→进游戏→重跑任务→再换",
             "sections": [
                 {"id": "switch", "title": "自动换区",
+                 "unverified": True,
                  "fields": [
                      {"key": "auto_switch_cfg.enabled", "type": "bool",
                       "label": "启用自动换区（作为最后一个任务）"},
@@ -434,8 +452,8 @@ def _build_tabs():
                      {"key": "auto_switch_cfg.land_timeout", "type": "number", "label": "落地超时：",
                       "suffix": " 秒", "min": 30, "max": 600},
                  ],
-                 "actions": [{"action": "stop_switch", "label": "停止换区"}],
-                 "note": "工作方式：窗口任务跑完（状态显示「完成」）→ 立即给该窗口换区，不等其他窗口。\n换区步骤：关闭窗口 → 用原链接重开 → 拉区服表 → 选下一个区服 → 进入游戏 → 重跑勾选的任务 → 完成后再换。\n重开会重新分配 CDP 端口，但窗口位置会挪回原处；区服列表所有窗口共用，每个窗口独立记录换到第几个区。"},
+                 "actions": [{"action": "stop_switch", "label": "停止换区", "unverified": True}],
+                 "note": "工作方式：窗口任务跑完（状态显示「完成」）→ 立即给该窗口换区，不等其他窗口。\n换区步骤：关闭窗口 → 用原链接重开 → 拉区服表 → 选下一个区服 → 进入游戏 → 重跑勾选的任务 → 完成后再换。\n重开会重新分配 CDP 端口，但窗口位置会挪回原处；区服列表所有窗口共用，每个窗口独立记录换到第几个区。\n自动换区的区服表/选服界面未校准，执行步骤会如实跳过；「停止换区」会真实检查并请求停止当前换区任务（未实机验证）。"},
             ],
         },
         {
@@ -445,7 +463,7 @@ def _build_tabs():
                 {"id": "gift", "title": "物品赠送（背包 / 仓库 / 魂核）",
                  "fields": [
                      {"key": "item_gift_cfg.selected", "type": "gift_items", "label": "",
-                      "action_label": "刷新物品（未接入）"},
+                      "action_label": "刷新物品"},
                      {"key": "item_gift_cfg.target_id", "type": "text", "label": "对方ID："},
                      {"key": "item_gift_cfg.server", "type": "select", "label": "对方区服：",
                       "options": []},
@@ -454,8 +472,9 @@ def _build_tabs():
                      {"key": "", "type": "gift_selected", "label": "当前选中：（点击下方列表中的物品名选择）",
                       "path": "item_gift_cfg.selected"},
                  ],
-                 "actions": [{"action": "start", "label": "执行赠送", "danger": True}],
-                 "note": "状态：等待操作\n1) 点「刷新物品」扫描所有窗口，列出可赠送物品（背包/仓库/魂核）\n2) 选物品、填对方ID和区服、数量、留言，点「执行赠送」\n3) 会在所有窗口里找「对方区服」对应的账号，用该账号加好友并赠送"},
+                 "actions": [{"action": "start", "label": "执行赠送", "danger": True,
+                              "unverified": True}],
+                 "note": "状态：等待操作\n1) 点「刷新物品」扫描所有已打开窗口，列出可赠送物品（背包/仓库/魂核，真实 GIFT 协议扫描 + item_statistics 汇总）\n2) 选物品、填对方ID和区服、数量、留言，点「执行赠送」\n3) 会在所有窗口里找「对方区服」对应的账号，用该账号加好友并赠送\n无窗口/未登录/未选物品/无 VIP≥4 持有者会明确报错，不伪造结果；赠送协议未实机验证（发送后不保证对方到账）。"},
                 {"id": "gift_summary", "title": "各区服可赠送物品汇总",
                  "fields": [
                      {"key": "", "type": "gift_summary", "label": "",
@@ -475,11 +494,13 @@ def _build_tabs():
                       "label": "每号目标大奖数:", "min": 1, "max": 99},
                      {"key": "", "type": "log_view", "label": ""},
                  ],
-                 "actions": [{"action": "refresh_reward_pool", "label": "刷新奖励池（未接入）"},
-                             {"action": "one_key_config", "label": "一键配置（未接入）"},
-                             {"action": "start", "label": "开始抽奖", "danger": True},
+                 "actions": [{"action": "refresh_reward_pool", "label": "刷新奖励池",
+                              "unverified": True},
+                             {"action": "one_key_config", "label": "一键配置"},
+                             {"action": "start", "label": "开始抽奖", "danger": True,
+                              "unverified": True},
                              {"action": "stop", "label": "停止"}],
-                 "note": "按钻石余额挑选账号，自动提交自选奖励 + 十连抽奖；抽到大奖的账号停止，其余继续。"},
+                 "note": "按钻石余额挑选账号，自动提交自选奖励 + 十连抽奖；抽到大奖的账号停止，其余继续。\n执行层已接入 lottery：刷新奖励池读取真实窗口在线奖池；开始前预检窗口/登录/钻石门槛/自选奖励，不满足会明确报错；停止会真实请求停止。抽奖协议未实机验证。"},
             ],
         },
     ]
@@ -824,25 +845,66 @@ def reset_tab(tab_id, path=None):
     return normalize_config(data)
 
 
+# 仍无法校准/未实机验证、行内步骤会安全跳过的项目
+BLOCKED_STEPS = {"hub_boss_reward", "item_transfer", "hub_world_boss", "auto_switch_region"}
+
+
 def safe_action(tab_id, action, payload=None, windows_open=0):
-    """原版「刷新/开始/停止」按钮的安全占位：不连接游戏、不交易、不抽奖、不赠送。"""
+    """无服务端上下文时的安全回复：如实说明缺少窗口/执行上下文，绝不伪造成功。
+
+    服务端 /api/more-settings/action 已接入真实执行层（live_actions / lottery / window_layout /
+    account_store / item_statistics），本函数仅作为离线库调用的兜底并保持语义诚实。
+    """
     payload = payload if isinstance(payload, dict) else {}
     action = str(action or "").strip()
+    windows_open = int(windows_open or 0)
     if action in ("stop_switch", "stop"):
-        return {"ok": True, "status": "stopped", "blocked": False, "missing": [],
-                "message": "已请求停止（当前没有运行中的自动换区/自动抽奖任务；真实任务启用前不会执行）"}
-    if action in ("refresh_accounts", "refresh_items", "refresh_reward_pool",
-                  "one_key_config", "refresh_goods", "refresh_catalog", "apply_window_size"):
+        return {"ok": False, "status": "idle", "blocked": False, "missing": [],
+                "message": "当前没有运行中的自动换区/自动抽奖任务，无需停止"}
+    if action == "one_key_config":
         return {"ok": True, "status": "config_only", "blocked": False, "missing": [],
-                "message": "未接入真实游戏窗口：仅在控制台保存配置/生成计划，不读取也不修改游戏数据（相关执行能力未校准，默认不执行）"}
-    if action in ("start", "execute_once"):
-        missing = list(UNCALIBRATED.get({
-            "transfer": "item_transfer", "gift": "item_gift", "draw": "auto_draw",
-            "farm": "hub_boss_reward", "switch": "auto_switch_region", "hub": "hub_world_boss",
-        }.get(tab_id, ""), ["真实界面探测与按钮坐标"]))
-        return {"ok": False, "status": "blocked_uncalibrated", "blocked": True,
-                "missing": missing,
-                "message": "未校准，不执行：" + "；".join(missing) + "。可先保存设置并在步骤列表中查看计划（默认不勾选/不执行）。"}
+                "message": "已按原版默认档位生成自选配置（仅本地配置，不执行抽奖）"}
+    if action in ("refresh_accounts",):
+        return {"ok": False, "status": "needs_runtime", "blocked": False,
+                "missing": ["服务端账号库执行上下文"],
+                "message": "刷新账号列表需要服务端账号库（离线调用不生成假账号列表）"}
+    if action in ("refresh_items", "refresh_reward_pool", "refresh_goods", "refresh_catalog",
+                  "apply_window_size"):
+        if windows_open <= 0:
+            return {"ok": False, "status": "no_windows", "blocked": False, "missing": [],
+                    "message": "当前没有已打开的游戏窗口（或未连接执行层），无法执行；未读取也未修改游戏数据（未实机验证）"}
+        return {"ok": False, "status": "needs_runtime", "blocked": False,
+                "missing": ["服务端真实窗口执行上下文（live_actions/lottery）"],
+                "message": f"检测到 {windows_open} 个窗口，但离线 safe_action 无真实执行上下文；请在界面由服务端执行（未实机验证）"}
+    if action in ("start", "execute_once", "exchange_now", "cleanup_now", "send_once",
+                  "world_boss_once"):
+        step_map = {
+            "transfer": "item_transfer", "farm": "hub_boss_reward",
+            "switch": "auto_switch_region", "hub": "hub_world_boss",
+        }
+        sid = step_map.get(str(tab_id))
+        if action == "send_once":
+            sid = None
+        if action == "world_boss_once":
+            sid = "hub_world_boss"
+        if sid and sid in BLOCKED_STEPS:
+            missing = list(UNCALIBRATED.get(sid, ["真实界面探测与按钮坐标"]))
+            return {"ok": False, "status": "blocked_uncalibrated", "blocked": True,
+                    "missing": missing, "unverified": True,
+                    "message": "未校准/未实机验证，不执行：" + "；".join(missing) + "。可先保存设置并在步骤列表中查看计划。"}
+        if tab_id == "draw" and action == "start":
+            missing = ["服务端 lottery 执行上下文（真实窗口/账号库）"]
+        elif tab_id == "gift" and action == "start":
+            missing = ["服务端 GIFT/lottery 执行上下文（真实窗口）"]
+        else:
+            missing = []
+        if windows_open <= 0:
+            return {"ok": False, "status": "no_windows", "blocked": False,
+                    "missing": missing, "unverified": True,
+                    "message": "当前没有已打开的游戏窗口（或未连接执行层），无法执行；未执行任何游戏操作（未实机验证）"}
+        return {"ok": False, "status": "needs_runtime", "blocked": False,
+                "missing": missing or ["服务端真实执行上下文"], "unverified": True,
+                "message": "离线 safe_action 无服务端真实执行上下文，未执行任何游戏操作（未实机验证）"}
     return {"ok": False, "status": "unsupported", "blocked": True, "missing": [],
             "message": f"不支持的界面动作: {action}"}
 
@@ -876,7 +938,7 @@ def step_note(step_id):
         return f"背包清理设置：勾选 {len(cfg['backpack_cleanup_checked'])}/20 项"
     if step_id == "honor_exchange":
         picks = cfg["honor_exchange_cfg"]
-        return f"荣誉兑换设置：已勾选 {sum(len(v) for v in picks.values())} 个技能书（{', '.join(picks.keys()) or '未指定武魂'}；技能书定向购买未校准，当前按已实机验证流程选最便宜项）"
+        return f"荣誉兑换设置：已勾选 {sum(len(v) for v in picks.values())} 个技能书（{', '.join(picks.keys()) or '未指定武魂'}；执行器按「武魂+技能」匹配勾选项，未匹配则不购买；未实机验证）"
     if step_id == "ring_enhance":
         return f"强化设置：魂环强化只强化一次={cfg['ring_enhance_once']}"
     if step_id == "equip_enhance":
@@ -886,11 +948,15 @@ def step_note(step_id):
     if step_id == "divpvp":
         h = cfg["hub_send_cfg"]
         return (f"中枢送人头设置：启用={h['enabled']}，优先城池={h['city_level']}，购买复活={h['buy_relive']}"
-                f"×{h['relive_count']}（当前步骤只读评估，不购买/不参战）")
+                f"×{h['relive_count']}（购买复活受付费门控不自动购买；步骤走现有只读评估，未实机验证）")
     if step_id == "auction_buy":
-        return "中枢拍卖：使用「拍卖许可（威望）」卡片（独立威望门禁，不占钻石许可）"
+        return "中枢拍卖：使用「拍卖许可（威望）」卡片（独立威望门禁，不占钻石许可）；协议未实机验证"
+    if step_id == "item_gift":
+        return "物品赠送：已接入 GIFT 协议与 item_statistics 汇总，请在「自动抽奖→任务3 赠送」或「更多设置→物品赠送」执行（行内步骤不重复执行；未实机验证）"
+    if step_id == "auto_draw":
+        return "自动抽奖：已接入 lottery 执行层，请在「自动抽奖」窗口或「更多设置→自动抽奖」执行（行内步骤不重复执行；未实机验证）"
     if step_id in UNCALIBRATED:
-        return f"{step_id}：未校准，默认不执行（缺：" + "；".join(UNCALIBRATED[step_id]) + "）"
+        return f"{step_id}：未校准/未实机验证，默认不执行（缺：" + "；".join(UNCALIBRATED[step_id]) + "）"
     return ""
 
 
@@ -898,7 +964,8 @@ def plan_for_step(step_id):
     note = step_note(step_id)
     if not note:
         return None
-    return {"step": step_id, "note": note, "uncalibrated": bool(step_id in UNCALIBRATED)}
+    return {"step": step_id, "note": note,
+            "uncalibrated": bool(step_id in BLOCKED_STEPS)}
 
 
 def self_test():
@@ -1040,22 +1107,47 @@ def self_test():
               "恢复默认只影响当前页")
         txt = p.read_text("utf-8")
         check("token=" not in txt and "sign=" not in txt, "配置写入不含链接/token 明文")
-    for tab, act in (("transfer", "start"), ("gift", "start"), ("draw", "start"), ("farm", "start")):
+    # 动作标签不再保留「未接入」占位；未实机验证项必须在 schema 中标注
+    labels_all = []
+    unverified_actions = []
+    for t in sc["tabs"]:
+        for sec in t["sections"]:
+            for a in sec.get("actions") or []:
+                labels_all.append(a.get("label", ""))
+                if a.get("unverified"):
+                    unverified_actions.append((t["id"], a.get("action")))
+    check(not any("未接入" in x for x in labels_all), "9 个标签的动作标签不再保留「未接入」占位")
+    check(len(unverified_actions) >= 12, "无法实机验证的执行动作均在界面标注 unverified（未实机验证）")
+    for tab, act in (("transfer", "start"), ("farm", "start")):
         r = safe_action(tab, act)
         check(r["blocked"] and not r["ok"] and r["status"] == "blocked_uncalibrated"
-              and r["missing"] and "未校准，不执行" in r["message"], f"{tab}/{act} 未校准拦截并给中文原因")
+              and r["missing"] and "未校准" in r["message"],
+              f"{tab}/{act} 在无执行层时仍如实拦截并给中文原因")
+    for tab, act in (("gift", "start"), ("draw", "start")):
+        r = safe_action(tab, act)
+        check(not r["ok"] and r["status"] == "no_windows" and "没有已打开的游戏窗口" in r["message"]
+              and not r["blocked"], f"{tab}/{act} 无窗口时如实报未执行而非伪造成功")
     r_stop = safe_action("switch", "stop_switch")
-    check(r_stop["ok"] and r_stop["status"] == "stopped", "停止换区安全返回")
+    check(not r_stop["ok"] and r_stop["status"] == "idle" and "没有运行中" in r_stop["message"],
+          "停止换区在无运行任务时如实返回 idle")
     r_refresh = safe_action("draw", "refresh_reward_pool")
-    check(r_refresh["ok"] and r_refresh["status"] == "config_only", "刷新奖励池仅配置层占位")
+    check(not r_refresh["ok"] and r_refresh["status"] == "no_windows" and "未读取" in r_refresh["message"],
+          "刷新奖励池在离线/无窗口时如实说明未读取")
+    r_apply = safe_action("daily", "apply_window_size", windows_open=1)
+    check(not r_apply["ok"] and r_apply["status"] == "needs_runtime",
+          "应用窗口大小在离线上下文如实要求服务端执行")
+    r_onekey = safe_action("draw", "one_key_config")
+    check(r_onekey["ok"] and r_onekey["status"] == "config_only", "一键配置为纯本地配置动作")
     plan = {sid: plan_for_step(sid) for sid in
             ("hunshou", "worldboss", "role_up", "daily_gift", "allowance_subsidy", "sign",
              "killcity", "soultrial", "backpack_cleanup", "honor_exchange", "ring_enhance",
              "equip_enhance", "soul_road_normal", "divpvp", "auction_buy",
-             "item_transfer", "auto_draw")}
-    check(all(plan[s] and plan[s]["note"] for s in plan), "16+ 步骤均有更多设置计划说明")
-    check(plan["item_transfer"]["uncalibrated"] and plan["auto_draw"]["uncalibrated"]
-          and "未校准" in plan["auto_draw"]["note"], "未校准步骤计划标记清晰")
+             "item_transfer", "auto_draw", "item_gift")}
+    check(all(plan[s] and plan[s]["note"] for s in plan), "18 步骤均有更多设置计划说明")
+    check(plan["item_transfer"]["uncalibrated"] and not plan["auto_draw"]["uncalibrated"]
+          and "自动抽奖：已接入 lottery 执行层" in plan["auto_draw"]["note"]
+          and "未实机验证" in plan["auto_draw"]["note"],
+          "未校准步骤与已接入但未实机验证步骤区分清晰")
     check(plan_for_step("sign") is not None and "签到设置" in plan_for_step("sign")["note"],
           "签到设置映射到既有 sign 步骤")
     return ok, details

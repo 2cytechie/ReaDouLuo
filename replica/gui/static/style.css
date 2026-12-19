@@ -2012,3 +2012,12 @@ body.ref-ui .more-close-btn:active { background: #5A62E8; }
   body.ref-ui .more-settings-modal .more-fields { grid-template-columns: minmax(0, 1fr); }
   body.ref-ui .more-honor-wrap { grid-template-columns: minmax(0, 1fr); }
 }
+/* 更多设置：未实机验证标记 & 动态商品/汇总行 */
+body.ref-ui .more-unverified {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px;
+  background: #FFF3E0; color: #B26A00; border: 1px solid #FFD8A8;
+  font-size: 10.5px; font-weight: 600; line-height: 16px; vertical-align: middle;
+}
+body.ref-ui .more-auction-listbox { display: block; padding: 8px 10px; }
+body.ref-ui .more-auction-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 10px; }
+body.ref-ui .gift-summary-row { color: #4A4866; padding: 2px 0; border-bottom: 1px dashed #ECEAF3; }
