@@ -178,17 +178,22 @@ def verify_diag(text):
         ("路径中文/空格检测", "路径含中文或空格"),
         ("代理环境变量检测", "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"),
         ("系统代理检测", "ProxyEnable"),
+        ("精简 wheel 章节标题", "[6] 精简 wheel 目录清单与关键依赖离线自检（大依赖首启走镜像）"),
         ("wheel 数量", "wheels 目录 wheel 数量"),
         ("wheel 文件清单", "wheel 文件清单"),
-        ("wheel 缺失检查子程序", "call :check_wheel_pat %%P"),
-        ("pip 离线安装自检", 'install --dry-run --ignore-installed --no-index --find-links "wheels" --only-binary=:all: -r requirements.txt'),
-        ("pip 离线自检通过提示", "pip 离线安装自检：通过"),
-        ("pip 离线自检失败提示", "pip 离线安装自检：失败"),
+        ("关键 wheel 清单", "for %%P in (pip cryptography cffi pycparser proxy_tools) do call :check_wheel_pat %%P"),
+        ("精简版说明", "精简版 wheels 仅含关键小 wheel"),
+        ("大依赖联网说明", "阿里云→清华→官方 PyPI"),
+        ("关键依赖离线解析自检", 'install --dry-run --ignore-installed --no-index --find-links "wheels" --only-binary=:all: cryptography proxy_tools'),
+        ("关键依赖离线自检通过提示", "关键依赖离线解析自检：通过"),
+        ("关键依赖离线自检失败提示", "关键依赖离线解析自检：失败"),
         ("pip 内置 CA 证书检查", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("输出 诊断.txt", "诊断.txt"), ("pause", "pause"), ("空行 echo(", "echo("),
     ]:
         if s not in text:
             errs.append(f"诊断.bat 缺少 {label}: {s}")
+    if "全离线" in text:
+        errs.append("诊断.bat 仍写「全离线」与实际精简版联网安装行为不符")
     if 'call :out ""' in text:
         errs.append("诊断.bat 仍用 call :out \"\"（会输出 ECHO is off.）")
     first_exit = text.find("exit /b")
@@ -207,11 +212,19 @@ def verify_green(text, builder_text):
         ("pip 检查", "-m pip --version"), ("离线 pip 引导", "bootstrap_pip.py"),
         ("pip wheel 目录", "wheels\\pip-*.whl"),
         ("wheel 清单统计", "wheels\\*.whl"),
-        ("wheel 清单核心依赖", "for %%P in (playwright pyee greenlet opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle typing_extensions)"),
-        ("全离线安装参数", "--no-index --find-links wheels"),
-        ("全离线安装调用", 'call :run_pip "全离线 wheel 安装"'),
+        ("wheel 清单关键依赖", "for %%P in (pip cryptography cffi pycparser proxy_tools)"),
+        ("阿里云镜像地址", "PIP_MIRROR_1=https://mirrors.aliyun.com/pypi/simple/"),
+        ("清华镜像地址", "PIP_MIRROR_2=https://pypi.tuna.tsinghua.edu.cn/simple"),
+        ("官方 PyPI 地址", "PIP_OFFICIAL=https://pypi.org/simple"),
+        ("关键 wheel 离线安装参数", "--no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"),
+        ("关键 wheel 离线安装调用", 'call :run_pip "关键 wheel 离线安装"'),
+        ("阿里云源调用", 'call :run_pip "阿里云源安装"'),
+        ("清华源调用", 'call :run_pip "清华源安装"'),
+        ("官方源调用", 'call :run_pip "官方源安装"'),
         ("镜像1", "PIP_MIRROR_1"), ("镜像2", "PIP_MIRROR_2"),
-        ("官方源回退", "--no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"),
+        ("阿里云安装参数", 'set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
+        ("清华安装参数", 'set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
+        ("官方源回退", 'set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"'),
         ("Chromium 镜像", "PLAYWRIGHT_DOWNLOAD_HOST"), ("npmmirror", "https://npmmirror.com/mirrors/playwright"),
         ("Chromium 可执行校验", "p.chromium.executable_path"),
         ("系统 Chrome 回退", "Google\\Chrome\\Application\\chrome.exe"),
@@ -219,11 +232,12 @@ def verify_green(text, builder_text):
         ("GUI 启动 runpy", "runpy.run_module('replica.gui'"),
         ("依赖 import 校验", "import cv2, numpy, playwright"), ("首次联网说明", "首次"),
         ("授权验签依赖", "playwright, cryptography"),
-        ("绿色版版本 v1.19", "v1.19"),
+        ("绿色版版本 v1.20", "v1.20"),
+        ("精简版说明", "精简版：关键小 wheel 离线 + 大依赖联网从镜像安装"),
+        ("大依赖镜像顺序说明", "阿里云→清华→官方 PyPI"),
         ("桌面壳启动参数 --desktop", "--desktop"),
         ("启动不回退系统浏览器", "不打开系统浏览器"),
-        ("授权离线 wheel", "wheels\\cryptography-*.whl"),
-        ("cryptography 离线安装兜底", 'call :run_pip "仅 cryptography 离线安装"'),
+        ("网络错误关键词诊断", "ReadTimeoutError"),
         ("pip 输出写入独立文件", '> "%PIP_LAST%" 2>&1'),
         ("pip 输出追加进日志", 'type "%PIP_LAST%" >> "%LOG%"'),
         ("失败打印末尾报错子程序", "call :print_last_error"),
@@ -247,7 +261,9 @@ def verify_green(text, builder_text):
     if "get-pip" in text.lower():
         errs.append("绿色启动.bat 仍引用旧 get-pip（v1.4 根因，改用随包 pip wheel/bootstrap_pip.py）")
     if "可能网络/代理受阻" in text:
-        errs.append("绿色启动.bat 仍只提示「可能网络/代理受阻」（v1.18 应打印末尾错误并分情况诊断）")
+        errs.append("绿色启动.bat 仍只提示「可能网络/代理受阻」（应打印末尾错误并分情况诊断）")
+    if "全离线" in text:
+        errs.append("绿色启动.bat 仍写「全离线」与实际精简版联网安装行为不符")
     # 分支顺序：_pth/site → pip → bootstrap → 依赖安装 → Chromium → 启动
     order = [
         ("_pth", idx(text, "call :ensure_pth")),
@@ -260,14 +276,16 @@ def verify_green(text, builder_text):
     vals = [v for _, v in order]
     if not all(vals[i] < vals[i + 1] for i in range(len(vals) - 1)):
         errs.append("绿色启动.bat 分支顺序异常: " + str(order))
-    # pip 安装顺序：全离线 → cryptography 离线兜底 → 清华 → 阿里云 → 官方
-    p_off = idx(text, 'call :run_pip "全离线 wheel 安装"')
-    p_crypto = idx(text, 'call :run_pip "仅 cryptography 离线安装"')
-    p_m1 = idx(text, '-i %PIP_MIRROR_1%')
-    p_m2 = idx(text, '-i %PIP_MIRROR_2%')
-    p_official = idx(text, 'set "PIP_ATTEMPT_ARGS=--no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"')
-    if not (p_off < p_crypto < p_m1 < p_m2 < p_official):
-        errs.append("绿色启动.bat pip 顺序异常（应为 全离线→cryptography 离线兜底→清华→阿里云→官方）")
+    # pip 安装顺序：关键 wheel 离线 → 阿里云 → 清华 → 官方 PyPI
+    p_crit = idx(text, 'call :run_pip "关键 wheel 离线安装"')
+    p_ali = idx(text, 'call :run_pip "阿里云源安装"')
+    p_ts = idx(text, 'call :run_pip "清华源安装"')
+    p_off = idx(text, 'call :run_pip "官方源安装"')
+    p_ali_arg = idx(text, '-i %PIP_MIRROR_1%')
+    p_ts_arg = idx(text, '-i %PIP_MIRROR_2%')
+    p_off_arg = idx(text, '-i %PIP_OFFICIAL%')
+    if not (p_crit < p_ali_arg < p_ali < p_ts_arg < p_ts < p_off_arg < p_off):
+        errs.append("绿色启动.bat pip 顺序异常（应为 关键 wheel 离线→阿里云→清华→官方 PyPI）")
     # 绿色启动.bat 失败分支均有 pause + exit /b 1
     for lab in ("fail_nopy", "fail_py_broken", "fail_pth", "fail_pip_bootstrap", "fail_pip", "fail_crypto_import", "fail_deps_import", "fail_pw"):
         p0 = label_pos(text, lab)
@@ -292,36 +310,33 @@ def verify_green(text, builder_text):
         ("保留 pip CA 证书（排除规则）", "cacert\\.pem$"),
         ("断言 pip CA 证书存在", "python\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem"),
         ("清理台账", "license_ledger"),
-        ("版本 1.19", "APP_VER=1.19"),
+        ("版本 1.20", "APP_VER=1.20"),
         ("绿色包文件名", "ReaDouLuo-green-v%APP_VER%.zip"),
         ("平台参数 win_amd64", "--platform win_amd64"),
         ("Python 3.12 参数", "--python-version 3.12"),
         ("cp312 ABI 参数", "--abi cp312"),
-        ("下载 playwright wheel", "playwright==1.61.0"),
-        ("下载 pyee wheel", "pyee==13.0.0"),
-        ("下载 greenlet wheel", "greenlet==3.5.3"),
-        ("下载 opencv wheel", "opencv-python==4.13.0.92"),
-        ("下载 numpy wheel", "numpy==2.5.3"),
         ("下载 cryptography wheel", "cryptography==49.0.0"),
         ("下载 cffi wheel", "cffi==2.0.0"),
         ("下载 pycparser wheel", "pycparser==3.0"),
-        ("下载 pywebview wheel", "pywebview==6.2"),
-        ("下载 pythonnet wheel", "pythonnet==3.0.5"),
-        ("下载 clr_loader 0.2.x", "clr_loader==0.2.10"),
-        ("下载 bottle wheel", "bottle==0.13.4"),
-        ("下载 typing_extensions wheel", "typing_extensions==4.16.0"),
         ("proxy_tools wheel 辅助脚本", "make_proxy_tools_wheel.py"),
-        ("完整 wheel 存在校验列表", "for %%P in (playwright pyee greenlet typing_extensions opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle pip)"),
+        ("关键 wheel 存在校验列表", "for %%P in (pip cryptography cffi pycparser proxy_tools)"),
+        ("精简版说明", "精简版"),
+        ("大依赖镜像说明", "阿里云→清华→官方 PyPI"),
+        ("大件不入包说明", "playwright/opencv-python/numpy/pywebview/pythonnet 等大件不入包"),
         ("生成 sha256", "Get-FileHash"),
         ("写入 .sha256", ".sha256"),
         ("清理 links.example.txt", "links.example.txt"),
         ("复制启动控制台", "启动控制台.bat"),
-        ("全离线优先说明", "--no-index --find-links wheels"),
     ]:
         if s not in builder_text:
             errs.append(f"build_green_portable.bat 缺少 {label}: {s}")
     if "get-pip.py" in builder_text.lower():
         errs.append("build_green_portable.bat 仍引用旧 get-pip.py")
+    if "全离线" in builder_text:
+        errs.append("build_green_portable.bat 仍写「全离线」与实际精简版不符")
+    for big in ("playwright==", "opencv-python==", "numpy==", "pywebview==", "pythonnet==", "clr_loader==", "greenlet==", "pyee==", "bottle=="):
+        if big in builder_text:
+            errs.append(f"build_green_portable.bat 仍下载大件 wheel（{big}），精简版不应内置")
     if re.search(r"copy\s+/y[^\r\n]*links\.example\.txt", builder_text, re.I):
         errs.append("build_green_portable.bat 不应复制 links.example.txt（发行包禁止携带链接示例/链接文件）")
     # 清理 *.pem 不得再无条件删除（v1.17 根因：pip 内置 cacert.pem 被 for /r *.pem 删除）
@@ -450,22 +465,13 @@ def verify_green_package(zip_path: Path):
             except Exception as e:
                 checks["cryptography_wheel_valid"] = False
                 errs.append(f"随包 cryptography wheel 无法读取: {e}")
-        # v1.18：Windows 全量离线 wheel 集（cp312/win_amd64 + 纯 Python）
+        # v1.20 精简版：wheels 仅保留 pip + 关键小 wheel（cryptography/cffi/pycparser/proxy_tools）
         wheel_specs = [
             ("pip", r"^wheels/pip-.*\.whl$"),
-            ("playwright", r"^wheels/playwright-.*win_amd64\.whl$"),
-            ("pyee", r"^wheels/pyee-.*\.whl$"),
-            ("greenlet", r"^wheels/greenlet-.*win_amd64\.whl$"),
-            ("typing_extensions", r"^wheels/typing_extensions-.*\.whl$"),
-            ("opencv_python", r"^wheels/opencv_python-.*win_amd64\.whl$"),
-            ("numpy", r"^wheels/numpy-.*win_amd64\.whl$"),
+            ("cryptography", r"^wheels/cryptography-.*win_amd64\.whl$"),
             ("cffi", r"^wheels/cffi-.*win_amd64\.whl$"),
             ("pycparser", r"^wheels/pycparser-.*\.whl$"),
-            ("pywebview", r"^wheels/pywebview-.*\.whl$"),
-            ("pythonnet", r"^wheels/pythonnet-.*\.whl$"),
-            ("clr_loader", r"^wheels/clr_loader-0\.2\.[0-9]+-.*\.whl$"),
             ("proxy_tools", r"^wheels/proxy_tools-.*\.whl$"),
-            ("bottle", r"^wheels/bottle-.*\.whl$"),
         ]
         missing_wheels = []
         invalid_wheels = []
@@ -484,27 +490,52 @@ def verify_green_package(zip_path: Path):
                     invalid_wheels.append(f"{label}:缺 METADATA")
                 if label == "proxy_tools" and "proxy_tools/__init__.py" not in wn:
                     invalid_wheels.append("proxy_tools:缺 proxy_tools/__init__.py")
-                if label == "clr_loader" and not any(n.endswith(".py") for n in wn):
-                    invalid_wheels.append("clr_loader:缺 .py")
             except Exception as e:
                 invalid_wheels.append(f"{label}:无法读取({e})")
         res["wheels"] = wheel_names_found
-        checks["full_wheel_set_14"] = not missing_wheels
+        checks["core_wheel_set"] = not missing_wheels
         if missing_wheels:
-            errs.append("缺少 Windows 离线 wheel: " + ", ".join(missing_wheels))
+            errs.append("缺少精简版关键 wheel: " + ", ".join(missing_wheels))
         checks["wheels_valid"] = not invalid_wheels
         if invalid_wheels:
             errs.append("随包 wheel 内容异常: " + ", ".join(invalid_wheels))
+        # 精简版不应再内置大件 wheel
+        big_wheel_re = re.compile(r"^wheels/(playwright|pyee|greenlet|typing_extensions|opencv_python|numpy|pywebview|pythonnet|clr_loader|bottle)-", re.I)
+        big_bundled = [n for n in names if big_wheel_re.match(n)]
+        checks["slim_no_big_wheels"] = not big_bundled
+        if big_bundled:
+            errs.append("精简版包内不应包含大件 wheel: " + ", ".join(big_bundled[:10]))
+        wheel_bytes = sum(z.getinfo(n).file_size for n in names if n.startswith("wheels/") and n.endswith(".whl"))
+        res["wheel_bytes"] = wheel_bytes
+        checks["slim_wheel_bytes"] = wheel_bytes < 10 * 1024 * 1024
+        if not checks["slim_wheel_bytes"]:
+            errs.append(f"精简版 wheels 体积过大: {wheel_bytes} 字节（应 < 10MB）")
+        checks["slim_package_size"] = res.get("bytes", 0) < 40 * 1024 * 1024
+        if not checks["slim_package_size"]:
+            errs.append(f"精简版 zip 体积过大: {res.get('bytes', 0)} 字节（应 < 40MB）")
+        req_txt = z.read("requirements.txt").decode("utf-8", "replace") if "requirements.txt" in nameset else ""
+        checks["requirements_full"] = all(k in req_txt for k in ("playwright", "opencv-python", "numpy", "cryptography", "pywebview"))
+        if not checks["requirements_full"]:
+            errs.append("requirements.txt 缺少大依赖声明（联网安装清单不完整）")
         srv_src = z.read("replica/gui/server.py").decode("utf-8", "replace")
         mv = re.search(r'VERSION\s*=\s*"([0-9.]+)"', srv_src)
         res["version"] = mv.group(1) if mv else ""
-        checks["version_1_19"] = (res["version"] == "1.19")
-        if not checks["version_1_19"]:
-            errs.append(f"包内 server.py VERSION 不是 1.19: {res.get('version')}")
+        checks["version_1_20"] = (res["version"] == "1.20")
+        if not checks["version_1_20"]:
+            errs.append(f"包内 server.py VERSION 不是 1.20: {res.get('version')}")
         idx_html = z.read("replica/gui/static/index.html").decode("utf-8", "replace")
-        checks["title_1_19"] = ("小瑞日常 v1.19" in idx_html)
-        if not checks["title_1_19"]:
-            errs.append("包内 index.html 标题不是 小瑞日常 v1.19")
+        checks["title_1_20"] = ("小瑞日常 v1.20" in idx_html)
+        if not checks["title_1_20"]:
+            errs.append("包内 index.html 标题不是 小瑞日常 v1.20")
+        # 精简版文档不得继续宣称「全离线」安装全部依赖
+        for dn in ("README.md", "packaging/离线使用说明.txt", "诊断.bat", "绿色启动.bat"):
+            if dn in nameset:
+                dtxt = z.read(dn).decode("utf-8", "ignore")
+                if "全离线" in dtxt:
+                    checks[f"no_all_offline_claim_{dn}"] = False
+                    errs.append(f"包内 {dn} 仍宣称「全离线」，与实际精简版联网安装不符")
+                else:
+                    checks[f"no_all_offline_claim_{dn}"] = True
         pics = [n for n in names if n.startswith("客户端/pic/") and not n.endswith("/")]
         res["pic_count"] = len(pics)
         checks["pic_93"] = len(pics) >= 93

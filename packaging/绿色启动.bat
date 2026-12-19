@@ -9,10 +9,11 @@ set "PIP_LAST=%~dp0python\.pip_last.log"
 set "DIAG_NET=%~dp0python\.net_diag.tmp"
 set "MARK=%~dp0python\.green_ready"
 set "CHROME_MARK=%~dp0.use_system_chrome"
-set "PIP_MIRROR_1=https://pypi.tuna.tsinghua.edu.cn/simple"
-set "PIP_HOST_1=pypi.tuna.tsinghua.edu.cn"
-set "PIP_MIRROR_2=https://mirrors.aliyun.com/pypi/simple/"
-set "PIP_HOST_2=mirrors.aliyun.com"
+set "PIP_MIRROR_1=https://mirrors.aliyun.com/pypi/simple/"
+set "PIP_HOST_1=mirrors.aliyun.com"
+set "PIP_MIRROR_2=https://pypi.tuna.tsinghua.edu.cn/simple"
+set "PIP_HOST_2=pypi.tuna.tsinghua.edu.cn"
+set "PIP_OFFICIAL=https://pypi.org/simple"
 set "PW_MIRROR=https://npmmirror.com/mirrors/playwright"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
@@ -41,8 +42,9 @@ del /f /q "%MARK%" >nul 2>>"%LOG%"
 
 :first_run
 call :say "============================================"
-call :say " 小瑞日常 绿色便携版 v1.19 - 首次初始化（全离线 wheel 优先，缺 wheel 才联网）"
-call :say " 全部 Python 依赖优先离线安装；Chromium 仅首次需联网（有系统 Chrome 可跳过）"
+call :say " 小瑞日常 绿色便携版 v1.20 - 首次初始化（精简版：关键小 wheel 离线 + 大依赖联网从镜像安装）"
+call :say " 关键 wheel（cryptography/cffi/pycparser/proxy_tools）离线安装；playwright/opencv/numpy/pywebview 等大依赖首启联网下载（阿里云→清华→官方 PyPI）"
+call :say " Chromium 仅首次需联网（有系统 Chrome 可跳过）"
 call :say " 目录：%ROOT%"
 call :say " 若路径含中文/空格或启动异常，建议解压到 D:\ReaDouLuo 后重试"
 call :say "============================================"
@@ -70,7 +72,7 @@ if errorlevel 1 goto :fail_pip_bootstrap
 for /f "usebackq delims=" %%V in (`"%PY%" -m pip --version 2^>^&1`) do set "PIP_VER=%%V"
 call :say "  pip 就绪：%PIP_VER%"
 
-call :say "[3/5] 安装 Python 依赖（优先 wheels 全离线安装，缺 wheel 才走镜像）..."
+call :say "[3/5] 安装 Python 依赖（关键 wheel 离线 + 大依赖联网从阿里云→清华→官方 PyPI 安装）..."
 call :pip_install_deps
 if errorlevel 1 goto :fail_pip
 call :say "  校验授权验签依赖 cryptography ..."
@@ -80,7 +82,7 @@ if errorlevel 1 goto :fail_crypto_import
 if errorlevel 1 goto :fail_deps_import
 "%PY%" -c "import webview; print('pywebview ok')" >>"%LOG%" 2>&1
 if errorlevel 1 call :log "[提示] pywebview 导入失败，桌面壳将自动回退 app 窗口"
-call :say "  依赖安装完成（全离线 wheel 安装成功，cryptography 授权验签可用）"
+call :say "  依赖安装完成（关键 wheel 离线安装 + 大依赖镜像安装成功，cryptography 授权验签可用）"
 
 call :say "[4/5] 检查/安装 Chromium 浏览器（国内镜像→官方源→系统 Chrome）..."
 call :pw_install
@@ -156,46 +158,40 @@ for /f %%C in ('dir /b "wheels\*.whl" 2^>nul ^| find /c /v ""') do (
   call :say "  [离线清单] wheels 目录 wheel 数量：%%C"
 )
 set "WHEEL_MISSING="
-for %%P in (playwright pyee greenlet opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle typing_extensions) do (
+for %%P in (pip cryptography cffi pycparser proxy_tools) do (
   dir /b "wheels\%%P-*.whl" >nul 2>nul
   if errorlevel 1 set "WHEEL_MISSING=!WHEEL_MISSING! %%P"
 )
 if defined WHEEL_MISSING (
-  call :log "[离线清单] 缺少 wheel：!WHEEL_MISSING!"
-  call :say "  [离线清单] 缺少 wheel：!WHEEL_MISSING!"
+  call :log "[wheel 清单] 缺少关键 wheel：!WHEEL_MISSING!（大依赖 playwright/opencv/numpy/pywebview 等仍会从镜像安装）"
+  call :say "  [wheel 清单] 缺少关键 wheel：!WHEEL_MISSING!"
 ) else (
-  call :log "[离线清单] 14 类核心依赖 wheel 均存在"
+  call :log "[wheel 清单] 5 类关键 wheel（pip/cryptography/cffi/pycparser/proxy_tools）均存在；大依赖首启走镜像"
 )
 exit /b 0
 
 :pip_install_deps
 call :check_wheel_inventory
-call :say "  [离线] 尝试使用 wheels 目录全离线安装（--no-index --find-links wheels）..."
-set "PIP_ATTEMPT_ARGS=--no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 -r requirements.txt"
-call :run_pip "全离线 wheel 安装"
-if not errorlevel 1 exit /b 0
-call :say "  [离线] 全离线安装未成功，以下为缺失/不匹配 wheel 或环境问题 ..."
-call :log "[离线] 全离线 wheel 安装失败，先尝试 cryptography 离线兜底，再走在线镜像"
-if not exist "wheels\cryptography-*.whl" goto :pip_online
-call :say "  [离线兜底] 尝试仅离线安装 cryptography ..."
-set "PIP_ATTEMPT_ARGS=--no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography"
-call :run_pip "仅 cryptography 离线安装"
-if errorlevel 1 goto :pip_crypto_failed
-call :say "  cryptography 离线安装完成（其余依赖仍将走在线镜像）"
+call :say "  [关键 wheel 离线] 尝试离线安装 cryptography/cffi/pycparser/proxy_tools ..."
+set "PIP_ATTEMPT_ARGS=--no-index --find-links wheels --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 1 cryptography proxy_tools"
+call :run_pip "关键 wheel 离线安装"
+if errorlevel 1 goto :pip_critical_failed
+call :say "  关键 wheel 离线安装完成（授权验签与 pywebview 代理依赖可用）"
 goto :pip_online
-:pip_crypto_failed
-call :log "cryptography 离线 wheel 安装失败，改走在线镜像"
+:pip_critical_failed
+call :say "  关键 wheel 离线安装未成功（可能缺失或平台不匹配），稍后在线镜像仍会尝试安装 ..."
+call :log "[wheel 清单] 关键 wheel 离线安装失败，继续尝试在线镜像"
 :pip_online
-call :say "  改为在线镜像安装（仅当离线 wheel 缺失或不适用时）..."
-set "PIP_ATTEMPT_ARGS=-i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
-call :run_pip "清华源安装"
-if not errorlevel 1 exit /b 0
-call :say "  清华源失败，尝试阿里云镜像 ..."
-set "PIP_ATTEMPT_ARGS=-i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
+call :say "  联网从镜像安装依赖（playwright/opencv/numpy/pywebview 等大件；顺序：阿里云→清华→官方 PyPI）..."
+set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_1% --trusted-host %PIP_HOST_1% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "阿里云源安装"
 if not errorlevel 1 exit /b 0
-call :say "  阿里云源失败，尝试官方源 ..."
-set "PIP_ATTEMPT_ARGS=--no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
+call :say "  阿里云源失败，尝试清华镜像 ..."
+set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_MIRROR_2% --trusted-host %PIP_HOST_2% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
+call :run_pip "清华源安装"
+if not errorlevel 1 exit /b 0
+call :say "  清华源失败，尝试官方源 PyPI（pypi.org）..."
+set "PIP_ATTEMPT_ARGS=--find-links wheels -i %PIP_OFFICIAL% --no-warn-script-location --disable-pip-version-check --timeout 60 --retries 2 -r requirements.txt"
 call :run_pip "官方源安装"
 if not errorlevel 1 exit /b 0
 exit /b 1
@@ -247,8 +243,13 @@ if exist "%PIP_LAST%" (
   )
   findstr /i /c:"No matching distribution found" /c:"Could not find a version" /c:"not a supported wheel" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
-    call :log "[诊断] 命中 wheel 缺失/平台不匹配关键词"
-    call :say "  [诊断] 离线 wheel 缺失或与当前 Python 平台不匹配：请确认使用完整 v1.19 包，并运行 诊断.bat 查看 wheel 清单。"
+    call :log "[诊断] 命中 wheel 缺失/平台不匹配/镜像无可用版本关键词"
+    call :say "  [诊断] 关键 wheel 缺失/平台不匹配，或在线镜像找不到可安装版本：请确认使用完整 v1.20 包并联网，运行 诊断.bat 查看 wheel 清单与 Python 版本。"
+  )
+  findstr /i /c:"ReadTimeoutError" /c:"ConnectTimeoutError" /c:"NewConnectionError" /c:"Failed to establish a new connection" /c:"ProxyError" /c:"ConnectionError" /c:"Temporary failure in name resolution" /c:"Cannot connect to proxy" "%PIP_LAST%" >nul 2>nul
+  if not errorlevel 1 (
+    call :log "[诊断] 命中网络连接/超时/代理错误关键词"
+    call :say "  [诊断] 网络连接失败/超时：已依次尝试阿里云→清华→官方 PyPI；请检查网络、关闭/校准代理后重试（官方源需要可访问 pypi.org）。"
   )
   findstr /i /c:"Access is denied" /c:"Permission denied" /c:"WinError 5" /c:"[Errno 13]" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
@@ -258,7 +259,7 @@ if exist "%PIP_LAST%" (
   findstr /i /c:"FileNotFoundError" /c:"No such file or directory" "%PIP_LAST%" >nul 2>nul
   if not errorlevel 1 (
     call :log "[诊断] 命中文件缺失关键词（可能被杀软拦截或包不完整）"
-    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.19 包。"
+    call :say "  [诊断] 发现文件缺失：请把整个目录加入杀软信任区，或重新解压完整 v1.20 包。"
   )
 )
 if "%BAD_PATH%"=="1" (

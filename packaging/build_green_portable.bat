@@ -3,14 +3,14 @@ chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0.."
 set "PY_VER=3.12.10"
-set "APP_VER=1.19"
+set "APP_VER=1.20"
 set "EMBED_URL=https://www.python.org/ftp/python/%PY_VER%/python-%PY_VER%-embed-amd64.zip"
 set "EMBED_URL_CN=https://npmmirror.com/mirrors/python/%PY_VER%/python-%PY_VER%-embed-amd64.zip"
 set "PIP_MIRROR=https://pypi.tuna.tsinghua.edu.cn/simple"
 set "STAGE=%CD%\绿色便携版"
 set "ZIP_NAME=ReaDouLuo-green-v%APP_VER%.zip"
 echo ============================================
-echo  ReaDouLuo 绿色便携版 v%APP_VER% 生成脚本（Windows，全离线 wheel 约 95MB）
+echo  ReaDouLuo 绿色便携版 v%APP_VER% 生成脚本（Windows，精简版：关键小 wheel + 大依赖首启走镜像）
 echo ============================================
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
 mkdir "%STAGE%\python" >nul
@@ -27,23 +27,22 @@ if not exist "%STAGE%\python_embed.zip" goto :fail
 powershell -NoProfile -Command "Expand-Archive -Path '%STAGE%\python_embed.zip' -DestinationPath '%STAGE%\python' -Force"
 del /f /q "%STAGE%\python_embed.zip"
 if not exist "%STAGE%\python\python.exe" goto :fail
-echo [2/5] 下载全部 Windows 依赖 wheel（cp312/win_amd64 + 纯 Python）...
-for %%P in (playwright==1.61.0 pyee==13.0.0 greenlet==3.5.3 typing_extensions==4.16.0 opencv-python==4.13.0.92 numpy==2.5.3 cryptography==49.0.0 cffi==2.0.0 pycparser==3.0 pywebview==6.2 pythonnet==3.0.5 bottle==0.13.4) do (
+echo [2/5] 下载精简版关键 wheel（pip/cryptography/cffi/pycparser + proxy_tools）...
+for %%P in (cryptography==49.0.0 cffi==2.0.0 pycparser==3.0) do (
   call :dl_wheel "%%P"
   if errorlevel 1 goto :fail
 )
-call :dl_wheel "clr_loader==0.2.10"
-if errorlevel 1 goto :fail
 call :dl_wheel "pip"
 if errorlevel 1 goto :fail
-rem proxy_tools 在 PyPI 只有 sdist，用本地辅助脚本打纯 Python wheel（py3-none-any）
+rem proxy_tools 在 PyPI 只有 sdist，用本地辅助脚本打纯 Python wheel（py3-none-any）；体积仅 ~3KB，避免首启从 sdist 构建
 curl.exe -fL --retry 2 --connect-timeout 20 -o "%STAGE%\proxy_tools-0.1.0.tar.gz" "https://files.pythonhosted.org/packages/f2/cf/77d3e19b7fabd03895caca7857ef51e4c409e0ca6b37ee6e9f7daa50b642/proxy_tools-0.1.0.tar.gz"
 if errorlevel 1 goto :fail
 py -3 "packaging\make_proxy_tools_wheel.py" "%STAGE%\proxy_tools-0.1.0.tar.gz" "%STAGE%\wheels\proxy_tools-0.1.0-py3-none-any.whl"
 if errorlevel 1 python "packaging\make_proxy_tools_wheel.py" "%STAGE%\proxy_tools-0.1.0.tar.gz" "%STAGE%\wheels\proxy_tools-0.1.0-py3-none-any.whl"
 if errorlevel 1 goto :fail
 del /f /q "%STAGE%\proxy_tools-0.1.0.tar.gz" >nul 2>&1
-for %%P in (playwright pyee greenlet typing_extensions opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle pip) do (
+rem 精简版：playwright/opencv-python/numpy/pywebview/pythonnet 等大件不入包，首启由 绿色启动.bat 从 阿里云→清华→官方 PyPI 安装
+for %%P in (pip cryptography cffi pycparser proxy_tools) do (
   dir /b "%STAGE%\wheels\%%P-*.whl" >nul 2>nul
   if errorlevel 1 goto :fail
 )
@@ -92,8 +91,8 @@ if not exist "%CD%\%ZIP_NAME%" goto :fail
 powershell -NoProfile -Command "(Get-FileHash '%CD%\%ZIP_NAME%' -Algorithm SHA256).Hash.ToLower() + '  %ZIP_NAME%' | Set-Content -Path '%CD%\%ZIP_NAME%.sha256' -Encoding ASCII"
 echo 完成：%CD%\%ZIP_NAME%
 echo 校验值：%CD%\%ZIP_NAME%.sha256
-echo 说明：包内已含嵌入式 Python %PY_VER%、现代 pip（已预装到 site-packages，并附 wheels\pip-*.whl 兜底）、完整 Windows 离线 wheel 集（playwright/pyee/greenlet/opencv-python/numpy/cryptography/cffi/pycparser/pywebview/pythonnet/clr_loader/proxy_tools/bottle/typing_extensions）与 bootstrap_pip.py；
-echo 首次运行 绿色启动.bat 先 --no-index --find-links wheels 全离线安装；只有缺 wheel 时才走在线镜像，并逐次记录 pip 日志与失败末尾。
+echo 说明：包内已含嵌入式 Python %PY_VER%、现代 pip（已预装到 site-packages，并附 wheels\pip-*.whl 与 pip 内置 CA 证书 cacert.pem）、bootstrap_pip.py，以及精简关键 wheel（pip/cryptography/cffi/pycparser/proxy_tools）；
+echo 首次运行 绿色启动.bat 先离线安装关键 wheel（cryptography 等），再联网从 阿里云→清华→官方 PyPI 安装 playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖，并逐次记录 pip 日志与失败末尾。
 pause
 exit /b 0
 :dl_wheel

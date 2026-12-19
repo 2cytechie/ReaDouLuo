@@ -104,7 +104,7 @@ netstat -ano | findstr ":8760 " >>"%OUT%" 2>&1
 if errorlevel 1 call :out "  netstat：未发现 8760 端口占用"
 powershell -NoProfile -Command "try { Get-NetTCPConnection -LocalPort 8760 -ErrorAction Stop | Select-Object LocalAddress,LocalPort,State,OwningProcess | Format-Table -AutoSize | Out-String | Write-Output } catch { Write-Output '8760 端口未被占用' }" >>"%OUT%" 2>&1
 call :blank
-call :out "[6] 离线 wheel 目录清单与 pip 离线安装自检"
+call :out "[6] 精简 wheel 目录清单与关键依赖离线自检（大依赖首启走镜像）"
 if exist "wheels" goto :wheels_yes
 call :out "  wheels 目录：缺失"
 goto :wheels_done
@@ -112,22 +112,23 @@ goto :wheels_done
 for /f %%C in ('dir /b "wheels\*.whl" 2^>nul ^| find /c /v ""') do call :out "  wheels 目录 wheel 数量：%%C"
 call :out "  wheel 文件清单："
 dir /b "wheels\*.whl" >>"%OUT%" 2>&1
-for %%P in (playwright pyee greenlet typing_extensions opencv_python numpy cryptography cffi pycparser pywebview pythonnet clr_loader proxy_tools bottle pip) do call :check_wheel_pat %%P
+for %%P in (pip cryptography cffi pycparser proxy_tools) do call :check_wheel_pat %%P
 :wheels_done
+call :out "  说明：v1.20 精简版 wheels 仅含关键小 wheel；playwright/opencv-python/numpy/pywebview/pythonnet 等大依赖首启联网从 阿里云→清华→官方 PyPI 安装"
 if exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：存在"
 if not exist "python\Lib\site-packages\pip\_vendor\certifi\cacert.pem" call :out "  [警告] pip 内置 CA 证书 pip\_vendor\certifi\cacert.pem：缺失（pip 任何安装都会 FileNotFoundError）"
 if not exist "wheels" goto :offline_skip
 if not defined DIAG_PY goto :offline_skip
-call :out "  pip 离线安装自检（--dry-run --ignore-installed --no-index --find-links wheels --only-binary=:all: -r requirements.txt）："
-"%DIAG_PY%" -m pip install --dry-run --ignore-installed --no-index --find-links "wheels" --only-binary=:all: -r requirements.txt >>"%OUT%" 2>&1
+call :out "  关键依赖离线解析自检（--dry-run --ignore-installed --no-index --find-links wheels --only-binary=:all: cryptography proxy_tools）："
+"%DIAG_PY%" -m pip install --dry-run --ignore-installed --no-index --find-links "wheels" --only-binary=:all: cryptography proxy_tools >>"%OUT%" 2>&1
 if errorlevel 1 goto :offline_fail
-call :out "  pip 离线安装自检：通过（全部 wheel 可离线解析）"
+call :out "  关键依赖离线解析自检：通过（cryptography/cffi/pycparser/proxy_tools 可离线解析）"
 goto :offline_done
 :offline_fail
-call :out "  pip 离线安装自检：失败（请查看上方 pip 输出与 wheel 清单，并运行 绿色启动.bat 查看窗口末尾报错）"
+call :out "  关键依赖离线解析自检：失败（请查看上方 pip 输出与 wheel 清单，并运行 绿色启动.bat 查看窗口末尾报错）"
 goto :offline_done
 :offline_skip
-call :out "  pip 离线安装自检：跳过（无 wheels 目录或无可用 Python）"
+call :out "  关键依赖离线解析自检：跳过（无 wheels 目录或无可用 Python）"
 :offline_done
 call :blank
 >>"%OUT%" echo ============================================
