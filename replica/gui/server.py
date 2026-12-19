@@ -1554,6 +1554,9 @@ def _more_settings_response():
 
 def _license_status_safe():
     """读取授权状态；缺依赖或异常时返回中文可读的失败状态（不静默）。"""
+    from ..licensing.policy import is_dev_mode, dev_mode_status
+    if is_dev_mode():
+        return dev_mode_status()
     try:
         from ..licensing.license_store import build_license_status
         return build_license_status()
@@ -2700,7 +2703,9 @@ def main(argv=None):
 
     # 启动校验：始终读取授权状态；未授权/过期/吊销/机器不匹配等中文提示，剩余 >15 天不打扰
     _startup_license = _license_status_safe()
-    if not _startup_license.get("ok"):
+    if _startup_license.get("status") == "dev_mode":
+        _say(f"[授权] {_startup_license.get('status_label')}：{_startup_license.get('message')}")
+    elif not _startup_license.get("ok"):
         _say(f"[授权] {_startup_license.get('status_label')}：{_startup_license.get('message')}")
         if _startup_license.get("detail"):
             _say(f"[授权] {_startup_license.get('detail')}")

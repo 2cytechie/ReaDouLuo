@@ -16,6 +16,7 @@ from .codec import flags_to_names
 from .machine import get_machine_identity
 from .revocation import RevocationList
 from .state import LicenseState, state_file_path
+from .policy import is_dev_mode, dev_mode_status
 from .trusted import has_key, get_key  # noqa: F401 — 方便外部统一 import
 from .verify import (
     VerificationResult,
@@ -203,6 +204,9 @@ def build_license_status() -> dict:
     """构造控制台「授权」页所需的完整状态 JSON（可直接 json 序列化）。"""
     import time as _time
     from .codec import date_for_epoch_day, flags_to_names
+
+    if is_dev_mode():
+        return dev_mode_status()
 
     identity = get_machine_identity()
     state = LicenseState.load()

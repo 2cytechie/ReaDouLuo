@@ -3614,6 +3614,7 @@
     invalid: { theme: "danger", title: "授权码无效" },
     clock_error: { theme: "danger", title: "系统时间异常" },
     error: { theme: "danger", title: "授权异常" },
+    dev_mode: { theme: "neutral", title: "开发模式，授权校验已关闭" },
   };
 
   function licenseMeta(status) {
@@ -3709,6 +3710,21 @@
     if (!st || st.status === "valid") {
       slot.className = "license-banner hidden";
       slot.innerHTML = "";
+      return;
+    }
+    if (st.status === "dev_mode") {
+      slot.className = "license-banner neutral";
+      slot.innerHTML = `
+        <span class="lb-icon" aria-hidden="true">i</span>
+        <div class="lb-text">
+          <strong>${escMore(st.status_label || "开发模式，授权校验已关闭")}</strong>
+          <span>${escMore(st.message || "启动与功能不再要求激活，激活入口保留但不强制。")}</span>
+        </div>
+        <div class="lb-actions">
+          <button type="button" class="ref-btn ref-btn-sm" id="btnBannerActivate">查看授权（可选）</button>
+        </div>`;
+      const actBtn = $("btnBannerActivate");
+      if (actBtn) actBtn.addEventListener("click", () => openSettingsModal("license"));
       return;
     }
     const mc = st.machine_code || "";
